@@ -6,7 +6,7 @@ import { db } from "@/server/db";
 import { sendOrderConfirmation, sendShipmentUpdate } from "@/server/notify/orders";
 import type { Message } from "@/server/notify";
 import { seedDatabase } from "@/server/seed";
-import { callAuth, captureMessages, freshIp, resetAuthData, userTypeIds } from "../../../tests/setup/auth";
+import { callAuth, captureMessages, freshIp, markEmailVerified, resetAuthData, userTypeIds } from "../../../tests/setup/auth";
 import { clearContentTables } from "../../../tests/setup/content-db";
 import { makeOrder } from "../../../tests/setup/orders";
 import { makeUser, validAddress } from "../../../tests/setup/shop";
@@ -126,6 +126,7 @@ describe("change password", () => {
       userTypeId: types.customer,
       termsAccepted: true,
     }, { ip });
+    await markEmailVerified(db, "pw@example.com");
     const first = await callAuth("/sign-in/email", { email: "pw@example.com", password: "Guduchi-stem-11" }, { ip });
     const second = await callAuth("/sign-in/email", { email: "pw@example.com", password: "Guduchi-stem-11" }, { ip });
     return { first: first.sessionCookie!, second: second.sessionCookie! };

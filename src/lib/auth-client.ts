@@ -1,6 +1,5 @@
 import { createAuthClient } from "better-auth/react";
 import {
-  emailOTPClient,
   inferAdditionalFields,
   phoneNumberClient,
 } from "better-auth/client/plugins";
@@ -16,7 +15,7 @@ import type { Auth } from "@/server/auth";
 // `useAuthSession()`, which refreshes after sign-in and sign-out.
 
 export const authClient = createAuthClient({
-  plugins: [inferAdditionalFields<Auth>(), phoneNumberClient(), emailOTPClient()],
+  plugins: [inferAdditionalFields<Auth>(), phoneNumberClient()],
 });
 
 export const useAuthSession = authClient.useSession;
@@ -57,7 +56,7 @@ export function authFailure(
 const sessionPaths = new Set([
   "/sign-in/email",
   "/phone-number/verify",
-  "/sign-in/email-otp",
+  "/email-otp/verify-email",
   "/reset-password",
 ]);
 
@@ -123,33 +122,15 @@ export function verifyOtp(
   });
 }
 
-/** Sends a sign-in code by email (new or known address: same reply). */
-export function sendEmailOtp(email: string) {
-  return post<{ success: boolean }>("/email-otp/send-verification-otp", {
-    email,
-    type: "sign-in",
-  });
-}
-
 /**
- * Checks an email code, like verifyOtp(): a known email is signed in, a new
- * one gets `registrationRequired` (the code stays valid) until the
- * registration details are sent with the same code.
+ * Confirms an email with the 6-digit code sent when an unverified account
+ * signed in (new sign-ups included), and signs in.
  */
-export async function verifyEmailOtp(
-  email: string,
-  otp: string,
-  registration?: Registration,
-): Promise<AuthResult<VerifyOtpReply>> {
-  const result = await post<
-    { user: { name: string } } | { registrationRequired: true; user: null }
-  >("/sign-in/email-otp", { email, otp, ...registration });
-  if (!result.ok) return result;
-  const data = result.data;
-  if ("registrationRequired" in data) {
-    return { ok: true, data: { status: false, registrationRequired: true } };
-  }
-  return { ok: true, data: { status: true, user: data.user } };
+export function verifyEmailCode(email: string, otp: string) {
+  return post<{ status: true; user: { name: string } }>("/email-otp/verify-email", {
+    email,
+    otp,
+  });
 }
 
 /** The reply to a password sign-in: signed in, or a second-factor step is next. */

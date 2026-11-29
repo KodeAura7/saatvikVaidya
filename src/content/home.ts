@@ -155,7 +155,7 @@ export const home = {
     kicker: "Built for the Ayurveda community",
     title: "Your practice. Your learning.",
     emphasis: "Your growth—together.",
-    body: "Create your free profile with a mobile number. Add other details only when you need a service.",
+    body: "Create your free profile with your email. Add other details only when you need a service.",
     cta: "Create Free Profile",
     signedIn: "Go to My Profile",
   },

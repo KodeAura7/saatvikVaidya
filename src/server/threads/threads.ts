@@ -115,6 +115,29 @@ export async function listThreads(viewerId: string, filter: ThreadFilter): Promi
   return rows.map((row) => toThread(row, viewerId));
 }
 
+/**
+ * What a signed-out visitor may see: the newest thread only, with the body cut
+ * short on the server and no poll, images or counts of votes. The rest of the
+ * page is a blurred placeholder, so nothing else reaches the browser.
+ */
+export async function previewThread(id?: number): Promise<ThreadView | null> {
+  const row = await db.thread.findFirst({
+    where: { hidden: false, ...(id ? { id } : {}) },
+    orderBy: { createdAt: "desc" },
+    select: threadSelect(""),
+  });
+  if (!row) return null;
+  const thread = toThread(row, "");
+  const cut = thread.body.length > threadLimits.previewChars;
+  return {
+    ...thread,
+    body: cut ? `${thread.body.slice(0, threadLimits.previewChars).trimEnd()}…` : thread.body,
+    poll: null,
+    images: [],
+    likedByMe: false,
+  };
+}
+
 export async function readThread(
   viewerId: string,
   id: number,

@@ -1,14 +1,14 @@
 "use client";
 
-import { KeyRound, Mail, Smartphone } from "lucide-react";
+import { Mail, Smartphone } from "lucide-react";
 import { ModalContent } from "@/components/ui/modal";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Logo } from "../logo";
 import { signIn as copy } from "@/content/sign-in";
 import type { SignUpUserType } from "@/server/content/user-types";
-import { EmailFlow } from "./email-flow";
 import { phoneSignInEnabled } from "@/lib/auth-methods";
-import { OtpFlow, otpInputIds, type SignedIn } from "./otp-flow";
+import { EmailFlow, emailInputId } from "./email-flow";
+import { PhoneFlow, phoneInputId, type SignedIn } from "./phone-flow";
 
 export type SignInModalProps = {
   userTypes: readonly SignUpUserType[];
@@ -17,13 +17,10 @@ export type SignInModalProps = {
   onCloseAutoFocus: (event: Event) => void;
 };
 
-// Inactive tabs stay mounted (forceMount) so switching between them keeps
-// what was typed; they're hidden instead. The Mobile tab is left out while
-// phoneSignInEnabled is false (no SMS provider yet).
-
-/** The tab the modal opens on, and the field focused there. */
-const firstTab = phoneSignInEnabled ? "mobile" : "email-code";
-const firstField = phoneSignInEnabled ? otpInputIds.phone : otpInputIds.email;
+// Inactive tabs stay mounted (forceMount) so switching between Mobile and
+// Email keeps what was typed; they're hidden instead. While phone sign-in is
+// hidden (phoneSignInEnabled, src/lib/auth-methods.ts) there are no tabs:
+// only the email form.
 const panelClasses = "data-[state=inactive]:hidden";
 
 /**
@@ -43,10 +40,17 @@ export function SignInModal({
       title={copy.title}
       description={copy.description}
       centered
-      logo={<Logo asLink={false} imageClassName="h-17 w-33.75 sm:h-17 sm:w-33.75 md:h-17 md:w-33.75" />}
+      logo={
+        <Logo
+          asLink={false}
+          imageClassName="h-17 w-33.75 sm:h-17 sm:w-33.75 md:h-17 md:w-33.75"
+        />
+      }
       onOpenAutoFocus={(event) => {
         // Start in the first field rather than on the close button.
-        const field = document.getElementById(firstField);
+        const field = document.getElementById(
+          phoneSignInEnabled ? phoneInputId : emailInputId,
+        );
         if (field) {
           event.preventDefault();
           field.focus();
@@ -54,56 +58,53 @@ export function SignInModal({
       }}
       onCloseAutoFocus={onCloseAutoFocus}
     >
-      <Tabs defaultValue={firstTab}>
-        <TabsList
-          aria-label={copy.tabs.label}
-          variant="pill"
-          className={phoneSignInEnabled ? "grid grid-cols-3" : "grid grid-cols-2"}
-        >
-          {phoneSignInEnabled && (
+      {phoneSignInEnabled ? (
+        <Tabs defaultValue="mobile">
+          <TabsList
+            aria-label={copy.tabs.label}
+            variant="pill"
+            className="grid grid-cols-2"
+          >
             <TabsTrigger
               value="mobile"
               className="inline-flex items-center justify-center gap-2"
             >
-              <Smartphone aria-hidden className="size-4.5 shrink-0" />
+              <Smartphone aria-hidden className="size-4.5" />
               {copy.tabs.mobile}
             </TabsTrigger>
-          )}
-          <TabsTrigger
-            value="email-code"
-            className="inline-flex items-center justify-center gap-2"
-          >
-            <Mail aria-hidden className="size-4.5 shrink-0" />
-            {copy.tabs.emailCode}
-          </TabsTrigger>
-          <TabsTrigger value="email" className="inline-flex items-center justify-center gap-2">
-            <KeyRound aria-hidden className="size-4.5 shrink-0" />
-            {copy.tabs.password}
-          </TabsTrigger>
-        </TabsList>
-        {phoneSignInEnabled && (
+            <TabsTrigger
+              value="email"
+              className="inline-flex items-center justify-center gap-2"
+            >
+              <Mail aria-hidden className="size-4.5" />
+              {copy.tabs.email}
+            </TabsTrigger>
+          </TabsList>
           <TabsContent value="mobile" forceMount className={panelClasses}>
-            <OtpFlow
-              channel="phone"
+            <PhoneFlow
               userTypes={userTypes}
               devShowOtp={devShowOtp}
               onSignedIn={onSignedIn}
             />
           </TabsContent>
-        )}
-        <TabsContent value="email-code" forceMount className={panelClasses}>
-          <OtpFlow
-            channel="email"
-            userTypes={userTypes}
-            devShowOtp={devShowOtp}
-            onSignedIn={onSignedIn}
-          />
-        </TabsContent>
-        <TabsContent value="email" forceMount className={panelClasses}>
-          <EmailFlow userTypes={userTypes} onSignedIn={onSignedIn} />
-        </TabsContent>
-      </Tabs>
-      <p className="mt-4 text-center text-[11px] text-muted">{copy.privacyNote}</p>
+          <TabsContent value="email" forceMount className={panelClasses}>
+            <EmailFlow
+              userTypes={userTypes}
+              devShowOtp={devShowOtp}
+              onSignedIn={onSignedIn}
+            />
+          </TabsContent>
+        </Tabs>
+      ) : (
+        <EmailFlow
+          userTypes={userTypes}
+          devShowOtp={devShowOtp}
+          onSignedIn={onSignedIn}
+        />
+      )}
+      <p className="mt-4 text-center text-[11px] text-muted">
+        {copy.privacyNote}
+      </p>
     </ModalContent>
   );
 }

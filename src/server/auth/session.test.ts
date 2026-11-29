@@ -13,6 +13,7 @@ import {
   captureMessages,
   resetAuthData,
   userTypeIds,
+  markEmailVerified,
 } from "../../../tests/setup/auth";
 import { upsertAdmin } from "./admin";
 
@@ -67,6 +68,7 @@ async function customer(): Promise<void> {
     userTypeId: types.doctor,
     termsAccepted: true,
   });
+  await markEmailVerified(db, "session@example.com");
   await signInAs("session@example.com", "Guduchi-stem-11");
 }
 
@@ -113,7 +115,9 @@ describe("session helpers", () => {
     });
     await signInAs("boss@example.com", "A-long-admin-passphrase-1");
     // No pages before two-factor is set up.
-    await expect(requireAdmin()).rejects.toThrow("redirect:/account/two-factor");
+    await expect(requireAdmin()).rejects.toThrow(
+      "redirect:/account/two-factor",
+    );
     // (The sign-in and setup steps are in two-factor.test.ts.)
     await db.user.update({
       where: { email: "boss@example.com" },

@@ -9,7 +9,9 @@ import { signInPath } from "@/lib/auth-routes";
 import { portalPages } from "@/content/portal-pages";
 import { threads } from "@/content/threads";
 import { getSession } from "@/server/auth/session";
-import { canWrite, readThread } from "@/server/threads/threads";
+import { SignInGate } from "@/components/site/doctor-talk/sign-in-gate";
+import { ThreadCard } from "@/components/site/doctor-talk/thread-card";
+import { canWrite, previewThread, readThread } from "@/server/threads/threads";
 
 export const metadata: Metadata = { title: portalPages.doctorTalk.metaTitle };
 
@@ -18,7 +20,21 @@ export default async function ThreadPage({ params }: { params: Promise<{ id: str
   const id = Number(rawId);
   if (!Number.isInteger(id) || id <= 0) notFound();
   const session = await getSession();
-  if (!session) redirect(signInPath(`/doctor-talk/${id}`));
+  if (!session) {
+    const preview = await previewThread(id);
+    if (!preview) redirect(signInPath(`/doctor-talk/${id}`));
+    return (
+      <PortalShell>
+        <div className="mx-auto max-w-3xl">
+          <Link href="/doctor-talk" className="mb-4 inline-flex min-h-11 items-center text-small font-bold text-brand">
+            ← {threads.back}
+          </Link>
+          <ThreadCard thread={preview} canLike={false} />
+          <SignInGate next={`/doctor-talk/${id}`} rows={2} />
+        </div>
+      </PortalShell>
+    );
+  }
   const found = await readThread(session.user.id, id);
   if (!found) notFound();
   const writer = await canWrite(session.user.id);

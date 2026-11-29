@@ -2,15 +2,12 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { OtpInput } from "@/components/ui/otp-input";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { authErrors } from "@/content/auth";
 import { signIn as copy } from "@/content/sign-in";
 import {
-  sendEmailOtp,
   sendOtp,
-  verifyEmailOtp,
   verifyOtp,
   type AuthFailure,
   type Registration,
@@ -41,77 +38,30 @@ const otpErrorCodes = new Set<AuthFailure["code"]>([
   "TOO_MANY_ATTEMPTS",
 ]);
 
-/** The first field's id per channel, so the modal can focus it on open. */
-export const otpInputIds = {
-  phone: "sign-in-phone",
-  email: "sign-in-email-code",
-} as const;
+/** The phone input's id, so the modal can focus it when it opens. */
+export const phoneInputId = "sign-in-phone";
 
-/** A light check before asking the server, which checks properly. */
-function looksLikeEmail(value: string): boolean {
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value.trim());
-}
-
-export type OtpChannel = "phone" | "email";
-
-/** What differs between the SMS and the email version of the flow. */
-const channels = {
-  phone: {
-    isValid: isValidIndianMobile,
-    invalid: authErrors.INVALID_PHONE_NUMBER,
-    send: sendOtp,
-    verify: verifyOtp,
-    display: formatIndianPhone,
-    copy: {
-      ...copy.phone,
-      sentTo: copy.otp.sentTo,
-      change: copy.otp.changeNumber,
-      registerSubmit: copy.register.submitPhone,
-    },
-  },
-  email: {
-    isValid: looksLikeEmail,
-    invalid: authErrors.INVALID_EMAIL,
-    send: sendEmailOtp,
-    verify: verifyEmailOtp,
-    display: (email: string) => email,
-    copy: {
-      ...copy.emailCode,
-      sentTo: copy.otp.sentToEmail,
-      change: copy.otp.changeEmail,
-      registerSubmit: copy.register.submitPhone,
-    },
-  },
-} as const;
-
-type Step = "start" | "otp" | "register";
+type Step = "phone" | "otp" | "register";
 
 export type SignedIn = { name: string; isNew: boolean };
 
-export type OtpFlowProps = {
-  channel: OtpChannel;
+export type PhoneFlowProps = {
   userTypes: readonly SignUpUserType[];
   devShowOtp: boolean;
   onSignedIn: (result: SignedIn) => void;
 };
 
 /**
- * Sign-in with a one-time code, by SMS (`channel="phone"`) or email: the
- * number or address, then the code. One without an account gets a short
- * register step; the same code is sent again with the details.
+ * Mobile sign-in: number, then the SMS code. A number without an account
+ * gets a short register step; the same code is sent again with the details.
  */
-export function OtpFlow({
-  channel,
+export function PhoneFlow({
   userTypes,
   devShowOtp,
   onSignedIn,
-}: OtpFlowProps) {
-  const config = channels[channel];
-  const [step, setStep] = useState<Step>("start");
-  // 10 national digits for phones, the address as typed for email.
+}: PhoneFlowProps) {
+  const [step, setStep] = useState<Step>("phone");
   const [phone, setPhone] = useState("");
-  /** What the server gets: "+91" is added later for phones; emails trimmed. */
-  const target = channel === "email" ? phone.trim() : phone;
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState<"send" | "verify" | "resend" | null>(null);
   const [phoneError, setPhoneError] = useState<string>();
@@ -146,7 +96,7 @@ export function OtpFlow({
       firstRender.current = false;
       return;
     }
-    if (step === "start") phoneRef.current?.focus();
+    if (step === "phone") phoneRef.current?.focus();
     if (step === "otp") focusOtp();
     if (step === "register") nameRef.current?.focus();
   }, [step]);
@@ -154,14 +104,14 @@ export function OtpFlow({
   const submitPhone = async (event: FormEvent) => {
     event.preventDefault();
     if (busy) return;
-    if (!config.isValid(phone)) {
-      setPhoneError(config.invalid);
+    if (!isValidIndianMobile(phone)) {
+      setPhoneError(authErrors.INVALID_PHONE_NUMBER);
       phoneRef.current?.focus();
       return;
     }
     setBusy("send");
     setPhoneError(undefined);
-    const result = await config.send(target);
+    const result = await sendOtp(phone);
     setBusy(null);
     if (!result.ok) {
       setPhoneError(result.error.message);
@@ -181,7 +131,7 @@ export function OtpFlow({
     setBusy("resend");
     setResendError(undefined);
     setNotice(undefined);
-    const result = await config.send(target);
+    const result = await sendOtp(phone);
     setBusy(null);
     if (!result.ok) {
       setResendError(result.error.message);
@@ -197,7 +147,7 @@ export function OtpFlow({
   /** Sends the code (and the details, if we have them). */
   const verify = async (otp: string, details?: Registration) => {
     setBusy("verify");
-    const result = await config.verify(target, otp, details);
+    const result = await verifyOtp(phone, otp, details);
     setBusy(null);
 
     if (result.ok) {
@@ -265,74 +215,55 @@ export function OtpFlow({
     void verify(code, toRegistration(registration));
   };
 
-  if (step === "start") {
+  if (step === "phone") {
     return (
       <form noValidate onSubmit={submitPhone} className="flex flex-col">
-        {channel === "phone" ? (
-          <PhoneInput
-            ref={phoneRef}
-            id={otpInputIds.phone}
-            label={config.copy.label}
-            placeholder={config.copy.placeholder}
-            value={phone}
-            onValueChange={(digits) => {
-              setPhone(digits);
-              setPhoneError(undefined);
-            }}
-            error={phoneError}
-          />
-        ) : (
-          <Input
-            ref={phoneRef}
-            id={otpInputIds.email}
-            type="email"
-            label={config.copy.label}
-            placeholder={config.copy.placeholder}
-            autoComplete="email"
-            inputMode="email"
-            maxLength={191}
-            value={phone}
-            onChange={(event) => {
-              setPhone(event.target.value);
-              setPhoneError(undefined);
-            }}
-            error={phoneError}
-          />
-        )}
+        <PhoneInput
+          ref={phoneRef}
+          id={phoneInputId}
+          label={copy.phone.label}
+          placeholder={copy.phone.placeholder}
+          value={phone}
+          onValueChange={(digits) => {
+            setPhone(digits);
+            setPhoneError(undefined);
+          }}
+          error={phoneError}
+        />
         <Button
           type="submit"
           arrow
           loading={busy === "send"}
           className="mt-3.5 w-full"
         >
-          {config.copy.submit}
+          {copy.phone.submit}
         </Button>
       </form>
     );
   }
 
   if (step === "otp") {
-    const displayPhone = config.display(target);
+    const displayPhone = formatIndianPhone(phone);
     return (
       <div className="flex flex-col">
         <h3 className="text-lg font-extrabold text-ink">{copy.otp.heading}</h3>
         <p className="mt-1 text-sm text-muted">
-          {config.copy.sentTo(displayPhone)}{" "}
+          {copy.otp.sentTo(displayPhone)}{" "}
           <Button
             type="button"
             variant="link"
             className="-my-3 inline-flex font-extrabold"
             onClick={() => {
               setCodeError(undefined);
-              setStep("start");
+              setStep("phone");
             }}
           >
-            {config.copy.change}
+            {copy.otp.changeNumber}
           </Button>
         </p>
         {devShowOtp && (
           <div className="mt-4">
-            <DevOtpBanner channel={channel} to={target} />
+            <DevOtpBanner channel="phone" to={phone} />
           </div>
         )}
         <form
@@ -426,7 +357,7 @@ export function OtpFlow({
         disabled={userTypes.length === 0}
         className="mt-5 w-full"
       >
-        {config.copy.registerSubmit}
+        {copy.register.submitPhone}
       </Button>
     </form>
   );

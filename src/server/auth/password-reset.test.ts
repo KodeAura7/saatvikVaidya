@@ -18,6 +18,7 @@ import {
   resetAuthData,
   userTypeIds,
   wrongCode,
+  markEmailVerified,
 } from "../../../tests/setup/auth";
 import { isCommonPassword } from "./common-passwords";
 
@@ -67,6 +68,7 @@ describe("password reset by email", () => {
       userTypeId: types.customer,
       termsAccepted: true,
     });
+    await markEmailVerified(db, email);
     // Sign-up sends a welcome email; only the reset emails matter here.
     sent.length = 0;
   });

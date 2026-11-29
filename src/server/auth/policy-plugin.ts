@@ -36,15 +36,15 @@ import {
 //    into "+91XXXXXXXXXX".
 // 3. New passwords: 8-128 characters and not a common password.
 // 4. Sign-up: the user type must be active.
-// 5. Phone or email OTP for a number/email with no account: see
-//    phoneVerify() and emailOtpSignIn().
+// 5. Phone OTP for a number with no account: see phoneVerify().
+// 6. Email codes only verify an email (/email-otp/verify-email); the email-otp
+//    plugin's other routes are blocked.
 // None of these depend on whether an account exists, so errors don't reveal
 // that.
 
 /** Endpoints that send an SMS or email. */
 const sendPaths = new Set<AuthPath>([
   "/phone-number/send-otp",
-  "/email-otp/send-verification-otp",
   "/phone-number/request-password-reset",
   "/request-password-reset",
   "/send-verification-email",
@@ -56,7 +56,7 @@ const signInPaths = new Set<AuthPath>([
   "/sign-in/phone-number",
   "/sign-up/email",
   "/phone-number/verify",
-  "/sign-in/email-otp",
+  "/email-otp/verify-email",
   "/phone-number/reset-password",
   "/reset-password",
   "/change-password",
@@ -109,10 +109,7 @@ type VerificationReader = {
   ): Promise<{ value: string; expiresAt: Date } | null>;
 };
 
-/**
- * True if `code` is the live OTP stored under `identifier` (the phone, or
- * "sign-in-otp-<email>" for email codes). Doesn't use it up.
- */
+/** True if `code` is the live OTP stored under `identifier` (the phone). Doesn't use it up. */
 async function isLiveOtp(
   adapter: VerificationReader,
   identifier: string,
@@ -163,42 +160,47 @@ async function phoneVerify(
   return { body: { phoneNumber, code, ...parsed.data } };
 }
 
-/** Where Better Auth's email-otp plugin keeps an email's sign-in code. */
-const emailOtpIdentifier = (email: string) => `sign-in-otp-${email}`;
+/**
+ * The email-otp plugin's routes we don't use: signing in, resetting a
+ * password or changing an email with a code, and sending codes on request
+ * (codes are only sent after a right password; see src/server/auth/index.ts).
+ */
+const blockedEmailOtpPaths = new Set([
+  "/email-otp/send-verification-otp",
+  "/email-otp/check-verification-otp",
+  "/sign-in/email-otp",
+  "/email-otp/request-password-reset",
+  "/forget-password/email-otp",
+  "/email-otp/reset-password",
+  "/email-otp/request-email-change",
+  "/email-otp/change-email",
+]);
 
 /**
- * Email OTP sign-in, the same rules as phoneVerify(): a known email signs in
- * (registration fields dropped; admins refused like a wrong code, since they
- * must use password + authenticator), and a new email needs valid
- * registration fields before the right code creates the account.
+ * Admins sign in with password + authenticator only. A verification code
+ * signs in, so it's refused for them with the same error as a wrong code
+ * (their emails are verified anyway, so no code is ever sent to them).
  */
-async function emailOtpSignIn(
-  body: Body<"/sign-in/email-otp">,
-  adapter: VerificationReader,
-): Promise<{ body: Record<string, unknown> } | { registrationRequired: true }> {
-  const { email, otp, ...registration } = body;
-  const existing = await db.user.findUnique({
-    where: { email },
-    select: { id: true, role: true },
-  });
-  if (existing?.role === "admin") throw authError("BAD_REQUEST", "INVALID_OTP");
-  if (existing) return { body: { email, otp } };
-  // Reading the code makes Better Auth clear expired codes, so an expired
-  // one would then look wrong; say "expired" here as Better Auth would.
-  const row = await adapter.findVerificationValue(emailOtpIdentifier(email));
-  if (row && row.expiresAt <= new Date())
-    throw authError("BAD_REQUEST", "OTP_EXPIRED");
-  if (!(await isLiveOtp(adapter, emailOtpIdentifier(email), otp)))
-    return { body: { email, otp } };
+async function refuseAdminEmailCode(email: string): Promise<void> {
+  const user = await db.user.findUnique({ where: { email }, select: { role: true } });
+  if (user?.role === "admin") throw authError("BAD_REQUEST", "INVALID_OTP");
+}
 
-  const hasRegistration = Object.values(registration).some(
-    (value) => value !== undefined,
-  );
-  if (!hasRegistration) return { registrationRequired: true };
-  const parsed = registrationSchema.safeParse(registration);
-  if (!parsed.success) throw registrationError(parsed.error);
-  await requireActiveUserType(parsed.data.userTypeId);
-  return { body: { email, otp, ...parsed.data } };
+/**
+ * No live code for this email means it expired (or was used or replaced):
+ * say so. Better Auth would answer "wrong code", because any of its lookups
+ * deletes every expired code, so an expired one is usually gone by the time
+ * it's checked. Read straight from the table, which deletes nothing.
+ */
+async function requireLiveEmailCode(email: string): Promise<void> {
+  const live = await db.verification.findFirst({
+    where: {
+      identifier: `email-verification-otp-${email}`,
+      expiresAt: { gt: new Date() },
+    },
+    select: { id: true },
+  });
+  if (!live) throw authError("BAD_REQUEST", "OTP_EXPIRED");
 }
 
 /** Endpoints that check a second-factor code or change two-factor settings. */
@@ -215,6 +217,12 @@ export function policyPlugin() {
     id: "saatvik-policy",
     hooks: {
       before: [
+        {
+          matcher: (ctx) => blockedEmailOtpPaths.has(ctx.path ?? ""),
+          handler: createAuthMiddleware(async () => {
+            throw new APIError("NOT_FOUND", { code: "NOT_FOUND", message: "Not found." });
+          }),
+        },
         {
           // Nobody turns two-factor off from the app: a stolen session could
           // otherwise remove the second factor. A super admin resets it from
@@ -287,19 +295,9 @@ export function policyPlugin() {
               body = result.body;
             }
 
-            if (path === "/sign-in/email-otp") {
-              const result = await emailOtpSignIn(
-                body as Body<"/sign-in/email-otp">,
-                ctx.context.internalAdapter,
-              );
-              if ("registrationRequired" in result) {
-                return ctx.json({
-                  registrationRequired: true,
-                  token: null,
-                  user: null,
-                });
-              }
-              body = result.body;
+            if (path === "/email-otp/verify-email") {
+              await refuseAdminEmailCode(body.email as string);
+              await requireLiveEmailCode(body.email as string);
             }
 
             return { context: { body } };

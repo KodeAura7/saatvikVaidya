@@ -38,9 +38,9 @@ const profileButton = (page: Page) =>
   header(page).getByRole("button", { name: shell.header.profileTitle });
 const accountMenu = (page: Page, name: string) =>
   header(page).getByRole("button", { name: signIn.menu.trigger(name) });
-/** The email field of the "Email code" tab, where the modal opens. */
-const codeEmailField = (page: Page) =>
-  dialog(page).getByRole("textbox", { name: signIn.emailCode.label });
+/** The email field of the sign-in form, focused when the modal opens. */
+const emailField = (page: Page) =>
+  dialog(page).getByRole("textbox", { name: signIn.email.email });
 const firstDigit = (page: Page) =>
   dialog(page).getByRole("textbox", { name: "Digit 1 of 6" });
 const otpGroup = (page: Page) =>
@@ -70,20 +70,54 @@ async function openSignIn(page: Page) {
     await profileButton(page).click();
   }
   await expect(dialog(page)).toBeVisible();
-  await expect(codeEmailField(page)).toBeFocused();
+  await expect(emailField(page)).toBeFocused();
 }
 
-/** Email step: address, then "Email me a code"; lands on the code step. */
-async function requestCode(page: Page, email: string) {
-  await codeEmailField(page).fill(email);
+/**
+ * Fills "Create your account" and submits it; lands on the step that asks
+ * for the code emailed to confirm the address.
+ */
+async function register(
+  page: Page,
+  details: { name: string; email: string; password: string; userType: string },
+) {
   await dialog(page)
-    .getByRole("button", { name: signIn.emailCode.submit })
+    .getByRole("button", { name: signIn.email.toRegisterLink })
     .click();
+  const nameField = dialog(page).getByRole("textbox", {
+    name: signIn.register.name,
+  });
+  await expect(nameField).toBeFocused();
+  await nameField.fill(details.name);
+  await emailField(page).fill(details.email);
+  await dialog(page)
+    .getByLabel(signIn.email.newPassword, { exact: true })
+    .fill(details.password);
+  await dialog(page).getByRole("radio", { name: details.userType }).click();
+  await dialog(page)
+    .getByRole("checkbox", { name: /I agree to the/ })
+    .check();
+  await dialog(page)
+    .getByRole("button", { name: signIn.email.registerSubmit })
+    .click();
+  await expectCodeStep(page, details.email);
+}
+
+async function expectCodeStep(page: Page, email: string) {
   await expect(
-    dialog(page).getByRole("heading", { name: signIn.otp.heading }),
+    dialog(page).getByRole("heading", { name: signIn.verifyEmail.heading }),
   ).toBeVisible();
-  await expect(dialog(page)).toContainText(signIn.otp.sentToEmail(email));
+  await expect(dialog(page)).toContainText(signIn.verifyEmail.sentTo(email));
   await expect(firstDigit(page)).toBeFocused();
+}
+
+/** Signs in with email and password from the open modal. */
+async function signInWithPassword(page: Page, email: string, password: string) {
+  await emailField(page).fill(email);
+  await dialog(page)
+    .getByLabel(signIn.email.password, { exact: true })
+    .fill(password);
+  await dialog(page).getByRole("button", { name: signIn.email.submit }).click();
 }
 
 /** Types a code the way a person would: one key at a time from box 1. */
@@ -133,31 +167,23 @@ test.beforeEach(async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
 });
 
-test("register with an email code as a doctor, sign out, then sign in with a code", async ({
+test("sign up as a doctor: the emailed code confirms the email and signs in", async ({
   page,
 }) => {
   const errors = collectErrors(page);
   const email = freshEmail();
+  const password = "Shatavari-root-2026";
   const name = "Dr Asha Verma";
 
   await page.goto("/");
   await openSignIn(page);
-  // No Mobile tab while phone sign-in is hidden.
+  // Phone sign-in and sign-up are hidden for now: no Mobile tab.
   await expect(
     dialog(page).getByRole("tab", { name: signIn.tabs.mobile }),
   ).toHaveCount(0);
-  await requestCode(page, email);
-  expect(await axeViolations(page)).toEqual([]);
-  // Resend waits for its timer.
-  await expect(
-    dialog(page).getByRole("button", { name: /Resend code in 0:\d\d/ }),
-  ).toBeDisabled();
-
-  // A new email: the right code asks for the registration details.
-  await typeCode(page, await latestEmailOtp(email));
-  await expect(
-    dialog(page).getByRole("heading", { name: signIn.register.heading }),
-  ).toBeVisible();
+  await dialog(page)
+    .getByRole("button", { name: signIn.email.toRegisterLink })
+    .click();
   const nameField = dialog(page).getByRole("textbox", {
     name: signIn.register.name,
   });
@@ -165,7 +191,7 @@ test("register with an email code as a doctor, sign out, then sign in with a cod
 
   // Nothing filled in: every required field says what's missing.
   const submit = dialog(page).getByRole("button", {
-    name: signIn.register.submitPhone,
+    name: signIn.email.registerSubmit,
   });
   await submit.click();
   await expect(nameField).toBeFocused();
@@ -187,21 +213,20 @@ test("register with an email code as a doctor, sign out, then sign in with a cod
     "Pharmacy / Store",
     "Stockist / Distributor",
   ]);
+  await dialog(page).getByRole("button", { name: signIn.email.toSignInLink }).click();
 
-  await nameField.fill(name);
-  await dialog(page).getByRole("radio", { name: "Ayurveda Doctor" }).click();
-  await expect(dialog(page)).toContainText(signIn.register.professionalNote);
-  await dialog(page)
-    .getByRole("checkbox", { name: /I agree to the/ })
-    .check();
+  await register(page, { name, email, password, userType: "Ayurveda Doctor" });
   expect(await axeViolations(page)).toEqual([]);
-  await submit.click();
+  // Resend waits for its timer.
+  await expect(
+    dialog(page).getByRole("button", { name: /Resend code in 0:\d\d/ }),
+  ).toBeDisabled();
 
+  await typeCode(page, await latestEmailOtp(email));
   await expectSignedIn(page, name);
   if (!onPhone(page)) {
     // Focus lands on the new account button, not lost on the page.
     await expect(accountMenu(page, name)).toBeFocused();
-    // The account page from the menu (phones signed in on it already).
     await accountMenu(page, name).click();
     await page.getByRole("menuitem", { name: signIn.menu.account }).click();
   }
@@ -221,15 +246,12 @@ test("register with an email code as a doctor, sign out, then sign in with a cod
   expect(await axeViolations(page)).toEqual([]);
   expect(await horizontalOverflow(page)).toBe(0);
 
-  // Sign out from the menu (phones: /account's button): /account is left for
-  // the homepage.
   await signOutFromMenu(page, name);
   await expect(page).toHaveURL(/\/$/);
 
-  // Back in with a code: a known email signs straight in.
+  // Confirmed now: email and password sign straight in, no code.
   await openSignIn(page);
-  await requestCode(page, email);
-  await typeCode(page, await latestEmailOtp(email));
+  await signInWithPassword(page, email, password);
   await expectSignedIn(page, name);
   expect(unexpected(errors)).toEqual([]);
 });
@@ -244,7 +266,6 @@ test("register by email as a customer, then sign in and sign out", async ({
 
   await page.goto("/");
   await openSignIn(page);
-  await dialog(page).getByRole("tab", { name: signIn.tabs.password }).click();
   await dialog(page)
     .getByRole("button", { name: signIn.email.toRegisterLink })
     .click();
@@ -286,13 +307,15 @@ test("register by email as a customer, then sign in and sign out", async ({
 
   await passwordField.fill(password);
   await submit.click();
+  // The email is confirmed with the code sent to it.
+  await expectCodeStep(page, email);
+  await typeCode(page, await latestEmailOtp(email));
   await expectSignedIn(page, name);
 
   await signOutFromMenu(page, name);
 
   // Sign in with the same email and password.
   await openSignIn(page);
-  await dialog(page).getByRole("tab", { name: signIn.tabs.password }).click();
   await dialog(page)
     .getByRole("textbox", { name: signIn.email.email })
     .fill(email);
@@ -328,9 +351,10 @@ test("a wrong code, an expired code and too many sends each explain themselves",
   page,
 }) => {
   const email = freshEmail();
+  const password = "Giloy-stem-tonic-7";
   await page.goto("/");
   await openSignIn(page);
-  await requestCode(page, email);
+  await register(page, { name: "Code Tester", email, password, userType: "Customer" });
   const code = await latestEmailOtp(email);
 
   // Wrong code: message under the boxes, boxes cleared, focus back on box 1.
@@ -358,24 +382,19 @@ test("a wrong code, an expired code and too many sends each explain themselves",
     authErrors.OTP_EXPIRED,
   );
 
-  // An address that has had too many codes: the send is refused and says
-  // how long to wait.
+  // "Use a different email" goes back to the form, email kept.
   await dialog(page)
-    .getByRole("button", { name: signIn.otp.changeEmail })
+    .getByRole("button", { name: signIn.verifyEmail.changeEmail })
     .click();
-  await expect(codeEmailField(page)).toBeFocused();
-  await expect(codeEmailField(page)).toHaveValue(email);
-  const busyEmail = freshEmail();
-  await exhaustEmailSends(busyEmail);
-  await codeEmailField(page).fill(busyEmail);
-  const send = dialog(page).getByRole("button", { name: signIn.emailCode.submit });
-  await send.click();
-  await expect(codeEmailField(page)).toHaveAccessibleDescription(
-    `${authErrors.RATE_LIMITED} ${signIn.errors.retryIn(10)}`,
-  );
-  await expect(codeEmailField(page)).toBeFocused();
-  // The button is translucent while loading; check once it's back.
-  await expect(send).toBeEnabled();
+  await expect(emailField(page)).toBeFocused();
+  await expect(emailField(page)).toHaveValue(email);
+
+  // An address that has had too many codes: signing in sends none, and
+  // the code step still opens (the last code keeps working until it expires).
+  await dialog(page).getByRole("button", { name: signIn.email.toSignInLink }).click();
+  await exhaustEmailSends(email);
+  await signInWithPassword(page, email, password);
+  await expectCodeStep(page, email);
   expect(await axeViolations(page)).toEqual([]);
 });
 
@@ -410,7 +429,6 @@ test("a signed-in page sends a signed-out visitor to sign-in, then back", async 
   expect(url.searchParams.get("next")).toBe("/account/addresses");
   await expect(dialog(page)).toBeVisible();
 
-  await dialog(page).getByRole("tab", { name: signIn.tabs.password }).click();
   await dialog(page)
     .getByRole("textbox", { name: signIn.email.email })
     .fill(email);
@@ -450,7 +468,6 @@ test("signing in from the header updates the page underneath, no reload needed",
   ).toBeVisible();
 
   await openSignIn(page);
-  await dialog(page).getByRole("tab", { name: signIn.tabs.password }).click();
   await dialog(page)
     .getByRole("textbox", { name: signIn.email.email })
     .fill(email);
@@ -486,7 +503,6 @@ test("forgot password: the emailed link sets a new password", async ({
 
   await page.goto("/");
   await openSignIn(page);
-  await dialog(page).getByRole("tab", { name: signIn.tabs.password }).click();
   await dialog(page).getByRole("button", { name: signIn.email.forgot }).click();
   const emailField = dialog(page).getByRole("textbox", {
     name: signIn.email.email,
@@ -522,7 +538,6 @@ test("forgot password: the emailed link sets a new password", async ({
   await page
     .getByRole("button", { name: signIn.resetPage.signIn, exact: true })
     .click();
-  await dialog(page).getByRole("tab", { name: signIn.tabs.password }).click();
   await dialog(page)
     .getByRole("textbox", { name: signIn.email.email })
     .fill(email);

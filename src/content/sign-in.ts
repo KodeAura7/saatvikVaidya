@@ -6,30 +6,21 @@ export const signIn = {
   eyebrow: "Welcome to Saatvik Vaidya",
   title: "One profile. Every opportunity.",
   description:
-    "Sign in with a code sent to your email, or with your password, to save products, track orders, access courses and earn Saatvik Coins.",
+    "Sign in or create an account with your email to save products, track orders, access courses and earn Saatvik Coins.",
   tabs: {
     label: "Sign in with",
     mobile: "Mobile",
-    emailCode: "Email code",
-    password: "Email & password",
+    email: "Email",
   },
   phone: {
     label: "Mobile number",
     placeholder: "Enter 10-digit number",
     submit: "Continue with OTP",
   },
-  emailCode: {
-    label: "Email",
-    placeholder: "you@example.com",
-    submit: "Email me a code",
-  },
   otp: {
     heading: "Enter your code",
     sentTo: (phone: string) => `We sent a 6-digit code by SMS to ${phone}.`,
-    sentToEmail: (email: string) =>
-      `We sent a 6-digit code to ${email}. It can take a minute; check your spam folder too.`,
     changeNumber: "Change number",
-    changeEmail: "Change email",
     label: "6-digit code",
     incomplete: "Enter all 6 digits of the code.",
     submit: "Verify and continue",
@@ -88,6 +79,12 @@ export const signIn = {
     forgotSent: (email: string) =>
       `If an account uses ${email}, we've sent it a link to reset the password. The link works for 60 minutes.`,
     backToSignIn: "Back to sign in",
+  },
+  verifyEmail: {
+    heading: "Confirm your email",
+    sentTo: (email: string) =>
+      `We sent a 6-digit code to ${email}. It can take a minute; check your spam folder too.`,
+    changeEmail: "Use a different email",
   },
   privacyNote:
     "By continuing, you agree to our Terms and Privacy Policy. Marketing messages are optional.",
