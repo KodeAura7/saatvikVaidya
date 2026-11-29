@@ -17,7 +17,8 @@ import { isThreadFilter, threadFilters } from "@/lib/threads";
 import { portalPages } from "@/content/portal-pages";
 import { threads } from "@/content/threads";
 import { getSession } from "@/server/auth/session";
-import { canWrite, listThreads } from "@/server/threads/threads";
+import { SignInGate } from "@/components/site/doctor-talk/sign-in-gate";
+import { canWrite, listThreads, previewThread } from "@/server/threads/threads";
 
 const copy = portalPages.doctorTalk;
 
@@ -37,6 +38,7 @@ export default async function DoctorTalkPage({
   const session = await getSession();
   const writer = session ? await canWrite(session.user.id) : false;
   const items = session ? await listThreads(session.user.id, filter) : [];
+  const preview = session ? null : await previewThread();
 
   return (
     <>
@@ -83,17 +85,26 @@ export default async function DoctorTalkPage({
                 )}
               </>
             ) : (
-              <EmptyState
-                icon={<MessagesSquare aria-hidden />}
-                title={threads.signedOutTitle}
-                description={threads.signedOutText}
-                className="rounded-xl border-solid border-line bg-surface py-14 shadow-card"
-                action={
-                  <Link href={signInPath("/doctor-talk")} className={buttonClasses({})}>
-                    {threads.signIn}
-                  </Link>
-                }
-              />
+              <>
+                {preview ? (
+                  <>
+                    <ThreadCard thread={preview} canLike={false} />
+                    <SignInGate next="/doctor-talk" />
+                  </>
+                ) : (
+                  <EmptyState
+                    icon={<MessagesSquare aria-hidden />}
+                    title={threads.signedOutTitle}
+                    description={threads.signedOutText}
+                    className="rounded-xl border-solid border-line bg-surface py-14 shadow-card"
+                    action={
+                      <Link href={signInPath("/doctor-talk")} className={buttonClasses({})}>
+                        {threads.signIn}
+                      </Link>
+                    }
+                  />
+                )}
+              </>
             )}
           </section>
           <DoctorTalkSidebar

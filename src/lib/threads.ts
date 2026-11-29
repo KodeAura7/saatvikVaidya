@@ -11,7 +11,7 @@ export function isThreadFilter(value: unknown): value is ThreadFilter {
   return threadFilters.includes(value as ThreadFilter);
 }
 
-export const threadLimits = { title: 160, body: 5000, reply: 2000, page: 20 } as const;
+export const threadLimits = { title: 160, body: 5000, reply: 2000, page: 20, previewChars: 220 } as const;
 
 /** A poll has 2 to 6 choices of up to 120 characters; the thread title is the question. */
 export const pollLimits = { min: 2, max: 6, option: 120 } as const;

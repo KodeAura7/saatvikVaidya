@@ -18,6 +18,10 @@ export const threads = {
   signedOutTitle: "Sign in to read Dr. Talk",
   signedOutText: "Discussions are open to signed-in members, and anyone signed in can like them. Verified Ayurveda doctors can post and reply.",
   signIn: "Sign in",
+  gate: {
+    title: "Please sign in to see the full discussion",
+    text: "Sign in or register for free to read every thread and reply.",
+  },
   readOnlyNote:
     "You can read and like every discussion. Posting and replying are for verified Ayurveda doctors.",
   emptyTitle: "No discussions yet",
