@@ -395,7 +395,7 @@ test.describe("modals", () => {
     await expect(dialog).toHaveCount(0);
   });
 
-  test("sign-in starts in the email-code field and closes from its close button", async ({
+  test("sign-in starts in the email field and closes from its close button", async ({
     page,
     isMobile,
   }) => {
@@ -403,18 +403,11 @@ test.describe("modals", () => {
     await trigger.click();
     const dialog = page.getByRole("dialog", { name: signIn.title });
     await expect(dialog).toHaveAccessibleDescription(signIn.description);
+    // Phone sign-in and sign-up are hidden for now (src/lib/auth-methods.ts),
+    // so there are no Mobile / Email tabs, just the email form.
+    await expect(dialog.getByRole("tab")).toHaveCount(0);
     await expect(
-      dialog.getByRole("tab", { name: signIn.tabs.emailCode }),
-    ).toHaveAttribute("aria-selected", "true");
-    await expect(
-      dialog.getByRole("tab", { name: signIn.tabs.password }),
-    ).toBeVisible();
-    // Phone sign-in is hidden for now (src/lib/auth-methods.ts).
-    await expect(
-      dialog.getByRole("tab", { name: signIn.tabs.mobile }),
-    ).toHaveCount(0);
-    await expect(
-      dialog.getByRole("textbox", { name: signIn.emailCode.label }),
+      dialog.getByRole("textbox", { name: signIn.email.email }),
     ).toBeFocused();
     await dialog.getByRole("button", { name: ui.close }).click();
     await expect(dialog).toBeHidden();

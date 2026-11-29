@@ -34,8 +34,9 @@ export async function sendOtpSms(
 }
 
 /**
- * The email sign-in code (email OTP). With DEV_SHOW_OTP on (never in
- * production) the code is also kept for the dev banner in the sign-in modal.
+ * The email-verification code sent when an unverified account signs in
+ * (new sign-ups included). With DEV_SHOW_OTP on (never in production) the
+ * code is also kept for the dev banner in the sign-in modal.
  */
 export async function sendOtpEmail(email: string, code: string): Promise<void> {
   const text = authMessages.otpEmail;
@@ -43,7 +44,7 @@ export async function sendOtpEmail(email: string, code: string): Promise<void> {
     recordDevOtp({
       to: email,
       code,
-      purpose: "sign-in",
+      purpose: "email-verification",
       expiresAt: new Date(Date.now() + otpPolicy.expiresInSeconds * 1000),
     });
   }

@@ -18,6 +18,8 @@ import {
   lastOtp,
   resetAuthData,
   userTypeIds,
+  emailedCode,
+  markEmailVerified,
 } from "../../../tests/setup/auth";
 import { isPlaceholderEmail } from "./placeholder-email";
 import { prepareNewUser } from "./user-fields";
@@ -94,28 +96,45 @@ describe("email + password sign-up", () => {
         before - 1000,
       );
 
-      const signIn = await callAuth("/sign-in/email", {
-        email: `new.${key}@example.com`,
-        password,
+      // Signing in needs the email confirmed first: the right password
+      // emails a code instead of signing in, and the code signs in.
+      const email = `new.${key}@example.com`;
+      sent.length = 0;
+      const signIn = await callAuth("/sign-in/email", { email, password });
+      expect(signIn.status).toBe(403);
+      expect(signIn.body.code).toBe("EMAIL_NOT_VERIFIED");
+      expect(signIn.sessionCookie).toBeNull();
+      const verify = await callAuth("/email-otp/verify-email", {
+        email,
+        otp: emailedCode(sent, email),
       });
-      expect(signIn.status).toBe(200);
-      expect(signIn.sessionCookie).not.toBeNull();
+      expect(verify.status).toBe(200);
+      expect(verify.sessionCookie).not.toBeNull();
+      expect(
+        (await db.user.findUniqueOrThrow({ where: { email } })).emailVerified,
+      ).toBe(true);
     },
   );
 
   it("sends a welcome email to a new account, and only the usual notice to an existing one", async () => {
     const input = emailSignUp();
     await callAuth("/sign-up/email", input);
-    const welcome = sent.filter((message) => message.channel === "email" && message.to === input.email);
+    const welcome = sent.filter(
+      (message) => message.channel === "email" && message.to === input.email,
+    );
     expect(welcome).toHaveLength(1);
     expect(welcome[0]).toMatchObject({ subject: "Welcome to Saatvik Vaidya" });
-    expect(welcome[0]?.channel === "email" && welcome[0].html).toContain("Namaste Asha Gupta,");
+    expect(welcome[0]?.channel === "email" && welcome[0].html).toContain(
+      "Namaste Asha Gupta,",
+    );
 
     // Signing up again with the same email sends one email too (no hint that the account exists).
     sent.length = 0;
     await callAuth("/sign-up/email", input);
     expect(sent).toHaveLength(1);
-    expect(sent[0]).toMatchObject({ subject: "Someone tried to register with your email" });
+    expect(sent[0]).toMatchObject({
+      subject: "Someone tried to register with your email",
+    });
   });
 
   it("defaults marketingOptIn to false", async () => {
@@ -362,6 +381,7 @@ describe("role can't be escalated from input", () => {
   it("refuses role, type and status changes on update-user", async () => {
     const input = emailSignUp();
     await callAuth("/sign-up/email", input);
+    await markEmailVerified(db, input.email);
     const { sessionCookie } = await callAuth("/sign-in/email", {
       email: input.email,
       password,

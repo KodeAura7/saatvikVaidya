@@ -101,10 +101,10 @@ export async function exhaustOtpSends(phone: string) {
   });
 }
 
-/** Where Better Auth keeps an email's sign-in code. */
-const emailOtpIdentifier = (email: string) => `sign-in-otp-${email}`;
+/** Where the email-otp plugin keeps an email's sign-up (verification) code. */
+const emailOtpIdentifier = (email: string) => `email-verification-otp-${email}`;
 
-/** The live sign-in code emailed to `email`, waiting for it to arrive. */
+/** The live sign-up code emailed to `email`, waiting for it to arrive. */
 export async function latestEmailOtp(email: string, notCode?: string) {
   let code = "";
   await expect
@@ -123,7 +123,7 @@ export async function latestEmailOtp(email: string, notCode?: string) {
   return code;
 }
 
-/** Makes the email's current sign-in code expired. */
+/** Makes the email's current sign-up code expired. */
 export async function expireEmailOtp(email: string) {
   await e2eDb().verification.updateMany({
     where: { identifier: emailOtpIdentifier(email) },
@@ -164,11 +164,16 @@ export async function resetTokenFor(email: string) {
   return token;
 }
 
-/** Creates an email account through the real API (not signed in). */
+/**
+ * Creates an email account through the real API (not signed in), with its
+ * email already confirmed (as after the sign-up code), so the password alone
+ * signs in. `verified: false` leaves it waiting for the code.
+ */
 export async function createEmailAccount(
   request: APIRequestContext,
   baseURL: string,
   account: { name: string; email: string; password: string; userType: string },
+  options: { verified?: boolean } = {},
 ) {
   const type = await e2eDb().userType.findUniqueOrThrow({
     where: { key: account.userType },
@@ -184,6 +189,12 @@ export async function createEmailAccount(
     },
   });
   expect(response.status()).toBe(200);
+  if (options.verified !== false) {
+    await e2eDb().user.update({
+      where: { email: account.email.toLowerCase() },
+      data: { emailVerified: true },
+    });
+  }
 }
 
 export const E2E_CONTENT_PREFIX = "e2e-";
@@ -422,7 +433,7 @@ export async function cleanUpE2eData() {
       where: {
         OR: [
           { identifier: phones },
-          // Email sign-in codes ("sign-in-otp-<email>").
+          // Email sign-up codes ("email-verification-otp-<email>").
           { identifier: { endsWith: `@${E2E_EMAIL_DOMAIN}` } },
           { value: { in: ids } },
         ],

@@ -6716,75 +6716,57 @@ The owner asked for the photos on the /launch list cards too.
 
 ## Sign-in: email codes instead of phone codes (2026-11-28)
 
-The owner asked to hide phone sign-in and sign-up for now (it comes back
-later) and to use email OTP instead.
+First version: phone sign-in hidden, email-code *login* added (commit
+5e17afb, pushed to staging). Replaced on 2026-11-29 by the follow-up below,
+because the owner wanted email sign-up confirmed by a code and login by
+email + password only.
+
+### Follow-up: sign up with an email code, log in with email + password (2026-11-29)
+
+The owner: hide phone login and sign-up; sign up with email, confirmed by a
+code sent to that email; log in with email and password only.
 
 **Built**
-- Better Auth's `emailOTP` plugin (`src/server/auth/index.ts`): 6 digits,
-  5 minutes, 5 wrong tries, like phone codes. The code email is
-  `sendOtpEmail()` in `src/server/notify/auth.ts` (text in
-  `src/content/auth.ts`, `otpEmail`); it goes through the normal notifier,
-  so the dev log, or SMTP when it's set up.
-- Policy plugin: `/email-otp/send-verification-otp` (type `sign-in` only)
-  and `/sign-in/email-otp` are checked with Zod (unknown keys refused) and
-  rate-limited like the other sends and sign-ins (3 emails per address per
-  10 minutes, per-IP limits). `emailOtpSignIn()` works like `phoneVerify()`:
-  a known email signs straight in, a new one gets `registrationRequired`
-  (code kept) until name, user type and terms come with the same code, and
-  admins are refused (password + authenticator only). The send reply is the
-  same for new and known emails.
-- Sign-in modal: tabs are now **Email code** (opens first) and **Email &
-  password**. The Mobile tab is hidden by `phoneSignInEnabled = false` in
-  `src/lib/auth-methods.ts`; set it to true to bring it back (it becomes a
-  third tab). The phone server routes still work.
-- `phone-flow.tsx` became `otp-flow.tsx`: one `OtpFlow` with
-  `channel="phone" | "email"`, so both use the same steps (address, code,
-  register). The dev OTP banner and `/api/dev/otp?email=` show email codes
-  too when DEV_SHOW_OTP is on.
-- Wording: the "wrong code" message no longer says SMS; the account page's
-  "no password" note and the admin "new user" help no longer say mobile OTP.
-- Tests: `src/server/auth/email-otp.test.ts` (10), a dev route test, and
-  the e2e sign-in, shell and admin-security specs now use the email code
-  flow (e2e reads codes from the Verification table; cleanup removes e2e
-  email codes).
+- Sign-in modal: no tabs while `phoneSignInEnabled` is false
+  (`src/lib/auth-methods.ts`); just the email form: "Sign in with email"
+  (email + password, forgot password) and "Create your account" (name,
+  email, password, account type, terms). Set the flag to true to bring the
+  Mobile tab back; the phone flow and its server routes are unchanged.
+- Better Auth: `requireEmailVerification: true`. A right password on an
+  unverified account emails a 6-digit code (`sendOnSignIn`, code made in
+  `sendSignUpCode()` in `src/server/auth/index.ts`) and replies
+  EMAIL_NOT_VERIFIED; `/email-otp/verify-email` with the code confirms the
+  email and signs in (`autoSignInAfterVerification`). "Create account"
+  signs up, then signs in, so new accounts always get the code step. The
+  account page's "Verify my email" still sends a link.
+- `VerifyEmailStep` (`src/components/site/auth/verify-email-step.tsx`):
+  the code boxes, resend after 30 s (signs in again, so a new code), "Use a
+  different email". Dev OTP banner shows the code with DEV_SHOW_OTP on.
+- Security: codes are only made after a right password (nobody can send
+  codes to someone else's inbox); 5 minutes, 5 wrong tries, 3 per address
+  per 10 minutes (over that nothing is sent, the last code still works);
+  Zod on verify-email; admins refused; the email-otp plugin's other routes
+  (code login, code send on request, password reset, email change) answer
+  404. Sign-up's reply still doesn't reveal whether an email exists.
+- Wording: homepage final CTA ("with your email"), the admin "new user"
+  help text, the code email ("Confirm your email").
+- Tests: `src/server/auth/email-verification.test.ts` (8); older auth tests
+  confirm the email first (`markEmailVerified` in `tests/setup/auth.ts`)
+  and the sign-up test goes through the real code. E2E: sign up as a doctor
+  and as a customer through the code, wrong / expired code, too many sends;
+  `createEmailAccount` makes confirmed accounts by default.
 
-**Decisions**
-- Codes are stored as plain text like phone codes (short-lived, few tries),
-  so e2e can read them.
-- An email that registered with a password but never verified it, then
-  signs in with a code, loses the old password (Better Auth's protection
-  against someone pre-registering another person's email). They can set a
-  new one with "Forgot password".
-- Reading a code makes Better Auth delete expired codes, so the policy
-  plugin returns "expired" itself for an expired code on a new email.
+**Who gets the code step at login**
+- Anyone whose email isn't confirmed yet: new sign-ups, accounts made by
+  staff in the admin panel (first login), and earlier email sign-ups on the
+  test site that never verified. Admins are always verified.
 
 **Known gaps / next steps**
-- Real delivery needs SMTP on the server (SMTP_HOST etc.); without it codes
-  only reach the server log. Check that the code email arrives (spam
-  folder) on the test site.
-- Accounts made by phone earlier can still sign in only through the hidden
-  phone route or a password; none should exist on the test site yet.
+- Codes reach people only if SMTP is set on the server (SMTP_HOST etc.);
+  otherwise nobody new can finish signing up. Check the code email arrives
+  (and not in spam) on the test site.
+- Accounts made by phone earlier have no email login; none should exist.
 - `pnpm <script>` asks to reinstall node_modules here (pnpm 11 ignores the
-  `pnpm.overrides` field in package.json). The checks were run with
-  `pnpm_config_verify_deps_before_run=false`; worth moving the overrides
-  to `pnpm-workspace.yaml` in a separate change.
-
-### Follow-up: "Update label photos" for the older copies (2026-11-28)
-
-On the live site the photos had been loaded from the first copies (white
-margin kept), so the list cards showed the label tiny; the trimmed copies
-only reached products without photos.
-- `updateLabelPhotos` (src/server/admin/label-photos.ts) replaces the older
-  copies with the current ones. It only touches products whose label photos
-  are exactly as the loader left them (same variants in order; shop photo plus
-  one per variant with the loader's descriptions) and whose stored sizes
-  differ from the current files. New photo rows are made (new ids), because
-  photos are cached by id for a day; variants and cart lines are unchanged.
-  Old files are deleted afterwards; one audit row per product.
-- The "Client label photos" card shows "Update label photos" while any
-  product has older copies.
-- Tests: a unit test (replaced with new ids, an admin-edited product left
-  alone); `label-photos.spec.ts` marks its product's photos as older, updates
-  them (phone and desktop, overflow and axe checked).
-
-**After deploying:** Catalogue > Bulk photos > "Update label photos".
+  `pnpm.overrides` field in package.json); checks were run with
+  `pnpm_config_verify_deps_before_run=false`. Worth moving the overrides
+  to `pnpm-workspace.yaml` separately.

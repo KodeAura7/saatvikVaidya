@@ -15,7 +15,8 @@ import {
 import type { SignUpUserType } from "@/server/content/user-types";
 import { FormAlert } from "./form-alert";
 import { TwoFactorStep } from "./two-factor-step";
-import type { SignedIn } from "./otp-flow";
+import { VerifyEmailStep } from "./verify-email-step";
+import type { SignedIn } from "./phone-flow";
 import {
   emptyRegistration,
   focusFirstError,
@@ -52,13 +53,20 @@ function fieldFor(code: AuthFailure["code"]): keyof FieldErrors | undefined {
   return undefined;
 }
 
+/** The email input's id, so the modal can focus it when it opens. */
+export const emailInputId = "sign-in-email";
+
 export type EmailFlowProps = {
   userTypes: readonly SignUpUserType[];
+  devShowOtp: boolean;
   onSignedIn: (result: SignedIn) => void;
 };
 
-/** Email tab: sign in, create an account, or ask for a reset link. */
-export function EmailFlow({ userTypes, onSignedIn }: EmailFlowProps) {
+/**
+ * Email sign-in: sign in with email and password, create an account (the
+ * email is then confirmed with a 6-digit code), or ask for a reset link.
+ */
+export function EmailFlow({ userTypes, devShowOtp, onSignedIn }: EmailFlowProps) {
   const [mode, setMode] = useState<Mode>("sign-in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -70,6 +78,9 @@ export function EmailFlow({ userTypes, onSignedIn }: EmailFlowProps) {
   const [busy, setBusy] = useState(false);
   // After the password step, an admin's sign-in asks for a second code.
   const [needsTwoFactor, setNeedsTwoFactor] = useState(false);
+  // Set when the email must be confirmed with a code before signing in
+  // (always after "Create account").
+  const [verifying, setVerifying] = useState<{ email: string; isNew: boolean }>();
 
   const formRef = useRef<HTMLFormElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -153,7 +164,9 @@ export function EmailFlow({ userTypes, onSignedIn }: EmailFlowProps) {
             toRegistration(registration),
           );
     setBusy(false);
-    if (!result.ok) {
+    if (!result.ok && result.error.code === "EMAIL_NOT_VERIFIED") {
+      setVerifying({ email: trimmed, isNew: mode === "register" });
+    } else if (!result.ok) {
       showFailure(result.error);
     } else if (result.data.twoFactorRedirect) {
       setNeedsTwoFactor(true);
@@ -167,6 +180,22 @@ export function EmailFlow({ userTypes, onSignedIn }: EmailFlowProps) {
     register: copy.email.registerHeading,
     forgot: copy.email.forgotHeading,
   }[mode];
+
+  if (verifying) {
+    return (
+      <VerifyEmailStep
+        email={verifying.email}
+        devShowOtp={devShowOtp}
+        onResend={() => signInWithEmail(verifying.email, password)}
+        onVerified={(name) => onSignedIn({ name, isNew: verifying.isNew })}
+        onBack={() => {
+          setVerifying(undefined);
+          // Focus the email field once the form is back.
+          window.setTimeout(() => emailRef.current?.focus());
+        }}
+      />
+    );
+  }
 
   if (needsTwoFactor) {
     return (
@@ -204,6 +233,7 @@ export function EmailFlow({ userTypes, onSignedIn }: EmailFlowProps) {
     <div data-field="email">
       <Input
         ref={emailRef}
+        id={emailInputId}
         type="email"
         label={copy.email.email}
         placeholder={copy.email.emailPlaceholder}

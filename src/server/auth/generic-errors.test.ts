@@ -19,6 +19,7 @@ import {
   userTypeIds,
   wrongCode,
   type AuthCall,
+  markEmailVerified,
 } from "../../../tests/setup/auth";
 
 // Every reply here must be the same whether or not an account exists, so
@@ -53,6 +54,7 @@ beforeEach(async () => {
     userTypeId: types.customer,
     termsAccepted: true,
   });
+  await markEmailVerified(db, email);
   phone = freshPhone();
   await callAuth("/phone-number/send-otp", { phoneNumber: phone });
   await callAuth("/phone-number/verify", {
