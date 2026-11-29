@@ -9,7 +9,7 @@
   "packageManager": "pnpm@11.24.0",
   "scripts": {
     "dev": "next dev --port 3000",
-    "build": "next build --webpack",
+    "build": "next build --webpack && node scripts/hostinger-start.mjs --setup-only --if-enabled",
     "start": "next start",
     "build:hostinger": "next build --webpack && node scripts/hostinger-start.mjs --setup-only",
     "start:hostinger": "node scripts/hostinger-start.mjs",

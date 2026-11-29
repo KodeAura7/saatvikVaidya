@@ -37,6 +37,9 @@ function run(label, args) {
 }
 
 const setupOnly = process.argv.includes("--setup-only");
+// `pnpm build` runs this with --if-enabled, so the set-up only happens where
+// RUN_DB_SETUP=true is set (the Hostinger app), never in local or test builds.
+if (process.argv.includes("--if-enabled") && process.env.RUN_DB_SETUP !== "true") process.exit(0);
 const storage = process.env.STORAGE_DIR;
 if (setupOnly && (!storage || !process.env.DATABASE_URL)) {
   console.warn("[setup] DATABASE_URL or STORAGE_DIR is not set at build time, so the database set-up was skipped.");
