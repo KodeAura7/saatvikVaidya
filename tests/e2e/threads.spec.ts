@@ -43,7 +43,7 @@ test("a verified doctor posts, replies and likes", async ({
   const title = `E2E thread ${Date.now()}`;
 
   await page.goto("/doctor-talk");
-  await page.getByRole("button", { name: copy.ask }).click();
+  await page.getByRole("button", { name: copy.composer.prompt }).click();
   await page.getByLabel(copy.form.category, { exact: true }).selectOption({ label: "Kidney care" });
   await page.getByLabel(copy.form.title).fill(title);
   await page
@@ -145,7 +145,7 @@ test("a customer can read and like threads but not post or reply", async ({
   await expect(page.getByText(copy.like(1))).toBeVisible();
   await page.goto("/doctor-talk");
   await expect(page.getByText(copy.readOnlyNote)).toBeVisible();
-  await expect(page.getByRole("button", { name: copy.ask })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: copy.composer.prompt })).toHaveCount(0);
 });
 
 test("a doctor adds a poll and a customer votes", async ({ page, baseURL }) => {
@@ -160,13 +160,13 @@ test("a doctor adds a poll and a customer votes", async ({ page, baseURL }) => {
   const title = `E2E poll ${Date.now()}`;
 
   await page.goto("/doctor-talk");
-  await page.getByRole("button", { name: copy.ask }).click();
+  // The Poll button beside "What's on your mind" opens the composer with a poll.
+  await page.getByRole("button", { name: copy.poll.add }).click();
   await page.getByLabel(copy.form.category, { exact: true }).selectOption({ label: "Kidney care" });
   await page.getByLabel(copy.form.title).fill(title);
   await page
     .getByLabel(copy.form.body)
     .fill("Which first-line remedy do you prefer for acidity?");
-  await page.getByRole("button", { name: copy.poll.add }).click();
   await page.getByLabel(copy.poll.option(1)).fill("Avipattikar churna");
   await page.getByLabel(copy.poll.option(2)).fill("Kamdudha ras");
   await page.getByRole("button", { name: copy.poll.addOption }).click();
@@ -229,19 +229,20 @@ test("a doctor posts a thread with an image and a link", async ({
   const title = `E2E image ${Date.now()}`;
 
   await page.goto("/doctor-talk");
-  await page.getByRole("button", { name: copy.ask }).click();
+  // The Photo button beside "What's on your mind" picks images first and
+  // opens the composer with them.
+  const chooser = page.waitForEvent("filechooser");
+  await page.getByRole("button", { name: copy.composer.photo }).click();
+  await (await chooser).setFiles({
+    name: "tongue.png",
+    mimeType: "image/png",
+    buffer: pixelPng,
+  });
   await page.getByLabel(copy.form.category, { exact: true }).selectOption({ label: "Kidney care" });
   await page.getByLabel(copy.form.title).fill(title);
   await page
     .getByLabel(copy.form.body)
     .fill("Tongue picture attached. Guide: https://example.com/tongue-guide.");
-  await page
-    .getByLabel(copy.form.images)
-    .setInputFiles({
-      name: "tongue.png",
-      mimeType: "image/png",
-      buffer: pixelPng,
-    });
   await expect(
     page.getByRole("img", { name: copy.form.imagePreview(1) }),
   ).toBeVisible();
@@ -333,7 +334,7 @@ test("admins manage Dr. Talk categories; doctors file and filter threads by them
   await page.goto("/doctor-talk");
   const filters = page.getByRole("navigation", { name: copy.filtersLabel });
   await expect(filters.getByRole("link", { name })).toBeVisible();
-  await page.getByRole("button", { name: copy.ask }).click();
+  await page.getByRole("button", { name: copy.composer.prompt }).click();
   const select = page.getByLabel(copy.form.category, { exact: true });
   await expect(select.getByRole("option", { name: "Women's health" })).toHaveCount(1);
   await expect(select.getByRole("option", { name: "Question" })).toHaveCount(0);

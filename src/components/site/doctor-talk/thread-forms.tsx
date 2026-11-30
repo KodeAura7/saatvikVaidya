@@ -14,10 +14,11 @@ import {
   type ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
-import { ListChecks, X } from "lucide-react";
+import { ImagePlus, ListChecks, X } from "lucide-react";
+import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Field, inputClasses, useFieldIds } from "@/components/ui/field";
+import { inputClasses } from "@/components/ui/field";
 import { IconButton } from "@/components/ui/icon-button";
 import { idleForm } from "@/server/admin/form";
 import {
@@ -50,13 +51,17 @@ function imagesError(
 }
 
 /**
- * "Start a thread": a button that opens the new-thread form. `categories` are
- * the active Dr. Talk categories, in admin order.
+ * The Dr. Talk composer, shaped like a social feed's "What's on your mind?"
+ * box: the doctor's avatar, a prompt that opens the new-thread form in place,
+ * and Photo and Poll buttons beside it. `categories` are the active Dr. Talk
+ * categories, in admin order; `authorName` is the signed-in doctor.
  */
 export function ThreadComposer({
   categories,
+  authorName,
 }: {
   categories: ThreadCategoryView[];
+  authorName: string;
 }) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -67,10 +72,10 @@ export function ThreadComposer({
   const [choices, setChoices] = useState<number>(pollLimits.min);
   const [images, setImages] = useState<ChosenImage[]>([]);
   const fileInput = useRef<HTMLInputElement>(null);
-  const imageIds = useFieldIds(undefined, {
-    help: imagesHint,
-    error: errors.images,
-  });
+  const photoButton = useRef<HTMLButtonElement>(null);
+  const promptButton = useRef<HTMLButtonElement>(null);
+  const imagesHelpId = useId();
+  const imagesErrorId = useId();
 
   // Free the preview URLs when images are removed or the form goes away.
   const imagesRef = useRef(images);
@@ -104,8 +109,33 @@ export function ThreadComposer({
     if (image) URL.revokeObjectURL(image.url);
     setImages((current) => current.filter((_, i) => i !== index));
     setErrors((current) => imagesError(current, undefined));
-    fileInput.current?.focus();
+    photoButton.current?.focus();
   };
+
+  const pickPhotos = () => fileInput.current?.click();
+
+  const openPoll = () => {
+    setOpen(true);
+    setPollOpen(true);
+  };
+
+  // Cancel drops the draft (its images and poll) and returns to the prompt.
+  const cancel = () => {
+    images.forEach((image) => URL.revokeObjectURL(image.url));
+    setImages([]);
+    setPollOpen(false);
+    setChoices(pollLimits.min);
+    setErrors({});
+    setFormError(null);
+    setOpen(false);
+  };
+
+  // Focus the prompt again after Cancel, but not on the first render.
+  const wasOpen = useRef(false);
+  useEffect(() => {
+    if (wasOpen.current && !open) promptButton.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
 
   // A pasted image (a screenshot, or one copied from another app) is added
   // to the images; pasted text and links go into Details as usual.
@@ -149,19 +179,119 @@ export function ThreadComposer({
     setPending(false);
   };
 
+  // The file input stays mounted while the composer is closed, so the Photo
+  // button beside the prompt can open the picker straight away.
+  const imagesInput = (
+    <input
+      ref={fileInput}
+      type="file"
+      accept={imageAccept}
+      multiple
+      tabIndex={-1}
+      aria-label={copy.form.images}
+      disabled={images.length >= threadImageUpload.maxCount}
+      onChange={(event) => {
+        addImages(Array.from(event.target.files ?? []));
+        event.target.value = "";
+        setOpen(true);
+      }}
+      aria-invalid={errors.images ? true : undefined}
+      aria-describedby={errors.images ? imagesErrorId : imagesHelpId}
+      className="sr-only"
+    />
+  );
+
+  const photoAction = (
+    <IconButton
+      ref={photoButton}
+      label={copy.composer.photo}
+      shape="round"
+      onClick={pickPhotos}
+      disabled={images.length >= threadImageUpload.maxCount}
+      className="[&_svg]:text-success"
+    >
+      <ImagePlus aria-hidden />
+    </IconButton>
+  );
+
   if (!open) {
     return (
-      <Button onClick={() => setOpen(true)} aria-expanded={false}>
-        {copy.ask}
-      </Button>
+      <section
+        aria-label={copy.ask}
+        className="mb-5 flex min-w-0 items-center gap-2 rounded-xl border border-line bg-surface p-3 shadow-card sm:gap-2.5 sm:p-4"
+      >
+        <Avatar name={authorName} size="lg" decorative />
+        <button
+          ref={promptButton}
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-expanded={false}
+          className="min-h-11 min-w-0 flex-1 cursor-pointer truncate rounded-full border border-line bg-surface-alt px-4 text-left text-sm font-semibold text-muted transition hover:bg-brand-soft hover:text-brand"
+        >
+          {copy.composer.prompt}
+        </button>
+        {imagesInput}
+        {photoAction}
+        <IconButton
+          label={copy.poll.add}
+          shape="round"
+          onClick={openPoll}
+          className="[&_svg]:text-orange"
+        >
+          <ListChecks aria-hidden />
+        </IconButton>
+      </section>
     );
   }
   return (
     <form
       onSubmit={submit}
       aria-label={copy.ask}
-      className="mb-5 grid w-full min-w-0 gap-4 rounded-xl border border-line bg-surface p-5 shadow-card"
+      className="mb-5 grid w-full min-w-0 gap-4 rounded-xl border border-line bg-surface p-4 shadow-card sm:p-5"
     >
+      <div className="flex min-w-0 items-center gap-2.5">
+        <Avatar name={authorName} size="lg" decorative />
+        <div className="min-w-0">
+          <p className="truncate text-sm font-extrabold text-ink">{authorName}</p>
+          <p className="text-xs text-muted">{copy.composer.heading}</p>
+        </div>
+      </div>
+      <Input
+        name="title"
+        label={copy.form.title}
+        help={copy.form.titleHint}
+        error={errors.title}
+        maxLength={threadLimits.title}
+        required
+        autoFocus={!pollOpen && images.length === 0}
+      />
+      <div className="grid gap-1.5">
+        <label
+          htmlFor="thread-body"
+          className="text-xs font-extrabold text-ink"
+        >
+          {copy.form.body}
+        </label>
+        <textarea
+          id="thread-body"
+          name="body"
+          maxLength={threadLimits.body}
+          rows={5}
+          required
+          onPaste={pasteImages}
+          placeholder={copy.composer.prompt}
+          aria-invalid={errors.body ? true : undefined}
+          aria-describedby="thread-body-help"
+          className={textareaClasses}
+        />
+        <p id="thread-body-help" className="text-xs text-muted">
+          {errors.body ? (
+            <span className="font-bold text-danger">{errors.body}</span>
+          ) : (
+            copy.form.bodyHint
+          )}
+        </p>
+      </div>
       <div className="grid gap-1.5">
         <label
           htmlFor="thread-category"
@@ -198,90 +328,37 @@ export function ThreadComposer({
           </p>
         )}
       </div>
-      <Input
-        name="title"
-        label={copy.form.title}
-        help={copy.form.titleHint}
-        error={errors.title}
-        maxLength={threadLimits.title}
-        required
-      />
-      <div className="grid gap-1.5">
-        <label
-          htmlFor="thread-body"
-          className="text-xs font-extrabold text-ink"
+      {images.length > 0 && (
+        <ul
+          aria-label={copy.imagesLabel}
+          className="grid grid-cols-2 gap-2 sm:grid-cols-4"
         >
-          {copy.form.body}
-        </label>
-        <textarea
-          id="thread-body"
-          name="body"
-          maxLength={threadLimits.body}
-          rows={6}
-          required
-          onPaste={pasteImages}
-          aria-invalid={errors.body ? true : undefined}
-          aria-describedby="thread-body-help"
-          className={textareaClasses}
-        />
-        <p id="thread-body-help" className="text-xs text-muted">
-          {errors.body ? (
-            <span className="font-bold text-danger">{errors.body}</span>
-          ) : (
-            copy.form.bodyHint
-          )}
-        </p>
-      </div>
-      <Field
-        ids={imageIds}
-        label={copy.form.images}
-        help={imagesHint}
-        error={errors.images}
-      >
-        <input
-          ref={fileInput}
-          id={imageIds.inputId}
-          type="file"
-          accept={imageAccept}
-          multiple
-          disabled={images.length >= threadImageUpload.maxCount}
-          onChange={(event) => {
-            addImages(Array.from(event.target.files ?? []));
-            event.target.value = "";
-          }}
-          aria-invalid={errors.images ? true : undefined}
-          aria-describedby={imageIds.describedBy}
-          className="min-h-11 w-full min-w-0 cursor-pointer rounded-md border border-dashed border-line bg-surface-alt p-1.5 text-sm text-muted file:mr-3 file:min-h-9 file:cursor-pointer file:rounded-sm file:border-0 file:bg-brand-soft file:px-3 file:text-sm file:font-bold file:text-brand disabled:cursor-not-allowed disabled:opacity-60"
-        />
-        {images.length > 0 && (
-          <ul className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {images.map((image, index) => (
-              <li
-                key={image.url}
-                className="relative aspect-square overflow-hidden rounded-md border border-line bg-surface-alt"
+          {images.map((image, index) => (
+            <li
+              key={image.url}
+              className="relative aspect-square overflow-hidden rounded-md border border-line bg-surface-alt"
+            >
+              {/* A local preview (blob: URL), so next/image doesn't apply. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={image.url}
+                alt={copy.form.imagePreview(index + 1)}
+                className="size-full object-cover"
+              />
+              <IconButton
+                label={copy.form.removeImage(index + 1)}
+                variant="outline"
+                shape="round"
+                onClick={() => removeImage(index)}
+                className="absolute top-1.5 right-1.5"
               >
-                {/* A local preview (blob: URL), so next/image doesn't apply. */}
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={image.url}
-                  alt={copy.form.imagePreview(index + 1)}
-                  className="size-full object-cover"
-                />
-                <IconButton
-                  label={copy.form.removeImage(index + 1)}
-                  variant="outline"
-                  shape="round"
-                  onClick={() => removeImage(index)}
-                  className="absolute top-1.5 right-1.5"
-                >
-                  <X aria-hidden />
-                </IconButton>
-              </li>
-            ))}
-          </ul>
-        )}
-      </Field>
-      {pollOpen ? (
+                <X aria-hidden />
+              </IconButton>
+            </li>
+          ))}
+        </ul>
+      )}
+      {pollOpen && (
         <fieldset className="grid min-w-0 gap-3 rounded-lg border border-line p-4">
           <legend className="px-1 text-xs font-extrabold text-ink">
             {copy.poll.legend}
@@ -295,6 +372,7 @@ export function ThreadComposer({
               label={copy.poll.option(i + 1)}
               maxLength={pollLimits.option}
               required={i < pollLimits.min}
+              autoFocus={i === 0 && images.length === 0}
             />
           ))}
           {errors.pollOptions && (
@@ -317,18 +395,39 @@ export function ThreadComposer({
             </Button>
           </div>
         </fieldset>
-      ) : (
-        <div>
-          <Button
-            variant="secondary"
-            size="sm"
-            icon={<ListChecks aria-hidden className="size-4" />}
-            onClick={() => setPollOpen(true)}
-          >
-            {copy.poll.add}
-          </Button>
-        </div>
       )}
+      <div className="grid gap-1.5">
+        <div className="flex min-w-0 items-center gap-1 rounded-lg border border-line px-3 py-1">
+          <p className="mr-auto min-w-0 truncate text-sm font-bold text-ink">
+            {copy.composer.addToPost}
+          </p>
+          {imagesInput}
+          {photoAction}
+          {!pollOpen && (
+            <IconButton
+              label={copy.poll.add}
+              shape="round"
+              onClick={() => setPollOpen(true)}
+              className="[&_svg]:text-orange"
+            >
+              <ListChecks aria-hidden />
+            </IconButton>
+          )}
+        </div>
+        {errors.images ? (
+          <p
+            id={imagesErrorId}
+            role="alert"
+            className="text-xs font-bold text-danger"
+          >
+            {errors.images}
+          </p>
+        ) : (
+          <p id={imagesHelpId} className="text-xs text-muted">
+            {imagesHint}
+          </p>
+        )}
+      </div>
       {formError && (
         <p role="alert" className="text-small font-bold text-danger">
           {formError}
@@ -338,7 +437,7 @@ export function ThreadComposer({
         <Button type="submit" loading={pending}>
           {pending ? copy.form.posting : copy.form.submit}
         </Button>
-        <Button variant="secondary" onClick={() => setOpen(false)}>
+        <Button variant="secondary" onClick={cancel}>
           {copy.form.cancel}
         </Button>
       </div>

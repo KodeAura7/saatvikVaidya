@@ -18,10 +18,16 @@ export const threads = {
   emptyText: "Be the first verified doctor to start a conversation.",
   emptyReadOnlyText: "Verified doctors will start the first conversations here.",
   ask: "Start a thread",
+  composer: {
+    prompt: "What's on your mind, Doctor?",
+    heading: "New thread for Dr. Talk",
+    photo: "Add photos",
+    addToPost: "Add to your thread",
+  },
   form: {
     category: "Category",
     categoryPlaceholder: "Choose a category",
-    title: "Heading",
+    title: "Post Topic / Heading",
     titleHint: "A short, clear question or topic.",
     body: "Details",
     bodyHint: "You can paste links; they open in a new tab. Do not share patient names or identifying details.",

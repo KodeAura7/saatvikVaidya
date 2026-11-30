@@ -57,8 +57,10 @@ export default async function DoctorTalkPage({
               id="talk-title"
               title={copy.title}
               text={copy.intro}
-              action={writer ? <ThreadComposer categories={categories} /> : undefined}
             />
+            {session && writer && (
+              <ThreadComposer categories={categories} authorName={session.user.name} />
+            )}
             {session ? (
               <>
                 <nav aria-label={threads.filtersLabel} className="scrollbar-none mb-5 flex gap-1.5 overflow-x-auto">
