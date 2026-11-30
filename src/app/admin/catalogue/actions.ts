@@ -11,7 +11,9 @@ import {
   imageVariantSchema,
   moveProductImage,
   parseProductForm,
+  parseSectionsForm,
   parseVariantsForm,
+  saveProductSections,
   saveProductVariants,
   updateProduct,
   updateProductImageDetails,
@@ -147,6 +149,26 @@ export async function saveVariantsAction(
   if (!result) return { status: "error", message: copy.common.notFound };
   if ("error" in result) {
     return { status: "error", message: copy.catalogue.variants.errors.unknownKey };
+  }
+  afterChange();
+  return { status: "success", message: copy.common.notices.saved };
+}
+
+/** Saves a product's extra page sections (headings, text, order). */
+export async function saveSectionsAction(
+  rawId: number,
+  _: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const { user } = await requireAdmin("catalogue");
+  const id = intId.safeParse(rawId);
+  if (!id.success) notFound();
+  const parsed = parseSectionsForm((field) => formData.getAll(field));
+  if (!parsed.ok) return { status: "error", fieldErrors: parsed.fieldErrors };
+  const result = await saveProductSections(id.data, parsed.sections, user.id);
+  if (!result) return { status: "error", message: copy.common.notFound };
+  if ("error" in result) {
+    return { status: "error", message: copy.catalogue.productSections.errors.stale };
   }
   afterChange();
   return { status: "success", message: copy.common.notices.saved };

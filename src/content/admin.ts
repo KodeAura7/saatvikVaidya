@@ -813,6 +813,25 @@ export const admin = {
       featured: "Featured (listed first)",
       isSample: "Sample product (labelled “Sample” on the site)",
     },
+    productSections: {
+      title: "Product page sections",
+      description: (max: number) =>
+        `Extra sections shown on the product page below the description, in this order (up to ${max}). Give each one a heading and its text; line breaks are kept.`,
+      empty: "No extra sections yet. The product page shows the description, ingredients and dosage only.",
+      label: (n: number) => `Section ${n} heading`,
+      body: (n: number) => `Section ${n} text`,
+      add: "Add section",
+      remove: (n: number) => `Remove section ${n}`,
+      moveUp: (n: number) => `Move section ${n} up`,
+      moveDown: (n: number) => `Move section ${n} down`,
+      save: "Save sections",
+      errors: {
+        label: (max: number) => `Enter a heading of 1 to ${max} characters.`,
+        body: (max: number) => `Enter the section text (up to ${max.toLocaleString("en-IN")} characters).`,
+        count: (max: number) => `A product can have up to ${max} sections.`,
+        stale: "These sections were changed elsewhere. Reload the page and try again.",
+      },
+    },
     variants: {
       title: "Variants",
       description: (max: number) =>

@@ -99,6 +99,8 @@ export type ProductPage = {
   description: string;
   ingredients: string | null;
   dosage: string | null;
+  /** Extra sections set in the admin, in order, after the three above. */
+  sections: { id: number; label: string; body: string }[];
   packSize: string;
   gstRate: number;
   hsnCode: string;
@@ -306,6 +308,7 @@ export async function readProductPage(
       // Build Your Brand variant photos belong to that page only.
       images: { where: { variant: null }, orderBy: byOrder, select: { id: true, alt: true } },
       bulkTiers: { select: { minQuantity: true, pricePaise: true } },
+      sections: { orderBy: byOrder, select: { id: true, label: true, body: true } },
     },
   });
   if (!row) return null;
@@ -322,6 +325,7 @@ export async function readProductPage(
     description: row.description,
     ingredients: row.ingredients,
     dosage: row.dosage,
+    sections: row.sections,
     packSize: row.packSize,
     gstRate: row.gstRate,
     hsnCode: row.hsnCode,

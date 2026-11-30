@@ -7,6 +7,7 @@ import { Notice, parseNotice } from "@/components/admin/notice";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { ProductForm } from "@/components/admin/product-form";
 import { ProductImages } from "@/components/admin/product-images";
+import { ProductSections } from "@/components/admin/product-sections";
 import { buttonClasses } from "@/components/ui/button";
 import { admin as copy } from "@/content/admin";
 import { toBrandVariants } from "@/lib/brand-theme";
@@ -24,6 +25,7 @@ import {
   deleteProductImageAction,
   moveProductImageAction,
   updateProductAction,
+  saveSectionsAction,
   saveVariantsAction,
   updateProductImageAction,
 } from "../../actions";
@@ -87,6 +89,10 @@ export default async function EditProductPage({
         action={updateProductAction.bind(null, product.id)}
         initial={productFormValues(product)}
         options={options}
+      />
+      <ProductSections
+        sections={product.sections}
+        action={saveSectionsAction.bind(null, product.id)}
       />
       <section
         aria-labelledby="product-activity"

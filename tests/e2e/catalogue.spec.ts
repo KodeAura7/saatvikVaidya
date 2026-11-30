@@ -371,9 +371,35 @@ test.describe("admin catalogue", () => {
       .getByRole("img", { name: "Front of the test pack" })
       .getAttribute("src");
 
-    // It's on the site with its photo and prices.
+    // Add two page sections, then swap them; a blank heading is refused.
+    const sectionText = text.productSections;
+    const sections = main(page).getByRole("form", { name: sectionText.title });
+    await expect(sections.getByText(sectionText.empty)).toBeVisible();
+    await sections.getByRole("button", { name: sectionText.add }).click();
+    await sections.getByLabel(sectionText.body(1)).fill("Keep in a cool, dry place.\nClose the lid.");
+    await sections.getByRole("button", { name: sectionText.save }).click();
+    await expect(sections.getByText(sectionText.errors.label(80))).toBeVisible();
+    await sections.getByLabel(sectionText.label(1)).fill("How to store");
+    await sections.getByRole("button", { name: sectionText.add }).click();
+    await sections.getByLabel(sectionText.label(2)).fill("Benefits");
+    await sections.getByLabel(sectionText.body(2)).fill("Supports healthy digestion.");
+    await sections.getByRole("button", { name: sectionText.moveUp(2) }).click();
+    await expect(sections.getByLabel(sectionText.label(1))).toHaveValue("Benefits");
+    await sections.getByRole("button", { name: sectionText.save }).click();
+    await expect(sections.getByRole("status")).toHaveText(admin.common.notices.saved);
+
+    // It's on the site with its photo, prices, description and sections.
     await page.goto(`/products/${slug}`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(name);
+    const pageSections = page.getByRole("heading", { level: 2 });
+    await expect(pageSections.filter({ hasText: copy.product.sections.description })).toBeVisible();
+    await expect(page.getByText("A product made by the e2e tests.")).toBeVisible();
+    await expect(pageSections.filter({ hasText: "Benefits" })).toBeVisible();
+    await expect(page.getByText("Supports healthy digestion.")).toBeVisible();
+    await expect(page.getByText(/Keep in a cool, dry place\.\s+Close the lid\./)).toBeVisible();
+    const order = await pageSections.allInnerTexts();
+    expect(order.indexOf("Benefits")).toBeLessThan(order.indexOf("How to store"));
+    expect(order.indexOf(copy.product.sections.description)).toBeLessThan(order.indexOf("Benefits"));
     await expect(page.getByRole("img", { name: "Front of the test pack" })).toBeVisible();
     await expect(page.getByRole("region", { name: copy.product.price.label })).toContainText("₹999");
     expect((await request.get(imageSrc!)).status()).toBe(200);

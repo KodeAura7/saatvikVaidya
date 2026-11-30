@@ -18,6 +18,9 @@ import type { Prisma } from "@/generated/prisma/client";
 import {
   MAX_BULK_TIERS,
   MAX_PRODUCT_IMAGES,
+  MAX_PRODUCT_SECTIONS,
+  MAX_SECTION_BODY,
+  MAX_SECTION_LABEL,
   gstRates,
   productImageUpload,
   productSlugPattern,
@@ -390,6 +393,10 @@ export async function getAdminProduct(id: number) {
       variants: {
         orderBy: [{ sortOrder: "asc" }, { key: "asc" }],
         select: { key: true, name: true, style: true },
+      },
+      sections: {
+        orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+        select: { id: true, label: true, body: true },
       },
     },
   });
@@ -1008,6 +1015,123 @@ export async function saveProductVariants(
         Object.keys(changes).length > 0
           ? changes
           : { variants: { from: describeVariants(before), to: describeVariants(after) } },
+    });
+    return { productId };
+  });
+}
+
+// ─── Product page sections ──────────────────────────────────────────────────
+
+const sectionErrors = copy.catalogue.productSections.errors;
+
+/** One section as typed in the Sections form; `id` is null for a new one. */
+export type SectionInput = { id: number | null; label: string; body: string };
+
+const sectionRowSchema = z.object({
+  id: z.union([z.literal("").transform(() => null), z.coerce.number().int().positive()]),
+  label: z
+    .string()
+    .trim()
+    .min(1, sectionErrors.label(MAX_SECTION_LABEL))
+    .max(MAX_SECTION_LABEL, sectionErrors.label(MAX_SECTION_LABEL)),
+  // Line breaks are kept; only trailing spaces and blank lines at the ends go.
+  body: z.preprocess(
+    (value) => (typeof value === "string" ? value.replace(/\r\n/g, "\n") : value),
+    z
+      .string()
+      .trim()
+      .min(1, sectionErrors.body(MAX_SECTION_BODY))
+      .max(MAX_SECTION_BODY, sectionErrors.body(MAX_SECTION_BODY)),
+  ),
+});
+
+/**
+ * Reads the Sections form: one "sectionId", "sectionLabel" and "sectionBody"
+ * per row, in order (0 to MAX_PRODUCT_SECTIONS rows). Field errors are keyed
+ * "sectionLabel-<index>" / "sectionBody-<index>"; "sections" is for the list.
+ */
+export function parseSectionsForm(
+  getAll: (field: string) => unknown[],
+): { ok: true; sections: SectionInput[] } | { ok: false; fieldErrors: Record<string, string> } {
+  const ids = getAll("sectionId");
+  const labels = getAll("sectionLabel");
+  const bodies = getAll("sectionBody");
+  if (
+    ids.length !== labels.length ||
+    ids.length !== bodies.length ||
+    ids.length > MAX_PRODUCT_SECTIONS
+  ) {
+    return { ok: false, fieldErrors: { sections: sectionErrors.count(MAX_PRODUCT_SECTIONS) } };
+  }
+  const sections: SectionInput[] = [];
+  const fieldErrors: Record<string, string> = {};
+  ids.forEach((id, index) => {
+    const parsed = sectionRowSchema.safeParse({ id, label: labels[index], body: bodies[index] });
+    if (parsed.success) {
+      sections.push(parsed.data);
+      return;
+    }
+    for (const issue of parsed.error.issues) {
+      const key = issue.path[0];
+      if (key === "id") fieldErrors.sections = sectionErrors.stale;
+      else fieldErrors[`${key === "body" ? "sectionBody" : "sectionLabel"}-${index}`] ??= issue.message;
+    }
+  });
+  const savedIds = sections.map((section) => section.id).filter((id) => id !== null);
+  if (new Set(savedIds).size !== savedIds.length) fieldErrors.sections = sectionErrors.stale;
+  return Object.keys(fieldErrors).length > 0 ? { ok: false, fieldErrors } : { ok: true, sections };
+}
+
+const describeSections = (sections: { label: string; body: string }[]) =>
+  sections.map((section) => `${section.label} (${section.body.length} chars)`).join(", ") || "none";
+
+/**
+ * Sets a product's extra page sections: edits, order, new ones and removed
+ * ones, all at once. Null when the product doesn't exist; "stale" when a kept
+ * id isn't one of this product's sections (changed elsewhere).
+ */
+export async function saveProductSections(
+  productId: number,
+  input: SectionInput[],
+  actorId: string,
+): Promise<{ productId: number } | { error: "stale" } | null> {
+  return db.$transaction(async (tx) => {
+    if (!(await lockProduct(tx, productId))) return null;
+    const before = await tx.productSection.findMany({
+      where: { productId },
+      orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+      select: { id: true, label: true, body: true },
+    });
+    const beforeIds = new Set(before.map((section) => section.id));
+    if (input.some((section) => section.id !== null && !beforeIds.has(section.id))) {
+      return { error: "stale" as const };
+    }
+    const sameContent =
+      before.length === input.length &&
+      before.every(
+        (section, index) =>
+          section.id === input[index]?.id &&
+          section.label === input[index]?.label &&
+          section.body === input[index]?.body,
+      );
+    if (sameContent) return { productId };
+
+    // Row by row, by id: a range delete takes gap locks in MySQL.
+    const keptIds = new Set(input.map((section) => section.id));
+    for (const section of before) {
+      if (!keptIds.has(section.id)) await tx.productSection.delete({ where: { id: section.id } });
+    }
+    for (const [index, section] of input.entries()) {
+      const data = { label: section.label, body: section.body, sortOrder: (index + 1) * 10 };
+      if (section.id === null) await tx.productSection.create({ data: { productId, ...data } });
+      else await tx.productSection.update({ where: { id: section.id }, data });
+    }
+    await logAdminAction(tx, {
+      actorId,
+      action: "product.update",
+      resource: "Product",
+      resourceId: productId,
+      changes: { sections: { from: describeSections(before), to: describeSections(input) } },
     });
     return { productId };
   });

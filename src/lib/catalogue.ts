@@ -39,6 +39,11 @@ export const MAX_BULK_TIERS = 5;
 /** The most images one product may have. */
 export const MAX_PRODUCT_IMAGES = 8;
 
+/** Extra product page sections (label and text) one product may have. */
+export const MAX_PRODUCT_SECTIONS = 20;
+export const MAX_SECTION_LABEL = 80;
+export const MAX_SECTION_BODY = 10_000;
+
 /** Accepted product photos; the type is checked from the file's first bytes. */
 export const productImageUpload = {
   maxBytes: 5 * 1024 * 1024,

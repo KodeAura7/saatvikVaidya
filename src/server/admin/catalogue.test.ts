@@ -1,5 +1,5 @@
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
-import { MAX_PRODUCT_IMAGES } from "@/lib/catalogue";
+import { MAX_PRODUCT_IMAGES, MAX_PRODUCT_SECTIONS } from "@/lib/catalogue";
 import { db } from "@/server/db";
 import { seedDatabase } from "@/server/seed";
 import { getStorage } from "@/server/storage";
@@ -15,7 +15,9 @@ import {
   updateProduct,
   imageVariantSchema,
   listPhotoUploadProducts,
+  parseSectionsForm,
   parseVariantsForm,
+  saveProductSections,
   saveProductVariants,
   updateProductImageDetails,
   type ProductInput,
@@ -427,6 +429,101 @@ describe("label variants", () => {
       await saveProductVariants(id, [{ key: "saffron-glow", name: "Back", style: "saffron-glow" }], adminId),
     ).toEqual({ error: "unknownKey" });
     expect(await saveProductVariants(999_999, [], adminId)).toBeNull();
+  });
+});
+
+describe("product page sections", () => {
+  const productId = async () =>
+    (await db.product.findUniqueOrThrow({ where: { slug: "triphala-churna" } })).id;
+  const form = (rows: [string, string, string][]) => (field: string) =>
+    rows.map(([id, label, body]) =>
+      field === "sectionId" ? id : field === "sectionLabel" ? label : body,
+    );
+
+  it("reads the rows: trimmed, line breaks kept, 0 to the maximum", () => {
+    expect(
+      parseSectionsForm(form([["", "  How to store ", "Keep dry.\r\nAway from sun.\n\n"], ["7", "Benefits", "Digestion"]])),
+    ).toEqual({
+      ok: true,
+      sections: [
+        { id: null, label: "How to store", body: "Keep dry.\nAway from sun." },
+        { id: 7, label: "Benefits", body: "Digestion" },
+      ],
+    });
+    expect(parseSectionsForm(form([]))).toEqual({ ok: true, sections: [] });
+    expect(parseSectionsForm(form([["", " ", " "]]))).toMatchObject({
+      ok: false,
+      fieldErrors: { "sectionLabel-0": expect.any(String), "sectionBody-0": expect.any(String) },
+    });
+    expect(parseSectionsForm(form([["", "x".repeat(81), "Body"]]))).toMatchObject({
+      ok: false,
+      fieldErrors: { "sectionLabel-0": expect.any(String) },
+    });
+    const tooMany = Array.from({ length: MAX_PRODUCT_SECTIONS + 1 }, (_, i): [string, string, string] => ["", `S${i}`, "B"]);
+    expect(parseSectionsForm(form(tooMany))).toMatchObject({ ok: false, fieldErrors: { sections: expect.any(String) } });
+    expect(parseSectionsForm(form([["abc", "A", "B"]]))).toMatchObject({ ok: false, fieldErrors: { sections: expect.any(String) } });
+    expect(parseSectionsForm(form([["3", "A", "B"], ["3", "C", "D"]]))).toMatchObject({ ok: false });
+    // Mismatched row counts (a tampered form) are refused.
+    expect(parseSectionsForm((field) => (field === "sectionBody" ? [] : [""]))).toMatchObject({ ok: false });
+  });
+
+  it("adds, edits, reorders and removes sections, logs it, and shows them on the product page", async () => {
+    const id = await productId();
+    expect(
+      await saveProductSections(
+        id,
+        [
+          { id: null, label: "Benefits", body: "Supports digestion." },
+          { id: null, label: "How to store", body: "Keep dry." },
+        ],
+        adminId,
+      ),
+    ).toEqual({ productId: id });
+    const first = (await getAdminProduct(id))!.sections;
+    expect(first.map((section) => section.label)).toEqual(["Benefits", "How to store"]);
+    const log = await db.adminLog.findFirstOrThrow({
+      where: { resource: "Product", resourceId: String(id), action: "product.update" },
+      orderBy: { id: "desc" },
+    });
+    expect(log.changes).toMatchObject({ sections: { from: "none", to: expect.stringContaining("Benefits") } });
+
+    const page = await readProductPage("triphala-churna", guestViewer);
+    expect(page?.sections.map((section) => [section.label, section.body])).toEqual([
+      ["Benefits", "Supports digestion."],
+      ["How to store", "Keep dry."],
+    ]);
+
+    // Swap the order, rename one, drop none, add one.
+    await saveProductSections(
+      id,
+      [
+        { id: first[1]!.id, label: "Storage", body: "Keep dry." },
+        { id: first[0]!.id, label: "Benefits", body: "Supports digestion." },
+        { id: null, label: "Safety", body: "Ask your doctor." },
+      ],
+      adminId,
+    );
+    const second = (await getAdminProduct(id))!.sections;
+    expect(second.map((section) => section.label)).toEqual(["Storage", "Benefits", "Safety"]);
+    expect(second[0]!.id).toBe(first[1]!.id);
+
+    // Remove all but one.
+    await saveProductSections(id, [{ id: second[2]!.id, label: "Safety", body: "Ask your doctor." }], adminId);
+    expect((await getAdminProduct(id))!.sections.map((section) => section.label)).toEqual(["Safety"]);
+
+    // Nothing changed: no new log line.
+    const logs = await db.adminLog.count({ where: { resource: "Product", resourceId: String(id) } });
+    await saveProductSections(id, [{ id: second[2]!.id, label: "Safety", body: "Ask your doctor." }], adminId);
+    expect(await db.adminLog.count({ where: { resource: "Product", resourceId: String(id) } })).toBe(logs);
+
+    // Another product's section id (or a deleted one) is refused; a missing product is null.
+    expect(
+      await saveProductSections(id, [{ id: first[0]!.id, label: "Back", body: "Again" }], adminId),
+    ).toEqual({ error: "stale" });
+    expect(await saveProductSections(999_999, [], adminId)).toBeNull();
+
+    await saveProductSections(id, [], adminId);
+    expect((await readProductPage("triphala-churna", guestViewer))?.sections).toEqual([]);
   });
 });
 

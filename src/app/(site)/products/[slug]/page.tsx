@@ -51,10 +51,19 @@ export default async function ProductPage({
   })();
 
   const longText = [
-    { title: text.sections.description, body: product.description },
-    product.ingredients && { title: text.sections.ingredients, body: product.ingredients },
-    product.dosage && { title: text.sections.dosage, body: product.dosage, note: text.dosageNote },
-  ].filter(Boolean) as { title: string; body: string; note?: string }[];
+    product.description.trim() && {
+      key: "description",
+      title: text.sections.description,
+      body: product.description,
+    },
+    product.ingredients && { key: "ingredients", title: text.sections.ingredients, body: product.ingredients },
+    product.dosage && { key: "dosage", title: text.sections.dosage, body: product.dosage, note: text.dosageNote },
+    ...product.sections.map((section) => ({
+      key: `section-${section.id}`,
+      title: section.label,
+      body: section.body,
+    })),
+  ].filter(Boolean) as { key: string; title: string; body: string; note?: string }[];
 
   const details: [string, string][] = [
     ...(product.brand ? [[text.details.brand, product.brand.name] as [string, string]] : []),
@@ -149,7 +158,7 @@ export default async function ProductPage({
       <div className="mt-8 grid gap-6 lg:mt-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8">
         <div className="flex flex-col gap-7 rounded-lg border border-line bg-surface p-4.5 shadow-card sm:p-6.5 md:rounded-[21px]">
           {longText.map((section) => (
-            <section key={section.title}>
+            <section key={section.key}>
               <h2 className="font-heading text-[22px] leading-[1.15] font-extrabold tracking-[-0.03em] text-ink">{section.title}</h2>
               <p className="mt-2 text-body whitespace-pre-line text-ink">{section.body}</p>
               {section.note && <p className="mt-2 text-small text-muted">{section.note}</p>}

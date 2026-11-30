@@ -6994,3 +6994,40 @@ follows them, and updates from the people you follow.
 - No bio, photo or practice details on profiles yet. They could come from the
   verification documents/account page.
 - A "People" tab in search can now link to these profiles.
+
+## Products: admin-managed page sections (2026-12-01)
+
+Owner request: show the product description on the product page, editable in
+the admin, and let the admin add any number of extra sections (heading +
+text) per product.
+
+- The description was already shown ("About this product") and already
+  edited in the product form; it stays first. Ingredients and Dosage follow
+  when filled, then the new sections in the admin's order.
+- New table `ProductSection` (id, productId, label ≤ 80, body text ≤ 10,000,
+  sortOrder), migration `20261201120000_product_sections`. Deleted with its
+  product.
+- Admin: `/admin/catalogue/<id>/edit` has a new **Product page sections**
+  form below the product form: **Add section**, a heading and a text box per
+  section, move up / down, remove, and **Save sections** (the whole list at
+  once, up to 20). Saving is logged in the product's activity.
+  Code: `src/components/admin/product-sections.tsx`,
+  `parseSectionsForm` / `saveProductSections` in
+  `src/server/admin/catalogue.ts`, `saveSectionsAction`.
+- Text is plain with line breaks kept (no HTML/markdown). Copy in
+  `src/content/admin.ts` (`catalogue.productSections`).
+- Tests: `src/server/admin/catalogue.test.ts` ("product page sections"),
+  admin flow added to `tests/e2e/catalogue.spec.ts`. Checked at 375 and
+  1280 px. typecheck, lint, test (1104), build, the manual and request e2e
+  configs and the catalogue spec pass. Main e2e: 345 passed, 1 failed:
+  `threads.spec.ts` "admins manage Dr. Talk categories" (axe color-contrast
+  on `.border-orange-strong`, nav rail/page hero). That's the flaky test noted
+  above, and it also failed 1 of 4 runs on its own. It isn't related to
+  products. The run also included uncommitted verify-banner work that was
+  already in the tree.
+
+**Later**
+- Sections can only be added after the product is created (on the edit
+  page, like photos).
+- Rich text (bold, lists) if the owner wants it.
+- Fix the intermittent color-contrast hit in the Dr. Talk categories e2e.
