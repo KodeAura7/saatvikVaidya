@@ -14,6 +14,7 @@ import { threads as copy } from "@/content/threads";
 import { db } from "@/server/db";
 import { deleteFilesQuietly, getStorage, newFileKey } from "@/server/storage";
 import { checkUpload } from "@/server/storage/files";
+import { notifyFollowersOfThread } from "@/server/threads/follows";
 
 // Dr. Talk threads: a feed that signed-in users read and like, and approved
 // doctors write. Every write checks the writer from the database (not the
@@ -22,6 +23,7 @@ import { checkUpload } from "@/server/storage/files";
 
 const authorSelect = {
   select: {
+    id: true,
     name: true,
     verificationStatus: true,
     userType: { select: { key: true } },
@@ -29,12 +31,14 @@ const authorSelect = {
 } as const;
 
 type AuthorRow = {
+  id: string;
   name: string;
   verificationStatus: "none" | "pending" | "approved" | "rejected";
   userType: { key: string };
 };
 
-const toAuthor = (row: AuthorRow) => ({
+export const toAuthor = (row: AuthorRow) => ({
+  id: row.id,
   name: row.name,
   isDoctor: canWriteThreads({
     userTypeKey: row.userType.key,
@@ -133,15 +137,36 @@ const toThread = (row: ThreadRow, viewerId: string): ThreadView => ({
   images: row.images.map((image) => image.id),
 });
 
-/** The newest threads, or (with a category key) the newest in that active category. */
+/** Which threads a feed shows besides the newest of all. */
+export type ThreadFeedFilter = {
+  /** Only this active category. */
+  categoryKey?: string | null;
+  /** Only threads by this author (their profile). */
+  authorId?: string;
+  /** Only threads by the doctors the viewer follows (the "Following" pill). */
+  following?: boolean;
+};
+
+/**
+ * The newest threads: of all, in an active category (a key string, as the
+ * feed's pills pass it), by one author, or by the doctors the viewer follows.
+ */
 export async function listThreads(
   viewerId: string,
-  categoryKey: string | null = null,
+  filter: string | null | ThreadFeedFilter = null,
 ): Promise<ThreadView[]> {
+  const { categoryKey, authorId, following }: ThreadFeedFilter =
+    typeof filter === "object" && filter !== null
+      ? filter
+      : { categoryKey: filter };
   const rows = await db.thread.findMany({
     where: {
       hidden: false,
       ...(categoryKey && { category: { key: categoryKey, active: true } }),
+      ...(authorId && { authorId }),
+      ...(following && {
+        author: { followers: { some: { followerId: viewerId } } },
+      }),
     },
     orderBy: { createdAt: "desc" },
     take: threadLimits.page,
@@ -352,6 +377,8 @@ export async function createThread(
       },
       select: { id: true },
     });
+    // Followers hear about it in their notifications. Never throws.
+    await notifyFollowersOfThread(userId, row.id, thread.title);
     return { ok: true, id: row.id };
   } catch (error) {
     await deleteFilesQuietly(files.map((file) => file.key));

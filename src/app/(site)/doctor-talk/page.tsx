@@ -35,16 +35,21 @@ export const metadata: Metadata = { title: copy.metaTitle };
 export default async function DoctorTalkPage({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string }>;
+  searchParams: Promise<{ category?: string; feed?: string }>;
 }) {
-  const { category: rawCategory } = await searchParams;
+  const { category: rawCategory, feed } = await searchParams;
+  // "Following": threads by the doctors this member follows.
+  const following = feed === "following";
   const session = await getSession();
   const categories = session ? await listThreadCategories() : [];
   // An unknown or hidden category falls back to "Latest".
-  const current =
-    categories.find((category) => category.key === rawCategory)?.key ?? null;
+  const current = following
+    ? null
+    : (categories.find((category) => category.key === rawCategory)?.key ?? null);
   const writer = session ? await canWrite(session.user.id) : false;
-  const items = session ? await listThreads(session.user.id, current) : [];
+  const items = session
+    ? await listThreads(session.user.id, { categoryKey: current, following })
+    : [];
   const preview = session ? null : await previewThread();
 
   return (
@@ -66,10 +71,17 @@ export default async function DoctorTalkPage({
                 <nav aria-label={threads.filtersLabel} className="scrollbar-none mb-5 flex gap-1.5 overflow-x-auto">
                   <Link
                     href="/doctor-talk"
-                    aria-current={current === null ? "page" : undefined}
-                    className={pillClasses(current === null)}
+                    aria-current={current === null && !following ? "page" : undefined}
+                    className={pillClasses(current === null && !following)}
                   >
                     {threads.latest}
+                  </Link>
+                  <Link
+                    href="/doctor-talk?feed=following"
+                    aria-current={following ? "page" : undefined}
+                    className={pillClasses(following)}
+                  >
+                    {threads.following}
                   </Link>
                   {categories.map((category) => (
                     <Link
@@ -86,8 +98,14 @@ export default async function DoctorTalkPage({
                 {items.length === 0 ? (
                   <EmptyState
                     icon={<MessagesSquare aria-hidden />}
-                    title={threads.emptyTitle}
-                    description={writer ? threads.emptyText : threads.emptyReadOnlyText}
+                    title={following ? threads.followingEmptyTitle : threads.emptyTitle}
+                    description={
+                      following
+                        ? threads.followingEmptyText
+                        : writer
+                          ? threads.emptyText
+                          : threads.emptyReadOnlyText
+                    }
                     className="rounded-xl border-solid border-line bg-surface py-14 shadow-card"
                   />
                 ) : (

@@ -6953,3 +6953,44 @@ Facebook's "Posts / People / Reels / Groups" chips).
 
 Later: there are no public doctor profile pages, so there is no "People" tab;
 doctors are found through their courses (instructor) and Dr. Talk posts.
+
+## Dr. Talk: doctor profiles, follow / unfollow, updates from followed doctors (2026-12-01)
+
+Asked for: make the author names on Dr. Talk clickable, opening that person's
+profile, with Facebook-style Follow / Unfollow, follower counts, a list of who
+follows them, and updates from the people you follow.
+
+- New `UserFollow` table (follower → followed, both cascade on account
+  delete). Migration `20261201090000_user_follows`.
+- A verified doctor's avatar and name (threads, replies, feed cards) now link
+  to `/doctor-talk/people/[id]`. Only verified doctors have a profile (they
+  are the only authors); anyone else's id is a 404. Signed-out visitors are
+  sent to sign in, as for the feed.
+- Profile: large avatar, name, verified badge, "Member since", counts
+  (posts · followers · following), Follow / Following button (pressing
+  "Following" unfollows), and tabs Posts / Followers / Following (`?tab=`).
+  Lists show up to 100 people newest first; doctors in them link to their
+  profiles and have their own Follow button; other members show as "Member".
+- Any signed-in member can follow a doctor (not themselves). `followAction`
+  takes the follower from the session and is rate-limited like other thread
+  writes. Code: `src/server/threads/follows.ts`.
+- Updates: when a followed doctor posts a thread, each follower gets a
+  Dr. Talk notification ("<name> posted in Dr. Talk", opening the thread).
+  A new follow notifies the doctor. The feed has a new **Following** pill
+  (`/doctor-talk?feed=following`) with only the threads of followed doctors.
+- Copy in `src/content/threads.ts` (`people`, `following…`).
+- Tests: `src/server/threads/follows.test.ts`, `tests/e2e/follows.spec.ts`.
+  Checked at 375 and 1280 px. typecheck, lint, test (1102), all three e2e
+  configs (379) and build pass.
+- Note: `threads.spec.ts` "admins manage Dr. Talk categories" failed once on
+  phone under full parallel load (submit button covered by the mobile dock),
+  then passed 3/3 alone and in the full run. It looks flaky from before this
+  change, but keep an eye on it.
+
+**Later**
+- Followers lists show members' names (including buyers) to every signed-in
+  member, as on Facebook. If the owner wants buyers kept private, show only
+  the count for non-doctors.
+- No bio, photo or practice details on profiles yet. They could come from the
+  verification documents/account page.
+- A "People" tab in search can now link to these profiles.

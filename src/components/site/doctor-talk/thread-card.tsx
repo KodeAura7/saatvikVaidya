@@ -6,17 +6,38 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/cn";
 import { formatDateTime } from "@/lib/format";
-import { pollPercent, splitLinks, type PollView, type ThreadAuthor, type ThreadView } from "@/lib/threads";
+import { pollPercent, profilePath, splitLinks, type PollView, type ThreadAuthor, type ThreadView } from "@/lib/threads";
 import { threads as copy } from "@/content/threads";
 import { portalCardClasses } from "../portal/page-hero";
 
+/**
+ * The author's avatar, name and time. A verified doctor's avatar and name
+ * open their profile (where members follow them).
+ */
 export function AuthorLine({ author, createdAt }: { author: ThreadAuthor; createdAt: string }) {
+  const href = author.isDoctor ? profilePath(author.id) : null;
   return (
     <div className="flex items-center gap-2.5">
-      <Avatar name={author.name} size="sm" decorative />
+      {href ? (
+        <Link href={href} tabIndex={-1} aria-hidden className="shrink-0 rounded-[9px]">
+          <Avatar name={author.name} size="sm" decorative />
+        </Link>
+      ) : (
+        <Avatar name={author.name} size="sm" decorative />
+      )}
       <div className="min-w-0">
         <p className="flex items-center gap-1.5 text-small font-extrabold text-ink">
-          <span className="truncate">{author.name}</span>
+          {href ? (
+            <Link
+              href={href}
+              title={copy.people.viewProfile(author.name)}
+              className="block truncate hover:text-brand hover:underline"
+            >
+              {author.name}
+            </Link>
+          ) : (
+            <span className="truncate">{author.name}</span>
+          )}
           {author.isDoctor && (
             <BadgeCheck aria-label={copy.doctorBadge} role="img" className="size-4 shrink-0 fill-orange-strong text-orange-strong [&_path:last-child]:stroke-surface" />
           )}

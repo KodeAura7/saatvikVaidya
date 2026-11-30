@@ -41,7 +41,27 @@ export function canWriteThreads(user: {
   );
 }
 
-export type ThreadAuthor = { name: string; isDoctor: boolean };
+/** `id` opens the author's profile at /doctor-talk/people/[id] (verified doctors only). */
+export type ThreadAuthor = { id: string; name: string; isDoctor: boolean };
+
+export const profilePath = (userId: string) =>
+  `/doctor-talk/people/${encodeURIComponent(userId)}`;
+
+/** A person in a profile's followers or following list. */
+export type PersonView = ThreadAuthor & { followedByMe: boolean };
+
+/** A doctor's public Dr. Talk profile, as one signed-in member sees it. */
+export type ProfileView = {
+  id: string;
+  name: string;
+  isDoctor: boolean;
+  isMe: boolean;
+  followedByMe: boolean;
+  postCount: number;
+  followerCount: number;
+  followingCount: number;
+  memberSince: string;
+};
 
 export type ThreadView = {
   id: number;

@@ -7,6 +7,7 @@ import { formValues, type FormState } from "@/server/admin/form";
 import { rateLimitRules } from "@/server/auth/policy";
 import { hitRateLimit } from "@/server/auth/rate-limit";
 import { requireUser } from "@/server/auth/session";
+import { setFollow } from "@/server/threads/follows";
 import { addReply, toggleLike, votePoll, type ThreadResult } from "@/server/threads/threads";
 
 // Server actions for Dr. Talk (a new thread goes to /api/threads, so images
@@ -58,4 +59,15 @@ export async function voteAction(formData: FormData): Promise<void> {
   await votePoll(user.id, threadId.data, optionId.data);
   revalidatePath("/doctor-talk");
   revalidatePath(`/doctor-talk/${threadId.data}`);
+}
+
+/** Follow or unfollow a doctor (any signed-in member). The follower is the session's user. */
+export async function followAction(formData: FormData): Promise<void> {
+  const { user } = await requireUser("/doctor-talk");
+  const targetId = z.string().trim().min(1).max(64).safeParse(formData.get("userId"));
+  const follow = z.enum(["follow", "unfollow"]).safeParse(formData.get("intent"));
+  if (!targetId.success || !follow.success || !(await allowed(user.id))) return;
+  const result = await setFollow(user.id, targetId.data, follow.data === "follow");
+  if (!result.ok) return;
+  revalidatePath("/doctor-talk", "layout");
 }
