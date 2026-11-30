@@ -3,9 +3,13 @@
 // hand runs here, every time the app starts, then the site starts.
 //
 //   1. `prisma migrate deploy`: creates or updates the tables (safe to repeat).
-//   2. The first start only: `db:seed` and `db:seed:catalogue` (settings, home
-//      page content, user types and the product list). Re-running `db:seed`
-//      resets the user types, so it is not repeated on every restart.
+//   2. Only while the database lacks the seeded "customer" user type (a new
+//      or emptied database):
+//      `db:seed` and `db:seed:catalogue` (settings, home page content, user
+//      types and the product list). Re-running `db:seed` resets the user
+//      types, so it is not repeated once they exist. The database decides
+//      (scripts/db-is-seeded.ts), not a marker file, so a reused STORAGE_DIR
+//      can't skip it.
 //   3. `admin:create` when ADMIN_EMAIL and ADMIN_PASSWORD are set, once per
 //      admin email. Delete both ADMIN_ lines after the first sign-in.
 //   4. `next start`.
@@ -13,10 +17,11 @@
 // With `--setup-only` it does steps 1 to 3 and stops (no `next start`). That is
 // for hosts whose form has no Start command box: the Build command is then
 // `pnpm run build:hostinger`, which builds the site and runs this set-up.
-// If the database or storage settings are missing at build time, it says so
-// and skips the set-up so the build still finishes.
+// If the database or storage settings are missing when the set-up was asked
+// for, it stops with an error, so the build fails and says why instead of
+// putting up a site whose every page fails (seen on the live site, Nov 2026).
 //
-// What was done is recorded in `.setup/` inside STORAGE_DIR (the uploads
+// What was done is also recorded in `.setup/` inside STORAGE_DIR (the uploads
 // folder, outside the website folder), so it survives a redeploy. Delete that
 // folder with the File Manager to run the first-start steps again. If a step
 // fails the site does not start, and the log shows why.
@@ -41,12 +46,12 @@ const setupOnly = process.argv.includes("--setup-only");
 // RUN_DB_SETUP=true is set (the Hostinger app), never in local or test builds.
 if (process.argv.includes("--if-enabled") && process.env.RUN_DB_SETUP !== "true") process.exit(0);
 const storage = process.env.STORAGE_DIR;
-if (setupOnly && (!storage || !process.env.DATABASE_URL)) {
-  console.warn("[setup] DATABASE_URL or STORAGE_DIR is not set at build time, so the database set-up was skipped.");
-  process.exit(0);
-}
-if (!storage) {
-  console.error("[setup] STORAGE_DIR is not set, so the site was not started.");
+const missing = ["DATABASE_URL", "STORAGE_DIR"].filter((name) => !process.env[name]);
+if (missing.length > 0) {
+  console.error(
+    `[setup] ${missing.join(" and ")} ${missing.length > 1 ? "are" : "is"} not set, so the database set-up can't run. ` +
+      "Add them to the app's environment variables (they must be there at build time too) and redeploy.",
+  );
   process.exit(1);
 }
 const marks = join(storage, ".setup");
@@ -54,12 +59,22 @@ mkdirSync(marks, { recursive: true });
 const done = (name) => existsSync(join(marks, name));
 const mark = (name) => writeFileSync(join(marks, name), `${new Date().toISOString()}\n`);
 
+const summary = [];
 run("Updating the database tables", ["db:deploy"]);
+summary.push("tables up to date");
 
-if (!done("seeded")) {
+const seededCheck = spawnSync("pnpm", ["exec", "tsx", "scripts/db-is-seeded.ts"], { stdio: "inherit" });
+if (seededCheck.status !== 0 && seededCheck.status !== 10) {
+  console.error("[setup] Could not check the database for its starting content.");
+  process.exit(seededCheck.status ?? 1);
+}
+if (seededCheck.status === 10) {
   run("Loading the settings and home page content", ["db:seed"]);
   run("Loading the product list", ["db:seed:catalogue"]);
   mark("seeded");
+  summary.push("starting content loaded");
+} else {
+  summary.push("starting content already there");
 }
 
 const email = process.env.ADMIN_EMAIL;
@@ -68,17 +83,18 @@ if (email && process.env.ADMIN_PASSWORD) {
   if (!done(name)) {
     run("Creating the admin account", ["admin:create"]);
     mark(name);
+    summary.push("admin account created");
   } else {
     console.info("[setup] The admin account was already created. Remove the ADMIN_ lines.");
   }
 }
 
 if (setupOnly) {
-  console.info("[setup] Database set-up finished");
+  console.info(`[setup] Database set-up finished: ${summary.join(", ")}.`);
   process.exit(0);
 }
 
-console.info("[setup] Starting the site");
+console.info(`[setup] ${summary.join(", ")}. Starting the site`);
 const server = spawn("pnpm", ["start"], { stdio: "inherit" });
 for (const signal of ["SIGTERM", "SIGINT"]) process.on(signal, () => server.kill(signal));
 server.on("exit", (code) => process.exit(code ?? 0));

@@ -6770,3 +6770,60 @@ code sent to that email; log in with email and password only.
   `pnpm.overrides` field in package.json); checks were run with
   `pnpm_config_verify_deps_before_run=false`. Worth moving the overrides
   to `pnpm-workspace.yaml` separately.
+
+## Live site answers every page with an error (2026-11-30)
+
+**Found.** `https://saatvikvaidya.in/` returned HTTP 500, and so did
+`/courses`, `/doctor-talk`, `/quiz` and `/launch`. `/terms` loaded, but its
+sign-up account types were empty. `staging.saatvikvaidya.in` (same code) was
+fine. DNS, SSL and `SITE_COMING_SOON` (off) were fine. So the live app could
+not use its database: no tables, or a wrong `DATABASE_URL`. The layout's
+reads fall back quietly; page queries don't, so they 500. Reproduced locally:
+the built site on an empty database gives exactly these 500s.
+
+**Cause in the code.** The database set-up runs only in the build
+(`scripts/hostinger-start.mjs`), and it could be skipped while the build still
+passed: `pnpm run build` without `RUN_DB_SETUP=true`; `DATABASE_URL` or
+`STORAGE_DIR` missing at build time (only a warning); or a `.setup/seeded`
+marker left in a reused `STORAGE_DIR`, so a new database was never seeded.
+
+**Built**
+- `hostinger-start.mjs`: with set-up asked for, a missing `DATABASE_URL` or
+  `STORAGE_DIR` now **fails the build** with a message naming it. Seeding is
+  decided by the database (`scripts/db-is-seeded.ts`: does the seeded
+  "customer" user type exist? Any row won't do, because a migration adds
+  "student"), not the marker. It ends with a one-line summary.
+- `GET /api/health` (`src/server/health.ts`, `health-db.ts`): `{ ok,
+  database: ok | unreachable | tables-missing | migrations-pending |
+  not-seeded, migrations: { applied, expected } }`; 200 or 503, `no-store`,
+  counts only. The migration count is baked in at build (`next.config.mjs`,
+  `APP_MIGRATION_COUNT`).
+- `src/instrumentation.ts`: on a production start, logs a `[health] ...` line
+  in plain English when the database isn't ready (log only).
+- Docs: `PRODUCTION_SETUP.md` (`RUN_DB_SETUP=true`, check `/api/health`),
+  `DEPLOY.md` smoke test, `.env.example`.
+- Tests: `src/server/health.test.ts` (7), `tests/e2e/health.spec.ts`
+  (phone and desktop).
+- Checked by hand on scratch databases: missing env fails (exit 1); disabled
+  is a no-op; a fresh database is migrated and seeded; a second run doesn't
+  reseed; an emptied database with the old marker is reseeded. The built
+  site answers `/api/health` with ok, tables-missing or unreachable as
+  expected, and the startup log names the fix.
+- Checks: typecheck, lint, 1084 unit tests, build. e2e: 335 passed, 3 failed
+  under load at the end of the full run (brand launch cart, sign-in header
+  refresh, Dr. Talk signed-out); all 3 pass alone. Manual and request
+  configs: 2 + 2 passed.
+
+**Owner steps to bring the live site up (agents never deploy)**
+1. Push `staging`, merge into `main`.
+2. Live app's environment variables: `RUN_DB_SETUP=true`; `DATABASE_URL`
+   (the live database, name without test/staging, user with all
+   privileges); `STORAGE_DIR` (not the test app's folder);
+   `BETTER_AUTH_URL=https://saatvikvaidya.in`; `BETTER_AUTH_SECRET`; SMTP_*.
+   Build command `pnpm run build`. Redeploy.
+3. Open `/api/health` and expect `"ok":true`. If the build fails, its log
+   names the missing setting.
+
+**Later**
+- `next start` warns that it doesn't fit `output: "standalone"`; it works on
+  staging, but `node .next/standalone/server.js` is the supported start.
