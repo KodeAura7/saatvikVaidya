@@ -99,10 +99,13 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   // asks to sign in first.
   await page.goto("/launch");
   await expect(page.getByRole("heading", { name: brand.launch.guest.title })).toBeVisible();
+  // The bulk discount note shows under the steps bar on every step.
+  await expect(page.getByText(brand.launch.discountNote)).toBeVisible();
   await expect(
     page.getByRole("link", { name: brand.launch.guest.signIn }),
   ).toHaveAttribute("href", /next=%2Flaunch/);
   await page.goto(`/launch/${product.slug}`);
+  await expect(page.getByText(brand.launch.discountNote)).toBeVisible();
   await expect(page.getByRole("link", { name: brand.customise.signIn })).toHaveAttribute(
     "href",
     new RegExp(`next=%2Flaunch%2F${product.slug}`),

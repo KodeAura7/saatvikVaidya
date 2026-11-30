@@ -13,6 +13,8 @@ export const brand = {
     intro:
       "Add the products you want to your brand cart and set how many of each. Then add your logo and packaging details once for the whole order, and pay. Your cart is saved to your account.",
     stepsLabel: "Build Your Brand steps",
+    /** Shown under the steps bar on every Build Your Brand step. */
+    discountNote: "Order more pieces and your discount gets bigger.",
     steps: ["Choose product", "Quantity & brand", "Delivery & payment"] as const,
     /** Second line under each step in the steps bar. */
     stepDetails: [

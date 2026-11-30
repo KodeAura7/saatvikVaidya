@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { BadgePercent } from "lucide-react";
 import { brand as copy } from "@/content/brand";
 import { cn } from "@/lib/cn";
 import { LaunchHero } from "./launch-hero";
@@ -29,6 +30,10 @@ export function LaunchFrame({ step, children }: { step: number; children: ReactN
             }))}
             current={step - 1}
           />
+          <p className="mt-4 flex items-start gap-2.5 rounded-lg bg-brand-soft px-4 py-3 text-small font-bold text-brand-dark">
+            <BadgePercent aria-hidden className="mt-0.5 size-4 shrink-0 text-brand" />
+            {copy.launch.discountNote}
+          </p>
           <section aria-labelledby="launch-step-title" className="mt-6.25">
             <p className="sr-only">
               {copy.launch.stepOf(step, copy.launch.steps.length)}
