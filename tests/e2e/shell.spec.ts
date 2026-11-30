@@ -168,7 +168,7 @@ test.describe("header", () => {
     );
     // Real results (P1.3): the sample products with Ashwagandha in them.
     await expect(
-      page.getByRole("heading", { name: /products? for “Ashwagandha”/ }),
+      page.getByRole("main").getByRole("list", { name: /products? for “Ashwagandha”/ }),
     ).toBeVisible();
 
     // A popular search is a link to its results.

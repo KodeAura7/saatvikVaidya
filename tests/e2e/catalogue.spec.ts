@@ -134,11 +134,17 @@ test("search finds products and says when nothing matches", async ({ page }) => 
   await field.fill(word);
   await field.press("Enter");
   await expect(page).toHaveURL(`/search?q=${word}`);
+  // "All" first, with a tab for each kind of result and its count.
+  const tabs = page.getByRole("navigation", { name: copy.search.tabsLabel });
+  await expect(tabs.getByRole("link", { name: copy.search.tabs.all })).toHaveAttribute("aria-current", "page");
+  await expect(card(page, first.name)).toBeVisible();
+  await expect(card(page, second.name)).toBeVisible();
+  await tabs.getByRole("link", { name: copy.search.tabCount(copy.search.tabs.products, 2) }).click();
+  await expect(page).toHaveURL(`/search?q=${word}&type=products`);
   await expect(
     page.getByRole("heading", { name: copy.listing.resultsFor(2, word) }),
   ).toBeVisible();
   await expect(card(page, first.name)).toBeVisible();
-  await expect(card(page, second.name)).toBeVisible();
 
   // "Filter these results" carries the words to the listing.
   await page.getByRole("link", { name: copy.search.refine }).click();
@@ -190,6 +196,10 @@ test("a listing card adds the minimum order to the cart", async ({ page }) => {
     page.getByRole("button", { name: cart.quickAdd.addedLabel(inStock.name) }),
   ).toBeVisible();
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+  // Scan from the top. Left where the click scrolled to, the search's
+  // category tabs peek a few px out from under the sticky header and axe's
+  // target-size rule flags them (as in courses.spec.ts).
+  await page.evaluate(() => window.scrollTo(0, 0));
   expect(await axeViolations(page)).toEqual([]);
 
   // The minimum order (3) is in the cart.

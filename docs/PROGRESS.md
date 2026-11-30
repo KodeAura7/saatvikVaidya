@@ -6921,3 +6921,35 @@ it, like a social feed's post box.
 **Later**
 - Use the doctor's name in the prompt ("What's on your mind, Dr Sharma?") instead of the plain "What's on your mind?"
   once names have a consistent "Dr" format.
+
+## Search: results grouped by category in tabs (2026-12-01)
+
+Asked for: search results by category, like a social app's search (reference:
+Facebook's "Posts / People / Reels / Groups" chips).
+
+- `/search` now shows tabs under the field: **All · Products (n) · Courses (n)
+  · eBooks (n) · Dr. Talk (n)**, as `?type=` (unknown values fall back to All).
+  "All" shows up to 4 products and 3 of each other kind, each group with a
+  "See all …" link to its tab. The Products tab is the old product search
+  (heading, "Filter these results", paging). The other tabs list up to 30
+  matches and say when there are more.
+- New `src/server/search/search.ts` (Zod tab schema, `searchCourses`,
+  `searchEbooks`, `searchThreads`): every word must match, as in the
+  catalogue. Courses: listed ones only, by title, text, tag or instructor.
+  eBooks: active ones, by title, author or description. Dr. Talk: visible
+  threads by title, body, **author's name** or category, for signed-in members
+  only (the feed is members-only); signed out, the tab has no count and asks
+  to sign in. Thread bodies are cut to 160 characters on the server.
+- Searching again from a tab stays on that tab (hidden `type` field).
+- Copy in `src/content/catalogue.ts` (`search.*`); hero now "Search Saatvik
+  Vaidya".
+- Tests: `src/server/search/search.test.ts`, `tests/e2e/search.spec.ts`;
+  catalogue and shell search specs updated for the All tab. The catalogue
+  quick-add test now scrolls to the top before its axe scan: left mid-page,
+  the tabs peek out from under the sticky header and trip axe's target-size
+  rule (same quirk as courses.spec.ts).
+- Checked at 375 and 1280 px. typecheck, lint, test (1093), all three e2e
+  configs and build pass.
+
+Later: there are no public doctor profile pages, so there is no "People" tab;
+doctors are found through their courses (instructor) and Dr. Talk posts.
