@@ -508,6 +508,20 @@ export const quizCategorySeed: Seed<Prisma.QuizCategoryCreateInput>[] = [
   { key: "diet-lifestyle", sortOrder: 40, name: "Diet & Daily Routine", glyph: "दि" },
 ];
 
+// Starting topics for Dr. Talk threads; the same rows are added by the
+// thread_categories migration for databases seeded before it. Admins rename,
+// hide or add more at /admin/content/thread-categories.
+export const threadCategorySeed: Seed<Prisma.ThreadCategoryCreateInput>[] = [
+  { key: "kidney-care", sortOrder: 10, name: "Kidney care" },
+  { key: "womens-health", sortOrder: 20, name: "Women's health" },
+  { key: "lifestyle-diseases", sortOrder: 30, name: "Lifestyle diseases" },
+  { key: "digestive-health", sortOrder: 40, name: "Digestive health" },
+  { key: "skin-hair", sortOrder: 50, name: "Skin & hair" },
+  { key: "joint-bone", sortOrder: 60, name: "Joint & bone care" },
+  { key: "mental-wellness", sortOrder: 70, name: "Mental wellness" },
+  { key: "general", sortOrder: 80, name: "General discussion" },
+];
+
 // The mockup's "By Practice Area" tab has no entries, so the practice areas
 // below are SAMPLE entries (from P1.3) that give the catalogue's practice-area
 // filter something to show. Edit or replace them once the client confirms.

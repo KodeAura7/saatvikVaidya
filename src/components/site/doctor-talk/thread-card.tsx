@@ -241,7 +241,7 @@ export function ThreadCard({ thread, canLike }: { thread: ThreadView; canLike: b
     <article className={cn(portalCardClasses, "p-5 max-sm:p-4")} aria-labelledby={`thread-${thread.id}`}>
       <div className="flex items-start justify-between gap-3">
         <AuthorLine author={thread.author} createdAt={thread.createdAt} />
-        <Badge>{copy.kindLabel[thread.kind]}</Badge>
+        {thread.category && <Badge>{thread.category.name}</Badge>}
       </div>
       <h3 id={`thread-${thread.id}`} className="mt-3.5 text-h3 text-ink">
         <Link href={`/doctor-talk/${thread.id}`} className="hover:text-brand">

@@ -1,6 +1,13 @@
 import { test, expect } from "@playwright/test";
 import { threads as copy } from "../../src/content/threads";
-import { e2eDb, signInAs, useFreshIp } from "./auth-helpers";
+import { admin } from "../../src/content/admin";
+import { adminHome } from "../../src/content/admin-site";
+import {
+  E2E_CONTENT_PREFIX,
+  e2eDb,
+  signInAs,
+  useFreshIp,
+} from "./auth-helpers";
 import { axeViolations, collectErrors, horizontalOverflow } from "./helpers";
 
 // Dr. Talk threads: a verified doctor posts, replies and likes; a customer
@@ -37,6 +44,7 @@ test("a verified doctor posts, replies and likes", async ({
 
   await page.goto("/doctor-talk");
   await page.getByRole("button", { name: copy.ask }).click();
+  await page.getByLabel(copy.form.category, { exact: true }).selectOption({ label: "Kidney care" });
   await page.getByLabel(copy.form.title).fill(title);
   await page
     .getByLabel(copy.form.body)
@@ -118,7 +126,6 @@ test("a customer can read and like threads but not post or reply", async ({
   const thread = await e2eDb().thread.create({
     data: {
       authorId: author.id,
-      kind: "question",
       title: "E2E readable thread",
       body: "A question for the doctors.",
     },
@@ -154,6 +161,7 @@ test("a doctor adds a poll and a customer votes", async ({ page, baseURL }) => {
 
   await page.goto("/doctor-talk");
   await page.getByRole("button", { name: copy.ask }).click();
+  await page.getByLabel(copy.form.category, { exact: true }).selectOption({ label: "Kidney care" });
   await page.getByLabel(copy.form.title).fill(title);
   await page
     .getByLabel(copy.form.body)
@@ -222,6 +230,7 @@ test("a doctor posts a thread with an image and a link", async ({
 
   await page.goto("/doctor-talk");
   await page.getByRole("button", { name: copy.ask }).click();
+  await page.getByLabel(copy.form.category, { exact: true }).selectOption({ label: "Kidney care" });
   await page.getByLabel(copy.form.title).fill(title);
   await page
     .getByLabel(copy.form.body)
@@ -282,4 +291,81 @@ test("a doctor posts a thread with an image and a link", async ({
       })
     ).status(),
   ).toBeGreaterThanOrEqual(400);
+});
+
+test("admins manage Dr. Talk categories; doctors file and filter threads by them", async ({
+  page,
+  baseURL,
+}) => {
+  await useFreshIp(page);
+  const errors = collectErrors(page);
+  const token = Date.now().toString(36);
+  const name = `E2E Liver care ${token}`;
+
+  // The admin adds a category under Content.
+  await signInAs(page, baseURL!, { role: "admin" });
+  await page.goto("/admin/content/thread-categories");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "Dr. Talk categories",
+  );
+  await expect(page.getByText("Kidney care")).toBeVisible();
+  await page
+    .getByRole("link", { name: adminHome.add("Dr. Talk category") })
+    .click();
+  await page
+    .getByLabel(admin.common.key, { exact: true })
+    .fill(`${E2E_CONTENT_PREFIX}liver-${token}`);
+  await page.getByLabel("Name", { exact: true }).fill(name);
+  await page.getByLabel("Sort order").fill("1");
+  await page.getByLabel("Show on the site").check();
+  await page.getByRole("button", { name: admin.common.create }).click();
+  await expect(page.getByText(admin.common.notices.created)).toBeVisible();
+  await expect(page.getByText(name)).toBeVisible();
+
+  // A doctor picks it when starting a thread, and it is a filter.
+  await page.context().clearCookies();
+  await signInAs(page, baseURL!, {
+    role: "user",
+    userType: "doctor",
+    verificationStatus: "approved",
+  });
+  const title = `E2E category thread ${token}`;
+  await page.goto("/doctor-talk");
+  const filters = page.getByRole("navigation", { name: copy.filtersLabel });
+  await expect(filters.getByRole("link", { name })).toBeVisible();
+  await page.getByRole("button", { name: copy.ask }).click();
+  const select = page.getByLabel(copy.form.category, { exact: true });
+  await expect(select.getByRole("option", { name: "Women's health" })).toHaveCount(1);
+  await expect(select.getByRole("option", { name: "Question" })).toHaveCount(0);
+  await select.selectOption({ label: name });
+  await page.getByLabel(copy.form.title).fill(title);
+  await page
+    .getByLabel(copy.form.body)
+    .fill("Which formulations do you trust for fatty liver?");
+  await page.getByRole("button", { name: copy.form.submit }).click();
+  await expect(page).toHaveURL(/\/doctor-talk\/\d+$/);
+  await expect(page.getByRole("main").getByText(name)).toBeVisible();
+
+  await page.goto("/doctor-talk");
+  await filters.getByRole("link", { name }).click();
+  await expect(page).toHaveURL(/\?category=/);
+  await expect(filters.getByRole("link", { name })).toHaveAttribute(
+    "aria-current",
+    "page",
+  );
+  await expect(page.getByRole("link", { name: title })).toBeVisible();
+  await filters.getByRole("link", { name: "Kidney care" }).click();
+  await expect(page.getByRole("link", { name: title })).toHaveCount(0);
+  expect(await horizontalOverflow(page)).toBe(0);
+  expect(await axeViolations(page)).toEqual([]);
+
+  // Hidden by the admin: no longer offered or a filter; the thread stays.
+  await e2eDb().threadCategory.updateMany({
+    where: { key: `${E2E_CONTENT_PREFIX}liver-${token}` },
+    data: { active: false },
+  });
+  await page.goto("/doctor-talk");
+  await expect(filters.getByRole("link", { name })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: title })).toBeVisible();
+  expect(errors).toEqual([]);
 });

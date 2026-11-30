@@ -1882,17 +1882,30 @@ model RecipeLine {
 // Anyone signed in can read; only approved doctors write. Code:
 // src/server/threads/.
 
-enum ThreadKind {
-  question
-  case_discussion
-  expert_talk
+/// A topic doctors file threads under on Dr. Talk ("Kidney care", "Women's
+/// health"...). Managed at /admin/content/thread-categories; a hidden one is
+/// not offered for new threads and drops out of the filters, and its threads
+/// stay under "Latest".
+model ThreadCategory {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique @db.VarChar(64)
+  sortOrder Int      @default(0)
+  active    Boolean  @default(true)
+  name      String   @db.VarChar(80)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  threads   Thread[]
+
+  @@index([active, sortOrder])
 }
 
 model Thread {
   id          Int                @id @default(autoincrement())
   authorId    String             @db.VarChar(64)
   author      User               @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  kind        ThreadKind         @default(question)
+  /// Null for threads from before categories, or whose category was deleted.
+  categoryId  Int?
+  category    ThreadCategory?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   title       String             @db.VarChar(160)
   body        String             @db.Text
   /// Admin moderation: a hidden thread is not shown to anyone.
@@ -1908,7 +1921,7 @@ model Thread {
   images      ThreadImage[]
 
   @@index([hidden, createdAt])
-  @@index([kind, createdAt])
+  @@index([categoryId, createdAt])
 }
 
 model ThreadReply {

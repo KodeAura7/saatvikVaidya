@@ -21,6 +21,7 @@ import {
   LineChart,
   ListChecks,
   ListOrdered,
+  MessagesSquare,
   MousePointerClick,
   MessageSquareQuote,
   Package,
@@ -206,6 +207,13 @@ export const adminLinkGroups: AdminLinkGroup[] = [
         label: home.quizCategories,
         icon: Shapes,
         keywords: words.quiz,
+      },
+      {
+        href: "/admin/content/thread-categories",
+        area: "content",
+        label: home.threadCategories,
+        icon: MessagesSquare,
+        keywords: words.threadCategories,
       },
       {
         href: "/admin/content/reels",

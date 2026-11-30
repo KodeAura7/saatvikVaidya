@@ -1,19 +1,11 @@
 // Thread (Dr. Talk) rules shared by the server and the pages. Text lives in
 // src/content/threads.ts.
 
-export const threadKinds = [
-  "question",
-  "case_discussion",
-  "expert_talk",
-] as const;
-export type ThreadKind = (typeof threadKinds)[number];
-
-export const threadFilters = ["latest", ...threadKinds] as const;
-export type ThreadFilter = (typeof threadFilters)[number];
-
-export function isThreadFilter(value: unknown): value is ThreadFilter {
-  return threadFilters.includes(value as ThreadFilter);
-}
+/**
+ * A topic a thread is filed under ("Kidney care", "Women's health"...).
+ * Admins manage them at /admin/content/thread-categories.
+ */
+export type ThreadCategoryView = { id: number; key: string; name: string };
 
 export const threadLimits = {
   title: 160,
@@ -53,7 +45,8 @@ export type ThreadAuthor = { name: string; isDoctor: boolean };
 
 export type ThreadView = {
   id: number;
-  kind: ThreadKind;
+  /** Null for older threads, or when the category was deleted or hidden. */
+  category: { key: string; name: string } | null;
   title: string;
   body: string;
   author: ThreadAuthor;

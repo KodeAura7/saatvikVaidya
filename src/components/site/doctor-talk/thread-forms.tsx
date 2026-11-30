@@ -23,8 +23,8 @@ import { idleForm } from "@/server/admin/form";
 import {
   pollLimits,
   threadImageUpload,
-  threadKinds,
   threadLimits,
+  type ThreadCategoryView,
 } from "@/lib/threads";
 import { threads as copy } from "@/content/threads";
 import { replyAction } from "@/app/(site)/doctor-talk/actions";
@@ -49,8 +49,15 @@ function imagesError(
   return next;
 }
 
-/** "Start a thread": a button that opens the new-thread form. */
-export function ThreadComposer() {
+/**
+ * "Start a thread": a button that opens the new-thread form. `categories` are
+ * the active Dr. Talk categories, in admin order.
+ */
+export function ThreadComposer({
+  categories,
+}: {
+  categories: ThreadCategoryView[];
+}) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
@@ -157,25 +164,38 @@ export function ThreadComposer() {
     >
       <div className="grid gap-1.5">
         <label
-          htmlFor="thread-kind"
+          htmlFor="thread-category"
           className="text-xs font-extrabold text-ink"
         >
-          {copy.form.kind}
+          {copy.form.category}
         </label>
         <select
-          id="thread-kind"
-          name="kind"
-          defaultValue="question"
+          id="thread-category"
+          name="categoryId"
+          defaultValue=""
+          required
+          aria-invalid={errors.categoryId ? true : undefined}
+          aria-describedby={
+            errors.categoryId ? "thread-category-error" : undefined
+          }
           className={inputClasses}
         >
-          {threadKinds.map((kind) => (
-            <option key={kind} value={kind}>
-              {copy.kindLabel[kind]}
+          <option value="" disabled>
+            {copy.form.categoryPlaceholder}
+          </option>
+          {categories.map((category) => (
+            <option key={category.id} value={category.id}>
+              {category.name}
             </option>
           ))}
         </select>
-        {errors.kind && (
-          <p className="text-xs font-bold text-danger">{errors.kind}</p>
+        {errors.categoryId && (
+          <p
+            id="thread-category-error"
+            className="text-xs font-bold text-danger"
+          >
+            {errors.categoryId}
+          </p>
         )}
       </div>
       <Input

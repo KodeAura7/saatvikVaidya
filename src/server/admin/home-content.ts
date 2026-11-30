@@ -27,7 +27,7 @@ import {
 // The rest of the homepage content, managed in /admin/content: hero slides,
 // offers, trust stats, quick actions, categories, feedback and the "Why
 // Saatvik" steps, plus each section's on/off, order and heading, and the
-// quiz categories on /quiz. Callers check the admin session, then expire the
+// quiz categories on /quiz and the Dr. Talk thread categories. Callers check the admin session, then expire the
 // homepage cache.
 
 const check = "Check this field.";
@@ -128,6 +128,10 @@ export const homeInputSchemas = {
     glyph: optionalText(8, check),
     ...placement,
   }),
+  "thread-category": z.object({
+    name: requiredText(80, check),
+    ...placement,
+  }),
 } satisfies Record<HomeKindKey, z.ZodType>;
 
 export type HomeInput<K extends HomeKindKey = HomeKindKey> = z.infer<(typeof homeInputSchemas)[K]>;
@@ -145,6 +149,7 @@ const kinds: Record<
   feedback: { resource: "Feedback", delegate: (tx) => tx.feedback as unknown as Delegate },
   why: { resource: "WhyStep", delegate: (tx) => tx.whyStep as unknown as Delegate },
   "quiz-category": { resource: "QuizCategory", delegate: (tx) => tx.quizCategory as unknown as Delegate },
+  "thread-category": { resource: "ThreadCategory", delegate: (tx) => tx.threadCategory as unknown as Delegate },
 };
 
 /**

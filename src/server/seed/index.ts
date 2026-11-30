@@ -19,6 +19,7 @@ import {
   offerSeed,
   quickActionSeed,
   quizCategorySeed,
+  threadCategorySeed,
   reelSeed,
   statItemSeed,
   whyStepSeed,
@@ -71,6 +72,7 @@ export async function seedDatabase(db: PrismaClient): Promise<SeedSummary> {
       await createMissing(feedbackSeed, (args) => tx.feedback.upsert(args));
       await createMissing(whyStepSeed, (args) => tx.whyStep.upsert(args));
       await createMissing(quizCategorySeed, (args) => tx.quizCategory.upsert(args));
+      await createMissing(threadCategorySeed, (args) => tx.threadCategory.upsert(args));
       const productsCreated = await createMissingProducts(tx);
       await addBrandSamples(tx);
       await ensureStockItems(tx);
@@ -95,6 +97,7 @@ export async function seedDatabase(db: PrismaClient): Promise<SeedSummary> {
           feedbackSeed,
           whyStepSeed,
           quizCategorySeed,
+          threadCategorySeed,
         ].reduce((sum, rows) => sum + rows.length, 0),
         productsCreated,
       };

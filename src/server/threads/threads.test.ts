@@ -13,6 +13,7 @@ import {
   canWrite,
   createThread,
   findViewableThreadImage,
+  listThreadCategories,
   listThreads,
   readThread,
   toggleLike,
@@ -25,6 +26,9 @@ import {
 beforeAll(async () => {
   await clearContentTables(db);
   await seedDatabase(db);
+  valid.categoryId = (
+    await db.threadCategory.findUniqueOrThrow({ where: { key: "kidney-care" } })
+  ).id;
 });
 
 beforeEach(async () => {
@@ -36,8 +40,9 @@ afterAll(async () => {
   await db.$disconnect();
 });
 
+/** categoryId is the seeded "Kidney care" category, set in beforeAll. */
 const valid = {
-  kind: "question",
+  categoryId: 0,
   title: "Dosage of Ashwagandha?",
   body: "What dose do you use for stress?",
 };
@@ -122,7 +127,7 @@ describe("threads", () => {
   it("validates input", async () => {
     const id = await doctor();
     const bad = await createThread(id, {
-      kind: "gossip",
+      categoryId: "gossip",
       title: "x",
       body: "short",
     });
@@ -130,32 +135,86 @@ describe("threads", () => {
     if (!bad.ok)
       expect(Object.keys(bad.fieldErrors ?? {}).sort()).toEqual([
         "body",
-        "kind",
+        "categoryId",
         "title",
       ]);
     expect(await db.thread.count()).toBe(0);
   });
 
-  it("lists newest first, filters by type, and hides hidden threads", async () => {
+  it("lists newest first, filters by category, and hides hidden threads", async () => {
     const id = await doctor();
+    const womens = await db.threadCategory.findUniqueOrThrow({
+      where: { key: "womens-health" },
+    });
     const a = await createThread(id, valid);
     const b = await createThread(id, {
       ...valid,
-      kind: "case_discussion",
-      title: "A case of migraine",
+      categoryId: String(womens.id),
+      title: "A case of PCOS",
     });
     const c = await createThread(id, { ...valid, title: "Hidden one" });
     if (!a.ok || !b.ok || !c.ok) throw new Error("setup failed");
     await db.thread.update({ where: { id: c.id }, data: { hidden: true } });
     const reader = await makeUser(db, { type: "customer" });
-    expect((await listThreads(reader, "latest")).map((t) => t.id)).toEqual([
-      b.id,
-      a.id,
+    const latest = await listThreads(reader);
+    expect(latest.map((t) => t.id)).toEqual([b.id, a.id]);
+    expect(latest.map((t) => t.category)).toEqual([
+      { key: "womens-health", name: "Women's health" },
+      { key: "kidney-care", name: "Kidney care" },
     ]);
     expect(
-      (await listThreads(reader, "case_discussion")).map((t) => t.id),
+      (await listThreads(reader, "womens-health")).map((t) => t.id),
     ).toEqual([b.id]);
+    expect(await listThreads(reader, "no-such-category")).toEqual([]);
     expect(await readThread(reader, c.id)).toBeNull();
+  });
+
+  it("files threads only under an active category, managed by admins", async () => {
+    const id = await doctor();
+    const reader = await makeUser(db, { type: "customer" });
+    const names = (await listThreadCategories()).map((c) => c.name);
+    expect(names.slice(0, 3)).toEqual([
+      "Kidney care",
+      "Women's health",
+      "Lifestyle diseases",
+    ]);
+
+    const missing = await createThread(id, { ...valid, categoryId: undefined });
+    expect(missing).toMatchObject({
+      ok: false,
+      fieldErrors: { categoryId: copy.errors.category },
+    });
+    expect(
+      await createThread(id, { ...valid, categoryId: 999_999 }),
+    ).toMatchObject({ ok: false, fieldErrors: { categoryId: copy.errors.category } });
+
+    const temp = await db.threadCategory.create({
+      data: { key: "t-temp", name: "Temporary", sortOrder: 5 },
+    });
+    try {
+      const created = await createThread(id, { ...valid, categoryId: temp.id });
+      if (!created.ok) throw new Error("setup failed");
+      expect((await listThreadCategories())[0]?.name).toBe("Temporary");
+
+      // Hidden: not offered, not a filter, and its threads show without it.
+      await db.threadCategory.update({ where: { id: temp.id }, data: { active: false } });
+      expect((await listThreadCategories()).map((c) => c.key)).not.toContain("t-temp");
+      expect(
+        await createThread(id, { ...valid, categoryId: temp.id }),
+      ).toMatchObject({ ok: false, error: "invalid" });
+      expect(await listThreads(reader, "t-temp")).toEqual([]);
+      const [shown] = await listThreads(reader);
+      expect(shown).toMatchObject({ id: created.id, category: null });
+
+      // Deleted: the thread stays, with no category.
+      await db.threadCategory.delete({ where: { id: temp.id } });
+      expect(
+        await db.thread.findUniqueOrThrow({ where: { id: created.id } }),
+      ).toMatchObject({ categoryId: null });
+    } finally {
+      await db.threadCategory.deleteMany({ where: { key: "t-temp" } });
+    }
+    expect(await db.thread.count()).toBe(1);
   });
 
   it("counts replies and toggles one like per doctor", async () => {

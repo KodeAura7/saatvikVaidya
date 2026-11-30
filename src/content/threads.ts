@@ -2,17 +2,7 @@
 // added later.
 
 export const threads = {
-  filters: {
-    latest: "Latest",
-    question: "Questions",
-    case_discussion: "Case discussions",
-    expert_talk: "Expert talks",
-  },
-  kindLabel: {
-    question: "Question",
-    case_discussion: "Case discussion",
-    expert_talk: "Expert talk",
-  },
+  latest: "Latest",
   filtersLabel: "Discussion categories",
   doctorBadge: "Verified doctor",
   signedOutTitle: "Sign in to read Dr. Talk",
@@ -29,7 +19,8 @@ export const threads = {
   emptyReadOnlyText: "Verified doctors will start the first conversations here.",
   ask: "Start a thread",
   form: {
-    kind: "Type",
+    category: "Category",
+    categoryPlaceholder: "Choose a category",
     title: "Heading",
     titleHint: "A short, clear question or topic.",
     body: "Details",
@@ -84,7 +75,7 @@ export const threads = {
   notFoundTitle: "Thread not found",
   notFoundText: "It may have been removed.",
   errors: {
-    kind: "Choose a thread type.",
+    category: "Choose a category.",
     title: "Enter a heading of 3 to 160 characters.",
     body: "Enter details of 10 to 5000 characters.",
     reply: "Enter a reply of up to 2000 characters.",

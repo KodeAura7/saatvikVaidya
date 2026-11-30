@@ -78,6 +78,7 @@ export const admin = {
       coins: "super coins rewards points wallet",
       courses: "learning classes doctors",
       quiz: "quiz and win questions",
+      threadCategories: "dr talk doctor threads discussions topics",
       reels: "videos",
       brands: "partners logos",
       settings: "maintenance payment qr bank site",

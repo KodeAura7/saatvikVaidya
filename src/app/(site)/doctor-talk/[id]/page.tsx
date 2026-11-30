@@ -73,7 +73,7 @@ export default async function ThreadPage({
         <article className={`${portalCardClasses} p-6 max-sm:p-4`}>
           <div className="flex items-start justify-between gap-3">
             <AuthorLine author={thread.author} createdAt={thread.createdAt} />
-            <Badge>{threads.kindLabel[thread.kind]}</Badge>
+            {thread.category && <Badge>{thread.category.name}</Badge>}
           </div>
           <h1 className="mt-4 text-h3 text-ink">{thread.title}</h1>
           <p className="mt-3 text-body-lg whitespace-pre-line text-ink">

@@ -4,11 +4,10 @@ import {
   canWriteThreads,
   pollLimits,
   threadImageUpload,
-  threadKinds,
   threadLimits,
   type PollView,
   type ReplyView,
-  type ThreadFilter,
+  type ThreadCategoryView,
   type ThreadView,
 } from "@/lib/threads";
 import { threads as copy } from "@/content/threads";
@@ -58,10 +57,19 @@ export async function canWrite(userId: string): Promise<boolean> {
   );
 }
 
+/** Active categories in admin order: the composer's choices and the feed's filters. */
+export async function listThreadCategories(): Promise<ThreadCategoryView[]> {
+  return db.threadCategory.findMany({
+    where: { active: true },
+    orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+    select: { id: true, key: true, name: true },
+  });
+}
+
 type ThreadRow = {
   id: number;
   authorId: string;
-  kind: ThreadView["kind"];
+  category: { key: string; name: string; active: boolean } | null;
   title: string;
   body: string;
   createdAt: Date;
@@ -77,7 +85,7 @@ const threadSelect = (viewerId: string) =>
   ({
     id: true,
     authorId: true,
-    kind: true,
+    category: { select: { key: true, name: true, active: true } },
     title: true,
     body: true,
     createdAt: true,
@@ -110,7 +118,10 @@ function toPoll(row: ThreadRow, viewerId: string): PollView | null {
 
 const toThread = (row: ThreadRow, viewerId: string): ThreadView => ({
   id: row.id,
-  kind: row.kind,
+  category:
+    row.category?.active
+      ? { key: row.category.key, name: row.category.name }
+      : null,
   title: row.title,
   body: row.body,
   author: toAuthor(row.author),
@@ -122,12 +133,16 @@ const toThread = (row: ThreadRow, viewerId: string): ThreadView => ({
   images: row.images.map((image) => image.id),
 });
 
+/** The newest threads, or (with a category key) the newest in that active category. */
 export async function listThreads(
   viewerId: string,
-  filter: ThreadFilter,
+  categoryKey: string | null = null,
 ): Promise<ThreadView[]> {
   const rows = await db.thread.findMany({
-    where: { hidden: false, ...(filter === "latest" ? {} : { kind: filter }) },
+    where: {
+      hidden: false,
+      ...(categoryKey && { category: { key: categoryKey, active: true } }),
+    },
     orderBy: { createdAt: "desc" },
     take: threadLimits.page,
     select: threadSelect(viewerId),
@@ -241,7 +256,10 @@ const pollOptions = z
   );
 
 const newThread = z.object({
-  kind: z.enum(threadKinds, { error: copy.errors.kind }),
+  categoryId: z.coerce
+    .number({ error: copy.errors.category })
+    .int(copy.errors.category)
+    .positive(copy.errors.category),
   title: z
     .string()
     .trim()
@@ -294,6 +312,18 @@ export async function createThread(
       contentType: checked.contentType,
       bytes,
     });
+  }
+
+  const category = await db.threadCategory.findFirst({
+    where: { id: parsed.data.categoryId, active: true },
+    select: { id: true },
+  });
+  if (!category) {
+    return {
+      ok: false,
+      error: "invalid",
+      fieldErrors: { categoryId: copy.errors.category },
+    };
   }
 
   const { pollOptions: options, ...thread } = parsed.data;

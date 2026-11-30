@@ -46,6 +46,7 @@ async function snapshot() {
     feedback: strip(await db.feedback.findMany(byId)),
     whySteps: strip(await db.whyStep.findMany(byId)),
     quizCategories: strip(await db.quizCategory.findMany(byId)),
+    threadCategories: strip(await db.threadCategory.findMany(byId)),
   };
 }
 

@@ -79,6 +79,7 @@ export type AdminResource =
   | "CourseTeaser"
   | "Quiz"
   | "QuizCategory"
+  | "ThreadCategory"
   | "Product"
   | "Order"
   | "AssistedOrder"

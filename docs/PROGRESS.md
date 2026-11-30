@@ -6861,3 +6861,38 @@ Instagram, instead of only adding to the flat list.
 - Notify a doctor when someone replies to their comment (through
   `src/server/notify/`).
 - Collapse long reply groups behind "View N replies".
+
+## Dr. Talk: categories instead of types (2026-12-01)
+
+The "Type" choice when starting a thread (Question / Case discussion /
+Expert talk) is now "Category", with topics such as Kidney care, Women's
+health and Lifestyle diseases that the admin manages.
+
+- Data: new `ThreadCategory` (key, name, sortOrder, active), like
+  `QuizCategory`. `Thread.kind` and its enum are gone; `Thread.categoryId`
+  is nullable with `onDelete: SetNull`. Migration
+  `20261130194553_thread_categories` also inserts the eight starting
+  categories (Kidney care, Women's health, Lifestyle diseases, Digestive
+  health, Skin & hair, Joint & bone care, Mental wellness, General
+  discussion), because databases seeded earlier don't reseed. The seed
+  (`threadCategorySeed`) has the same keys. Existing threads get no category.
+- Admin: Content → "Dr. Talk categories" (`/admin/content/thread-categories`),
+  built on the existing homepage-content list/form (`homeKinds`
+  "thread-category"): add, rename, reorder, hide, delete; audited as
+  `ThreadCategory`.
+- Site: the composer's required "Category" select lists active categories in
+  admin order (`listThreadCategories`). `createThread` takes `categoryId` and
+  refuses a missing, unknown or hidden one. The feed's pills are "Latest" plus
+  every active category (`/doctor-talk?category=<key>`); an unknown or hidden
+  key falls back to Latest. A hidden or deleted category's threads stay under
+  Latest without a badge.
+- Tests: Vitest cases for category filtering, refusals, hiding and deleting;
+  a new e2e test where an admin adds a category and a doctor posts under it
+  and filters by it. The other thread e2e steps now pick a category.
+- Checked at 375 and 1280 px.
+
+**Later**
+- Let admins (or authors) set a category on older threads that have none.
+- On desktop the open composer sits beside the "Professional conversations"
+  heading (flex row in `PortalSectionTitle`); it would read better below it.
+  This was already the case before this change.
