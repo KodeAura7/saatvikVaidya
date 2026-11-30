@@ -713,23 +713,23 @@ model Brand {
 }
 
 model CourseTeaser {
-  id         Int      @id @default(autoincrement())
-  key        String   @unique @db.VarChar(64)
-  sortOrder  Int      @default(0)
-  active     Boolean  @default(true)
-  tag        String   @db.VarChar(60)
-  title      String   @db.VarChar(160)
-  body       String   @db.VarChar(300)
-  metaLabel  String   @db.VarChar(40)
-  metaValue  String   @db.VarChar(80)
+  id            Int          @id @default(autoincrement())
+  key           String       @unique @db.VarChar(64)
+  sortOrder     Int          @default(0)
+  active        Boolean      @default(true)
+  tag           String       @db.VarChar(60)
+  title         String       @db.VarChar(160)
+  body          String       @db.VarChar(300)
+  metaLabel     String       @db.VarChar(40)
+  metaValue     String       @db.VarChar(80)
   /// For the admin list and the future course page (Phase 3).
-  instructor String?  @db.VarChar(80)
+  instructor    String?      @db.VarChar(80)
   /// Display text, e.g. "3 days" or "6 hours".
-  duration   String?  @db.VarChar(40)
+  duration      String?      @db.VarChar(40)
   /// YouTube video or embed URL (courses are YouTube-based).
-  videoUrl   String?  @db.VarChar(300)
-  linkLabel  String   @db.VarChar(80)
-  linkHref   String?  @db.VarChar(200)
+  videoUrl      String?      @db.VarChar(300)
+  linkLabel     String       @db.VarChar(80)
+  linkHref      String?      @db.VarChar(200)
   /// Online sales (B1). Null: not sold online (the card offers a call).
   /// Otherwise the price including GST; buyers enrol through the cart.
   pricePaise    Int?
@@ -749,8 +749,8 @@ model CourseTeaser {
   /// Staff's reason when they send a course back.
   reviewNote    String?      @db.VarChar(500)
   submittedAt   DateTime?
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
   cartItems     CartItem[]
   orderItems    OrderItem[]
 
@@ -918,24 +918,24 @@ model QuizAttempt {
 // themselves.
 
 model Product {
-  id                     Int              @id @default(autoincrement())
+  id                     Int                 @id @default(autoincrement())
   /// URL segment: /products/<slug>. Lowercase words joined by dashes.
-  slug                   String           @unique @db.VarChar(120)
-  name                   String           @db.VarChar(160)
+  slug                   String              @unique @db.VarChar(120)
+  name                   String              @db.VarChar(160)
   /// Null only if the brand was deleted; the admin form requires one.
   brandId                Int?
-  brand                  Brand?           @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  brand                  Brand?              @relation(fields: [brandId], references: [id], onDelete: SetNull)
   /// The product's form (a Category of kind FORM), e.g. Churna.
   formId                 Int
-  form                   Category         @relation("ProductForm", fields: [formId], references: [id], onDelete: Restrict)
+  form                   Category            @relation("ProductForm", fields: [formId], references: [id], onDelete: Restrict)
   /// Practice areas (Categories of kind PRACTICE_AREA).
-  practiceAreas          Category[]       @relation("ProductPracticeAreas")
+  practiceAreas          Category[]          @relation("ProductPracticeAreas")
   /// Plain text; line breaks are kept when shown.
-  description            String           @db.Text
-  ingredients            String?          @db.Text
-  dosage                 String?          @db.Text
+  description            String              @db.Text
+  ingredients            String?             @db.Text
+  dosage                 String?             @db.Text
   /// Display text, e.g. "60 tablets" or "200 ml".
-  packSize               String           @db.VarChar(60)
+  packSize               String              @db.VarChar(60)
   /// Retail price (MRP), including GST, in paise.
   mrpPaise               Int
   /// Price for approved professionals, including GST, in paise. At most MRP.
@@ -943,24 +943,24 @@ model Product {
   /// GST percentage included in the prices, e.g. 5 or 12.
   gstRate                Int
   /// HSN code for GST invoices (4, 6 or 8 digits).
-  hsnCode                String           @db.VarChar(8)
+  hsnCode                String              @db.VarChar(8)
   /// Minimum order quantity.
-  moq                    Int              @default(1)
-  active                 Boolean          @default(true)
-  featured               Boolean          @default(false)
-  sortOrder              Int              @default(0)
+  moq                    Int                 @default(1)
+  active                 Boolean             @default(true)
+  featured               Boolean             @default(false)
+  sortOrder              Int                 @default(0)
   /// Seeded example, not a real product: the site labels it "Sample".
-  isSample               Boolean          @default(false)
+  isSample               Boolean             @default(false)
   /// Launch Your Brand (P2.1): can be ordered in the buyer's own packaging.
-  brandEligible          Boolean          @default(false)
+  brandEligible          Boolean             @default(false)
   /// Smallest branded order, which is also the step: 4 allows 4, 8, 12...
   brandMinQty            Int?
   /// Branded price per unit, including GST, in paise (one price for everyone).
   brandUnitPricePaise    Int?
   /// What one unit is called on Launch Your Brand, e.g. "bottles".
-  brandUnitLabel         String?          @db.VarChar(30)
-  createdAt              DateTime         @default(now())
-  updatedAt              DateTime         @updatedAt
+  brandUnitLabel         String?             @db.VarChar(30)
+  createdAt              DateTime            @default(now())
+  updatedAt              DateTime            @updatedAt
   images                 ProductImage[]
   /// Build Your Brand: this product's label variants (none: the four defaults).
   variants               ProductVariant[]
@@ -972,7 +972,7 @@ model Product {
   brandTiers             BrandPriceTier[]
   /// What the label of this product can print (null: the general spec).
   labelSpecId            Int?
-  labelSpec              LabelSpec?       @relation(fields: [labelSpecId], references: [id], onDelete: SetNull)
+  labelSpec              LabelSpec?          @relation(fields: [labelSpecId], references: [id], onDelete: SetNull)
   /// B2C finished-goods stock of this product (src/server/inventory).
   stockItem              StockItem?
   /// What one Launch unit is made of (B2B inventory).
@@ -1062,19 +1062,19 @@ model Cart {
 /// A cart line: a product, or a paid ebook (P1.8). Exactly one of
 /// productId and ebookId is set; an ebook line's quantity is always 1.
 model CartItem {
-  id        Int      @id @default(autoincrement())
+  id        Int           @id @default(autoincrement())
   cartId    Int
-  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  cart      Cart          @relation(fields: [cartId], references: [id], onDelete: Cascade)
   productId Int?
-  product   Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product   Product?      @relation(fields: [productId], references: [id], onDelete: Cascade)
   ebookId   Int?
-  ebook     Ebook?   @relation(fields: [ebookId], references: [id], onDelete: Cascade)
+  ebook     Ebook?        @relation(fields: [ebookId], references: [id], onDelete: Cascade)
   /// A course seat (B1): one per course, like an ebook.
   courseId  Int?
   course    CourseTeaser? @relation(fields: [courseId], references: [id], onDelete: Cascade)
   quantity  Int
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
 
   @@unique([cartId, productId])
   @@unique([cartId, ebookId])
@@ -1912,16 +1912,22 @@ model Thread {
 }
 
 model ThreadReply {
-  id        Int      @id @default(autoincrement())
+  id        Int           @id @default(autoincrement())
   threadId  Int
-  thread    Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
-  authorId  String   @db.VarChar(64)
-  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  body      String   @db.VarChar(2000)
-  hidden    Boolean  @default(false)
-  createdAt DateTime @default(now())
+  thread    Thread        @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  authorId  String        @db.VarChar(64)
+  author    User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  body      String        @db.VarChar(2000)
+  /// A reply to another reply (like Facebook or Instagram comments). Only one
+  /// level deep: replying to a nested reply points at its top-level reply.
+  parentId  Int?
+  parent    ThreadReply?  @relation("ReplyChildren", fields: [parentId], references: [id], onDelete: Cascade)
+  children  ThreadReply[] @relation("ReplyChildren")
+  hidden    Boolean       @default(false)
+  createdAt DateTime      @default(now())
 
   @@index([threadId, createdAt])
+  @@index([parentId, createdAt])
 }
 
 model ThreadLike {

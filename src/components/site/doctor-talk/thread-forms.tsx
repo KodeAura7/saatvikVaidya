@@ -1,6 +1,18 @@
 "use client";
 
-import { useActionState, useEffect, useRef, useState, type ClipboardEvent, type FormEvent } from "react";
+import {
+  createContext,
+  useActionState,
+  useCallback,
+  useContext,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+  type ClipboardEvent,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import { useRouter } from "next/navigation";
 import { ListChecks, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -8,18 +20,29 @@ import { Input } from "@/components/ui/input";
 import { Field, inputClasses, useFieldIds } from "@/components/ui/field";
 import { IconButton } from "@/components/ui/icon-button";
 import { idleForm } from "@/server/admin/form";
-import { pollLimits, threadImageUpload, threadKinds, threadLimits } from "@/lib/threads";
+import {
+  pollLimits,
+  threadImageUpload,
+  threadKinds,
+  threadLimits,
+} from "@/lib/threads";
 import { threads as copy } from "@/content/threads";
 import { replyAction } from "@/app/(site)/doctor-talk/actions";
 
 const textareaClasses = `${inputClasses} h-auto min-h-28 resize-y py-3`;
 const imageAccept = Object.keys(threadImageUpload.types).join(",");
-const imagesHint = copy.form.imagesHint(threadImageUpload.maxCount, threadImageUpload.maxBytes);
+const imagesHint = copy.form.imagesHint(
+  threadImageUpload.maxCount,
+  threadImageUpload.maxBytes,
+);
 
 type ChosenImage = { file: File; url: string };
 
 /** The errors with the images message set, or cleared when `message` is undefined. */
-function imagesError(errors: Record<string, string>, message: string | undefined): Record<string, string> {
+function imagesError(
+  errors: Record<string, string>,
+  message: string | undefined,
+): Record<string, string> {
   const next = { ...errors };
   if (message) next.images = message;
   else delete next.images;
@@ -37,22 +60,32 @@ export function ThreadComposer() {
   const [choices, setChoices] = useState<number>(pollLimits.min);
   const [images, setImages] = useState<ChosenImage[]>([]);
   const fileInput = useRef<HTMLInputElement>(null);
-  const imageIds = useFieldIds(undefined, { help: imagesHint, error: errors.images });
+  const imageIds = useFieldIds(undefined, {
+    help: imagesHint,
+    error: errors.images,
+  });
 
   // Free the preview URLs when images are removed or the form goes away.
   const imagesRef = useRef(images);
   useEffect(() => {
     imagesRef.current = images;
   }, [images]);
-  useEffect(() => () => imagesRef.current.forEach((image) => URL.revokeObjectURL(image.url)), []);
+  useEffect(
+    () => () =>
+      imagesRef.current.forEach((image) => URL.revokeObjectURL(image.url)),
+    [],
+  );
 
   const addImages = (files: File[]) => {
     let error: string | undefined;
     const accepted: ChosenImage[] = [];
     for (const file of files) {
-      if (!(file.type in threadImageUpload.types)) error = copy.errors.imageType;
-      else if (file.size > threadImageUpload.maxBytes) error = copy.errors.imageTooLarge;
-      else if (images.length + accepted.length >= threadImageUpload.maxCount) error = copy.errors.imageCount;
+      if (!(file.type in threadImageUpload.types))
+        error = copy.errors.imageType;
+      else if (file.size > threadImageUpload.maxBytes)
+        error = copy.errors.imageTooLarge;
+      else if (images.length + accepted.length >= threadImageUpload.maxCount)
+        error = copy.errors.imageCount;
       else accepted.push({ file, url: URL.createObjectURL(file) });
     }
     setImages((current) => [...current, ...accepted]);
@@ -70,7 +103,9 @@ export function ThreadComposer() {
   // A pasted image (a screenshot, or one copied from another app) is added
   // to the images; pasted text and links go into Details as usual.
   const pasteImages = (event: ClipboardEvent<HTMLTextAreaElement>) => {
-    const files = Array.from(event.clipboardData.files).filter((file) => file.type.startsWith("image/"));
+    const files = Array.from(event.clipboardData.files).filter((file) =>
+      file.type.startsWith("image/"),
+    );
     if (files.length === 0) return;
     if (!event.clipboardData.getData("text/plain")) event.preventDefault();
     addImages(files);
@@ -84,7 +119,10 @@ export function ThreadComposer() {
     setFormError(null);
     setPending(true);
     try {
-      const response = await fetch("/api/threads", { method: "POST", body: form });
+      const response = await fetch("/api/threads", {
+        method: "POST",
+        body: form,
+      });
       const result = (await response.json().catch(() => null)) as {
         ok?: boolean;
         id?: number;
@@ -96,7 +134,8 @@ export function ThreadComposer() {
         return;
       }
       setErrors(result?.fieldErrors ?? {});
-      if (!result?.fieldErrors) setFormError(result?.message ?? copy.errors.generic);
+      if (!result?.fieldErrors)
+        setFormError(result?.message ?? copy.errors.generic);
     } catch {
       setFormError(copy.errors.network);
     }
@@ -117,17 +156,27 @@ export function ThreadComposer() {
       className="mb-5 grid w-full min-w-0 gap-4 rounded-xl border border-line bg-surface p-5 shadow-card"
     >
       <div className="grid gap-1.5">
-        <label htmlFor="thread-kind" className="text-xs font-extrabold text-ink">
+        <label
+          htmlFor="thread-kind"
+          className="text-xs font-extrabold text-ink"
+        >
           {copy.form.kind}
         </label>
-        <select id="thread-kind" name="kind" defaultValue="question" className={inputClasses}>
+        <select
+          id="thread-kind"
+          name="kind"
+          defaultValue="question"
+          className={inputClasses}
+        >
           {threadKinds.map((kind) => (
             <option key={kind} value={kind}>
               {copy.kindLabel[kind]}
             </option>
           ))}
         </select>
-        {errors.kind && <p className="text-xs font-bold text-danger">{errors.kind}</p>}
+        {errors.kind && (
+          <p className="text-xs font-bold text-danger">{errors.kind}</p>
+        )}
       </div>
       <Input
         name="title"
@@ -138,7 +187,10 @@ export function ThreadComposer() {
         required
       />
       <div className="grid gap-1.5">
-        <label htmlFor="thread-body" className="text-xs font-extrabold text-ink">
+        <label
+          htmlFor="thread-body"
+          className="text-xs font-extrabold text-ink"
+        >
           {copy.form.body}
         </label>
         <textarea
@@ -153,10 +205,19 @@ export function ThreadComposer() {
           className={textareaClasses}
         />
         <p id="thread-body-help" className="text-xs text-muted">
-          {errors.body ? <span className="font-bold text-danger">{errors.body}</span> : copy.form.bodyHint}
+          {errors.body ? (
+            <span className="font-bold text-danger">{errors.body}</span>
+          ) : (
+            copy.form.bodyHint
+          )}
         </p>
       </div>
-      <Field ids={imageIds} label={copy.form.images} help={imagesHint} error={errors.images}>
+      <Field
+        ids={imageIds}
+        label={copy.form.images}
+        help={imagesHint}
+        error={errors.images}
+      >
         <input
           ref={fileInput}
           id={imageIds.inputId}
@@ -175,10 +236,17 @@ export function ThreadComposer() {
         {images.length > 0 && (
           <ul className="mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
             {images.map((image, index) => (
-              <li key={image.url} className="relative aspect-square overflow-hidden rounded-md border border-line bg-surface-alt">
+              <li
+                key={image.url}
+                className="relative aspect-square overflow-hidden rounded-md border border-line bg-surface-alt"
+              >
                 {/* A local preview (blob: URL), so next/image doesn't apply. */}
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={image.url} alt={copy.form.imagePreview(index + 1)} className="size-full object-cover" />
+                <img
+                  src={image.url}
+                  alt={copy.form.imagePreview(index + 1)}
+                  className="size-full object-cover"
+                />
                 <IconButton
                   label={copy.form.removeImage(index + 1)}
                   variant="outline"
@@ -195,7 +263,9 @@ export function ThreadComposer() {
       </Field>
       {pollOpen ? (
         <fieldset className="grid min-w-0 gap-3 rounded-lg border border-line p-4">
-          <legend className="px-1 text-xs font-extrabold text-ink">{copy.poll.legend}</legend>
+          <legend className="px-1 text-xs font-extrabold text-ink">
+            {copy.poll.legend}
+          </legend>
           <input type="hidden" name="poll" value="on" />
           <p className="text-xs text-muted">{copy.poll.help}</p>
           {Array.from({ length: choices }, (_, i) => (
@@ -214,7 +284,11 @@ export function ThreadComposer() {
           )}
           <div className="flex flex-wrap gap-2.5">
             {choices < pollLimits.max && (
-              <Button variant="secondary" size="sm" onClick={() => setChoices(choices + 1)}>
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={() => setChoices(choices + 1)}
+              >
                 {copy.poll.addOption}
               </Button>
             )}
@@ -252,29 +326,74 @@ export function ThreadComposer() {
   );
 }
 
-export function ReplyForm({ threadId }: { threadId: number }) {
+type ReplyFormProps = {
+  threadId: number;
+  /** The reply being answered; absent for a reply to the thread itself. */
+  parent?: { id: number; authorName: string };
+  /** Text to start with, such as "@Dr Name " when answering a nested reply. */
+  initialText?: string;
+  /** Called after the reply is saved, and by the Cancel button (shown only when set). */
+  onDone?: () => void;
+};
+
+export function ReplyForm({
+  threadId,
+  parent,
+  initialText,
+  onDone,
+}: ReplyFormProps) {
   const [state, action, pending] = useActionState(replyAction, idleForm);
   const formRef = useRef<HTMLFormElement>(null);
+  const textRef = useRef<HTMLTextAreaElement>(null);
+  const bodyId = useId();
   useEffect(() => {
-    if (state.status === "success") formRef.current?.reset();
-  }, [state]);
-  const error = state.fieldErrors?.body ?? (state.status === "error" ? state.message : undefined);
+    if (state.status !== "success") return;
+    formRef.current?.reset();
+    onDone?.();
+  }, [state, onDone]);
+  // A reply to a comment opens focused, with the cursor after any "@name".
+  const isAnswer = Boolean(parent);
+  useEffect(() => {
+    const text = textRef.current;
+    if (!isAnswer || !text) return;
+    text.focus();
+    text.setSelectionRange(text.value.length, text.value.length);
+  }, [isAnswer]);
+  const error =
+    state.fieldErrors?.body ??
+    (state.status === "error" ? state.message : undefined);
   return (
     <form ref={formRef} action={action} className="grid gap-3">
       <input type="hidden" name="threadId" value={threadId} />
+      {parent && <input type="hidden" name="parentId" value={parent.id} />}
       <div className="grid gap-1.5">
-        <label htmlFor="reply-body" className="text-xs font-extrabold text-ink">
-          {copy.reply.label}
+        <label
+          htmlFor={bodyId}
+          className={parent ? "sr-only" : "text-xs font-extrabold text-ink"}
+        >
+          {parent
+            ? copy.reply.replyToLabel(parent.authorName)
+            : copy.reply.label}
         </label>
         <textarea
-          id="reply-body"
+          ref={textRef}
+          id={bodyId}
           name="body"
-          rows={3}
+          rows={parent ? 2 : 3}
           required
           maxLength={threadLimits.reply}
-          placeholder={copy.reply.placeholder}
+          defaultValue={
+            state.status === "error" ? state.values?.body : initialText
+          }
+          placeholder={
+            parent ? copy.reply.replyToPlaceholder : copy.reply.placeholder
+          }
           aria-invalid={error ? true : undefined}
-          className={textareaClasses}
+          className={
+            parent
+              ? `${inputClasses} h-auto min-h-20 resize-y py-2.5`
+              : textareaClasses
+          }
         />
         {error && (
           <p role="alert" className="text-xs font-bold text-danger">
@@ -282,11 +401,92 @@ export function ReplyForm({ threadId }: { threadId: number }) {
           </p>
         )}
       </div>
-      <div>
-        <Button type="submit" loading={pending}>
+      <div className="flex flex-wrap gap-2.5">
+        <Button type="submit" size={parent ? "sm" : "md"} loading={pending}>
           {pending ? copy.reply.posting : copy.reply.submit}
         </Button>
+        {onDone && (
+          <Button
+            variant="secondary"
+            size={parent ? "sm" : "md"}
+            onClick={onDone}
+          >
+            {copy.reply.cancel}
+          </Button>
+        )}
       </div>
     </form>
+  );
+}
+
+type ReplyTarget = { mention: string | null };
+const ReplyGroupContext = createContext<((target: ReplyTarget) => void) | null>(
+  null,
+);
+
+/**
+ * One top-level reply with the replies under it. Any "Reply" button inside
+ * (see ReplyToButton) opens a single form at the bottom of the group, so a
+ * conversation under a comment stays together, as on Facebook or Instagram.
+ */
+export function ReplyGroup({
+  threadId,
+  parent,
+  children,
+}: {
+  threadId: number;
+  parent: { id: number; authorName: string };
+  children: ReactNode;
+}) {
+  const [target, setTarget] = useState<ReplyTarget | null>(null);
+  // A new key each time the form opens, so its starting text is fresh.
+  const [formKey, setFormKey] = useState(0);
+  const open = useCallback((next: ReplyTarget) => {
+    setTarget(next);
+    setFormKey((key) => key + 1);
+  }, []);
+  const close = useCallback(() => setTarget(null), []);
+  return (
+    <ReplyGroupContext.Provider value={open}>
+      {children}
+      {target && (
+        <div className="mt-3 ml-10.5 max-sm:ml-0">
+          <ReplyForm
+            key={formKey}
+            threadId={threadId}
+            parent={parent}
+            initialText={
+              target.mention ? copy.reply.mention(target.mention) : undefined
+            }
+            onDone={close}
+          />
+        </div>
+      )}
+    </ReplyGroupContext.Provider>
+  );
+}
+
+/**
+ * The small "Reply" link under a reply. On a nested reply, `mention` starts
+ * the answer with "@name" so it is clear who is being answered.
+ */
+export function ReplyToButton({
+  authorName,
+  mention,
+}: {
+  authorName: string;
+  mention?: boolean;
+}) {
+  const open = useContext(ReplyGroupContext);
+  if (!open) return null;
+  return (
+    <button
+      type="button"
+      onClick={() => open({ mention: mention ? authorName : null })}
+      aria-label={copy.reply.replyTo(authorName)}
+      className="inline-flex min-h-11 cursor-pointer items-center rounded-md px-1 text-xs font-extrabold text-muted hover:text-brand"
+    >
+      {copy.reply.submit}
+    </button>
   );
 }

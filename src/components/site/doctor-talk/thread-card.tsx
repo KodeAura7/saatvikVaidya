@@ -18,7 +18,7 @@ export function AuthorLine({ author, createdAt }: { author: ThreadAuthor; create
         <p className="flex items-center gap-1.5 text-small font-extrabold text-ink">
           <span className="truncate">{author.name}</span>
           {author.isDoctor && (
-            <BadgeCheck aria-label={copy.doctorBadge} role="img" className="size-4 shrink-0 text-orange-strong" />
+            <BadgeCheck aria-label={copy.doctorBadge} role="img" className="size-4 shrink-0 fill-orange-strong text-orange-strong [&_path:last-child]:stroke-surface" />
           )}
         </p>
         <p className="text-xs text-muted">
@@ -56,27 +56,21 @@ export function LinkedText({ text }: { text: string }) {
 const imageSrc = (id: number) => `/api/thread-images/${id}`;
 
 /**
- * A thread's images. On the thread page they show large and each opens full
- * size in a new tab; in the feed (`href`) they are a row of small squares
- * that lead to the thread.
+ * A thread's images on its own page: large, each opening full size in a new
+ * tab.
  */
-export function ThreadImages({ thread, href }: { thread: ThreadView; href?: string }) {
+export function ThreadImages({ thread }: { thread: ThreadView }) {
   const { images } = thread;
   if (images.length === 0) return null;
-  const large = !href && images.length === 1;
+  const large = images.length === 1;
   return (
-    <ul
-      aria-label={copy.imagesLabel}
-      className={cn(
-        "mt-3.5 grid gap-2",
-        href ? "max-w-md grid-cols-4" : large ? "grid-cols-1" : "grid-cols-2",
-      )}
-    >
+    <ul aria-label={copy.imagesLabel} className={cn("mt-3.5 grid gap-2", large ? "grid-cols-1" : "grid-cols-2")}>
       {images.map((id, index) => (
         <li key={id}>
           <a
-            href={href ?? imageSrc(id)}
-            {...(!href && { target: "_blank", rel: "noopener" })}
+            href={imageSrc(id)}
+            target="_blank"
+            rel="noopener"
             className="block overflow-hidden rounded-md border border-line bg-surface-alt"
           >
             {/* Plain <img>: our own private route, which next/image can't fetch with the member's cookie. */}
@@ -90,6 +84,60 @@ export function ThreadImages({ thread, href }: { thread: ThreadView; href?: stri
           </a>
         </li>
       ))}
+    </ul>
+  );
+}
+
+const FEED_MAX_IMAGES = 4;
+
+/**
+ * A thread's images in the feed, laid out like a social feed post: edge to
+ * edge across the card, one image shown large, two side by side, three as
+ * one wide image over two, four as a 2 x 2 grid. Each leads to the thread.
+ */
+export function FeedImages({ thread, href }: { thread: ThreadView; href: string }) {
+  const { images } = thread;
+  if (images.length === 0) return null;
+  const shown = images.slice(0, FEED_MAX_IMAGES);
+  const hidden = images.length - shown.length;
+  const count = shown.length;
+  return (
+    <ul
+      aria-label={copy.imagesLabel}
+      className={cn(
+        "-mx-5 mt-3.5 grid gap-0.5 overflow-hidden bg-line max-sm:-mx-4",
+        count === 1 ? "grid-cols-1" : "grid-cols-2",
+      )}
+    >
+      {shown.map((id, index) => {
+        const wide = count === 3 && index === 0;
+        const more = hidden > 0 && index === count - 1;
+        return (
+          <li key={id} className={cn("relative", wide && "col-span-2")}>
+            <Link href={href} className="block bg-surface-alt">
+              {/* Plain <img>: our own private route, which next/image can't fetch with the member's cookie. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={imageSrc(id)}
+                alt={copy.imageAlt(index + 1, images.length, thread.author.name)}
+                loading="lazy"
+                className={cn(
+                  "w-full object-cover",
+                  count === 1 ? "max-h-[32rem] min-h-48" : wide ? "aspect-[2/1]" : "aspect-square",
+                )}
+              />
+              {more && (
+                <span
+                  aria-hidden
+                  className="absolute inset-0 grid place-items-center bg-ink/55 text-h3 font-extrabold text-surface"
+                >
+                  +{hidden}
+                </span>
+              )}
+            </Link>
+          </li>
+        );
+      })}
     </ul>
   );
 }
@@ -177,6 +225,17 @@ export function ThreadPoll({ threadId, poll }: { threadId: number; poll: PollVie
   );
 }
 
+/**
+ * Rough check for text that the three-line clamp in the feed will cut off.
+ * Wider screens fit about twice as much on a line, so "short" text there
+ * hides the link from the small breakpoint up.
+ */
+const bodySize = (body: string): "short" | "medium" | "long" => {
+  const lines = body.split("\n").length;
+  if (body.length > 320 || lines > 3) return "long";
+  return body.length > 140 ? "medium" : "short";
+};
+
 export function ThreadCard({ thread, canLike }: { thread: ThreadView; canLike: boolean }) {
   return (
     <article className={cn(portalCardClasses, "p-5 max-sm:p-4")} aria-labelledby={`thread-${thread.id}`}>
@@ -192,7 +251,19 @@ export function ThreadCard({ thread, canLike }: { thread: ThreadView; canLike: b
       <p className="mt-1.5 line-clamp-3 text-small whitespace-pre-line text-muted">
         <LinkedText text={thread.body} />
       </p>
-      <ThreadImages thread={thread} href={`/doctor-talk/${thread.id}`} />
+      {bodySize(thread.body) !== "short" && (
+        <Link
+          href={`/doctor-talk/${thread.id}`}
+          className={cn(
+            "mt-0.5 inline-block text-small font-bold text-ink hover:text-brand hover:underline",
+            bodySize(thread.body) === "medium" && "sm:hidden",
+          )}
+        >
+          {copy.seeMore}
+          <span className="sr-only">: {thread.title}</span>
+        </Link>
+      )}
+      <FeedImages thread={thread} href={`/doctor-talk/${thread.id}`} />
       {thread.poll && <ThreadPoll threadId={thread.id} poll={thread.poll} />}
       <div className="mt-3 flex items-center gap-3 border-t border-line pt-2">
         <LikeButton thread={thread} canLike={canLike} />

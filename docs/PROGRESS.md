@@ -6827,3 +6827,37 @@ marker left in a reused `STORAGE_DIR`, so a new database was never seeded.
 **Later**
 - `next start` warns that it doesn't fit `output: "standalone"`; it works on
   staging, but `node .next/standalone/server.js` is the supported start.
+
+## Dr. Talk: reply to a reply (2026-12-01)
+
+Doctors can now answer a specific comment on a thread, as on Facebook or
+Instagram, instead of only adding to the flat list.
+
+- Data: `ThreadReply.parentId` (nullable, cascades with its parent).
+  Migration `20261130191806_thread_reply_parent`. Existing replies stay
+  top-level.
+- One level deep, like Instagram: answering a nested reply files it under
+  the same top-level reply, and the box starts with "@Name " so it is clear
+  who is being answered (`addReply` in `src/server/threads/threads.ts`).
+  The parent must be a visible reply on the same thread.
+- `readThread` returns top-level replies with `replies` nested inside.
+  Hiding a top-level reply hides the ones under it. The thread's reply count
+  still counts every reply.
+- UI (`/doctor-talk/[id]`): each reply has a small "Reply" link (verified
+  doctors only). It opens one inline form at the foot of that comment's
+  group (`ReplyGroup` / `ReplyToButton` in `thread-forms.tsx`), focused and
+  with Cancel. Nested replies are indented with a guide line. Checked at
+  375 and 1280 px.
+- Tests: a new Vitest case (nesting, @-chain, wrong thread or parent,
+  hidden parent) and new steps in `tests/e2e/threads.spec.ts`.
+- Fixed two order-dependent e2e checks (`threads.spec.ts` signed-out and
+  `sign-in.spec.ts` header sign-in). They expected an empty Dr. Talk and
+  failed once any thread existed. They now accept the preview-and-gate
+  state too.
+- Checks: typecheck, lint, 1085 unit tests, e2e 367 passed (11 skipped),
+  plus the manual and request configs (2 + 2); the build ran as part of e2e.
+
+**Later**
+- Notify a doctor when someone replies to their comment (through
+  `src/server/notify/`).
+- Collapse long reply groups behind "View N replies".

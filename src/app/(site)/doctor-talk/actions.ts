@@ -34,7 +34,7 @@ export async function replyAction(_: FormState, formData: FormData): Promise<For
   const id = idSchema.safeParse(values.threadId);
   if (!id.success) return { status: "error", message: copy.errors.generic };
   if (!(await allowed(user.id))) return { status: "error", message: copy.errors.rateLimited, values };
-  const result = await addReply(user.id, id.data, { body: values.body });
+  const result = await addReply(user.id, id.data, { body: values.body, parentId: values.parentId || undefined });
   if (!result.ok) return { ...failure(result), values };
   revalidatePath(`/doctor-talk/${id.data}`);
   revalidatePath("/doctor-talk");

@@ -1,7 +1,11 @@
 // Thread (Dr. Talk) rules shared by the server and the pages. Text lives in
 // src/content/threads.ts.
 
-export const threadKinds = ["question", "case_discussion", "expert_talk"] as const;
+export const threadKinds = [
+  "question",
+  "case_discussion",
+  "expert_talk",
+] as const;
 export type ThreadKind = (typeof threadKinds)[number];
 
 export const threadFilters = ["latest", ...threadKinds] as const;
@@ -11,7 +15,13 @@ export function isThreadFilter(value: unknown): value is ThreadFilter {
   return threadFilters.includes(value as ThreadFilter);
 }
 
-export const threadLimits = { title: 160, body: 5000, reply: 2000, page: 20, previewChars: 220 } as const;
+export const threadLimits = {
+  title: 160,
+  body: 5000,
+  reply: 2000,
+  page: 20,
+  previewChars: 220,
+} as const;
 
 /** A poll has 2 to 6 choices of up to 120 characters; the thread title is the question. */
 export const pollLimits = { min: 2, max: 6, option: 120 } as const;
@@ -22,7 +32,11 @@ export type ThreadImageType = "image/png" | "image/jpeg" | "image/webp";
 export const threadImageUpload = {
   maxCount: 4,
   maxBytes: 5 * 1024 * 1024,
-  types: { "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp" } satisfies Record<ThreadImageType, string>,
+  types: {
+    "image/png": "png",
+    "image/jpeg": "jpg",
+    "image/webp": "webp",
+  } satisfies Record<ThreadImageType, string>,
 } as const;
 
 /** Only approved Ayurveda doctors post and reply; everyone signed in reads and likes. */
@@ -30,7 +44,9 @@ export function canWriteThreads(user: {
   userTypeKey: string;
   verificationStatus: string;
 }): boolean {
-  return user.userTypeKey === "doctor" && user.verificationStatus === "approved";
+  return (
+    user.userTypeKey === "doctor" && user.verificationStatus === "approved"
+  );
 }
 
 export type ThreadAuthor = { name: string; isDoctor: boolean };
@@ -69,9 +85,13 @@ export type ReplyView = {
   body: string;
   author: ThreadAuthor;
   createdAt: string;
+  /** Replies to this reply, oldest first. Always empty on a nested reply (one level only). */
+  replies: ReplyView[];
 };
 
-export type TextPart = { type: "text"; value: string } | { type: "link"; value: string; href: string };
+export type TextPart =
+  | { type: "text"; value: string }
+  | { type: "link"; value: string; href: string };
 
 // A web address: http(s):// or www. up to the next space or "<". Punctuation
 // that usually ends a sentence is trimmed off the end (see splitLinks).
@@ -90,7 +110,10 @@ export function splitLinks(text: string): TextPart[] {
     // Drop trailing punctuation, and a ")" that has no "(" in the link.
     for (;;) {
       const trimmed = value.replace(/[.,;:!?'"]+$/, "");
-      const unbalanced = trimmed.endsWith(")") && (trimmed.match(/\(/g)?.length ?? 0) < (trimmed.match(/\)/g)?.length ?? 0);
+      const unbalanced =
+        trimmed.endsWith(")") &&
+        (trimmed.match(/\(/g)?.length ?? 0) <
+          (trimmed.match(/\)/g)?.length ?? 0);
       const next = unbalanced ? trimmed.slice(0, -1) : trimmed;
       if (next === value) break;
       value = next;
@@ -104,7 +127,8 @@ export function splitLinks(text: string): TextPart[] {
     }
     if (url.protocol !== "http:" && url.protocol !== "https:") continue;
     const start = match.index;
-    if (start > last) parts.push({ type: "text", value: text.slice(last, start) });
+    if (start > last)
+      parts.push({ type: "text", value: text.slice(last, start) });
     parts.push({ type: "link", value, href: url.href });
     last = start + value.length;
   }

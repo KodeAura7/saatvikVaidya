@@ -463,9 +463,12 @@ test("signing in from the header updates the page underneath, no reload needed",
 
   await page.goto("/doctor-talk");
   const main = page.getByRole("main");
-  await expect(
-    main.getByRole("heading", { name: threads.signedOutTitle }),
-  ).toBeVisible();
+  // Signed out: a sign-in card when there are no threads yet, or the newest
+  // thread above a sign-in gate once other tests have posted some.
+  const signedOut = main
+    .getByRole("heading", { name: threads.signedOutTitle })
+    .or(main.getByText(threads.gate.title));
+  await expect(signedOut).toBeVisible();
 
   await openSignIn(page);
   await dialog(page)
@@ -479,9 +482,7 @@ test("signing in from the header updates the page underneath, no reload needed",
 
   // Still on Dr. Talk, now showing the signed-in feed.
   await expect(page).toHaveURL(/\/doctor-talk$/);
-  await expect(
-    main.getByRole("heading", { name: threads.signedOutTitle }),
-  ).toHaveCount(0);
+  await expect(signedOut).toHaveCount(0);
   await expect(
     main.getByRole("navigation", { name: threads.filtersLabel }),
   ).toBeVisible();
