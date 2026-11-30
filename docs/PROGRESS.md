@@ -6896,3 +6896,28 @@ health and Lifestyle diseases that the admin manages.
 - On desktop the open composer sits beside the "Professional conversations"
   heading (flex row in `PortalSectionTitle`); it would read better below it.
   This was already the case before this change.
+
+## Dr. Talk: "What's on your mind" composer (2026-12-01)
+
+The "Start a thread" button is gone. Verified doctors now see a feed-style
+composer card under the "Professional conversations" heading: their avatar, a
+rounded "What's on your mind?" box, and Photo and Poll buttons beside
+it, like a social feed's post box.
+
+- Tapping the box opens the new-thread form in the same card (author name at
+  the top, then heading, details, category). The Photo button opens the file
+  picker right away and opens the form with the chosen images; the Poll button
+  opens the form with the poll choices. Inside the form, an "Add to your
+  thread" bar keeps the Photo and Poll buttons; the old file field is now
+  hidden behind the Photo button (still labelled "Images (optional)").
+- Cancel drops the draft (images and poll) and returns focus to the box.
+- Text in `src/content/threads.ts` (`composer`). No server or data changes.
+- This also fixes the Later note from the categories entry: the composer no
+  longer sits beside the section heading on desktop.
+- Tests: the thread e2e tests open the composer from the box; the image test
+  now uses the Photo button's file chooser and the poll test starts from the
+  Poll button.
+
+**Later**
+- Use the doctor's name in the prompt ("What's on your mind, Dr Sharma?") instead of the plain "What's on your mind?"
+  once names have a consistent "Dr" format.

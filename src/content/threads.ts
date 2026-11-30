@@ -19,7 +19,7 @@ export const threads = {
   emptyReadOnlyText: "Verified doctors will start the first conversations here.",
   ask: "Start a thread",
   composer: {
-    prompt: "What's on your mind, Doctor?",
+    prompt: "What's on your mind?",
     heading: "New thread for Dr. Talk",
     photo: "Add photos",
     addToPost: "Add to your thread",

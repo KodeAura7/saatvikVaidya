@@ -220,13 +220,13 @@ export function ThreadComposer({
         aria-label={copy.ask}
         className="mb-5 flex min-w-0 items-center gap-2 rounded-xl border border-line bg-surface p-3 shadow-card sm:gap-2.5 sm:p-4"
       >
-        <Avatar name={authorName} size="lg" decorative />
+        <Avatar name={authorName} size="md" decorative className="sm:size-12 sm:rounded-[14px] sm:text-base" />
         <button
           ref={promptButton}
           type="button"
           onClick={() => setOpen(true)}
           aria-expanded={false}
-          className="min-h-11 min-w-0 flex-1 cursor-pointer truncate rounded-full border border-line bg-surface-alt px-4 text-left text-sm font-semibold text-muted transition hover:bg-brand-soft hover:text-brand"
+          className="min-h-11 min-w-0 flex-1 cursor-pointer truncate rounded-full border border-line bg-surface-alt px-3.5 sm:px-4 text-left text-sm font-semibold text-muted transition hover:bg-brand-soft hover:text-brand"
         >
           {copy.composer.prompt}
         </button>
