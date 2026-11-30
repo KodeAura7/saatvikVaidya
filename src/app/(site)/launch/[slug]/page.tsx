@@ -29,7 +29,7 @@ export async function generateMetadata({ params }: PageProps<"/launch/[slug]">):
 
 /**
  * A product's page in Build Your Brand ("View & customise", step 1): the
- * pack, its facts, bulk prices and "Select variant" (the label theme). The
+ * pack, its variant picker, facts and bulk prices. The
  * page is public, like the catalogue; "Continue — choose quantity" puts the
  * product in the signed-in buyer's Launch cart and opens step 2, and signed
  * out it asks to sign in first.

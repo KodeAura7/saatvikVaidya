@@ -214,8 +214,6 @@ export const brand = {
     details: { form: "Form", pack: "Pack", batch: "Batch size", rate: "Net rate" },
     batch: (n: number, unit: string) => `${count(n)} ${unit}`,
     rate: (price: string) => `${price} / unit`,
-    variantTitle: "Select variant",
-    variantLine: "Pick a label theme — the image updates as you choose.",
     variantLabel: "Label theme",
     themes: {
       "classic-green": "Classic Green",
