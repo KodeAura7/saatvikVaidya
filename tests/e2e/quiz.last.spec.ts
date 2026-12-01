@@ -327,8 +327,35 @@ test("leaderboards: ranked by score then time, short names, own rank", async ({ 
   await expect(rows.nth(3)).toContainText("Chetan R.");
   await expect(page.getByTestId("your-rank")).toContainText(quiz.leaderboard.yourRank(3));
   await expect(page.locator("main")).not.toContainText("Deshpande");
+  // The column headings show; the attempt time has its own column on wide screens.
+  const columns = quiz.leaderboard.columns;
+  for (const heading of [columns.rank, columns.photo, columns.name, columns.score, columns.time]) {
+    await expect(page.getByRole("columnheader", { name: heading, exact: true })).toBeVisible();
+  }
+  const wide = (page.viewportSize()?.width ?? 0) >= 640;
+  await expect(page.getByRole("columnheader", { name: columns.attempted, exact: true })).toBeVisible({ visible: wide });
+  await expect(rows.nth(0)).toContainText("AD"); // the initials photo
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
   expect(await axeViolations(page)).toEqual([]);
+
+  // A name opens that player's public quiz profile, for anyone.
+  await page.getByRole("link", { name: quiz.leaderboard.viewProfile("Anil D.") }).click();
+  await expect(page).toHaveURL(/\/quiz\/players\//);
+  await expect(page.getByRole("heading", { level: 1, name: "Anil D." })).toBeVisible();
+  await expect(page.getByTestId("player-attempt")).toHaveCount(1);
+  await expect(page.getByTestId("player-attempt").first()).toContainText(open.title);
+  await expect(page.getByTestId("player-attempt").first()).toContainText("90/100");
+  await expect(page.locator("main")).not.toContainText("Deshpande");
+  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+  expect(await axeViolations(page)).toEqual([]);
+  // Signed out too.
+  const cookies = await page.context().cookies();
+  await page.context().clearCookies();
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1, name: "Anil D." })).toBeVisible();
+  await page.context().addCookies(cookies);
+  await page.getByRole("link", { name: quiz.player.back }).click();
+  await expect(page).toHaveURL(/\/quiz\/leaderboard$/);
 
   await page.getByRole("link", { name: quiz.leaderboard.periods.month }).click();
   await expect(page).toHaveURL(/period=month/);

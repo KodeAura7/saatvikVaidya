@@ -7,7 +7,7 @@ import { seedDatabase } from "@/server/seed";
 import { clearAuthTables, clearContentTables } from "../../../tests/setup/content-db";
 import { makeUser } from "../../../tests/setup/shop";
 import { closeExpiredAttempts, findOpenQuiz, saveAnswer, startAttempt, submitAttempt } from "./attempts";
-import { getHomeQuiz, getQuizPage, listQuizGroups, readLeaderboard } from "./view";
+import { getHomeQuiz, getQuizPage, listQuizGroups, readLeaderboard, readPlayerProfile } from "./view";
 
 // Quiz & Win (P2.3): who can start, the server's clock, the one attempt,
 // scoring, the single coin credit, answer leakage and the leaderboards.
@@ -441,18 +441,21 @@ describe("leaderboards", () => {
       await play(id, fx, correct, now, seconds);
       return id;
     };
-    await mk("Asha Rao", 8, 120);
-    await mk("Bharat Kumar Singh", 9, 200);
-    await mk("Chitra Menon", 8, 100);
+    const asha = await mk("Asha Rao", 8, 120);
+    const bharat = await mk("Bharat Kumar Singh", 9, 200);
+    const chitra = await mk("Chitra Menon", 8, 100);
     const board = await readLeaderboard("week", null, now);
-    expect(board.rows.map((r) => [r.rank, r.name, r.score, r.seconds])).toEqual([
-      [1, "Bharat S.", 90, 200],
-      [2, "Chitra M.", 80, 100],
-      [3, "Asha R.", 80, 120],
+    expect(board.rows.map((r) => [r.rank, r.userId, r.name, r.score, r.seconds])).toEqual([
+      [1, bharat, "Bharat S.", 90, 200],
+      [2, chitra, "Chitra M.", 80, 100],
+      [3, asha, "Asha R.", 80, 120],
     ]);
+    // The latest attempt time: submitted `seconds` after starting at `now`.
+    expect(board.rows[0]!.lastAttemptAt).toEqual(new Date(now.getTime() + 200_000));
     expect(board.you).toBeNull();
+    // The id goes along for the profile link; full names and emails never do.
     const sent = JSON.stringify(board);
-    expect(sent).not.toMatch(/Rao|Menon|Singh|user-|example\.test/);
+    expect(sent).not.toMatch(/Rao|Menon|Singh|example\.test/);
   });
 
   it("marks and ranks the signed-in user, even outside the shown rows", async () => {
@@ -490,5 +493,67 @@ describe("leaderboards", () => {
     const board = await readLeaderboard("month", null, now);
     expect(board.rows).toEqual([]);
     expect(board.you).toBeNull();
+  });
+
+  it("keeps the latest attempt time over the month's quizzes", async () => {
+    const today = new Date("2026-10-14T06:00:00.000Z");
+    const earlierStart = new Date("2026-10-02T04:00:00.000Z");
+    const earlier = await makeQuiz({ now: earlierStart });
+    const current = await makeQuiz({ now: today });
+    const userId = await makeUser(db);
+    await play(userId, current, 4, today, 90);
+    await play(userId, earlier, 5, earlierStart, 100);
+    const month = await readLeaderboard("month", userId, today);
+    expect(month.you?.lastAttemptAt).toEqual(new Date(today.getTime() + 90_000));
+  });
+});
+
+describe("player profiles", () => {
+  const now = new Date();
+
+  it("shows the short name, type, totals and recent quizzes, and nothing private", async () => {
+    const first = await makeQuiz({ now });
+    const second = await makeQuiz({ now });
+    await db.quiz.update({ where: { id: second.quiz.id }, data: { title: "Second quiz" } });
+    const id = await makeUser(db);
+    await db.user.update({ where: { id }, data: { name: "Kavya Iyer", phoneNumber: "+919800000001" } });
+    await play(id, first, 6, now, 100);
+    await play(id, second, 9, now, 200);
+
+    const profile = await readPlayerProfile(id, now);
+    expect(profile).toMatchObject({
+      id,
+      name: "Kavya I.",
+      typeLabel: expect.any(String),
+      isDoctor: false,
+      quizzesPlayed: 2,
+      totalPoints: 150,
+      bestScore: 90,
+      totalSeconds: 300,
+    });
+    expect(profile!.recent.map((a) => [a.quizTitle, a.score, a.maxScore, a.seconds])).toEqual([
+      ["Second quiz", 90, 100, 200],
+      ["Weekly quiz", 60, 100, 100],
+    ]);
+    expect(JSON.stringify(profile)).not.toMatch(/Iyer|example\.test|9800000001/);
+  });
+
+  it("marks verified doctors, who also have a Dr. Talk profile", async () => {
+    const fx = await makeQuiz({ now });
+    const id = await makeUser(db, { type: "doctor", verificationStatus: "approved" });
+    await play(id, fx, 5, now);
+    expect((await readPlayerProfile(id, now))?.isDoctor).toBe(true);
+  });
+
+  it("is null for people with no finished quiz, unknown ids and bad input", async () => {
+    const fx = await makeQuiz({ now });
+    const playing = await makeUser(db);
+    await startAttempt(playing, fx.quiz.id, now);
+    expect(await readPlayerProfile(playing, now)).toBeNull();
+    expect(await readPlayerProfile(await makeUser(db), now)).toBeNull();
+    expect(await readPlayerProfile("user-missing", now)).toBeNull();
+    expect(await readPlayerProfile("", now)).toBeNull();
+    expect(await readPlayerProfile("x".repeat(65), now)).toBeNull();
+    expect(await readPlayerProfile(42, now)).toBeNull();
   });
 });

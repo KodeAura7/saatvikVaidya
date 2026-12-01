@@ -7202,3 +7202,32 @@ days), `tests/e2e/coins.spec.ts` (500 at checkout, wait message, cart earn
 note). Older tests updated to the 500 cap. typecheck, lint, test (1118), build and all e2e configs pass (388 main: 377 passed, 11 skipped; the known inventory flake passed on re-run). Cart and checkout checked at 375
 and 1280 px. The coins checkout e2e now scrolls to the top before axe: with
 the taller summary the sticky header covered the address "Edit" link.
+
+## Quiz leaderboard: column headings, photos, attempt time and player profiles (2026-12-01)
+
+Client request: the leaderboard shows Sr. no., profile image, name, marks,
+duration and attempt time, with visible headings, and each name opens that
+person's profile.
+
+- **Leaderboard table** (`LeaderboardCard`): a visible heading row (Sr. no.,
+  Photo, Name, Marks, Duration, Attempt time). The photo is the initials
+  avatar: there are no profile photo uploads yet (`User.image` is unused).
+  Attempt time is the latest finished attempt in the week or month (the board
+  adds up a player's attempts). On phones and in the narrow side card the
+  attempt time sits under the name instead of in its own column.
+- **Player profiles** at `/quiz/players/[id]` (`readPlayerProfile`), open to
+  everyone like the leaderboard: short name (first name + last initial),
+  account type, member since, totals (quizzes played, total marks, best
+  score, total time) and the last 10 quizzes. Verified doctors get the badge
+  and a link to their Dr. Talk profile. Only people with a finished quiz have
+  one; anyone else gets 404, so the page can't be used to look up accounts.
+- **Decision:** leaderboard rows now carry the user id (needed for the link).
+  Full names, emails and phones still never leave the server; the unit test
+  checks that instead of "no ids".
+
+Tests: `src/server/quiz/attempts.test.ts` (ids and latest attempt time on
+the board, profile totals and privacy, doctors, null cases),
+`tests/e2e/quiz.last.spec.ts` (headings at both widths, name link opens the
+profile, signed out too). Checked at 375 and 1280 px.
+
+Later: real profile photos need an upload feature (R2 is parked).

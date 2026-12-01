@@ -62,6 +62,9 @@ export function publicName(fullName: string): string {
 
 export type LeaderboardPeriod = "week" | "month";
 
+/** A player's public quiz profile, linked from the leaderboard names. */
+export const playerPath = (userId: string) => `/quiz/players/${encodeURIComponent(userId)}`;
+
 /** The first moment of this India-time week (Monday) or month. */
 export function periodStart(period: LeaderboardPeriod, now: Date): Date {
   const local = new Date(now.getTime() + IST_OFFSET_MS);
