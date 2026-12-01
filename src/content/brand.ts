@@ -251,8 +251,8 @@ export const brand = {
     mrpHelp: (price: string, max: string) =>
       `Printed on the pack. Not below ${price}, your net rate, and not above ${max}.`,
     mrpLabel: (name: string) => `MRP per pack of ${name}`,
-    address: "Please enter your complete details (Email, PIN code, contact no., complete address)",
-    addressPlaceholder: "Email, contact no., clinic name, street, city, PIN code",
+    address: "Please enter your complete details (Email, phone, city, state, PIN code)",
+    addressPlaceholder: "Email, phone, city, state, PIN code",
     logo: "Brand logo",
     logoHelp: "PNG or JPG, square works best",
     logoPlaceholder: "Logo",
@@ -267,7 +267,7 @@ export const brand = {
     previewTitle: "Live label preview",
     errors: {
       brandName: "Enter your brand name (up to 80 characters).",
-      address: "Enter your complete details: email, PIN code, contact no. and complete address (up to 300 characters).",
+      address: "Enter your complete details: email, phone, city, state and PIN code (up to 300 characters).",
       mrp: {
         missing: "Enter the MRP in rupees.",
         low: (price: string) => `The MRP can't be below your net rate of ${price}.`,
