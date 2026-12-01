@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { GraduationCap, Phone } from "lucide-react";
+import { ChevronLeft, ChevronRight, GraduationCap, Phone } from "lucide-react";
 import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { Modal, ModalContent, ModalTrigger } from "@/components/ui/modal";
@@ -42,6 +42,13 @@ export function CoursesBrowser({
   );
   const [topic, setTopic] = useState<string | null>(null);
   const shown = topic ? courses.filter((c) => c.tag === topic) : courses;
+  const [showAll, setShowAll] = useState(false);
+  const rowRef = useRef<HTMLUListElement>(null);
+
+  function scrollRow(dir: 1 | -1) {
+    const el = rowRef.current;
+    if (el) el.scrollBy({ left: dir * 300, behavior: "smooth" });
+  }
 
   if (courses.length === 0) {
     return (
@@ -89,20 +96,59 @@ export function CoursesBrowser({
       {shown.length === 0 ? (
         <p className="text-sm text-muted">{copy.emptyTopicText}</p>
       ) : (
-        <ul className="scrollbar-none -mr-3.25 flex snap-x snap-mandatory gap-3.75 overflow-x-auto pr-3.25 pb-1 sm:mr-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pr-0 lg:grid-cols-3">
-          {shown.map((course, i) => (
-            <li
-              key={course.key}
-              className="w-[275px] shrink-0 snap-start sm:w-auto"
+        <>
+          <div className="mb-3 flex items-center justify-end gap-2">
+            {!showAll && (
+              <>
+                <button
+                  type="button"
+                  aria-label={copy.scrollPrev}
+                  onClick={() => scrollRow(-1)}
+                  className="grid size-10 cursor-pointer place-items-center rounded-full border border-line bg-surface text-ink transition hover:bg-brand-soft"
+                >
+                  <ChevronLeft aria-hidden className="size-5" />
+                </button>
+                <button
+                  type="button"
+                  aria-label={copy.scrollNext}
+                  onClick={() => scrollRow(1)}
+                  className="grid size-10 cursor-pointer place-items-center rounded-full border border-line bg-surface text-ink transition hover:bg-brand-soft"
+                >
+                  <ChevronRight aria-hidden className="size-5" />
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              aria-expanded={showAll}
+              onClick={() => setShowAll((v) => !v)}
+              className="cursor-pointer px-1 text-small font-extrabold text-brand underline underline-offset-4"
             >
-              <CourseCard
-                course={course}
-                cover={covers[i % covers.length]}
-                phone={phone}
-              />
-            </li>
-          ))}
-        </ul>
+              {showAll ? copy.showLess : copy.viewAll}
+            </button>
+          </div>
+          <ul
+            ref={rowRef}
+            className={cn(
+              showAll
+                ? "grid gap-3.75 sm:grid-cols-2 lg:grid-cols-3"
+                : "scrollbar-none -mr-3.25 flex snap-x snap-mandatory gap-3.75 overflow-x-auto pr-3.25 pb-1 sm:mr-0 sm:pr-0",
+            )}
+          >
+            {shown.map((course, i) => (
+              <li
+                key={course.key}
+                className={cn(!showAll && "w-[275px] shrink-0 snap-start")}
+              >
+                <CourseCard
+                  course={course}
+                  cover={covers[i % covers.length]}
+                  phone={phone}
+                />
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </>
   );
