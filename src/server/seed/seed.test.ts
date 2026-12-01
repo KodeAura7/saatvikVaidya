@@ -220,7 +220,7 @@ describe("seedDatabase", () => {
     // Shown by the mockup but computed rather than stored: step numbers
     // (01, 02...) come from the order, "S" is the coin emblem, "=" sits in the
     // coin equation, and 40% / +250 / +750 come from the partner section's
-    // examplePercent and step coins (now 500 for details; the mockup says 750).
+    // examplePercent and step coins (now 1,000 for details; the mockup says 750).
     const derived = new Set(["S", "=", "40%", "+250", "+750"]);
     const missing = texts.filter(
       (text) =>

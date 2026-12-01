@@ -209,7 +209,7 @@ export const homeSectionSeed: HomeSectionSeed[] = [
           {
             key: "professionalDetails",
             label: "Add professional details",
-            coins: 500,
+            coins: 1000,
             exampleDone: false,
           },
         ],
