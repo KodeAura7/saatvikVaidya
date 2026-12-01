@@ -73,9 +73,9 @@ export default async function CoinsPage({ searchParams }: PageProps<"/coins">) {
     },
     {
       id: "coin-validity",
-      icon: rules.expiryMonths > 0 ? String(rules.expiryMonths) : "∞",
+      icon: rules.expiryDays > 0 ? String(rules.expiryDays) : "∞",
       title: copy.rules.validityTitle,
-      body: <p>{copy.rules.validity(rules.expiryMonths)}</p>,
+      body: <p>{copy.rules.validity(rules.expiryDays)}</p>,
     },
     {
       id: "coin-clear",
@@ -94,7 +94,7 @@ export default async function CoinsPage({ searchParams }: PageProps<"/coins">) {
         note={{
           status: copy.hero.status,
           title: copy.hero.noteTitle,
-          text: copy.hero.noteText(rules.coinsPerRupee, rules.expiryMonths),
+          text: copy.hero.noteText(rules.coinsPerRupee, rules.expiryDays),
         }}
       />
 

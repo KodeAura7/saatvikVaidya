@@ -14,8 +14,8 @@ export const coins = {
       "Earn Saatvik Coins through eligible orders, learning activities and verified profile completion. Use them on upcoming orders.",
     status: "Built for professionals",
     noteTitle: "Simple and transparent",
-    noteText: (coinsPerRupee: number, months: number) =>
-      `${count(coinsPerRupee)} Coins = ₹1 · ${months > 0 ? `Coins remain valid for ${count(months)} months from the date they are earned.` : "Coins never expire."}`,
+    noteText: (coinsPerRupee: number, days: number) =>
+      `${count(coinsPerRupee)} Coins = ₹1 · ${days > 0 ? `Coins remain valid for ${count(days)} days from the date they are earned.` : "Coins never expire."}`,
   },
   wallet: {
     eyebrow: "Your Saatvik wallet",
@@ -30,8 +30,8 @@ export const coins = {
     earnIcon: "+S",
     useIcon: "₹",
     validityTitle: "Validity",
-    validity: (months: number) =>
-      months > 0 ? `Each Coin entry remains valid for ${count(months)} months from its earning date.` : "Coins never expire.",
+    validity: (days: number) =>
+      days > 0 ? `Each Coin entry remains valid for ${count(days)} days from its earning date.` : "Coins never expire.",
     historyIcon: "↺",
     historyTitle: "Clear history",
     historyText: "See earned, used, returned and expired entries after signing in.",
@@ -64,8 +64,8 @@ export const coins = {
       ].filter(Boolean);
       return parts.length ? `Also ${parts.join(", ")}.` : null;
     },
-    expiry: (months: number) =>
-      months > 0 ? `Coins are valid for ${count(months)} months.` : "Coins never expire.",
+    expiry: (days: number) =>
+      days > 0 ? `Coins are valid for ${count(days)} days.` : "Coins never expire.",
   },
 
   use: {

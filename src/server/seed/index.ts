@@ -30,6 +30,7 @@ import {
   productSeed,
   type ProductSeed,
 } from "./catalogue";
+import { defaultBrandMaxMrpPaise } from "@/lib/brand";
 import { assignLabelSpecs, seedLabelSpecs } from "./label-specs";
 import { userTypeSeed } from "./user-types";
 
@@ -220,6 +221,7 @@ function brandFields(brand: NonNullable<ProductSeed["brand"]>) {
     brandEligible: true,
     brandMinQty: brand.minQty,
     brandUnitPricePaise: brand.unitPricePaise,
+    brandMaxMrpPaise: defaultBrandMaxMrpPaise(brand.unitPricePaise),
     brandUnitLabel: brand.unitLabel,
   };
 }

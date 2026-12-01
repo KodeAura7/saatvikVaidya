@@ -1,3 +1,4 @@
+import { defaultBrandMaxMrpPaise } from "../../lib/brand";
 import {
   areaWords,
   catalogueRows,
@@ -21,6 +22,7 @@ export type BuiltProduct = {
   brandEligible: true;
   brandMinQty: number;
   brandUnitPricePaise: number;
+  brandMaxMrpPaise: number;
   brandUnitLabel: string;
 };
 
@@ -50,12 +52,13 @@ export function buildProducts(): BuiltProduct[] {
         packSize,
         mrpPaise: mrp * 100,
         professionalPricePaise: price * 100,
-        moq: 1,
+        moq: 3,
         active: !hiddenNames.includes(name),
         sortOrder: 1000 + index * 10,
         brandEligible: true,
         brandMinQty: minOrder,
         brandUnitPricePaise: price * 100,
+        brandMaxMrpPaise: defaultBrandMaxMrpPaise(price * 100),
         brandUnitLabel: unitLabels[formKey] ?? "units",
       };
     },

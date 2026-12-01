@@ -76,7 +76,16 @@ describe("brandTermsOf", () => {
   };
 
   it("needs the switch on and every term set", () => {
-    expect(brandTermsOf(product)).toEqual({ minQty: 4, unitPricePaise: 26_000, unitLabel: "jars", tiers: [] });
+    expect(brandTermsOf(product)).toEqual({
+      minQty: 4,
+      unitPricePaise: 26_000,
+      unitLabel: "jars",
+      maxMrpPaise: 260_000,
+      tiers: [],
+    });
+    // The admin's highest MRP is used; one below the price falls back to 10 times.
+    expect(brandTermsOf({ ...product, brandMaxMrpPaise: 50_000 })?.maxMrpPaise).toBe(50_000);
+    expect(brandTermsOf({ ...product, brandMaxMrpPaise: 10_000 })?.maxMrpPaise).toBe(260_000);
     expect(brandTermsOf({ ...product, brandEligible: false })).toBeNull();
     expect(brandTermsOf({ ...product, brandMinQty: null })).toBeNull();
     expect(brandTermsOf({ ...product, brandUnitPricePaise: 0 })).toBeNull();
@@ -148,12 +157,14 @@ describe("launch helpers", () => {
 });
 
 describe("pack MRP", () => {
-  it("accepts whole rupees from the net rate up to the cap", () => {
-    expect(packMrpProblem(260, 26_000)).toBeNull();
-    expect(packMrpProblem(MAX_PACK_MRP_RUPEES, 26_000)).toBeNull();
-    expect(packMrpProblem(259, 26_000)).toBe("low");
-    expect(packMrpProblem(MAX_PACK_MRP_RUPEES + 1, 26_000)).toBe("high");
-    for (const bad of [0, -5, 1.5, Number.NaN]) expect(packMrpProblem(bad, 26_000)).toBe("missing");
+  it("accepts whole rupees from the net rate up to the product's highest MRP", () => {
+    expect(packMrpProblem(260, 26_000, 260_000)).toBeNull();
+    expect(packMrpProblem(2_600, 26_000, 260_000)).toBeNull();
+    expect(packMrpProblem(2_601, 26_000, 260_000)).toBe("high");
+    expect(packMrpProblem(259, 26_000, 260_000)).toBe("low");
+    expect(packMrpProblem(MAX_PACK_MRP_RUPEES, 26_000, MAX_PACK_MRP_RUPEES * 100)).toBeNull();
+    expect(packMrpProblem(MAX_PACK_MRP_RUPEES + 1, 26_000, MAX_PACK_MRP_RUPEES * 200)).toBe("high");
+    for (const bad of [0, -5, 1.5, Number.NaN]) expect(packMrpProblem(bad, 26_000, 260_000)).toBe("missing");
   });
 
   it("knows the four label themes and falls back to the first", () => {

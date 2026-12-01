@@ -74,6 +74,25 @@ export const verification = {
       text: "We couldn't verify your documents. Please upload corrected documents below and we'll check them again.",
     },
   },
+  /** The banner shown across the site until the account is verified. */
+  banner: {
+    label: "Account verification",
+    needed: {
+      title: "Verify your account and get the benefits.",
+      detail: "Upload your documents to unlock professional prices and more.",
+      cta: "Verify now",
+    },
+    review: {
+      title: "Your verification is under review.",
+      detail: "We'll let you know once our team has checked your documents.",
+      cta: "View status",
+    },
+    rejected: {
+      title: "Your account isn't verified yet.",
+      detail: "Please upload corrected documents so we can check them again.",
+      cta: "Fix documents",
+    },
+  },
   submittedOn: (date: string) => `Submitted on ${date}`,
   reasonTitle: "Reason from our team",
   noReason: "No reason was given. Call us if you're not sure what to change.",

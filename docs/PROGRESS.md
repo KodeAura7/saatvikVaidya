@@ -7031,3 +7031,67 @@ text) per product.
   page, like photos).
 - Rich text (bold, lists) if the owner wants it.
 - Fix the intermittent color-contrast hit in the Dr. Talk categories e2e.
+
+## Build Your Brand: highest MRP per pack, set per product (2026-12-01)
+
+- The buyer's MRP per pack must now sit between the net rate and the
+  product's **highest MRP**. Above it, step 2 shows "The MRP can't be above
+  ₹X for this product." (checked in the browser and again on the server).
+  The help line under each MRP box now shows both limits.
+- New column `Product.brandMaxMrpPaise` (migration
+  `20261201150000_product_brand_max_mrp`). The migration fills it with 10×
+  the branded price for every product that has one (e.g. Punarnava Mandoor
+  ₹180 → ₹1,800).
+- Admin: product form → Build Your Brand → "Highest MRP per pack (₹)".
+  Leaving it empty saves 10× the branded price. It can't be below the branded
+  price or above ₹1,00,000. Seeds and `db:seed:catalogue` set 10×. The CSV
+  brand import keeps the max at 10× while it is still the default. A max the
+  admin set by hand is kept, unless it ends up below the new price.
+- Code: `brandMaxMrpOf` / `defaultBrandMaxMrpPaise` in `src/lib/brand.ts`
+  (`BrandTerms.maxMrpPaise`; null in the DB falls back to 10×),
+  `packMrpProblem(rupees, unitPricePaise, maxMrpPaise)` in
+  `src/lib/brand-theme.ts`.
+- Tests: `src/lib/brand.test.ts`, `src/server/brand/brand.test.ts`, and a
+  too-high step in `tests/e2e/brand.spec.ts`. typecheck, lint, test (1105)
+  and build pass. brand + catalogue e2e pass at 375 and 1280 px. The full
+  e2e suite was not re-run.
+
+**Later**
+- If the admin changes the branded price, the highest MRP doesn't follow it
+  on its own. The admin edits it in the same form.
+
+## Store products: minimum order of 3 pieces, set per product (2026-12-01)
+
+- Every top-brand (store) product now needs at least **3 pieces per order**.
+  Migration `20261201160000_product_moq_three` sets `Product.moq` to 3 where
+  it was below 3 (higher minimums are kept) and makes 3 the column default.
+  All 171 local products are at 3.
+- Admin: product form → Stock → "Minimum order quantity" (already there)
+  changes it per product, from 1 to 10,000. New products start at 3; the help
+  line says so. Seeds (`db:seed`, `db:seed:catalogue`) use 3.
+- Nothing else changed: the cart, quick add, product page, buy again and
+  assisted orders already start at and enforce `moq`. Build Your Brand keeps
+  its own minimum (`brandMinQty`).
+- Tests: the shared e2e product fixtures (`tests/e2e/order-helpers.ts`,
+  `coins.spec.ts`) now set `moq: 1` explicitly, since they order 1–2 pieces.
+  typecheck, lint, test (1105), build and the full e2e suite (main, manual,
+  request) pass. One catalogue phone test failed once and then passed when
+  re-run (flaky, not caused by this change).
+
+## Saatvik Coins: valid for 60 days, 10 coins = ₹1 (2026-12-01)
+
+- Coins now expire **60 days** after they are earned (was 60 months). The
+  `coins.rules` setting field is renamed `expiryMonths` → `expiryDays`
+  (default 60, 0 = never, max 3,650). Rules saved before this with
+  `expiryMonths` drop that field and read as 60 days, so nothing breaks on
+  the test site. `expiryFrom` in `src/lib/coins.ts` adds days.
+- 10 coins = ₹1 was already the default (`coinsPerRupee: 10`); unchanged.
+- Text updated everywhere coins are explained: orange bar, home coins strip,
+  /coins page, admin "Coins expire after (days)". Migration
+  `20261201170000_coins_expiry_days` rewrites the seeded home text ("within
+  60 days", "Valid for 60 days") only where the admin hasn't edited it.
+- Coins already in the ledger keep the expiry date they were given.
+- Tests: `src/lib/coins.test.ts`, `src/server/coins/ledger.test.ts`,
+  `src/server/content/settings.test.ts` (old saved rules → 60 days),
+  seed text check, `tests/e2e/coins.spec.ts`. typecheck, lint, test (1106),
+  coins + homepage e2e pass.

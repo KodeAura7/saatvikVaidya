@@ -208,6 +208,8 @@ describe("seedDatabase", () => {
             ),
           )
           .replace(/launch studio/i, "Brand Studio")
+          // Coins last 60 days now; the mockup says 60 months.
+          .replace(/60 months/g, "60 days")
           // Leading/trailing decoration that components draw as icons. An
           // arrow inside text ("₹10,000 order → 1,000 Coins") is content.
           .replace(/^[→←✓▶]\s*|\s*[→←✓▶]$/g, "")

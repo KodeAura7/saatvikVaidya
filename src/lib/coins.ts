@@ -67,10 +67,10 @@ export function summariseCoins(rows: readonly LedgerRow[], now: Date): CoinSumma
 }
 
 /** When coins earned at `from` stop counting; null if they never expire. */
-export function expiryFrom(from: Date, rules: Pick<CoinRules, "expiryMonths">): Date | null {
-  if (rules.expiryMonths <= 0) return null;
+export function expiryFrom(from: Date, rules: Pick<CoinRules, "expiryDays">): Date | null {
+  if (rules.expiryDays <= 0) return null;
   const at = new Date(from);
-  at.setUTCMonth(at.getUTCMonth() + rules.expiryMonths);
+  at.setUTCDate(at.getUTCDate() + rules.expiryDays);
   return at;
 }
 

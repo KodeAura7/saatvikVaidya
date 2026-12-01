@@ -221,7 +221,7 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   await expect(page.getByText(brand.brandStep.hint)).toBeVisible();
   await details.getByLabel(brand.brandStep.brandName).fill("Asha Ayurveda");
   await details.getByLabel(brand.brandStep.mrpLabel(product.name)).fill("399");
-  // An MRP below the net rate (₹100 per pack of the bulk product) is refused by the server.
+  // An MRP below the net rate (₹100 per pack of the bulk product) is refused.
   await details.getByLabel(brand.brandStep.mrpLabel(bulk.name)).fill("90");
   await details.getByLabel(brand.brandStep.address).fill("Flat 4, MG Road, Pune 411001");
   await details.locator('input[type="file"]').setInputFiles(pngLogo);
@@ -230,6 +230,11 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   await expect(goOn).toBeEnabled();
   await goOn.click();
   await expect(page.getByText(brand.brandStep.errors.mrp.low("₹100"))).toBeVisible();
+  await expect(page).toHaveURL("/launch?step=2");
+  // So is one above the product's highest MRP (10 times the net rate, ₹1,000).
+  await details.getByLabel(brand.brandStep.mrpLabel(bulk.name)).fill("1001");
+  await goOn.click();
+  await expect(page.getByText(brand.brandStep.errors.mrp.high("₹1,000"))).toBeVisible();
   await expect(page).toHaveURL("/launch?step=2");
   await details.getByLabel(brand.brandStep.mrpLabel(bulk.name)).fill("150");
   await goOn.click();
@@ -516,6 +521,13 @@ test("the brand catalogue filters by branded price and product type, like the st
   await expect(page).not.toHaveURL(/minPrice/);
   await expect(page).toHaveURL(/q=/);
   await expect(choices.getByRole("listitem")).toHaveCount(1);
+
+  // The product-type chips above the list, as on the store listing.
+  const types = page.getByRole("navigation", { name: text.formsLabel });
+  await expect(types.getByRole("link", { name: text.allForms })).toHaveAttribute("aria-current", "true");
+  await types.getByRole("link").nth(1).click();
+  await expect(page).toHaveURL(/form=/);
+  await expect(types.getByRole("link", { name: text.allForms })).not.toHaveAttribute("aria-current", "true");
 
   await e2eDb().product.delete({ where: { id: product.id } });
 });

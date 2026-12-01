@@ -51,7 +51,7 @@ export function CoinRulesForm({ rules }: { rules: CoinRules }) {
         {number("coinsPerRupee", fields.coinsPerRupee, fields.coinsPerRupeeHelp)}
         {number("maxRedeemPercent", fields.maxRedeemPercent, fields.maxRedeemPercentHelp)}
         {number("maxRedeemCoins", fields.maxRedeemCoins, fields.maxRedeemCoinsHelp)}
-        {number("expiryMonths", fields.expiryMonths, fields.expiryMonthsHelp)}
+        {number("expiryDays", fields.expiryDays, fields.expiryDaysHelp)}
       </FormSection>
       <div role="status" aria-live="polite" className="empty:hidden">
         <FormError state={state} />

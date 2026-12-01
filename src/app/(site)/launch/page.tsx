@@ -24,6 +24,7 @@ import { AutoSubmitSelect } from "@/components/site/brand/auto-submit-select";
 import { LaunchStudio } from "@/components/site/brand/launch-studio";
 import { OrderSummary } from "@/components/site/cart/order-summary";
 import { CataloguePagination } from "@/components/site/catalogue/catalogue-pagination";
+import { FormChips } from "@/components/site/catalogue/form-chips";
 import { ProductVisual } from "@/components/site/catalogue/product-visual";
 import { CheckoutForm } from "@/components/site/checkout/checkout-form";
 import { Badge } from "@/components/ui/badge";
@@ -412,6 +413,14 @@ async function ProductStep({
                 {resultsLabel}
               </p>
             </div>
+            <FormChips
+              forms={listing.forms}
+              filters={filters}
+              hrefFor={(form) => hrefFor({ form })}
+              allLabel={text.allForms}
+              label={text.formsLabel}
+              pills
+            />
             {chips.length > 0 && (
               <ul
                 aria-label={filterText.active}
@@ -698,6 +707,7 @@ async function BrandDetailsStep({
             productId: line.productId,
             name: line.name,
             unitPricePaise: line.product.terms.unitPricePaise,
+            maxMrpPaise: line.product.terms.maxMrpPaise,
             mrp: line.packMrpPaise ? Math.round(line.packMrpPaise / 100) : null,
           },
         ]

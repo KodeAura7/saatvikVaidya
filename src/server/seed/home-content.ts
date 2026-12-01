@@ -116,7 +116,7 @@ export const homeSectionSeed: HomeSectionSeed[] = [
     eyebrow: "SAATVIK COINS",
     title: "Growth should feel rewarding.",
     description:
-      "Earn 1,000 Saatvik Coins on an eligible ₹10,000 order. Redeem them on upcoming orders within 60 months.",
+      "Earn 1,000 Saatvik Coins on an eligible ₹10,000 order. Redeem them on upcoming orders within 60 days.",
     linkLabel: "View my rewards",
     linkHref: "/coins",
     content: {
@@ -432,7 +432,7 @@ export const offerSeed: Seed<Prisma.OfferCreateInput>[] = [
     iconText: "SV",
     eyebrow: "SAATVIK REWARDS",
     title: "₹10,000 order → 1,000 Coins",
-    body: "Reward value ₹100 • Valid for 60 months",
+    body: "Reward value ₹100 • Valid for 60 days",
     linkLabel: "View Saatvik Rewards",
     linkHref: "/#coins",
   },

@@ -44,7 +44,7 @@ export type SettingValues = {
    * - `coinsPerRupee`: how many coins are worth ₹1.
    * - `maxRedeemPercent` / `maxRedeemCoins`: most of an order's items total
    *   (and most coins) that can be paid with coins.
-   * - `expiryMonths`: how long earned coins last; 0 never expires.
+   * - `expiryDays`: how many days earned coins last; 0 never expires.
    */
   "coins.rules": {
     enabled: boolean;
@@ -57,7 +57,7 @@ export type SettingValues = {
     coinsPerRupee: number;
     maxRedeemPercent: number;
     maxRedeemCoins: number;
-    expiryMonths: number;
+    expiryDays: number;
   };
   /**
    * The site-wide ebook download switch (P1.8). Each book has its own switch
@@ -122,9 +122,9 @@ export const settingDefaults: SettingValues = {
     pincode: "400001",
     gstin: "27AAAAA0000A1Z5",
   },
-  // From the mockup: 1,000 coins on a ₹10,000 order, 10 coins = ₹1, valid 60
-  // months, 250 + 750 for completing the profile. The redeem caps are
-  // placeholders until the client confirms them. Orders under ₹10,000 earn
+  // From the mockup: 1,000 coins on a ₹10,000 order, 10 coins = ₹1, 250 +
+  // 750 for completing the profile. Coins last 60 days (client, 1 December
+  // 2026; was 60 months). The redeem caps are placeholders until the client confirms them. Orders under ₹10,000 earn
   // no coins (client, 1 November 2026).
   "coins.rules": {
     enabled: true,
@@ -137,7 +137,7 @@ export const settingDefaults: SettingValues = {
     coinsPerRupee: 10,
     maxRedeemPercent: 20,
     maxRedeemCoins: 5_000,
-    expiryMonths: 60,
+    expiryDays: 60,
   },
   "ebooks.downloads": { enabled: true },
   "site.announcement": { enabled: false, text: "", href: null },

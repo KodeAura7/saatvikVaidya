@@ -241,6 +241,15 @@ export function ProductForm({ action, initial, mode, options }: ProductFormProps
           optional
         />
         <TextField
+          name="brandMaxMrp"
+          label={brandText.maxMrp}
+          help={brandText.maxMrpHelp}
+          values={values}
+          inputMode="decimal"
+          maxLength={14}
+          optional
+        />
+        <TextField
           name="brandUnitLabel"
           label={brandText.unitLabel}
           help={brandText.unitLabelHelp}

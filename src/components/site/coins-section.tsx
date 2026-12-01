@@ -11,7 +11,7 @@ const text = copy.coins;
 /** v2 coins strip (`.coins-section`): gold band with the ₹10,000 → coins → ₹ maths from the coin rules. */
 export function CoinsSection({ heading, maths }: { heading: Heading; maths: CoinMaths }) {
   const href = heading.link?.href?.startsWith("/") ? heading.link.href : "/coins";
-  const notes = text.notes(`${maths.coinsPerRupee} Coins = ₹1`, maths.expiryMonths);
+  const notes = text.notes(`${maths.coinsPerRupee} Coins = ₹1`, maths.expiryDays);
   return (
     <section id="coins" aria-labelledby="coins-title" className="bg-coins-band py-10.5 text-ink sm:py-13.5">
       <div className="shell reveal grid items-center gap-6.25 md:grid-cols-2 md:gap-8.75 lg:grid-cols-[1fr_1.1fr_auto]">

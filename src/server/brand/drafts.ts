@@ -48,6 +48,7 @@ export const brandProductSelect = {
   brandMinQty: true,
   brandUnitPricePaise: true,
   brandUnitLabel: true,
+  brandMaxMrpPaise: true,
   brandTiers: { select: { minQuantity: true, pricePaise: true } },
   form: { select: { key: true, name: true, glyph: true } },
   brand: { select: { name: true } },
@@ -388,7 +389,11 @@ export async function savePackaging(
       const product = toBrandProduct(row.product);
       // A product no longer open for branding is reported by the cart itself.
       if (!product) continue;
-      const problem = packMrpProblem(mrps.get(row.productId) ?? 0, product.terms.unitPricePaise);
+      const problem = packMrpProblem(
+        mrps.get(row.productId) ?? 0,
+        product.terms.unitPricePaise,
+        product.terms.maxMrpPaise,
+      );
       if (problem) mrpProblems.set(row.productId, problem);
     }
     if (mrpProblems.size > 0) return { ok: false, mrpProblems };

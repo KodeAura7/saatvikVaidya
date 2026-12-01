@@ -124,6 +124,14 @@ describe("getSetting", () => {
 });
 
 describe("resolveSetting", () => {
+  it("gives coin rules saved with months the 60-day expiry", () => {
+    const saved = { ...settingDefaults["coins.rules"], expiryMonths: 60 } as Record<string, unknown>;
+    delete saved.expiryDays;
+    const rules = resolveSetting("coins.rules", saved);
+    expect(rules.expiryDays).toBe(60);
+    expect(rules).not.toHaveProperty("expiryMonths");
+  });
+
   it("uses a valid stored value", () => {
     expect(resolveSetting("contact.phone", "+91 98765 43210")).toBe(
       "+91 98765 43210",

@@ -289,7 +289,7 @@ export const productSeed: ProductSeed[] = [
       { minQuantity: 50, pricePaise: 14_500 },
     ],
     stock: 110,
-    moq: 2,
+    moq: 3,
     sortOrder: 120,
   },
 ];

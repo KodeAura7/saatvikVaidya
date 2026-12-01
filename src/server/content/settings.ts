@@ -50,7 +50,9 @@ export const settingSchemas = {
     coinsPerRupee: z.number().int().min(1).max(1_000),
     maxRedeemPercent: z.number().int().min(0).max(100),
     maxRedeemCoins: z.number().int().min(0).max(100_000_000),
-    expiryMonths: z.number().int().min(0).max(240),
+    // Coins last 60 days (client, 1 December 2026). Rows saved before then
+    // held `expiryMonths`, which is dropped; they get the 60-day default.
+    expiryDays: z.number().int().min(0).max(3_650).default(60),
   }),
   "ebooks.downloads": z.object({ enabled: z.boolean() }),
   "site.announcement": z.object({

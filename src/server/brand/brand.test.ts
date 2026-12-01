@@ -156,6 +156,7 @@ describe("eligible products", () => {
       minQty: 6,
       unitPricePaise: 15_000,
       unitLabel: "bottles",
+      maxMrpPaise: 150_000,
       tiers: [],
     });
     // The seeded samples are open too (sample values until the client's sheet).
@@ -355,8 +356,9 @@ describe("drafts", () => {
     expect(await chooseBrandProduct(userId, product.id, "minimal-white")).toMatchObject({ ok: true, quantity: 8 });
     expect((await readBrandCart(userId)).lines[0]).toMatchObject({ theme: "minimal-white", packMrpPaise: null });
 
-    // A missing, too low (below the ₹260 net rate) or absurd MRP is refused and nothing is saved.
-    for (const [rupees, problem] of [[0, "missing"], [259, "low"], [100_001, "high"]] as const) {
+    // A missing, too low (below the ₹260 net rate) or too high (above 10 times,
+    // ₹2,600, the default highest MRP) MRP is refused and nothing is saved.
+    for (const [rupees, problem] of [[0, "missing"], [259, "low"], [2_601, "high"], [100_001, "high"]] as const) {
       expect(await savePackaging(userId, { mrps: new Map([[product.id, rupees]]) })).toEqual({
         ok: false,
         mrpProblems: new Map([[product.id, problem]]),
@@ -365,6 +367,19 @@ describe("drafts", () => {
     expect((await readBrandCart(userId)).lines[0]?.packMrpPaise).toBeNull();
     expect((await readDraft(userId))?.packagingDone ?? false).toBe(false);
 
+    // The admin's own highest MRP for the product applies instead.
+    await db.product.update({ where: { id: product.id }, data: { brandMaxMrpPaise: 30_000 } });
+    expect(await savePackaging(userId, { mrps: new Map([[product.id, 301]]) })).toEqual({
+      ok: false,
+      mrpProblems: new Map([[product.id, "high"]]),
+    });
+
+    expect(await savePackaging(userId, { mrps: new Map([[product.id, 2_600]]) })).toEqual({
+      ok: false,
+      mrpProblems: new Map([[product.id, "high"]]),
+    });
+    await db.product.update({ where: { id: product.id }, data: { brandMaxMrpPaise: null } });
+    expect(await savePackaging(userId, { mrps: new Map([[product.id, 2_600]]) })).toEqual({ ok: true });
     expect(await savePackaging(userId, { mrps: new Map([[product.id, 399]]) })).toEqual({ ok: true });
     expect((await readBrandCart(userId)).lines[0]).toMatchObject({ packMrpPaise: 39_900, theme: "minimal-white" });
     expect(await stepOf(userId)).toBe(3);
@@ -755,6 +770,19 @@ describe("admin catalogue form", () => {
     }
     const noTerms = parseProductForm({ ...base, "brandTiers.0.minQuantity": "50", "brandTiers.0.price": "90" });
     expect(noTerms.success).toBe(false);
+  });
+
+  it("sets the highest MRP to 10 times the branded price unless the admin gives one", () => {
+    const terms = { ...base, brandEligible: "on", brandMinQty: "10", brandUnitPrice: "180", brandUnitLabel: "packs" };
+    const blank = parseProductForm(terms);
+    expect(blank.success && blank.data.brandMaxMrpPaise).toBe(180_000);
+    const own = parseProductForm({ ...terms, brandMaxMrp: "999" });
+    expect(own.success && own.data.brandMaxMrpPaise).toBe(99_900);
+    for (const bad of ["179", "100001", "abc"]) {
+      const parsed = parseProductForm({ ...terms, brandMaxMrp: bad });
+      expect(parsed.success).toBe(false);
+      if (!parsed.success) expect(parsed.fieldErrors.brandMaxMrp).toBeDefined();
+    }
   });
 
   it("checks each term", () => {

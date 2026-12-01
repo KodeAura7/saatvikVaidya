@@ -320,13 +320,13 @@ export async function confirmBrandDetailsAction(input: unknown): Promise<BrandDe
   if ("noLogo" in result) return { ok: false, message: errors.generic, fieldErrors: { logo: copy.brandStep.logoRequired } };
   if ("mrpProblems" in result) {
     const fieldErrors: Record<string, string> = {};
-    const prices = new Map((await readBrandCart(user.id)).lines.map((line) => [line.productId, line.product?.terms.unitPricePaise ?? 0]));
+    const terms = new Map((await readBrandCart(user.id)).lines.map((line) => [line.productId, line.product?.terms]));
     for (const [productId, problem] of result.mrpProblems) {
       fieldErrors[`mrp-${productId}`] =
         problem === "low"
-          ? errors.mrp.low(formatPaise(prices.get(productId) ?? 0))
+          ? errors.mrp.low(formatPaise(terms.get(productId)?.unitPricePaise ?? 0))
           : problem === "high"
-            ? errors.mrp.high
+            ? errors.mrp.high(formatPaise(terms.get(productId)?.maxMrpPaise ?? 0))
             : errors.mrp.missing;
     }
     return { ok: false, message: copy.packaging.errors.form, fieldErrors };

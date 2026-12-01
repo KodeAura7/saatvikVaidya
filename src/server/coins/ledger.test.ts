@@ -293,7 +293,8 @@ describe("giving coins back", () => {
     const order = await makeOrder(db, { userId, redeemCoins: true, pay: false });
     await cancelOrder(adminId, order.orderId);
     const back = await db.coinLedger.findFirstOrThrow({ where: { userId, reason: "redeem_return" } });
-    expect(back.expiresAt!.getTime()).toBeGreaterThan(Date.now() + 365 * 86_400_000);
+    // A fresh 60-day period, well past the old lot's one day.
+    expect(back.expiresAt!.getTime()).toBeGreaterThan(Date.now() + 59 * 86_400_000);
   });
 });
 
@@ -330,9 +331,9 @@ describe("history and rules", () => {
   });
 
   it("saves the rules with history and a log, and refuses nonsense", async () => {
-    await setRules({ coinsPerRupee: 20, expiryMonths: 12 });
+    await setRules({ coinsPerRupee: 20, expiryDays: 12 });
     const stored = await db.setting.findUniqueOrThrow({ where: { key: "coins.rules" } });
-    expect(stored.value).toMatchObject({ coinsPerRupee: 20, expiryMonths: 12 });
+    expect(stored.value).toMatchObject({ coinsPerRupee: 20, expiryDays: 12 });
     expect(await db.settingHistory.count({ where: { settingKey: "coins.rules" } })).toBeGreaterThan(0);
     const log = await db.adminLog.findFirstOrThrow({ where: { action: "coins.rules.update" } });
     expect(log.changes).toMatchObject({ coinsPerRupee: { from: 10, to: 20 } });

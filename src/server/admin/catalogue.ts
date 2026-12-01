@@ -3,7 +3,14 @@ import { z } from "zod";
 import { admin as copy } from "@/content/admin";
 import { brand as brandCopy } from "@/content/brand";
 import { sortField, type Sort } from "@/lib/admin-sort";
-import { MAX_BRAND_MIN_QTY, MAX_BRAND_TIERS, MAX_BRAND_UNITS, MAX_BRAND_UNIT_PRICE_PAISE } from "@/lib/brand";
+import {
+  MAX_BRAND_MIN_QTY,
+  MAX_BRAND_TIERS,
+  MAX_BRAND_UNITS,
+  MAX_BRAND_UNIT_PRICE_PAISE,
+  defaultBrandMaxMrpPaise,
+} from "@/lib/brand";
+import { MAX_PACK_MRP_RUPEES } from "@/lib/brand-theme";
 import { randomBytes } from "node:crypto";
 import {
   MAX_BRAND_VARIANTS,
@@ -125,6 +132,7 @@ const productFormSchema = z
     brandEligible: checkbox,
     brandMinQty: z.preprocess(blankToNull, z.string().trim().nullable()),
     brandUnitPrice: z.preprocess(blankToNull, z.string().trim().nullable()),
+    brandMaxMrp: z.preprocess(blankToNull, z.string().trim().max(14).nullable()),
     /** The pack's label spec (blank: the general spec). */
     labelSpecId: z.preprocess(
       (value) => (blankToNull(value) === null ? null : Number(value)),
@@ -198,6 +206,23 @@ const productFormSchema = z
     if (data.brandUnitPrice !== null && !brandPriceValid) {
       ctx.addIssue({ code: "custom", path: ["brandUnitPrice"], message: brandErrors.unitPrice });
     }
+    // Highest MRP per pack: blank means 10 times the branded price.
+    let brandMaxMrpPaise: number | null = null;
+    if (data.brandMaxMrp !== null) {
+      const paise = rupeesToPaise(data.brandMaxMrp);
+      if (
+        paise === null ||
+        paise > MAX_PACK_MRP_RUPEES * 100 ||
+        (brandPriceValid && brandPricePaise !== null ? paise < brandPricePaise : paise <= 0)
+      ) {
+        ctx.addIssue({ code: "custom", path: ["brandMaxMrp"], message: brandErrors.maxMrp });
+      } else {
+        brandMaxMrpPaise = paise;
+      }
+    } else if (brandPriceValid && brandPricePaise !== null) {
+      brandMaxMrpPaise = defaultBrandMaxMrpPaise(brandPricePaise);
+    }
+
     if (
       data.brandEligible &&
       (data.brandMinQty === null || data.brandUnitPrice === null || data.brandUnitLabel === null)
@@ -263,6 +288,7 @@ const productFormSchema = z
       brandEligible: data.brandEligible,
       brandMinQty: Number.isNaN(brandMinQty) ? null : brandMinQty,
       brandUnitPricePaise: brandPriceValid ? brandPricePaise : null,
+      brandMaxMrpPaise,
       brandUnitLabel: data.brandUnitLabel,
       labelSpecId: data.labelSpecId,
       bulkTiers,
@@ -489,6 +515,7 @@ export function productFormValues(
     brandMinQty: product.brandMinQty,
     brandUnitPrice:
       product.brandUnitPricePaise === null ? null : paiseToRupeeInput(product.brandUnitPricePaise),
+    brandMaxMrp: product.brandMaxMrpPaise === null ? null : paiseToRupeeInput(product.brandMaxMrpPaise),
     brandUnitLabel: product.brandUnitLabel,
     labelSpecId: product.labelSpecId,
   };
@@ -508,7 +535,7 @@ export function productFormValues(
 export const newProductValues = {
   gstRate: 5,
   hsnCode: "3004",
-  moq: 1,
+  moq: 3,
   active: true,
   sortOrder: 0,
 } satisfies Record<string, string | number | boolean>;

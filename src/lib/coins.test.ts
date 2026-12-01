@@ -89,9 +89,9 @@ describe("earning and value", () => {
     expect(coinValuePaise(7, { coinsPerRupee: 4 })).toBe(175);
   });
 
-  it("expires after the set number of months, or never", () => {
-    expect(expiryFrom(at("2026-03-15T00:00:00Z"), { expiryMonths: 60 })).toEqual(at("2031-03-15T00:00:00Z"));
-    expect(expiryFrom(at("2026-03-15"), { expiryMonths: 0 })).toBeNull();
+  it("expires after the set number of days, or never", () => {
+    expect(expiryFrom(at("2026-03-15T00:00:00Z"), { expiryDays: 60 })).toEqual(at("2026-05-14T00:00:00Z"));
+    expect(expiryFrom(at("2026-03-15"), { expiryDays: 0 })).toBeNull();
   });
 });
 

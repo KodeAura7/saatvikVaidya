@@ -35,6 +35,7 @@ async function makeProduct() {
       professionalPricePaise: 24_000,
       gstRate: 5,
       hsnCode: "30049011",
+      moq: 1,
       stockItem: stockCreate("E2E Coins Vati", 20),
     },
     select: { id: true, slug: true, name: true },
@@ -176,16 +177,16 @@ test("an admin adjusts a user's coins with a reason and edits the rules", async 
   await page.goto("/admin/coins");
   const original = settingDefaults["coins.rules"];
   try {
-    const expiry = page.getByLabel(admin.coins.fields.expiryMonths);
-    await expect(expiry).toHaveValue(String(original.expiryMonths));
+    const expiry = page.getByLabel(admin.coins.fields.expiryDays);
+    await expect(expiry).toHaveValue(String(original.expiryDays));
     await expiry.fill("48");
     await page.getByRole("button", { name: admin.coins.save }).click();
     await expect(page.getByText(admin.coins.saved)).toBeVisible();
     const stored = await db.setting.findUniqueOrThrow({ where: { key: "coins.rules" } });
-    expect(stored.value).toMatchObject({ expiryMonths: 48 });
+    expect(stored.value).toMatchObject({ expiryDays: 48 });
 
     // An out-of-range value is refused.
-    await expiry.fill("999");
+    await expiry.fill("9999");
     await page.getByRole("button", { name: admin.coins.save }).click();
     await expect(page.getByText(admin.coins.errors.form)).toBeVisible();
     expect(await axeViolations(page)).toEqual([]);
