@@ -127,7 +127,7 @@ export const settingDefaults: SettingValues = {
     gstin: "27AAAAA0000A1Z5",
   },
   // From the mockup: 1,000 coins on a ₹10,000 order, 10 coins = ₹1, 250 +
-  // 750 for completing the profile. Coins last 60 days (client, 1 December
+  // 500 for completing the profile (verified details: 500, client, 1 December 2026). Coins last 60 days (client, 1 December
   // 2026; was 60 months). Orders under ₹10,000 earn no coins (client, 1 November 2026). At most
   // 500 coins on an order's products, then a 7-day wait before coins can be
   // used on products again; courses have no limit (client, 1 December 2026).
@@ -137,7 +137,7 @@ export const settingDefaults: SettingValues = {
     minOrderRupees: 10_000,
     earnAfterDelivery: true,
     interestsReward: 250,
-    detailsReward: 750,
+    detailsReward: 500,
     quizReward: 100,
     coinsPerRupee: 10,
     maxRedeemPercent: 20,

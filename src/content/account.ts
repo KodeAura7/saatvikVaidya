@@ -10,6 +10,9 @@ export const account = {
     completionLabel: (percent: number) => `Profile ${percent}% complete`,
     mobileVerified: "Mobile number verified",
     mobileNotVerified: "Mobile verification pending",
+    /** Prompt for professionals not yet approved: "Verify profile and earn 500 Saatvik Coins". */
+    verifyReward: (coins: number) =>
+      `Verify profile and earn ${coins.toLocaleString("en-IN")} Saatvik Coins`,
   },
   dashboard: {
     ordersEyebrow: "Orders",

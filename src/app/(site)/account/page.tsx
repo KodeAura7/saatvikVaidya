@@ -57,10 +57,11 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   if (!session) return <GuestAccount phone={await getSetting("contact.phone")} />;
   const { user } = session;
   const justVerified = (await searchParams).emailVerified === "1";
-  const [profile, phone, professional] = await Promise.all([
+  const [profile, phone, professional, coinRules] = await Promise.all([
     readAccount(user.id),
     getSetting("contact.phone"),
     readProfessionalVerification(user.id),
+    getSetting("coins.rules"),
   ]);
   const [ebooks, myCourses, teacher] = await Promise.all([
     listOwnedEbooks({ id: user.id, role: user.role ?? "user" }),
@@ -82,6 +83,12 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
     profile.verificationStatus === "approved" || profile.verificationStatus === "none",
   ];
   const completion = Math.round((steps.filter(Boolean).length / steps.length) * 100);
+  // "Verify profile and earn 500 Saatvik Coins": for professionals not yet
+  // approved. The amount is the admin's "professional details" reward.
+  const verifyReward =
+    professional && professional.status !== "approved" && coinRules.enabled && coinRules.detailsReward > 0
+      ? coinRules.detailsReward
+      : 0;
 
   return (
     <>
@@ -119,6 +126,16 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
                 <div className="h-full rounded-full bg-brand" style={{ width: `${completion}%` }} />
               </div>
             </div>
+            {verifyReward > 0 && (
+              <Link
+                href="/account#account-status"
+                className="-mt-2.5 mb-5.5 flex min-h-11 items-center gap-2.5 rounded-md border border-gold/45 bg-gold-soft p-3.25 text-small font-extrabold text-gold-ink hover:border-gold"
+              >
+                <Coins aria-hidden className="size-4.5 shrink-0" />
+                <span className="flex-1">{copy.summary.verifyReward(verifyReward)}</span>
+                <ChevronRight aria-hidden className="size-4 shrink-0" />
+              </Link>
+            )}
             <Shortcuts isAdmin={user.role === "admin"} teacher={teacher} />
             <SignOutButton className="mt-4 w-full" />
           </aside>
