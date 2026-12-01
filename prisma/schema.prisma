@@ -1950,19 +1950,20 @@ model Thread {
 }
 
 model ThreadReply {
-  id        Int           @id @default(autoincrement())
+  id        Int      @id @default(autoincrement())
   threadId  Int
-  thread    Thread        @relation(fields: [threadId], references: [id], onDelete: Cascade)
-  authorId  String        @db.VarChar(64)
-  author    User          @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  body      String        @db.VarChar(2000)
+  thread    Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  authorId  String   @db.VarChar(64)
+  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  body      String   @db.VarChar(2000)
   /// A reply to another reply (like Facebook or Instagram comments). Only one
   /// level deep: replying to a nested reply points at its top-level reply.
+  /// A plain column, not a foreign key: a cascade from ThreadReply to itself
+  /// pushes deleting a user past MySQL's limit of 30 cascaded tables. If the
+  /// parent is deleted, readThread shows these replies at the top level.
   parentId  Int?
-  parent    ThreadReply?  @relation("ReplyChildren", fields: [parentId], references: [id], onDelete: Cascade)
-  children  ThreadReply[] @relation("ReplyChildren")
-  hidden    Boolean       @default(false)
-  createdAt DateTime      @default(now())
+  hidden    Boolean  @default(false)
+  createdAt DateTime @default(now())
 
   @@index([threadId, createdAt])
   @@index([parentId, createdAt])

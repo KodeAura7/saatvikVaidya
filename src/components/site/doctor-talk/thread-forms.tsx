@@ -220,13 +220,18 @@ export function ThreadComposer({
         aria-label={copy.ask}
         className="mb-5 flex min-w-0 items-center gap-2 rounded-xl border border-line bg-surface p-3 shadow-card sm:gap-2.5 sm:p-4"
       >
-        <Avatar name={authorName} size="md" decorative className="sm:size-12 sm:rounded-[14px] sm:text-base" />
+        <Avatar
+          name={authorName}
+          size="md"
+          decorative
+          className="sm:size-12 sm:rounded-[14px] sm:text-base"
+        />
         <button
           ref={promptButton}
           type="button"
           onClick={() => setOpen(true)}
           aria-expanded={false}
-          className="min-h-11 min-w-0 flex-1 cursor-pointer truncate rounded-full border border-line bg-surface-alt px-3.5 sm:px-4 text-left text-sm font-semibold text-muted transition hover:bg-brand-soft hover:text-brand"
+          className="min-h-11 min-w-0 flex-1 cursor-pointer truncate rounded-full border border-line bg-surface-alt px-3.5 text-left text-sm font-semibold text-muted transition hover:bg-brand-soft hover:text-brand sm:px-4"
         >
           {copy.composer.prompt}
         </button>
@@ -252,7 +257,9 @@ export function ThreadComposer({
       <div className="flex min-w-0 items-center gap-2.5">
         <Avatar name={authorName} size="lg" decorative />
         <div className="min-w-0">
-          <p className="truncate text-sm font-extrabold text-ink">{authorName}</p>
+          <p className="truncate text-sm font-extrabold text-ink">
+            {authorName}
+          </p>
           <p className="text-xs text-muted">{copy.composer.heading}</p>
         </div>
       </div>
@@ -453,6 +460,10 @@ type ReplyFormProps = {
   initialText?: string;
   /** Called after the reply is saved, and by the Cancel button (shown only when set). */
   onDone?: () => void;
+  /** Called after the reply is saved (the replies sheet reloads its list). */
+  onPosted?: () => void;
+  /** A slim box with the button beside it, for the foot of the replies sheet. */
+  compact?: boolean;
 };
 
 export function ReplyForm({
@@ -460,6 +471,8 @@ export function ReplyForm({
   parent,
   initialText,
   onDone,
+  onPosted,
+  compact = false,
 }: ReplyFormProps) {
   const [state, action, pending] = useActionState(replyAction, idleForm);
   const formRef = useRef<HTMLFormElement>(null);
@@ -468,8 +481,9 @@ export function ReplyForm({
   useEffect(() => {
     if (state.status !== "success") return;
     formRef.current?.reset();
+    onPosted?.();
     onDone?.();
-  }, [state, onDone]);
+  }, [state, onDone, onPosted]);
   // A reply to a comment opens focused, with the cursor after any "@name".
   const isAnswer = Boolean(parent);
   useEffect(() => {
@@ -482,13 +496,19 @@ export function ReplyForm({
     state.fieldErrors?.body ??
     (state.status === "error" ? state.message : undefined);
   return (
-    <form ref={formRef} action={action} className="grid gap-3">
+    <form
+      ref={formRef}
+      action={action}
+      className={compact ? "flex items-end gap-2.5" : "grid gap-3"}
+    >
       <input type="hidden" name="threadId" value={threadId} />
       {parent && <input type="hidden" name="parentId" value={parent.id} />}
-      <div className="grid gap-1.5">
+      <div className={compact ? "grid min-w-0 flex-1 gap-1.5" : "grid gap-1.5"}>
         <label
           htmlFor={bodyId}
-          className={parent ? "sr-only" : "text-xs font-extrabold text-ink"}
+          className={
+            parent || compact ? "sr-only" : "text-xs font-extrabold text-ink"
+          }
         >
           {parent
             ? copy.reply.replyToLabel(parent.authorName)
@@ -498,7 +518,7 @@ export function ReplyForm({
           ref={textRef}
           id={bodyId}
           name="body"
-          rows={parent ? 2 : 3}
+          rows={compact ? 1 : parent ? 2 : 3}
           required
           maxLength={threadLimits.reply}
           defaultValue={
@@ -509,9 +529,11 @@ export function ReplyForm({
           }
           aria-invalid={error ? true : undefined}
           className={
-            parent
-              ? `${inputClasses} h-auto min-h-20 resize-y py-2.5`
-              : textareaClasses
+            compact
+              ? `${inputClasses} h-auto max-h-32 min-h-11 resize-none py-2.5`
+              : parent
+                ? `${inputClasses} h-auto min-h-20 resize-y py-2.5`
+                : textareaClasses
           }
         />
         {error && (
@@ -520,8 +542,12 @@ export function ReplyForm({
           </p>
         )}
       </div>
-      <div className="flex flex-wrap gap-2.5">
-        <Button type="submit" size={parent ? "sm" : "md"} loading={pending}>
+      <div className={compact ? "shrink-0" : "flex flex-wrap gap-2.5"}>
+        <Button
+          type="submit"
+          size={parent || compact ? "sm" : "md"}
+          loading={pending}
+        >
           {pending ? copy.reply.posting : copy.reply.submit}
         </Button>
         {onDone && (
@@ -551,10 +577,12 @@ const ReplyGroupContext = createContext<((target: ReplyTarget) => void) | null>(
 export function ReplyGroup({
   threadId,
   parent,
+  onPosted,
   children,
 }: {
   threadId: number;
   parent: { id: number; authorName: string };
+  onPosted?: () => void;
   children: ReactNode;
 }) {
   const [target, setTarget] = useState<ReplyTarget | null>(null);
@@ -578,6 +606,7 @@ export function ReplyGroup({
               target.mention ? copy.reply.mention(target.mention) : undefined
             }
             onDone={close}
+            onPosted={onPosted}
           />
         </div>
       )}

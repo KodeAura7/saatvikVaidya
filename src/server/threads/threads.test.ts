@@ -186,7 +186,10 @@ describe("threads", () => {
     });
     expect(
       await createThread(id, { ...valid, categoryId: 999_999 }),
-    ).toMatchObject({ ok: false, fieldErrors: { categoryId: copy.errors.category } });
+    ).toMatchObject({
+      ok: false,
+      fieldErrors: { categoryId: copy.errors.category },
+    });
 
     const temp = await db.threadCategory.create({
       data: { key: "t-temp", name: "Temporary", sortOrder: 5 },
@@ -197,8 +200,13 @@ describe("threads", () => {
       expect((await listThreadCategories())[0]?.name).toBe("Temporary");
 
       // Hidden: not offered, not a filter, and its threads show without it.
-      await db.threadCategory.update({ where: { id: temp.id }, data: { active: false } });
-      expect((await listThreadCategories()).map((c) => c.key)).not.toContain("t-temp");
+      await db.threadCategory.update({
+        where: { id: temp.id },
+        data: { active: false },
+      });
+      expect((await listThreadCategories()).map((c) => c.key)).not.toContain(
+        "t-temp",
+      );
       expect(
         await createThread(id, { ...valid, categoryId: temp.id }),
       ).toMatchObject({ ok: false, error: "invalid" });
@@ -312,6 +320,50 @@ describe("threads", () => {
       data: { hidden: true },
     });
     expect((await readThread(author, created.id))?.replies).toEqual([]);
+  });
+
+  it("keeps replies to a deleted reply, and lets their authors' accounts be deleted", async () => {
+    const author = await doctor();
+    const leaver = await doctor();
+    const busy = await doctor();
+    const created = await createThread(author, valid);
+    if (!created.ok) throw new Error("setup failed");
+    // One doctor writes a reply, answers in nested replies and answers those
+    // again (the case MySQL's cascade limit used to refuse to delete).
+    await addReply(busy, created.id, { body: "Busy top" });
+    const busyTop = (await readThread(author, created.id))!.replies[0]!;
+    for (const body of ["One", "Two", "Three"]) {
+      await addReply(busy, created.id, { body, parentId: busyTop.id });
+    }
+    await addReply(leaver, created.id, { body: "Leaver top" });
+    const leaverTop = (await readThread(author, created.id))!.replies[1]!;
+    await addReply(author, created.id, {
+      body: "Kept answer",
+      parentId: leaverTop.id,
+    });
+
+    await db.user.delete({ where: { id: leaver } });
+    let read = await readThread(author, created.id);
+    expect(read?.replies.map((reply) => reply.body)).toEqual([
+      "Busy top",
+      "Kept answer",
+    ]);
+    // Answering the promoted reply nests under it.
+    const kept = read!.replies[1]!;
+    expect(
+      await addReply(busy, created.id, {
+        body: "Under kept",
+        parentId: kept.id,
+      }),
+    ).toEqual({ ok: true });
+    read = await readThread(author, created.id);
+    expect(read?.replies[1]?.replies.map((reply) => reply.body)).toEqual([
+      "Under kept",
+    ]);
+
+    await expect(db.user.delete({ where: { id: busy } })).resolves.toBeTruthy();
+    read = await readThread(author, created.id);
+    expect(read?.replies.map((reply) => reply.body)).toEqual(["Kept answer"]);
   });
 });
 

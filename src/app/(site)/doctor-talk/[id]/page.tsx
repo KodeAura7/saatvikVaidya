@@ -1,18 +1,16 @@
+import { ReadOnlyNotice } from "@/components/site/doctor-talk/read-only-notice";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import {
   AuthorLine,
-  LikeButton,
   LinkedText,
-  ThreadImages,
+  LikeButton,
   ThreadPoll,
 } from "@/components/site/doctor-talk/thread-card";
-import {
-  ReplyForm,
-  ReplyGroup,
-  ReplyToButton,
-} from "@/components/site/doctor-talk/thread-forms";
+import { ThreadImages } from "@/components/site/doctor-talk/image-viewer";
+import { ReplyList } from "@/components/site/doctor-talk/reply-list";
+import { ReplyForm } from "@/components/site/doctor-talk/thread-forms";
 import {
   PortalShell,
   portalCardClasses,
@@ -25,7 +23,6 @@ import { getSession } from "@/server/auth/session";
 import { SignInGate } from "@/components/site/doctor-talk/sign-in-gate";
 import { ThreadCard } from "@/components/site/doctor-talk/thread-card";
 import { canWrite, previewThread, readThread } from "@/server/threads/threads";
-import type { ReplyView } from "@/lib/threads";
 
 export const metadata: Metadata = { title: portalPages.doctorTalk.metaTitle };
 
@@ -92,93 +89,16 @@ export default async function ThreadPage({
           <h2 id="replies-title" className="mb-3 text-h3 text-ink">
             {threads.reply.listLabel} · {threads.reply.count(thread.replyCount)}
           </h2>
-          {replies.length === 0 ? (
-            <p className="text-small text-muted">{threads.reply.none}</p>
-          ) : (
-            <ul className="grid gap-3">
-              {replies.map((reply) => (
-                <li key={reply.id} className={`${portalCardClasses} p-4`}>
-                  <ReplyItem
-                    reply={reply}
-                    writer={writer}
-                    threadId={thread.id}
-                  />
-                </li>
-              ))}
-            </ul>
-          )}
+          <ReplyList replies={replies} writer={writer} threadId={thread.id} />
           <div className="mt-5">
             {writer ? (
               <ReplyForm threadId={thread.id} />
             ) : (
-              <p className="text-small text-muted">{threads.readOnlyNote}</p>
+              <ReadOnlyNotice />
             )}
           </div>
         </section>
       </div>
     </PortalShell>
-  );
-}
-
-/** One reply's author and text, with its "Reply" link for verified doctors. */
-function ReplyBody({
-  reply,
-  writer,
-  nested,
-}: {
-  reply: ReplyView;
-  writer: boolean;
-  nested?: boolean;
-}) {
-  return (
-    <>
-      <AuthorLine author={reply.author} createdAt={reply.createdAt} />
-      <p className="mt-2.5 pl-10.5 text-small whitespace-pre-line text-ink max-sm:pl-0">
-        <LinkedText text={reply.body} />
-      </p>
-      {writer && (
-        <div className="-mb-2 pl-9.5 max-sm:-ml-1 max-sm:pl-0">
-          <ReplyToButton authorName={reply.author.name} mention={nested} />
-        </div>
-      )}
-    </>
-  );
-}
-
-/** A top-level reply and the replies to it, indented underneath. */
-function ReplyItem({
-  reply,
-  writer,
-  threadId,
-}: {
-  reply: ReplyView;
-  writer: boolean;
-  threadId: number;
-}) {
-  const content = (
-    <>
-      <ReplyBody reply={reply} writer={writer} />
-      {reply.replies.length > 0 && (
-        <ul
-          aria-label={threads.reply.nestedLabel(reply.author.name)}
-          className="mt-3 ml-10.5 grid gap-3 border-l-2 border-line pl-4 max-sm:ml-1 max-sm:pl-3"
-        >
-          {reply.replies.map((child) => (
-            <li key={child.id}>
-              <ReplyBody reply={child} writer={writer} nested />
-            </li>
-          ))}
-        </ul>
-      )}
-    </>
-  );
-  if (!writer) return content;
-  return (
-    <ReplyGroup
-      threadId={threadId}
-      parent={{ id: reply.id, authorName: reply.author.name }}
-    >
-      {content}
-    </ReplyGroup>
   );
 }

@@ -122,10 +122,9 @@ function toPoll(row: ThreadRow, viewerId: string): PollView | null {
 
 const toThread = (row: ThreadRow, viewerId: string): ThreadView => ({
   id: row.id,
-  category:
-    row.category?.active
-      ? { key: row.category.key, name: row.category.name }
-      : null,
+  category: row.category?.active
+    ? { key: row.category.key, name: row.category.name }
+    : null,
   title: row.title,
   body: row.body,
   author: toAuthor(row.author),
@@ -208,13 +207,15 @@ export async function readThread(
     where: { id, hidden: false },
     select: {
       ...threadSelect(viewerId),
+      // Hidden replies come too, only so the replies under them stay hidden
+      // (see nestReplies); they are never shown.
       replies: {
-        where: { hidden: false },
         orderBy: [{ createdAt: "asc" }, { id: "asc" }],
         take: 500,
         select: {
           id: true,
           parentId: true,
+          hidden: true,
           body: true,
           createdAt: true,
           author: authorSelect,
@@ -229,19 +230,24 @@ export async function readThread(
 type ReplyRow = {
   id: number;
   parentId: number | null;
+  hidden: boolean;
   body: string;
   createdAt: Date;
   author: AuthorRow;
 };
 
 /**
- * Groups replies under the reply they answer, one level deep. A nested reply
- * whose parent is hidden (or missing) is left out with it.
+ * Groups the visible replies under the reply they answer, one level deep.
+ * A nested reply whose parent is hidden stays hidden with it; one whose
+ * parent was deleted (its author's account went) moves up to the top level.
  */
 function nestReplies(rows: ReplyRow[]): ReplyView[] {
   const top: ReplyView[] = [];
   const byId = new Map<number, ReplyView>();
+  const hidden = new Set(rows.filter((row) => row.hidden).map((row) => row.id));
   for (const row of rows) {
+    if (row.hidden || (row.parentId !== null && hidden.has(row.parentId)))
+      continue;
     const view: ReplyView = {
       id: row.id,
       body: row.body,
@@ -249,11 +255,12 @@ function nestReplies(rows: ReplyRow[]): ReplyView[] {
       createdAt: row.createdAt.toISOString(),
       replies: [],
     };
-    if (row.parentId === null) {
+    const parent = row.parentId === null ? undefined : byId.get(row.parentId);
+    if (parent) {
+      parent.replies.push(view);
+    } else {
       top.push(view);
       byId.set(row.id, view);
-    } else {
-      byId.get(row.parentId)?.replies.push(view);
     }
   }
   return top;
@@ -437,7 +444,16 @@ export async function addReply(
       select: { id: true, parentId: true },
     });
     if (!parent) return { ok: false, error: "notFound" };
-    parentId = parent.parentId ?? parent.id;
+    parentId = parent.id;
+    // Answering a nested reply files the answer under its top-level reply,
+    // unless that one was deleted (then the nested reply shows at the top).
+    if (parent.parentId !== null) {
+      const top = await db.threadReply.findFirst({
+        where: { id: parent.parentId, threadId },
+        select: { id: true },
+      });
+      if (top) parentId = top.id;
+    }
   }
   await db.threadReply.create({
     data: { threadId, parentId, authorId: userId, body: parsed.data.body },

@@ -44,7 +44,9 @@ test("a verified doctor posts, replies and likes", async ({
 
   await page.goto("/doctor-talk");
   await page.getByRole("button", { name: copy.composer.prompt }).click();
-  await page.getByLabel(copy.form.category, { exact: true }).selectOption({ label: "Kidney care" });
+  await page
+    .getByLabel(copy.form.category, { exact: true })
+    .selectOption({ label: "Kidney care" });
   await page.getByLabel(copy.form.title).fill(title);
   await page
     .getByLabel(copy.form.body)
@@ -106,10 +108,60 @@ test("a verified doctor posts, replies and likes", async ({
   ).toBeVisible();
 
   await page.goto("/doctor-talk");
-  await expect(page.getByRole("link", { name: title })).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: title, exact: true }),
+  ).toBeVisible();
   await expect(page.getByText(copy.reply.count(3)).first()).toBeVisible();
   expect(await horizontalOverflow(page)).toBe(0);
   expect(await axeViolations(page)).toEqual([]);
+
+  // In the feed, the replies count opens a sheet over the page (no
+  // navigation) with the replies, the replies to them, and a reply box.
+  await page
+    .getByRole("article", { name: title })
+    .getByRole("link", { name: copy.reply.count(3) })
+    .click();
+  const sheet = page.getByRole("dialog");
+  await expect(sheet).toHaveAccessibleName(
+    `${copy.reply.listLabel} · ${copy.reply.count(3)}`,
+  );
+  await expect(page).toHaveURL(/\/doctor-talk$/);
+  const sheetNested = sheet.getByRole("list", {
+    name: copy.reply.nestedLabel("Dr E2E Thread"),
+  });
+  await expect(sheetNested.getByRole("listitem")).toHaveCount(2);
+  expect(await axeViolations(page)).toEqual([]);
+
+  await sheet.getByLabel(copy.reply.label).fill("Diet matters as much.");
+  await sheet
+    .getByRole("button", { name: copy.reply.submit, exact: true })
+    .last()
+    .click();
+  await expect(sheet.getByText("Diet matters as much.")).toBeVisible();
+  await expect(sheet).toHaveAccessibleName(
+    `${copy.reply.listLabel} · ${copy.reply.count(4)}`,
+  );
+
+  // Reply to a reply from inside the sheet.
+  await sheet
+    .getByRole("button", { name: copy.reply.replyTo("Dr E2E Thread") })
+    .last()
+    .click();
+  const sheetAnswer = sheet.getByLabel(
+    copy.reply.replyToLabel("Dr E2E Thread"),
+  );
+  await expect(sheetAnswer).toBeFocused();
+  await sheetAnswer.fill("Agreed.");
+  await sheetAnswer
+    .locator("xpath=ancestor::form")
+    .getByRole("button", { name: copy.reply.submit, exact: true })
+    .click();
+  await expect(sheet.getByText("Agreed.")).toBeVisible();
+  expect(await horizontalOverflow(page)).toBe(0);
+
+  await page.keyboard.press("Escape");
+  await expect(sheet).toHaveCount(0);
+  await expect(page.getByText(copy.reply.count(5)).first()).toBeVisible();
   expect(errors).toEqual([]);
 });
 
@@ -145,7 +197,9 @@ test("a customer can read and like threads but not post or reply", async ({
   await expect(page.getByText(copy.like(1))).toBeVisible();
   await page.goto("/doctor-talk");
   await expect(page.getByText(copy.readOnlyNote)).toBeVisible();
-  await expect(page.getByRole("button", { name: copy.composer.prompt })).toHaveCount(0);
+  await expect(
+    page.getByRole("button", { name: copy.composer.prompt }),
+  ).toHaveCount(0);
 });
 
 test("a doctor adds a poll and a customer votes", async ({ page, baseURL }) => {
@@ -162,7 +216,9 @@ test("a doctor adds a poll and a customer votes", async ({ page, baseURL }) => {
   await page.goto("/doctor-talk");
   // The Poll button beside "What's on your mind" opens the composer with a poll.
   await page.getByRole("button", { name: copy.poll.add }).click();
-  await page.getByLabel(copy.form.category, { exact: true }).selectOption({ label: "Kidney care" });
+  await page
+    .getByLabel(copy.form.category, { exact: true })
+    .selectOption({ label: "Kidney care" });
   await page.getByLabel(copy.form.title).fill(title);
   await page
     .getByLabel(copy.form.body)
@@ -233,12 +289,16 @@ test("a doctor posts a thread with an image and a link", async ({
   // opens the composer with them.
   const chooser = page.waitForEvent("filechooser");
   await page.getByRole("button", { name: copy.composer.photo }).click();
-  await (await chooser).setFiles({
+  await (
+    await chooser
+  ).setFiles({
     name: "tongue.png",
     mimeType: "image/png",
     buffer: pixelPng,
   });
-  await page.getByLabel(copy.form.category, { exact: true }).selectOption({ label: "Kidney care" });
+  await page
+    .getByLabel(copy.form.category, { exact: true })
+    .selectOption({ label: "Kidney care" });
   await page.getByLabel(copy.form.title).fill(title);
   await page
     .getByLabel(copy.form.body)
@@ -272,19 +332,43 @@ test("a doctor posts a thread with an image and a link", async ({
   const src = await image.getAttribute("src");
   expect(src).toMatch(/^\/api\/thread-images\/\d+$/);
 
+  const threadId = page.url().match(/\/doctor-talk\/(\d+)/)![1];
+
+  // On the thread page an image opens the full-screen viewer, not a new tab.
+  await image.click();
+  const viewer = page.getByRole("dialog", {
+    name: copy.viewer.title("Dr E2E Image"),
+  });
+  await expect(viewer).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(viewer).toHaveCount(0);
+
   await page.goto("/doctor-talk");
-  await expect(
-    page
-      .getByRole("article", { name: title })
-      .getByRole("img", { name: copy.imageAlt(1, 1, "Dr E2E Image") }),
-  ).toBeVisible();
+  const feedImage = page
+    .getByRole("article", { name: title })
+    .getByRole("img", { name: copy.imageAlt(1, 1, "Dr E2E Image") });
+  await expect(feedImage).toBeVisible();
   expect(await horizontalOverflow(page)).toBe(0);
   expect(await axeViolations(page)).toEqual([]);
+
+  // In the feed, a tap on the image previews it straight away, over the feed.
+  await feedImage.click();
+  await expect(viewer).toBeVisible();
+  await expect(
+    viewer.getByRole("img", { name: copy.imageAlt(1, 1, "Dr E2E Image") }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/\/doctor-talk$/);
+  expect(await axeViolations(page)).toEqual([]);
+  await viewer.getByRole("button", { name: "Close" }).click();
+  await expect(viewer).toHaveCount(0);
   expect(errors).toEqual([]);
 
   // Signed out, neither the image nor posting is open.
   await page.context().clearCookies();
   expect((await page.request.get(src!)).status()).toBe(404);
+  expect(
+    (await page.request.get(`/api/threads/${threadId}/replies`)).status(),
+  ).toBe(401);
   expect(
     (
       await page.request.post("/api/threads", {
@@ -336,7 +420,9 @@ test("admins manage Dr. Talk categories; doctors file and filter threads by them
   await expect(filters.getByRole("link", { name })).toBeVisible();
   await page.getByRole("button", { name: copy.composer.prompt }).click();
   const select = page.getByLabel(copy.form.category, { exact: true });
-  await expect(select.getByRole("option", { name: "Women's health" })).toHaveCount(1);
+  await expect(
+    select.getByRole("option", { name: "Women's health" }),
+  ).toHaveCount(1);
   await expect(select.getByRole("option", { name: "Question" })).toHaveCount(0);
   await select.selectOption({ label: name });
   await page.getByLabel(copy.form.title).fill(title);

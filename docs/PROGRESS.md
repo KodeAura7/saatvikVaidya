@@ -7096,6 +7096,52 @@ text) per product.
   seed text check, `tests/e2e/coins.spec.ts`. typecheck, lint, test (1106),
   coins + homepage e2e pass.
 
+## Dr. Talk: image viewer and replies sheet in the feed (2026-12-01)
+
+Tapping a thread's image or its replies count no longer opens the thread
+page first.
+
+- **Image viewer** (`image-viewer.tsx`): a tap on an image (feed or thread
+  page) opens it full screen on a dark background, as in a social feed app.
+  It has a counter and dots, arrows (desktop) and swipe left/right (phone),
+  and closes on Esc, the cross, a tap beside the image or a swipe down.
+  Pinch-zoom stays on. The feed's "+N" tile opens the viewer, which shows
+  every image. Each image is still a link to the file, so it works without
+  JavaScript and opens in a new tab with Ctrl/Cmd-click. `ThreadImages`
+  and `FeedImages` moved here from `thread-card.tsx`.
+- **Replies sheet** (`comments-sheet.tsx`): the "N replies" count in the
+  feed slides a sheet up from the bottom (`animate-sheet-up/-down` in
+  globals.css). It holds the replies with nested replies (reply to a reply
+  works inside it), a slim reply box at the foot for verified doctors, and
+  a link to the full discussion. Drag the top down, tap outside or press Esc
+  to close. It loads from the new `GET /api/threads/[id]/replies`
+  (signed-in only, no-store) and reloads after each reply. Signed-out
+  previews keep the plain link to the page.
+- The reply list is shared between the page and the sheet (`reply-list.tsx`).
+  `ReplyForm` gained `onPosted` and `compact`.
+- **Fix: doctors who replied to a reply could not be deleted.** The
+  self-referencing cascade on `ThreadReply.parentId` (from "reply to a
+  reply") pushed a user delete past MySQL's 30-table cascade limit (error
+  6575). Admin account deletion, the e2e cleanup and `db:clear-test-data`
+  would all fail for such a doctor. Migration
+  `20261201044722_thread_reply_parent_no_fk` drops that foreign key and
+  keeps the column and index. `readThread` now keeps replies under a
+  hidden parent hidden, and moves replies whose parent was deleted up to the
+  top level instead of losing them.
+- Tests: a Vitest case for deleting such doctors and for promoted replies.
+  New e2e steps cover the viewer (feed and page), the sheet (open, reply,
+  reply to a reply, Esc) and a 401 from the replies API when signed out.
+- Checks: typecheck, lint, 1107 unit tests, build. e2e: 345 passed, 1 failed
+  (`inventory.spec.ts` "components and a recipe" on phone). That test fails
+  at a different select each run, only in the full parallel run; it passes
+  alone with and without these changes. Admin inventory isn't touched here.
+
+**Later**
+- `inventory.spec.ts`: the select that applies on change seems to race page
+  load under full-suite load; wait for the page to be ready first.
+- The floating chat buttons (bottom right) can cover a thread's Like button
+  at some scroll positions (axe target-size). Worth a look in the layout.
+
 ## Search: Influencers tab (2026-12-01)
 
 In place of a "People" tab, search now has **Influencers** (second, after
