@@ -77,7 +77,7 @@ export function CoursesBrowser({ courses }: { courses: CourseCardItem[] }) {
         <h2 id="course-topics" className="mb-3 text-h4 text-ink">
           {cat.title}
         </h2>
-        <ul className="flex flex-col gap-2.5">
+        <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {courseCategoryKeys.map((key) => {
             const Icon = categoryIcons[key];
             const item = cat.items[key];
@@ -95,25 +95,23 @@ export function CoursesBrowser({ courses }: { courses: CourseCardItem[] }) {
                     setShowAll(false);
                   }}
                   className={cn(
-                    "flex min-h-14 w-full cursor-pointer items-center gap-3 rounded-lg border bg-surface p-3 text-left shadow-card transition hover:shadow-raised",
+                    "flex h-full w-full cursor-pointer flex-col items-start gap-2 rounded-lg border bg-surface p-4 text-left shadow-card transition hover:shadow-raised",
                     active ? "border-brand bg-brand-soft" : "border-line",
                   )}
                 >
                   <span
                     aria-hidden
-                    className="grid size-10 shrink-0 place-items-center rounded-md bg-brand-soft text-brand"
+                    className="grid size-11 shrink-0 place-items-center rounded-md bg-brand-soft text-brand"
                   >
-                    <Icon className="size-5" />
+                    <Icon className="size-6" />
                   </span>
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-heading text-base font-extrabold text-ink">
-                      {item.label}
-                    </span>
-                    <span className="block text-small text-muted">{item.text}</span>
-                  </span>
-                  <span className="shrink-0 text-small font-bold text-brand">
+                  <span className="rounded-full bg-gold-soft px-2.5 py-0.5 text-[12px] font-extrabold text-gold-ink">
                     {cat.count(count)}
                   </span>
+                  <span className="block font-heading text-base leading-tight font-extrabold text-ink">
+                    {item.label}
+                  </span>
+                  <span className="block text-small text-muted">{item.text}</span>
                 </button>
               </li>
             );
