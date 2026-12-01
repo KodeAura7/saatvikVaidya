@@ -64,7 +64,9 @@ export function ProductCard({
   index?: number;
   className?: string;
 }) {
-  const meta = [product.brandName, product.formName, product.packSize].filter(Boolean).join(" · ");
+  const others = product.sizes.filter((size) => size.id !== product.id).map((size) => size.packSize);
+  const pack = others.length ? copy.card.alsoIn(product.packSize, others) : product.packSize;
+  const meta = [product.brandName, product.formName, pack].filter(Boolean).join(" · ");
   return (
     <li
       className={cn(

@@ -6,9 +6,10 @@ import { AddToCart } from "@/components/site/catalogue/add-to-cart";
 import { PriceBox } from "@/components/site/catalogue/price-box";
 import { ProductGallery } from "@/components/site/catalogue/product-gallery";
 import { SampleNote } from "@/components/site/catalogue/sample-note";
+import { SizePicker } from "@/components/site/catalogue/size-picker";
 import { catalogue as copy } from "@/content/catalogue";
 import { notFoundScreen } from "@/content/errors";
-import { catalogueHref } from "@/lib/catalogue";
+import { catalogueHref, productHref } from "@/lib/catalogue";
 import { cn } from "@/lib/cn";
 import { readProductMeta, readProductPage } from "@/server/catalogue/products";
 import { getSetting } from "@/server/content/settings";
@@ -133,9 +134,18 @@ export default async function ProductPage({
             <h1 className="mt-1 font-heading text-[32px] leading-[1.05] font-extrabold tracking-[-0.04em] text-balance text-ink md:text-[42px]">
               {product.name}
             </h1>
-            <p className="mt-2 text-body text-muted">
-              {text.packSize}: {product.packSize}
-            </p>
+            {product.sizes.length > 1 ? (
+              <SizePicker
+                sizes={product.sizes}
+                currentId={product.id}
+                hrefFor={productHref}
+                className="mt-3"
+              />
+            ) : (
+              <p className="mt-2 text-body text-muted">
+                {text.packSize}: {product.packSize}
+              </p>
+            )}
           </div>
 
           <PriceBox product={product} />

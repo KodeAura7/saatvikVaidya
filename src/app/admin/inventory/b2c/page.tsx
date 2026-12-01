@@ -175,6 +175,9 @@ export default async function B2cInventoryPage({ searchParams }: PageProps<"/adm
             <Tr key={row.id}>
               <Td>
                 <span className="font-bold text-ink">{row.name}</span>
+                {row.packSize && (
+                  <span className="ml-1.5 text-small font-semibold text-muted">{row.packSize}</span>
+                )}
                 {row.slug && <code className="block text-small text-muted">{row.slug}</code>}
               </Td>
               <Td label={text.columns.partner}>
@@ -207,7 +210,7 @@ export default async function B2cInventoryPage({ searchParams }: PageProps<"/adm
                 <div className="max-md:mt-2 max-md:*:flex-1 md:flex md:justify-end">
                   <Link
                     href={`/admin/inventory/b2c/${row.id}`}
-                    aria-label={text.manageLabel(row.name)}
+                    aria-label={text.manageLabel(row.packSize ? `${row.name} ${row.packSize}` : row.name)}
                     className={buttonClasses({ variant: "secondary", size: "sm" })}
                   >
                     {text.manage}

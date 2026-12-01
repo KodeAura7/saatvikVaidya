@@ -5,6 +5,7 @@ import { ArrowLeft } from "lucide-react";
 import { chooseBrandProductAction } from "@/app/(site)/launch/actions";
 import { LaunchFrame } from "@/components/site/brand/launch-frame";
 import { ProductCustomiser } from "@/components/site/brand/product-customiser";
+import { SizePicker } from "@/components/site/catalogue/size-picker";
 import { brand as copy } from "@/content/brand";
 import { pickVariant } from "@/lib/brand-theme";
 import { formatPaise } from "@/lib/format";
@@ -81,6 +82,12 @@ export default async function LaunchProductPage({ params }: PageProps<"/launch/[
           <h2 id="launch-step-title" className="mt-1 text-h2 text-ink">
             {product.name}
           </h2>
+          <SizePicker
+            sizes={product.sizes}
+            currentId={product.id}
+            hrefFor={(slug) => `/launch/${slug}`}
+            className="mt-4"
+          />
           <dl className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
             {facts.map(([label, value]) => (
               <div key={label} className="rounded-lg border border-line bg-surface p-3">

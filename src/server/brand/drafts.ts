@@ -12,6 +12,7 @@ import { packMrpProblem, toBrandVariants, type BrandVariant } from "@/lib/brand-
 import type { LabelProblem, LabelValues } from "@/lib/label";
 import { CATALOGUE_PAGE_SIZE, productImageSrc } from "@/lib/catalogue";
 import { searchWhere } from "@/server/catalogue/products";
+import { listedSizeWhere, sizeOptionsFor, type SizeOption } from "@/server/catalogue/sizes";
 import { db } from "@/server/db";
 import { makeableByProduct } from "@/server/inventory/availability";
 import { saveLabelDetails } from "./labels";
@@ -86,9 +87,19 @@ export type BrandProduct = {
    * minimum), or null when nothing limits it (no recipe yet).
    */
   makeable: number | null;
+  /**
+   * The product's sizes open for branding (this one included), smallest MRP
+   * first; empty when it comes in one size only. Filled on step 1 and the
+   * product page.
+   */
+  sizes: SizeOption[];
 };
 
-export function toBrandProduct(row: BrandProductRow, makeable: number | null = null): BrandProduct | null {
+export function toBrandProduct(
+  row: BrandProductRow,
+  makeable: number | null = null,
+  sizes: SizeOption[] = [],
+): BrandProduct | null {
   const terms = row.active ? brandTermsOf(row) : null;
   if (!terms) return null;
   const image = row.images[0];
@@ -106,6 +117,7 @@ export function toBrandProduct(row: BrandProductRow, makeable: number | null = n
     variants: toBrandVariants(row.variants, copy.customise.themes),
     terms,
     makeable,
+    sizes,
   };
 }
 
@@ -251,6 +263,8 @@ export async function listBrandProducts(
       },
     }),
     ...searchWhere(used.q),
+    // One card per product: other sizes are picked on its page.
+    ...listedSizeWhere(brandProductWhere),
   };
   const total = await db.product.count({ where });
   const pageCount = Math.max(1, Math.ceil(total / BRAND_PRODUCTS_PAGE_SIZE));
@@ -262,10 +276,16 @@ export async function listBrandProducts(
     take: BRAND_PRODUCTS_PAGE_SIZE,
     select: brandProductSelect,
   });
-  const makeable = await makeableByProduct(rows.map((row) => row.id));
+  const ids = rows.map((row) => row.id);
+  const [makeable, sizes] = await Promise.all([
+    makeableByProduct(ids),
+    sizeOptionsFor(ids, brandProductWhere),
+  ]);
   return {
     filters: { ...used, page },
-    products: rows.flatMap((row) => toBrandProduct(row, makeable.get(row.id) ?? null) ?? []),
+    products: rows.flatMap(
+      (row) => toBrandProduct(row, makeable.get(row.id) ?? null, sizes.get(row.id)) ?? [],
+    ),
     total,
     page,
     pageCount,
@@ -294,7 +314,11 @@ export async function findBrandProduct(
 export async function findBrandProductBySlug(slug: string): Promise<BrandProduct | null> {
   const row = await db.product.findUnique({ where: { slug }, select: brandProductSelect });
   if (!row) return null;
-  return toBrandProduct(row, (await makeableByProduct([row.id])).get(row.id) ?? null);
+  const [makeable, sizes] = await Promise.all([
+    makeableByProduct([row.id]),
+    sizeOptionsFor([row.id], brandProductWhere),
+  ]);
+  return toBrandProduct(row, makeable.get(row.id) ?? null, sizes.get(row.id));
 }
 
 export type BrandVariantPhoto = { src: string; alt: string };

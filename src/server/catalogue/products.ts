@@ -10,6 +10,7 @@ import {
 } from "@/lib/catalogue";
 import { db } from "@/server/db";
 import { sellableByProduct, sellableOf, sweepLapsedHolds } from "@/server/inventory/availability";
+import { listedSizeWhere, sizeOptionsFor, type SizeOption } from "./sizes";
 import {
   basePriceColumn,
   priceFor,
@@ -66,6 +67,8 @@ export type ProductCard = {
   moq: number;
   image: ProductImageView | null;
   price: Pick<ViewerPrice, "unitPaise" | "mrpPaise" | "tier" | "discountPercent">;
+  /** All active sizes of this product (this one included); empty for one size. */
+  sizes: SizeOption[];
 };
 
 export type FacetOption = { key: string; name: string };
@@ -111,7 +114,12 @@ export type ProductPage = {
   /** The viewer's price; bulkTiers is empty unless they get bulk prices. */
   price: ViewerPrice;
   viewer: PricingViewer["kind"];
+  /** All active sizes of this product (this one included); empty for one size. */
+  sizes: SizeOption[];
 };
+
+/** Products the shop shows. */
+const shopVisible = { active: true } satisfies Prisma.ProductWhereInput;
 
 // ─── Reading ────────────────────────────────────────────────────────────────
 
@@ -207,6 +215,7 @@ function toCard(
   stock: number,
   viewer: PricingViewer,
   discountPercent = 0,
+  sizes: SizeOption[] = [],
 ): ProductCard {
   const { unitPaise, mrpPaise, tier } = priceFor(row, viewer, 1, discountPercent);
   const image = row.images[0];
@@ -223,6 +232,7 @@ function toCard(
     moq: row.moq,
     image: image ? { src: productImageSrc(image.id), alt: image.alt } : null,
     price: { unitPaise, mrpPaise, tier, discountPercent },
+    sizes,
   };
 }
 
@@ -253,6 +263,8 @@ export async function listCatalogue(
     ...(filters.brand && { brand: { is: { key: filters.brand } } }),
     ...(filters.area && { practiceAreas: { some: { key: filters.area } } }),
     ...searchWhere(filters.q),
+    // One card per product: other sizes are picked on its page.
+    ...listedSizeWhere(shopVisible),
   };
 
   const total = await db.product.count({ where });
@@ -267,10 +279,16 @@ export async function listCatalogue(
   });
 
   await sweepLapsedHolds();
-  const sellable = await sellableByProduct(rows.map((row) => row.id));
+  const ids = rows.map((row) => row.id);
+  const [sellable, sizes] = await Promise.all([
+    sellableByProduct(ids),
+    sizeOptionsFor(ids, shopVisible),
+  ]);
   return {
     filters: { ...filters, page },
-    products: rows.map((row) => toCard(row, sellable.get(row.id) ?? 0, viewer, discountPercent)),
+    products: rows.map((row) =>
+      toCard(row, sellable.get(row.id) ?? 0, viewer, discountPercent, sizes.get(row.id)),
+    ),
     total,
     page,
     pageCount,
@@ -313,7 +331,10 @@ export async function readProductPage(
   });
   if (!row) return null;
   await sweepLapsedHolds();
-  const stock = await sellableOf(row.id);
+  const [stock, sizes] = await Promise.all([
+    sellableOf(row.id),
+    sizeOptionsFor([row.id], shopVisible),
+  ]);
 
   return {
     id: row.id,
@@ -338,6 +359,7 @@ export async function readProductPage(
     })),
     price: priceFor(row, viewer, 1, discountPercent),
     viewer: viewer.kind,
+    sizes: sizes.get(row.id) ?? [],
   };
 }
 

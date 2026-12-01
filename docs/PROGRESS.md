@@ -7244,3 +7244,45 @@ Later: real profile photos need an upload feature (R2 is parked).
   boxes, back link. Axe on the View all page runs from the top of the page:
   jumping to #quizzes puts the sticky header over the hero link, which axe
   reports as a small target. Checked at 375 and 1280 px.
+
+## Product sizes: one medicine in several packs (2026-12-01)
+
+Client request: buyers choose the quantity (500 gm, 1 kg...) of a medicine,
+and the admin can upload several quantity options per medicine, each shown
+in inventory. Example: Chyawanprash - Regular in 1 kg and 500 gm.
+
+- **Model:** each size stays its own `Product` (own pack size, MRP,
+  professional price, Build Your Brand minimum/price, stock item, photos), so
+  carts, orders, invoices and inventory work per size unchanged. New
+  `Product.sizeOfId` links a size to the group's main product (null for the
+  main one). Migration `20261201190000_product_sizes`.
+- **Existing data:** the migration links the client list's packs that share
+  a name and brand (first added = main): Chyawanprash - Regular, - Black
+  container, - Extra Honey, Chyawanpran Avleh - Gold, Pranjeevan Avleh,
+  Mahamanjisthadi Kwath, Mahanarayan Tail, Samirpannag Ras (8 groups).
+  `pnpm db:seed:catalogue` does the same for a fresh database.
+- **Site** (`src/server/catalogue/sizes.ts`): shop and Build Your Brand list
+  one card per group (the main size; "1 kg · also in 500 gm"). A size whose
+  main product is hidden is listed on its own. Each size's page has a
+  **Size** picker (`SizePicker`, links to each size's page) showing that
+  size's own price, batch and rate. A Build Your Brand card shows "In cart"
+  when any of its sizes is in the cart.
+- **Admin:** a **Sizes** panel on the product edit page lists the group
+  (MRP, professional, branded price, minimum, Main/Hidden), with **Add a
+  size** (copies the main product: name, texts, form, areas, GST/HSN, label
+  spec, variants, sections; new pack and prices; own stock item at 0),
+  **Link an existing product**, **Make main** and **Unlink**. All logged in
+  the audit log. Inventory (B2C) shows the pack size next to the name, and
+  search there matches it.
+
+Tests: `src/server/admin/product-sizes.test.ts` (form, add/copy, duplicate
+pack, link/unlink/main, shop and Build Your Brand listings),
+`tests/e2e/product-sizes.spec.ts` (admin adds 500 gm, shop card and picker,
+Build Your Brand picker with 24 jars / ₹153, axe at 375 and 1280 px).
+typecheck, lint, test (1132), build and all e2e configs pass (main: 345
+passed, 10 skipped; 5 desktop tests timed out under load and passed on
+re-run: brand-proof, brand, checkout, follows, inventory).
+
+Later: the header search still lists each size as its own result; photos are
+not copied to a new size (upload per size); Chandraprabha Vati and Triphala
+Churna have a sample twin with the same name and were not linked.

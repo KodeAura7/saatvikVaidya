@@ -8,6 +8,7 @@ import { AdminPageHeader } from "@/components/admin/page-header";
 import { ProductForm } from "@/components/admin/product-form";
 import { ProductImages } from "@/components/admin/product-images";
 import { ProductSections } from "@/components/admin/product-sections";
+import { ProductSizes } from "@/components/admin/product-sizes";
 import { buttonClasses } from "@/components/ui/button";
 import { admin as copy } from "@/content/admin";
 import { toBrandVariants } from "@/lib/brand-theme";
@@ -19,9 +20,13 @@ import {
   readProductFormOptions,
 } from "@/server/admin/catalogue";
 import { readActivity } from "@/server/admin/audit";
+import { readAdminSizes, sizeNotices } from "@/server/admin/product-sizes";
 import { intId } from "@/server/admin/form";
 import { requireAdmin } from "@/server/auth/session";
 import {
+  addSizeAction,
+  changeSizeAction,
+  linkSizeAction,
   deleteProductImageAction,
   moveProductImageAction,
   updateProductAction,
@@ -40,11 +45,13 @@ export default async function EditProductPage({
   const id = intId.safeParse((await params).id);
   const product = id.success ? await getAdminProduct(id.data) : null;
   if (!product) notFound();
-  const [options, activity, query] = await Promise.all([
+  const [options, activity, query, sizes] = await Promise.all([
     readProductFormOptions(),
     readActivity({ resource: "Product", resourceId: String(product.id), take: 8 }),
     searchParams,
+    readAdminSizes(product.id),
   ]);
+  const sizeNotice = sizeNotices.find((key) => key === query.notice) ?? null;
 
   return (
     <>
@@ -90,6 +97,18 @@ export default async function EditProductPage({
         initial={productFormValues(product)}
         options={options}
       />
+      {sizes && (
+        <ProductSizes
+          // Fresh forms after a size is added or linked elsewhere.
+          key={sizes.sizes.map((size) => size.id).join("-")}
+          productId={product.id}
+          data={sizes}
+          notice={sizeNotice}
+          addAction={addSizeAction.bind(null, product.id)}
+          linkAction={linkSizeAction.bind(null, product.id)}
+          changeAction={changeSizeAction.bind(null, product.id)}
+        />
+      )}
       <ProductSections
         sections={product.sections}
         action={saveSectionsAction.bind(null, product.id)}

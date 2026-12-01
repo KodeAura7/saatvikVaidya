@@ -32,6 +32,7 @@ import { Button, ButtonArrow, buttonClasses } from "@/components/ui/button";
 import { FormAlert } from "@/components/site/auth/form-alert";
 import { ComingSoon, EmptyState } from "@/components/ui/empty-state";
 import { brand as copy } from "@/content/brand";
+import { catalogue as catalogueCopy } from "@/content/catalogue";
 import { checkout as checkoutCopy } from "@/content/checkout";
 import { checkoutOff as paused } from "@/content/maintenance";
 import {
@@ -470,7 +471,12 @@ async function ProductStep({
                   <ProductChoice
                     key={product.id}
                     product={product}
-                    inCart={inCart.get(product.id) ?? null}
+                    // Any size of the product in the cart marks the card.
+                    inCart={
+                      [product.id, ...product.sizes.map((size) => size.id)]
+                        .map((id) => inCart.get(id))
+                        .find((quantity) => quantity !== undefined) ?? null
+                    }
                     pack={packColours[index % packColours.length]}
                   />
                 ))}
@@ -601,9 +607,17 @@ function ProductChoice({
         <p className="truncate text-[11px] font-extrabold tracking-wide text-orange-ink uppercase">
           {product.makerName ?? product.formName}
         </p>
-        <h4 className="mt-1.25 mb-2.25 font-heading text-base leading-snug font-extrabold text-ink">
+        <h4 className="mt-1.25 font-heading text-base leading-snug font-extrabold text-ink">
           {product.name}
         </h4>
+        <p className="mt-0.5 mb-2.25 text-xs text-muted">
+          {product.sizes.length > 1
+            ? catalogueCopy.card.alsoIn(
+                product.packSize,
+                product.sizes.filter((size) => size.id !== product.id).map((size) => size.packSize),
+              )
+            : product.packSize}
+        </p>
         <div className="flex justify-between gap-3 border-t border-line pt-2.25">
           <p className="flex min-w-0 flex-col">
             <small className="text-[11px] text-muted">{text.priceNote}</small>

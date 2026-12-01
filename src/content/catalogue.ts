@@ -77,6 +77,17 @@ export const catalogue = {
     inStock: "In stock",
     netRate: "Professional Net Rate",
     ourPrice: "Our price",
+    /**
+     * A product in more than one pack: the card's own size (its price is the
+     * one shown) and the others, e.g. "1 kg · also in 500 gm".
+     */
+    alsoIn: (pack: string, others: string[]) => `${pack} · also in ${others.join(", ")}`,
+  },
+
+  /** The size picker on a product page (one medicine in several packs). */
+  sizes: {
+    label: "Size",
+    choose: "Choose a size",
   },
 
   pagination: {

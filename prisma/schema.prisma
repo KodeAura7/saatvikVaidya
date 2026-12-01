@@ -967,6 +967,14 @@ model Product {
   brandMaxMrpPaise       Int?
   /// What one unit is called on Launch Your Brand, e.g. "bottles".
   brandUnitLabel         String?             @db.VarChar(30)
+  /// Sizes: null for a main product; otherwise the main product this is
+  /// another size (pack) of, e.g. the 500 gm of a 1 kg Chyawanprash. Each
+  /// size keeps its own pack size, prices, minimums, stock and photos; the
+  /// shop and Build Your Brand show the group as one product with a size
+  /// picker (src/server/catalogue/sizes.ts).
+  sizeOfId               Int?
+  sizeOf                 Product?            @relation("ProductSizes", fields: [sizeOfId], references: [id], onDelete: SetNull)
+  sizes                  Product[]           @relation("ProductSizes")
   createdAt              DateTime            @default(now())
   updatedAt              DateTime            @updatedAt
   images                 ProductImage[]
@@ -992,6 +1000,7 @@ model Product {
   @@index([brandId])
   @@index([formId])
   @@index([brandEligible, active])
+  @@index([sizeOfId])
 }
 
 /// A product photo, stored in Storage (src/server/storage) and served by
