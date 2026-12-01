@@ -12,6 +12,8 @@ import { db } from "@/server/db";
 import { notifyOrderPlaced } from "@/server/notify/orders";
 import { componentShortfalls } from "@/server/inventory/availability";
 import { getPaymentProvider } from "@/server/payments";
+import { brandCheckoutOffer, holdCoins, ledgerTransaction, lockUser } from "@/server/coins/ledger";
+import type { CoinRules } from "@/lib/coins";
 import { brandCartTotals, readBrandCart } from "./cart";
 import type { LabelSnapshot } from "@/lib/label";
 import { labelSnapshot, parseLabelSnapshot, readLabelLines } from "./labels";
@@ -27,8 +29,10 @@ import { chosenProfile, listProfiles } from "./profiles";
 // same PaymentProvider as the store (./checkout/payments.ts completes it).
 //
 // Brand orders are made to order: they don't use the store's stock or
-// cart, and they don't earn or use Super Coins (store orders only, until
-// the client decides otherwise). The store's delivery charge rule applies.
+// cart. They earn Saatvik Coins like store orders, and can use them (same
+// cap and wait) when the items total is at least the smallest order that
+// earns coins (client, 1 December 2026). The store's delivery charge rule
+// applies.
 
 /** The price tier recorded on a brand order line. */
 export const BRAND_PRICE_TIER = "brand";
@@ -41,6 +45,10 @@ export type PlaceBrandOrderInput = {
   /** The total the review page showed; a different total means something changed. */
   expectedTotalPaise: number;
   shipping: ShippingRule;
+  /** The "Use my coins" box was ticked. */
+  redeemCoins?: boolean;
+  /** Needed to use coins. */
+  coinRules?: CoinRules;
 };
 
 export type PlaceBrandOrderError =
@@ -48,7 +56,9 @@ export type PlaceBrandOrderError =
   | "draft"
   | "changed"
   | "payments_off"
-  | "rate_limited";
+  | "rate_limited"
+  /** The coins chosen are no longer in the balance. */
+  | "coins";
 
 export type PlaceBrandOrderResult =
   | { ok: true; orderId: string }
@@ -116,7 +126,7 @@ export async function placeBrandOrder(input: PlaceBrandOrderInput): Promise<Plac
   for (let tries = 0; tries < 3 && !orderId; tries += 1) {
     const copied: { key: string | null } = { key: null };
     try {
-      orderId = await db.$transaction(async (tx) => {
+      orderId = await ledgerTransaction(async (tx) => {
         // Locks the draft, so two submits can't both turn it into an order.
         const locked = await tx.$queryRaw<{ userId: string }[]>`
           SELECT userId FROM BrandDraft WHERE userId = ${userId} FOR UPDATE`;
@@ -151,7 +161,18 @@ export async function placeBrandOrder(input: PlaceBrandOrderInput): Promise<Plac
         if (cart.lines.some((line) => (labels.get(line.productId)?.problems.length ?? 1) > 0)) {
           throw new Refused("draft");
         }
-        const totals = brandCartTotals(cart, input.shipping);
+        // Coins are worked out under a lock on the user, so two checkouts at
+        // once can't use the same coins (see placeOrder).
+        let totals = brandCartTotals(cart, input.shipping);
+        let coinsUsed = 0;
+        let storeCoinsUsed = 0;
+        if (input.redeemCoins && input.coinRules?.enabled) {
+          await lockUser(tx, userId);
+          const redemption = await brandCheckoutOffer(userId, totals.subtotalPaise, input.coinRules, tx);
+          coinsUsed = redemption.coins;
+          storeCoinsUsed = redemption.storeCoins;
+          totals = brandCartTotals(cart, input.shipping, redemption.discountPaise);
+        }
         if (totals.totalPaise !== input.expectedTotalPaise) throw new Refused("changed");
 
         const snapshots = await tx.product.findMany({
@@ -159,10 +180,15 @@ export async function placeBrandOrder(input: PlaceBrandOrderInput): Promise<Plac
           select: { id: true, hsnCode: true, mrpPaise: true },
         });
         const snapshotOf = new Map(snapshots.map((row) => [row.id, row]));
+        // The coin discount is shared over the lines with a product, in
+        // order, as brandCartTotals counted them.
+        let priced = 0;
         const items = cart.lines.flatMap((line) => {
           const product = line.product;
           const snapshot = snapshotOf.get(line.productId);
           if (!product || !snapshot) return [];
+          const discountPaise = totals.lineDiscountsPaise[priced] ?? 0;
+          priced += 1;
           return [
             {
               productId: product.id,
@@ -176,7 +202,8 @@ export async function placeBrandOrder(input: PlaceBrandOrderInput): Promise<Plac
               priceTier: BRAND_PRICE_TIER,
               quantity: line.quantity,
               lineTotalPaise: line.lineTotalPaise,
-              taxPaise: gstIncluded(line.lineTotalPaise, product.gstRate),
+              discountPaise,
+              taxPaise: gstIncluded(line.lineTotalPaise - discountPaise, product.gstRate),
               labelDetails: asJson(labelSnapshot(labels.get(line.productId)!)),
             },
           ];
@@ -201,6 +228,9 @@ export async function placeBrandOrder(input: PlaceBrandOrderInput): Promise<Plac
             subtotalPaise: totals.subtotalPaise,
             taxPaise: totals.taxPaise,
             shippingPaise: totals.shippingPaise,
+            coinDiscountPaise: totals.coinDiscountPaise,
+            coinsRedeemed: coinsUsed,
+            storeCoinsRedeemed: storeCoinsUsed,
             totalPaise: totals.totalPaise,
             items: { create: items },
             brandDetails: {
@@ -224,6 +254,7 @@ export async function placeBrandOrder(input: PlaceBrandOrderInput): Promise<Plac
             },
           },
         });
+        if (coinsUsed > 0 && !(await holdCoins(tx, userId, id, coinsUsed))) throw new Refused("coins");
         await tx.brandCartItem.deleteMany({ where: { userId } });
         await tx.brandDraft.delete({ where: { userId } });
         await tx.address.update({ where: { id: address.id }, data: { lastUsedAt: new Date() } });
@@ -325,6 +356,9 @@ export type BrandOrderView = Omit<BrandOrderSummary, "items"> & {
   subtotalPaise: number;
   taxPaise: number;
   shippingPaise: number;
+  /** Taken off by Saatvik Coins (0 when none were used). */
+  coinDiscountPaise: number;
+  coinsRedeemed: number;
   items: BrandOrderLine[];
   /** GST by rate, for the order summary. */
   gst: { rate: number; taxablePaise: number; taxPaise: number }[];
@@ -376,7 +410,7 @@ function toView(order: ViewRow): BrandOrderView {
   const gst = new Map<number, { rate: number; taxablePaise: number; taxPaise: number }>();
   for (const item of order.items) {
     const group = gst.get(item.gstRate) ?? { rate: item.gstRate, taxablePaise: 0, taxPaise: 0 };
-    group.taxablePaise += item.lineTotalPaise - item.taxPaise;
+    group.taxablePaise += item.lineTotalPaise - item.discountPaise - item.taxPaise;
     group.taxPaise += item.taxPaise;
     gst.set(item.gstRate, group);
   }
@@ -390,6 +424,8 @@ function toView(order: ViewRow): BrandOrderView {
     subtotalPaise: order.subtotalPaise,
     taxPaise: order.taxPaise,
     shippingPaise: order.shippingPaise,
+    coinDiscountPaise: order.coinDiscountPaise,
+    coinsRedeemed: order.coinsRedeemed,
     brandName: details?.brandName ?? "",
     items: order.items.map((item) => ({
       productSlug: item.productSlug,

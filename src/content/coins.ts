@@ -113,6 +113,9 @@ export const coins = {
     label: (coinsUsed: number, rupees: string) => `Use ${count(coinsUsed)} coins (save ${rupees})`,
     help: (balance: number) => `You have ${count(balance)} coins. Some stay in your balance if the limit is lower.`,
     none: (balance: number) => `You have ${count(balance)} coins, but this order can't use them.`,
+    /** Build Your Brand: coins only go on orders from the smallest order that earns coins. */
+    brandMinimum: (balance: number, minOrder: string) =>
+      `You have ${count(balance)} coins. Build Your Brand orders of ${minOrder} or more can use them. Add more items to use your coins.`,
     /** In the waiting period after the last order that used coins on products. */
     waiting: (date: string) =>
       `You used coins on a recent order. You can use them on products again from ${date}. Courses can still use coins.`,
@@ -126,7 +129,7 @@ export const coins = {
     earn: (n: number, afterDelivery: boolean) =>
       `You'll earn ${count(n)} Saatvik Coins on this order${afterDelivery ? " once it is delivered" : ""}.`,
     toEarn: (more: string, n: number, minOrder: string) =>
-      `Orders of ${minOrder} or more earn ${count(n)} Saatvik Coins. Add ${more} more to earn them.`,
+      `Add more items and get the benefits of Saatvik Coins: orders of ${minOrder} or more earn ${count(n)} coins. Add ${more} more to earn them.`,
   },
 
   order: {

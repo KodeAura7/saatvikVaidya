@@ -22,6 +22,7 @@ import { LaunchFilterPanel } from "@/components/site/brand/launch-filters";
 import { LogoPreview } from "@/components/site/brand/logo-preview";
 import { AutoSubmitSelect } from "@/components/site/brand/auto-submit-select";
 import { LaunchStudio } from "@/components/site/brand/launch-studio";
+import { CoinsEarnNote } from "@/components/site/cart/coins-earn-note";
 import { OrderSummary } from "@/components/site/cart/order-summary";
 import { CataloguePagination } from "@/components/site/catalogue/catalogue-pagination";
 import { FormChips } from "@/components/site/catalogue/form-chips";
@@ -42,7 +43,9 @@ import {
 } from "@/lib/brand";
 import { variantName } from "@/lib/brand-theme";
 import { cn } from "@/lib/cn";
-import { formatPaise } from "@/lib/format";
+import { formatDateTime, formatINR, formatPaise } from "@/lib/format";
+import { brandCheckoutOffer } from "@/server/coins/ledger";
+import { coins as coinsCopy } from "@/content/coins";
 import { telHref } from "@/lib/phone";
 import { signInPath } from "@/lib/auth-routes";
 import { getSession } from "@/server/auth/session";
@@ -710,7 +713,7 @@ async function BrandDetailsStep({
       </>
     );
   }
-  const shipping = await getSetting("checkout.shipping");
+  const [shipping, coinRules] = await Promise.all([getSetting("checkout.shipping"), getSetting("coins.rules")]);
   const totals = brandCartTotals(cart, shipping);
   const logo = profileLogoProps(profile);
   const firstProduct = cart.lines.find((line) => line.product)?.product ?? null;
@@ -775,7 +778,11 @@ async function BrandDetailsStep({
           </section>
         }
         summary={
-          <OrderSummary title={text.summaryTitle} totals={totals}>
+          <OrderSummary
+            title={text.summaryTitle}
+            totals={totals}
+            coinsNote={<CoinsEarnNote rules={coinRules} orderPaise={totals.subtotalPaise} />}
+          >
             <p className="text-small text-muted">{copy.brandStep.summaryNote}</p>
           </OrderSummary>
         }
@@ -957,14 +964,33 @@ async function ReviewStep({
   profile: BrandProfileView;
   userId: string;
 }) {
-  const [shipping, addresses, phone, checkoutSwitch] =
+  const [shipping, addresses, phone, checkoutSwitch, coinRules] =
     await Promise.all([
       getSetting("checkout.shipping"),
       listAddresses(userId),
       getSetting("contact.phone"),
       getSetting("checkout.enabled"),
+      getSetting("coins.rules"),
     ]);
   const totals = brandCartTotals(cart, shipping);
+  // What the buyer's coins could take off this order (only from the
+  // smallest order that earns coins). The server works it out again.
+  const offer = coinRules.enabled
+    ? await brandCheckoutOffer(userId, totals.subtotalPaise, coinRules)
+    : null;
+  const coinOffer =
+    offer && offer.balance > 0
+      ? {
+          balance: offer.balance,
+          coins: offer.coins,
+          discountPaise: offer.discountPaise,
+          blockedUntil: offer.blockedUntil ? formatDateTime(offer.blockedUntil) : null,
+          note: offer.belowMinimum
+            ? coinsCopy.checkout.brandMinimum(offer.balance, formatINR(coinRules.minOrderRupees))
+            : null,
+          totals: brandCartTotals(cart, shipping, offer.discountPaise),
+        }
+      : null;
   const text = copy.review;
   const logo = profileLogoProps(profile);
   const details: [string, string | null][] = [
@@ -1104,7 +1130,8 @@ async function ReviewStep({
           addresses={addresses}
           checkoutKey={randomUUID()}
           totals={totals}
-          coinOffer={null}
+          coinOffer={coinOffer}
+          earnRules={coinRules}
           items={lines.map((line) => ({
             key: line.productId,
             name: line.name,

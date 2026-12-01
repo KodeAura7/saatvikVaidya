@@ -176,11 +176,10 @@ export async function completePayment(
 
   if (changed) {
     await issueQuietly(issueInvoice, orderId);
-    if (!isBrand) {
-      await earnForOrder(orderId, "paid").catch((error: unknown) => {
-        console.error("completePayment: coins not credited.", error);
-      });
-    }
+    // Store and brand orders both earn coins (brand orders since 1 December 2026).
+    await earnForOrder(orderId, "paid").catch((error: unknown) => {
+      console.error("completePayment: coins not credited.", error);
+    });
     try {
       await (isBrand ? sendBrandOrderPaid(orderId) : sendOrderConfirmation(orderId));
     } catch (error) {

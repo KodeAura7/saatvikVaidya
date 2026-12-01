@@ -128,6 +128,25 @@ export async function checkoutOffer(
   };
 }
 
+/**
+ * What the user can use on a Build Your Brand order: as at the store (the
+ * cap per order and the wait after the last use), but only on orders whose
+ * items total is at least the smallest order that earns coins
+ * (`minOrderRupees`, ₹10,000 now). Below it, nothing (`belowMinimum`).
+ */
+export async function brandCheckoutOffer(
+  userId: string,
+  subtotalPaise: number,
+  rules: CoinRules,
+  tx?: Client,
+): Promise<CheckoutOffer & { belowMinimum: boolean }> {
+  const offer = await checkoutOffer(userId, subtotalPaise, rules, 0, tx);
+  const belowMinimum = subtotalPaise < rules.minOrderRupees * 100;
+  return belowMinimum
+    ? { ...offer, coins: 0, discountPaise: 0, storeCoins: 0, belowMinimum }
+    : { ...offer, belowMinimum };
+}
+
 type Credit = {
   userId: string;
   amount: number;

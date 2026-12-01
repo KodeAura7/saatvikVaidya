@@ -32,8 +32,10 @@ export type CheckoutFormProps = {
     totals: OrderSummaryProps["totals"];
     /** Formatted date coins can go on products again (the wait after the last use); null when no wait. */
     blockedUntil: string | null;
+    /** Why no coins can be used, shown instead of the general line (Build Your Brand's minimum). */
+    note?: string | null;
   } | null;
-  /** The earning rules, for the "you'll earn" note; null when the order earns no coins (Build Your Brand). */
+  /** The earning rules, for the "you'll earn" note; null when the order earns no coins. */
   earnRules?: EarnRules | null;
   /** Shown instead of "Place order" when online payment can't be taken. */
   paymentsOff: ReactNode | null;
@@ -231,9 +233,10 @@ export function CheckoutForm({
                   </Checkbox>
                 ) : (
                   <p className="py-2.5 text-small text-muted">
-                    {coinOffer.blockedUntil
-                      ? coinCopy.checkout.waiting(coinOffer.blockedUntil)
-                      : coinCopy.checkout.none(coinOffer.balance)}
+                    {coinOffer.note ??
+                      (coinOffer.blockedUntil
+                        ? coinCopy.checkout.waiting(coinOffer.blockedUntil)
+                        : coinCopy.checkout.none(coinOffer.balance))}
                   </p>
                 )}
               </div>

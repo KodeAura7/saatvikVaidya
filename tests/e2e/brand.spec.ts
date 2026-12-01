@@ -3,6 +3,7 @@ import { randomBytes, randomInt } from "node:crypto";
 import { test, expect, type Page } from "@playwright/test";
 import { brand } from "../../src/content/brand";
 import { checkout } from "../../src/content/checkout";
+import { coins } from "../../src/content/coins";
 import { E2E_CONTENT_PREFIX, e2eDb, signInAs, useFreshIp } from "./auth-helpers";
 import { png, writeStorageFile } from "./brand-helpers";
 import { axeViolations, collectErrors, horizontalOverflow } from "./helpers";
@@ -213,6 +214,10 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   await expect(page.getByRole("heading", { name: extra.name })).toHaveCount(0);
   // 4 × ₹260 + 50 × ₹90
   await expect(summary).toContainText("₹5,540");
+  // Below ₹10,000 the summary asks for more items to earn Saatvik Coins.
+  await expect(summary.getByTestId("coins-earn-note")).toContainText(
+    coins.earnNote.toEarn("₹4,460", 1_000, "₹10,000"),
+  );
 
   // Brand details on the same step: the button waits until everything is filled in.
   const details = page.getByRole("form", { name: brand.brandStep.detailsTitle });
@@ -428,6 +433,68 @@ test("a returning buyer's saved brand fills the brand details, and changing it k
   await page.goto("/launch?step=2");
   await expect(page.getByLabel(brand.brandStep.mrpLabel(tube.name))).toHaveValue("320");
   await checkPage(page, errors);
+});
+
+test("Saatvik Coins can be used on a brand order of ₹10,000 or more", async ({ page, baseURL }) => {
+  await useFreshIp(page);
+  const errors = collectErrors(page);
+  const db = e2eDb();
+  const tube = await makeBrandProduct({ label: "Ointment" });
+  const buyer = await signInAs(page, baseURL!, { role: "user", userType: "customer" });
+  const key = `brand-logos/coins-${randomBytes(12).toString("hex")}.png`;
+  await writeStorageFile(key, png);
+  const profile = await db.brandProfile.create({
+    data: {
+      userId: buyer.id,
+      profileName: "Coins brand",
+      isDefault: true,
+      brandName: "Coin Herbals",
+      marketedByAddress: "Plot 9, Station Road, Nagpur 440001",
+      logoKey: key,
+      logoName: "logo.png",
+      logoContentType: "image/png",
+      logoSizeBytes: png.byteLength,
+    },
+  });
+  // A ready order of 4 × ₹260 = ₹1,040, an address and 2,000 coins.
+  await db.brandCartItem.create({
+    data: { userId: buyer.id, productId: tube.id, quantity: 4, labelTheme: "minimal-white", packMrpPaise: 32_000 },
+  });
+  await db.brandDraft.create({ data: { userId: buyer.id, profileId: profile.id, packagingDone: true } });
+  await db.address.create({
+    data: {
+      userId: buyer.id,
+      name: "Coin Buyer",
+      phone: "+919876543210",
+      line1: "Flat 4, Shanti Apartments",
+      city: "Pune",
+      state: "MH",
+      pincode: "411001",
+    },
+  });
+  await db.coinLedger.create({ data: { userId: buyer.id, amount: 2_000, reason: "admin_adjust", note: "e2e start" } });
+
+  // Below ₹10,000 the coins can't be used yet.
+  await page.goto("/launch?step=3");
+  await expect(page.getByText(coins.checkout.brandMinimum(2_000, "₹10,000"))).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: /coins/ })).toHaveCount(0);
+
+  // 40 × ₹260 = ₹10,400: up to 500 coins (₹50) can be used.
+  await db.brandCartItem.updateMany({ where: { userId: buyer.id }, data: { quantity: 40 } });
+  await page.reload();
+  const useCoins = page.getByRole("checkbox", { name: coins.checkout.label(500, "₹50") });
+  await useCoins.check();
+  await expect(page.getByText("₹10,350").first()).toBeVisible();
+  await checkPage(page, errors);
+  await page.getByRole("button", { name: brand.review.place }).click();
+  await expect(page).toHaveURL(/\/checkout\/pay\/[A-Za-z0-9_-]{22}$/);
+  const orderId = page.url().split("/").pop()!;
+  expect(await db.order.findUniqueOrThrow({ where: { id: orderId } })).toMatchObject({
+    type: "brand",
+    coinsRedeemed: 500,
+    coinDiscountPaise: 5_000,
+    totalPaise: 1_035_000,
+  });
 });
 
 test("a catalogue admin imports brand terms from a CSV after a preview", async ({ page, baseURL }) => {

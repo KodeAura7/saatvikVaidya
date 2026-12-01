@@ -7286,3 +7286,54 @@ re-run: brand-proof, brand, checkout, follows, inventory).
 Later: the header search still lists each size as its own result; photos are
 not copied to a new size (upload per size); Chandraprabha Vati and Triphala
 Churna have a sample twin with the same name and were not linked.
+
+## Build Your Brand cart: Saatvik Coins note under the total (2026-12-01)
+
+- The Build Your Brand cart total now has the same coins note as the store
+  cart (`CoinsEarnNote`). Under the smallest order that earns coins (admin:
+  /admin/coins, "Smallest order that earns coins", ₹10,000 now) it reads
+  "Add more items and get the benefits of Saatvik Coins: orders of ₹10,000
+  or more earn 1,000 coins. Add ₹X more to earn them." At or above it, it
+  shows the coins the order will earn. (Correction: brand orders did not
+  earn coins at the time; the next entry makes the note true.)
+- The wording (`coins.earnNote.toEarn`) is shared, so the store cart and
+  checkout show the new opening too.
+- Tests: a step in `tests/e2e/brand.spec.ts`. brand + coins e2e (16), unit
+  tests (1132), typecheck, lint and build pass.
+
+## Build Your Brand: Saatvik Coins can be used and earned (2026-12-01)
+
+Client: on a brand order over ₹10,000 there was no option to use coins.
+This answers the open question "no coins on brand orders" (top of this file).
+
+- **Using coins:** Build Your Brand step 3 now has the store's "Use N coins
+  (save ₹X)" box, but only when the items total is at least the smallest
+  order that earns coins (/admin/coins, ₹10,000 now). The same limits as
+  the store apply: at most 500 coins (and 20%) per order, then a 7-day wait.
+  Below ₹10,000, a buyer who has coins sees "You have N coins. Build Your
+  Brand orders of ₹10,000 or more can use them. Add more items to use your
+  coins." With 0 coins nothing shows, as at the store checkout.
+- `brandCheckoutOffer` (src/server/coins/ledger.ts) wraps `checkoutOffer`
+  with the minimum. `placeBrandOrder` now runs in `ledgerTransaction`. It
+  works the coins out again under the user lock, spreads the discount over
+  the lines (`discountPaise`, GST on the net), stores
+  `coinDiscountPaise` / `coinsRedeemed` / `storeCoinsRedeemed` and holds
+  the coins. A failed payment, a retry and an admin cancel already used the
+  shared code, so they give the coins back or take them again.
+- **Earning:** brand orders now earn like store orders (100 per ₹1,000 on
+  ₹10,000+). With "earn after delivery" on (the default), coins are credited
+  when the admin moves the brand order to Delivered (`advanceProduction`).
+  With it off, they are credited on payment (`completePayment` no longer
+  skips brand orders). Cancelling takes them back, as before.
+- My Brand order page, the admin brand order page, the payment page and the
+  emails show the coin discount.
+- Tests: `src/server/brand/brand.test.ts` (use from ₹10,000, none below it,
+  returned after a failed payment) and `stages.test.ts` (earned on delivery).
+  New e2e test in `tests/e2e/brand.spec.ts`. typecheck, lint, test (1136)
+  and build pass. brand, coins, checkout and account-brands e2e (26) pass at
+  375 and 1280 px. The full e2e suite was not re-run: another session was
+  running it on the same port and test database at the time.
+
+**Later**
+- The minimum to *use* coins applies to brand orders only. Store orders can
+  still use coins at any value. Ask the client if store orders should match.
