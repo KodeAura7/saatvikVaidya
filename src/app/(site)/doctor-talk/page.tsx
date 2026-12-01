@@ -1,3 +1,4 @@
+import { ReadOnlyNotice } from "@/components/site/doctor-talk/read-only-notice";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BadgeCheck, MessagesSquare, PlayCircle, ShieldCheck } from "lucide-react";
@@ -10,9 +11,7 @@ import {
   PortalShell,
   pillClasses,
 } from "@/components/site/portal/page-hero";
-import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { signInPath } from "@/lib/auth-routes";
 import { portalPages } from "@/content/portal-pages";
 import { threads } from "@/content/threads";
 import { getSession } from "@/server/auth/session";
@@ -94,7 +93,7 @@ export default async function DoctorTalkPage({
                     </Link>
                   ))}
                 </nav>
-                {!writer && <p className="mb-4 text-small text-muted">{threads.readOnlyNote}</p>}
+                {!writer && <ReadOnlyNotice className="mb-4" />}
                 {items.length === 0 ? (
                   <EmptyState
                     icon={<MessagesSquare aria-hidden />}
@@ -120,24 +119,8 @@ export default async function DoctorTalkPage({
               </>
             ) : (
               <>
-                {preview ? (
-                  <>
-                    <ThreadCard thread={preview} canLike={false} />
-                    <SignInGate next="/doctor-talk" />
-                  </>
-                ) : (
-                  <EmptyState
-                    icon={<MessagesSquare aria-hidden />}
-                    title={threads.signedOutTitle}
-                    description={threads.signedOutText}
-                    className="rounded-xl border-solid border-line bg-surface py-14 shadow-card"
-                    action={
-                      <Link href={signInPath("/doctor-talk")} className={buttonClasses({})}>
-                        {threads.signIn}
-                      </Link>
-                    }
-                  />
-                )}
+                {preview && <ThreadCard thread={preview} canLike={false} />}
+                <SignInGate next="/doctor-talk" rows={preview ? 3 : 4} />
               </>
             )}
           </section>
