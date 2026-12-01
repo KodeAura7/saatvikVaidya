@@ -18,6 +18,7 @@ import {
 import {
   CourseResults,
   EbookResults,
+  InfluencerResults,
   SearchGroup,
   SearchTabs,
   ThreadResults,
@@ -29,10 +30,12 @@ import {
   SEARCH_TAB_LIMIT,
   searchCourses,
   searchEbooks,
+  searchInfluencers,
   searchThreads,
   searchTypeSchema,
   type CourseHit,
   type EbookHit,
+  type InfluencerHit,
   type ThreadHit,
 } from "@/server/search/search";
 import { getSetting } from "@/server/content/settings";
@@ -51,7 +54,8 @@ export async function generateMetadata({
 }
 
 /**
- * Site search with category tabs (All, Products, Courses, eBooks, Dr. Talk),
+ * Site search with category tabs (All, Influencers, Products, Courses,
+ * eBooks, Dr. Talk),
  * like a social app's search. The header's search field (and its phone icon)
  * land here; the page has its own field too, since phones have no header
  * field. Dr. Talk is searched only for signed-in members, as the feed is.
@@ -75,18 +79,19 @@ export default async function SearchPage({
   const all = type === "all";
   // "All" shows the first few of each kind; a tab shows its own list. The
   // other kinds are still counted for the tabs.
-  const [listing, courses, ebooks, threads] = q
+  const [listing, influencers, courses, ebooks, threads] = q
     ? await Promise.all([
         listCatalogue(
           all ? { ...filters, page: 1 } : filters,
           viewer,
           discount.percent,
         ),
+        searchInfluencers(q, type === "influencers" ? SEARCH_TAB_LIMIT : all ? ALL_PREVIEW : 0),
         searchCourses(q, type === "courses" ? SEARCH_TAB_LIMIT : all ? ALL_PREVIEW : 0),
         searchEbooks(q, type === "ebooks" ? SEARCH_TAB_LIMIT : all ? ALL_PREVIEW : 0),
         searchThreads(viewerId, q, type === "threads" ? SEARCH_TAB_LIMIT : all ? ALL_PREVIEW : 0),
       ])
-    : [null, null, null, null];
+    : [null, null, null, null, null];
 
   return (
     <>
@@ -155,13 +160,14 @@ export default async function SearchPage({
         </div>
       )}
 
-      {listing && courses && ebooks && threads && q && (
+      {listing && influencers && courses && ebooks && threads && q && (
         <>
           <SearchTabs
             q={q}
             current={type}
             tabs={[
               { type: "all", count: null },
+              { type: "influencers", count: influencers.total },
               { type: "products", count: listing.total },
               { type: "courses", count: courses.total },
               { type: "ebooks", count: ebooks.total },
@@ -173,11 +179,23 @@ export default async function SearchPage({
               <AllResults
                 q={q}
                 listing={listing}
+                influencers={influencers}
                 courses={courses}
                 ebooks={ebooks}
                 threads={threads}
                 signedIn={viewerId !== null}
               />
+            )}
+            {type === "influencers" && (
+              <TabResults
+                q={q}
+                type="influencers"
+                total={influencers.total}
+                shown={influencers.items.length}
+                browse={{ href: "/doctor-talk", label: text.browseInfluencers }}
+              >
+                <InfluencerResults items={influencers.items} label={tabTitle("influencers", influencers.total, q)} />
+              </TabResults>
             )}
             {type === "products" && <ProductResults q={q} listing={listing} />}
             {type === "courses" && (
@@ -265,6 +283,7 @@ function NothingFound({ q }: { q: string }) {
 function AllResults({
   q,
   listing,
+  influencers,
   courses,
   ebooks,
   threads,
@@ -272,13 +291,14 @@ function AllResults({
 }: {
   q: string;
   listing: CatalogueListing;
+  influencers: { total: number; items: InfluencerHit[] };
   courses: { total: number; items: CourseHit[] };
   ebooks: { total: number; items: EbookHit[] };
   threads: { total: number; items: ThreadHit[] };
   signedIn: boolean;
 }) {
   const nothing =
-    listing.total + courses.total + ebooks.total + threads.total === 0;
+    listing.total + influencers.total + courses.total + ebooks.total + threads.total === 0;
   if (nothing) {
     return (
       <section aria-labelledby="search-results">
@@ -298,6 +318,11 @@ function AllResults({
   return (
     <div>
       <h2 className="sr-only">{text.resultsTitle(q)}</h2>
+      {influencers.items.length > 0 && (
+        <SearchGroup id="search-influencers" title={text.tabs.influencers} href={searchHref(q, "influencers")}>
+          <InfluencerResults items={influencers.items} label={tabTitle("influencers", influencers.total, q)} />
+        </SearchGroup>
+      )}
       {products.length > 0 && (
         <SearchGroup id="search-products" title={text.tabs.products} href={searchHref(q, "products")}>
           {products.some((product) => product.isSample) && (

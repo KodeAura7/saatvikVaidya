@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { GraduationCap, MessageCircle } from "lucide-react";
+import { BadgeCheck, GraduationCap, MessageCircle } from "lucide-react";
 import { pillClasses, portalCardClasses } from "@/components/site/portal/page-hero";
 import { EbookCover } from "@/components/site/ebooks/ebook-cover";
 import { Avatar } from "@/components/ui/avatar";
@@ -8,7 +8,7 @@ import { ButtonArrow } from "@/components/ui/button";
 import { catalogue } from "@/content/catalogue";
 import { cn } from "@/lib/cn";
 import { formatDateTime, formatPaise } from "@/lib/format";
-import type { CourseHit, EbookHit, SearchType, ThreadHit } from "@/server/search/search";
+import type { CourseHit, EbookHit, InfluencerHit, SearchType, ThreadHit } from "@/server/search/search";
 
 const text = catalogue.search;
 
@@ -22,7 +22,7 @@ export function searchHref(q: string, type: SearchType = "all"): string {
 export type SearchTab = { type: SearchType; count: number | null };
 
 /**
- * Category tabs under the search field: All, Products, Courses, eBooks and
+ * Category tabs under the search field: All, Influencers, Products, Courses, eBooks and
  * Dr. Talk, each with its number of results (none for a tab the viewer
  * can't search, such as Dr. Talk when signed out). Scrolls sideways on phones.
  */
@@ -173,6 +173,49 @@ export function ThreadResults({ items, label }: { items: ThreadHit[]; label: str
           </Link>
         </li>
       ))}
+    </ul>
+  );
+}
+
+/**
+ * Verified users. A verified doctor's card opens their Dr. Talk profile;
+ * other verified accounts have no profile, so their card is not a link.
+ */
+export function InfluencerResults({ items, label }: { items: InfluencerHit[]; label: string }) {
+  return (
+    <ul aria-label={label} className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+      {items.map((person) => {
+        const body = (
+          <>
+            <Avatar name={person.name} decorative />
+            <span className="grid min-w-0 content-center gap-0.5">
+              <span className="flex min-w-0 items-center gap-1.5 font-heading text-base font-extrabold text-ink">
+                <span className="truncate">{person.name}</span>
+                <BadgeCheck
+                  aria-label={text.verified}
+                  role="img"
+                  className="size-4 shrink-0 fill-orange-strong text-orange-strong [&_path:last-child]:stroke-surface"
+                />
+              </span>
+              <span className="truncate text-xs font-bold text-muted">{person.typeLabel}</span>
+              <span className="text-xs text-muted">
+                {text.followers(person.followerCount)} · {text.posts(person.postCount)}
+              </span>
+            </span>
+          </>
+        );
+        return (
+          <li key={person.id}>
+            {person.href ? (
+              <Link href={person.href} className={cn(rowClasses, "items-center")}>
+                {body}
+              </Link>
+            ) : (
+              <div className={cn(portalCardClasses, "flex items-center gap-3.5 p-4")}>{body}</div>
+            )}
+          </li>
+        );
+      })}
     </ul>
   );
 }

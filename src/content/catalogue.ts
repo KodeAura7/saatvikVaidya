@@ -158,7 +158,7 @@ export const catalogue = {
     metaTitleFor: (q: string) => `Search: ${q}`,
     eyebrow: "Search",
     title: "Search Saatvik Vaidya",
-    description: "Find products from every brand, courses, eBooks and Dr. Talk discussions.",
+    description: "Find influencers, products from every brand, courses, eBooks and Dr. Talk discussions.",
     label: "Search the site",
     placeholder: "Products, courses, eBooks, doctors…",
     submit: "Search",
@@ -174,6 +174,7 @@ export const catalogue = {
     tabsLabel: "Search results by category",
     tabs: {
       all: "All",
+      influencers: "Influencers",
       products: "Products",
       courses: "Courses",
       ebooks: "eBooks",
@@ -185,6 +186,7 @@ export const catalogue = {
     countFor: (count: number, one: string, many: string, q: string) =>
       `${count} ${count === 1 ? one : many} for “${q}”`,
     nouns: {
+      influencers: ["influencer", "influencers"],
       courses: ["course", "courses"],
       ebooks: ["eBook", "eBooks"],
       threads: ["discussion", "discussions"],
@@ -193,6 +195,9 @@ export const catalogue = {
     by: (name: string) => `By ${name}`,
     free: "Free",
     replies: (count: number) => `${count} ${count === 1 ? "reply" : "replies"}`,
+    verified: "Verified",
+    followers: (count: number) => `${count} ${count === 1 ? "follower" : "followers"}`,
+    posts: (count: number) => `${count} ${count === 1 ? "post" : "posts"}`,
     threadsSignIn: {
       title: "Sign in to search Dr. Talk",
       text: "Discussions are open to signed-in members. Sign in or register for free to search them.",
@@ -205,5 +210,6 @@ export const catalogue = {
     browseCourses: "Browse all courses",
     browseEbooks: "Browse all eBooks",
     browseThreads: "Open Dr. Talk",
+    browseInfluencers: "Open Dr. Talk",
   },
 } as const;

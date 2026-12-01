@@ -7,6 +7,7 @@ import { makeUser } from "../../../tests/setup/shop";
 import {
   searchCourses,
   searchEbooks,
+  searchInfluencers,
   searchThreads,
   searchTypeSchema,
   searchWords,
@@ -134,5 +135,35 @@ describe("Dr. Talk threads", () => {
 
     expect((await searchThreads(reader, `kidney ${w}`)).total).toBe(1);
     expect(await searchThreads(null, w)).toEqual({ total: 0, items: [] });
+  });
+});
+
+describe("influencers", () => {
+  it("finds verified users by name, most followed first, with a profile only for doctors", async () => {
+    const w = word();
+    const name = async (id: string, value: string) => {
+      await db.user.update({ where: { id }, data: { name: value } });
+      return id;
+    };
+    const doctor = await name(await makeUser(db, { type: "doctor", verificationStatus: "approved" }), `Dr. Abhishek ${w}`);
+    const clinic = await name(await makeUser(db, { type: "clinic", verificationStatus: "approved" }), `Abhishek Clinic ${w}`);
+    await name(await makeUser(db, { type: "doctor", verificationStatus: "pending" }), `Pending ${w}`);
+    await name(await makeUser(db), `Customer ${w}`);
+    const fan = await makeUser(db);
+    await db.userFollow.create({ data: { followerId: fan, followingId: clinic } });
+
+    const found = await searchInfluencers(w);
+    expect(found.total).toBe(2);
+    expect(found.items.map((item) => item.id)).toEqual([clinic, doctor]);
+    expect(found.items[0]).toMatchObject({ followerCount: 1, href: null });
+    expect(found.items[1]?.href).toBe(`/doctor-talk/people/${doctor}`);
+    expect(found.items[1]?.typeLabel).toBe("Ayurveda Doctor");
+    // Nothing private is returned.
+    expect(Object.keys(found.items[0]!).sort()).toEqual(
+      ["followerCount", "href", "id", "name", "postCount", "typeLabel"],
+    );
+
+    expect((await searchInfluencers(`clinic ${w}`)).total).toBe(1);
+    expect(await searchInfluencers(w, 0)).toEqual({ total: 2, items: [] });
   });
 });

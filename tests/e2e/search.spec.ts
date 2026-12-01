@@ -4,7 +4,7 @@ import { catalogue } from "../../src/content/catalogue";
 import { E2E_CONTENT_PREFIX, e2eDb, signInAs, useFreshIp } from "./auth-helpers";
 import { axeViolations, collectErrors, horizontalOverflow } from "./helpers";
 
-// Site search by category (like a social app's search tabs): All, Products,
+// Site search by category (like a social app's search tabs): All, Influencers, Products,
 // Courses, eBooks and Dr. Talk. Dr. Talk is searched only when signed in.
 // Courses this spec makes have an "e2e-" key and are removed by cleanup.ts;
 // the thread goes with its E2E account.
@@ -58,6 +58,9 @@ test("search groups results by category in tabs", async ({ page, baseURL }) => {
   });
   await page.goto(`/search?q=${word}`);
   await expect(tabs(page).getByRole("link", { name: copy.tabCount(copy.tabs.threads, 1) })).toBeVisible();
+  // The verified doctor is an influencer, and their card opens their profile.
+  await expect(tabs(page).getByRole("link", { name: copy.tabCount(copy.tabs.influencers, 1) })).toBeVisible();
+  await expect(page.getByRole("heading", { name: copy.tabs.influencers, exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: copy.tabs.threads, exact: true })).toBeVisible();
 
   await tabs(page).getByRole("link", { name: copy.tabCount(copy.tabs.threads, 1) }).click();
@@ -69,6 +72,12 @@ test("search groups results by category in tabs", async ({ page, baseURL }) => {
   await expect(page).toHaveURL(/type=threads/);
   await page.getByRole("link", { name: /Managing acidity/ }).click();
   await expect(page).toHaveURL(/\/doctor-talk\/\d+$/);
+
+  await page.goto(`/search?q=${word}&type=influencers`);
+  await expect(page.getByRole("heading", { name: copy.countFor(1, "influencer", "influencers", word) })).toBeVisible();
+  expect(await axeViolations(page)).toEqual([]);
+  await page.getByRole("list", { name: copy.countFor(1, "influencer", "influencers", word) }).getByRole("link").click();
+  await expect(page).toHaveURL(new RegExp(`/doctor-talk/people/`));
 
   // An empty tab says so and offers its own list.
   await page.goto(`/search?q=${word}&type=ebooks`);

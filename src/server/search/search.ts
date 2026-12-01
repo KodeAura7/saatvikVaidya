@@ -3,14 +3,15 @@ import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { courseForSale, courseHref, listedCourseWhere } from "@/lib/courses";
 import { ebookCoverSrc, ebookHref } from "@/lib/ebooks";
+import { canWriteThreads, profilePath } from "@/lib/threads";
 import { db } from "@/server/db";
 
 // Site search by category (like a social app's "Posts / People / Pages"
-// tabs): products come from the catalogue; this module finds courses, eBooks
-// and Dr. Talk threads. Every word must match somewhere in the item, as in
+// tabs): products come from the catalogue; this module finds influencers
+// (verified users), courses, eBooks and Dr. Talk threads. Every word must match somewhere in the item, as in
 // the catalogue's own search.
 
-export const searchTypes = ["all", "products", "courses", "ebooks", "threads"] as const;
+export const searchTypes = ["all", "influencers", "products", "courses", "ebooks", "threads"] as const;
 export type SearchType = (typeof searchTypes)[number];
 
 const first = (value: unknown) => (Array.isArray(value) ? value[0] : value);
@@ -218,6 +219,70 @@ export async function searchThreads(
       categoryName: row.category?.active ? row.category.name : null,
       replyCount: row._count.replies,
       createdAt: row.createdAt.toISOString(),
+    })),
+  };
+}
+
+export type InfluencerHit = {
+  id: string;
+  name: string;
+  /** The account type's label, e.g. "Ayurveda Doctor". */
+  typeLabel: string;
+  followerCount: number;
+  postCount: number;
+  /** Their Dr. Talk profile; only verified doctors have one. */
+  href: string | null;
+};
+
+const influencerWhere = (words: string[]): Prisma.UserWhereInput => ({
+  role: "user",
+  verificationStatus: "approved",
+  AND: words.map((word) => ({ name: { contains: word } })),
+});
+
+/**
+ * Influencers: verified users (documents approved by staff) whose name has
+ * every word, most followed first. Only the name, account type and public
+ * counts leave the server: never an email or phone number.
+ */
+export async function searchInfluencers(
+  q: string | undefined,
+  take = SEARCH_TAB_LIMIT,
+): Promise<{ total: number; items: InfluencerHit[] }> {
+  const words = searchWords(q);
+  if (words.length === 0) return { total: 0, items: [] };
+  const where = influencerWhere(words);
+  const [total, rows] = await Promise.all([
+    db.user.count({ where }),
+    take <= 0 ? [] : db.user.findMany({
+      where,
+      orderBy: [{ followers: { _count: "desc" } }, { name: "asc" }, { id: "asc" }],
+      take,
+      select: {
+        id: true,
+        name: true,
+        verificationStatus: true,
+        userType: { select: { key: true, label: true } },
+        _count: {
+          select: { followers: true, threads: { where: { hidden: false } } },
+        },
+      },
+    }),
+  ]);
+  return {
+    total,
+    items: rows.map((row) => ({
+      id: row.id,
+      name: row.name,
+      typeLabel: row.userType.label,
+      followerCount: row._count.followers,
+      postCount: row._count.threads,
+      href: canWriteThreads({
+        userTypeKey: row.userType.key,
+        verificationStatus: row.verificationStatus,
+      })
+        ? profilePath(row.id)
+        : null,
     })),
   };
 }
