@@ -47,6 +47,10 @@ export default async function CoursePage({ params }: PageProps<"/courses/[key]">
   const facts = [
     course.format,
     course.duration ? { label: text.duration, value: course.duration } : null,
+    { label: text.fee, value: course.pricePaise !== null ? formatPaise(course.pricePaise) : text.feeFree },
+    { label: text.enrolledCount, value: course.enrolledCount.toLocaleString("en-IN") },
+    { label: text.publishedBy, value: course.publisher ?? course.instructor ?? text.defaultPublisher },
+    { label: text.certification, value: course.certification ?? text.defaultCertification },
   ].filter((fact): fact is { label: string; value: string } => fact !== null);
 
   return (
@@ -67,7 +71,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[key]">
             <p className="rounded-md bg-gold-soft px-4 py-3 text-sm font-medium text-gold-ink">{text.previewNote}</p>
           )}
           <p className="text-body text-ink">{course.body}</p>
-          <dl aria-label={text.facts} className="grid grid-cols-2 gap-3 sm:max-w-md">
+          <dl aria-label={text.facts} className="grid grid-cols-2 gap-3 sm:max-w-xl">
             {facts.map((fact) => (
               <div key={fact.label} className="flex flex-col border-l-2 border-orange pl-2.5">
                 <dt className="text-xs text-muted">{fact.label}</dt>

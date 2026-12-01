@@ -13,7 +13,6 @@ import { buttonClasses } from "@/components/ui/button";
 import { courses as coursesCopy } from "@/content/courses";
 import { portalPages } from "@/content/portal-pages";
 import { doctorCoursesPath } from "@/lib/courses";
-import { getSetting } from "@/server/content/settings";
 import { getLearningContent } from "@/server/content/pages";
 
 const copy = portalPages.courses;
@@ -26,10 +25,7 @@ export const metadata: Metadata = { title: copy.metaTitle };
  * are bought from their own page (B1); approved doctors add their own (B2).
  */
 export default async function CoursesPage() {
-  const [{ courses, live }, phone] = await Promise.all([
-    getLearningContent(),
-    getSetting("contact.phone"),
-  ]);
+  const { courses, live } = await getLearningContent();
 
   return (
     <>
@@ -55,7 +51,7 @@ export default async function CoursesPage() {
         </nav>
 
         <section id="courses" aria-label={copy.tabs.courses} className="scroll-mt-40">
-          <CoursesBrowser courses={courses} phone={phone} />
+          <CoursesBrowser courses={courses} />
           <aside
             aria-labelledby="teach-title"
             className="mt-6 flex flex-col gap-3 rounded-lg border border-line bg-surface p-5 shadow-card sm:flex-row sm:items-center sm:justify-between"

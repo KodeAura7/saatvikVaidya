@@ -648,6 +648,7 @@ export const courseTeaserSeed: Seed<Prisma.CourseTeaserCreateInput>[] = [
     body: "Clinical assessment, diet planning and structured practice protocols.",
     metaLabel: "Format",
     metaValue: "3-Day Online CME",
+    category: "kidney",
     linkLabel: "View course",
     linkHref: null,
   },

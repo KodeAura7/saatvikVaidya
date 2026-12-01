@@ -79,6 +79,11 @@ export type CoursePage = {
   instructor: string | null;
   duration: string | null;
   videoUrl: string | null;
+  /** The doctor or firm that published it. */
+  publisher: string | null;
+  certification: string | null;
+  /** Example base count plus paid enrolments. */
+  enrolledCount: number;
   pricePaise: number | null;
   forSale: boolean;
   /** Not listed yet (or hidden): only the author and staff see it. */
@@ -98,8 +103,12 @@ export type CoursePage = {
  * and enrolled buyers keep seeing theirs.
  */
 export async function readCoursePage(key: string, viewer: CourseViewer): Promise<CoursePage | null> {
-  const course = await db.courseTeaser.findUnique({ where: { key } });
+  const course = await db.courseTeaser.findUnique({
+    where: { key },
+    include: { author: { select: { name: true } } },
+  });
   if (!course) return null;
+  const paidCount = (await enrolmentCounts([course.id])).get(course.id) ?? 0;
   const listed = course.active && course.status === "published";
   const isAdmin = viewer?.role === "admin";
   const isAuthor = viewer !== null && course.authorId === viewer.id;
@@ -125,6 +134,9 @@ export async function readCoursePage(key: string, viewer: CourseViewer): Promise
     instructor: course.instructor,
     duration: course.duration,
     videoUrl: course.videoUrl,
+    publisher: course.author?.name ?? null,
+    certification: course.certification,
+    enrolledCount: course.enrolledBase + paidCount,
     pricePaise: course.pricePaise,
     forSale: courseForSale(course),
     preview: !listed,

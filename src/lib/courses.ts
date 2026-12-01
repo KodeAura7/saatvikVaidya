@@ -22,6 +22,10 @@ export const courseLimits = {
   maxRupees: 500_000,
 } as const;
 
+/** Topic tiles on /courses. A course's `category` holds one of these keys. */
+export const courseCategoryKeys = ["kidney", "digestive", "womens", "general"] as const;
+export type CourseCategoryKey = (typeof courseCategoryKeys)[number];
+
 export const courseStatuses = ["pending", "published", "rejected"] as const;
 export type CourseStatusKey = (typeof courseStatuses)[number];
 

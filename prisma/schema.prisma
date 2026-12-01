@@ -740,6 +740,13 @@ model CourseTeaser {
   gstRate       Int          @default(18)
   /// The longer description on the course page.
   details       String?      @db.Text
+  /// Topic tile on /courses (a key from src/lib/courses.ts); null: only under "All".
+  category      String?      @db.VarChar(40)
+  /// What certificate the learner gets, shown on the course page.
+  certification String?      @db.VarChar(300)
+  /// Learners enrolled before the site (or shown as an example); real paid
+  /// enrolments are added to it on the course page.
+  enrolledBase  Int          @default(0)
   /// Shown only to enrolled buyers, the author and staff: joining link,
   /// schedule, materials.
   accessDetails String?      @db.Text
