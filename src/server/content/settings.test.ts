@@ -132,6 +132,14 @@ describe("resolveSetting", () => {
     expect(rules).not.toHaveProperty("expiryMonths");
   });
 
+  it("never lets coins last longer than 60 days", () => {
+    for (const expiryDays of [0, 61, 1_825]) {
+      const rules = resolveSetting("coins.rules", { ...settingDefaults["coins.rules"], expiryDays });
+      expect(rules.expiryDays).toBe(60);
+    }
+    expect(resolveSetting("coins.rules", { ...settingDefaults["coins.rules"], expiryDays: 30 }).expiryDays).toBe(30);
+  });
+
   it("uses a valid stored value", () => {
     expect(resolveSetting("contact.phone", "+91 98765 43210")).toBe(
       "+91 98765 43210",

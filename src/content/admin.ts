@@ -1259,7 +1259,7 @@ export const admin = {
       maxRedeemCoins: "Most coins on one order",
       maxRedeemCoinsHelp: "A cap on top of the percentage, for products. Courses have no cap.",
       expiryDays: "Coins expire after (days)",
-      expiryDaysHelp: "0 means never. 60 means coins last 60 days from the day they are earned.",
+      expiryDaysHelp: "1 to 60. Coins last this many days from the day they are earned; 60 days is the most.",
       redeemCooldownDays: "Wait between orders using coins (days)",
       redeemCooldownDaysHelp:
         "After an order uses coins on products, the buyer waits this many days before using coins on products again. 0 means no wait. Courses are not affected.",

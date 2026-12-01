@@ -44,7 +44,7 @@ export type SettingValues = {
    * - `coinsPerRupee`: how many coins are worth ₹1.
    * - `maxRedeemPercent` / `maxRedeemCoins`: most of an order's items total
    *   (and most coins) that can be paid with coins.
-   * - `expiryDays`: how many days earned coins last; 0 never expires.
+   * - `expiryDays`: how many days earned coins last, 1 to 60.
    * - `redeemCooldownDays`: after an order uses coins on products, how many
    *   days before the next order can (0: no wait). Courses have no caps and
    *   no wait: their price can be paid fully with coins.

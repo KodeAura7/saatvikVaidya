@@ -15,6 +15,9 @@ import { cachedRead, contentTags } from "./cache";
  * What a stored value must look like for each key. Anything else (missing,
  * wrong shape, empty) falls back to the default in src/content/settings.ts.
  */
+/** Saatvik Coins never last longer than this (client, 1 December 2026). */
+export const MAX_COIN_EXPIRY_DAYS = 60;
+
 export const settingSchemas = {
   "contact.phone": z.string().regex(/^\+91 [6-9]\d{4} \d{5}$/),
   "contact.supportNote": z.string().trim().min(1).max(300),
@@ -50,9 +53,14 @@ export const settingSchemas = {
     coinsPerRupee: z.number().int().min(1).max(1_000),
     maxRedeemPercent: z.number().int().min(0).max(100),
     maxRedeemCoins: z.number().int().min(0).max(100_000_000),
-    // Coins last 60 days (client, 1 December 2026). Rows saved before then
-    // held `expiryMonths`, which is dropped; they get the 60-day default.
-    expiryDays: z.number().int().min(0).max(3_650).default(60),
+    // Coins last at most 60 days (client, 1 December 2026). Rows saved before
+    // then held `expiryMonths`, which is dropped; they get the 60-day default.
+    // A stored 0 ("never") or anything longer is read as the 60-day maximum.
+    expiryDays: z
+      .number()
+      .int()
+      .default(MAX_COIN_EXPIRY_DAYS)
+      .transform((days) => (days < 1 || days > MAX_COIN_EXPIRY_DAYS ? MAX_COIN_EXPIRY_DAYS : days)),
     // Added on 1 December 2026 (client): rows saved before then get 7 days.
     redeemCooldownDays: z.number().int().min(0).max(365).default(7),
   }),

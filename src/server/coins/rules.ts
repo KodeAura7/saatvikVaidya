@@ -3,7 +3,7 @@ import { revalidateTag } from "next/cache";
 import { z } from "zod";
 import { logAdminAction, diffFields } from "@/server/admin/audit";
 import { contentTags } from "@/server/content/cache";
-import { getSetting, settingSchemas } from "@/server/content/settings";
+import { MAX_COIN_EXPIRY_DAYS, getSetting, settingSchemas } from "@/server/content/settings";
 import { db } from "@/server/db";
 
 // Editing the "coins.rules" setting from /admin/coins. Writes the value, its
@@ -28,7 +28,7 @@ export const coinRulesForm = z.object({
   coinsPerRupee: whole(1, 1_000),
   maxRedeemPercent: whole(0, 100),
   maxRedeemCoins: whole(0, 100_000_000),
-  expiryDays: whole(0, 3_650),
+  expiryDays: whole(1, MAX_COIN_EXPIRY_DAYS),
   redeemCooldownDays: whole(0, 365),
 }) satisfies z.ZodType<unknown>;
 
