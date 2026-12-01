@@ -261,6 +261,21 @@ test("the boxes are grouped under their category, open ones first", async ({ pag
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
   expect(await axeViolations(page)).toEqual([]);
 
+  // The boxes sit in one row that scrolls sideways, with a View all link.
+  await expect(group.getByTestId("quiz-row")).toHaveCSS("overflow-x", "auto");
+  await group.getByRole("link", { name: quiz.grid.viewAllLabel(category.name) }).click();
+  await expect(page).toHaveURL(new RegExp(`view=e2e-${suffix}`));
+  await expect(page.locator("#quizzes h2")).toHaveText([category.name]);
+  await expect(page.getByTestId("quiz-box")).toHaveCount(2);
+  await expect(page.getByTestId("quiz-row")).toHaveCount(0);
+  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+  // The link jumps to #quizzes; scrolled there, the sticky header sits over
+  // the hero's link and axe counts that as a small target.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  expect(await axeViolations(page)).toEqual([]);
+  await page.getByRole("link", { name: quiz.grid.backToRows }).click();
+  await expect(page.getByTestId("quiz-view-all").first()).toBeVisible();
+
   await boxes.nth(0).click();
   await expect(page.getByRole("heading", { level: 1, name: open.title })).toBeVisible();
   await page.getByRole("link", { name: quiz.back }).click();

@@ -7231,3 +7231,16 @@ the board, profile totals and privacy, doctors, null cases),
 profile, signed out too). Checked at 375 and 1280 px.
 
 Later: real profile photos need an upload feature (R2 is parked).
+
+## Quiz & Win: "Participate and win" rows with View all (2026-12-01)
+
+- The heading for quizzes without a category is now "Participate and win"
+  (was "More quizzes").
+- Each group on /quiz is one row of boxes that scrolls sideways (snaps to
+  each box), with a **View all →** link beside the heading. View all opens
+  `/quiz?view=<group key>#quizzes`: just that group, as the old wrapping grid,
+  with "← All quizzes" back to the rows. An unknown key shows the rows.
+- e2e (`quiz.last.spec.ts`): the row scrolls, View all shows the group's
+  boxes, back link. Axe on the View all page runs from the top of the page:
+  jumping to #quizzes puts the sticky header over the hero link, which axe
+  reports as a small target. Checked at 375 and 1280 px.

@@ -25,7 +25,12 @@ export const quiz = {
   /** The /quiz boxes, grouped by category. */
   grid: {
     title: "Choose a quiz",
-    more: "More quizzes",
+    more: "Participate and win",
+    viewAll: "View all",
+    /** Accessible name of a row's View all link. */
+    viewAllLabel: (group: string) => `View all quizzes in ${group}`,
+    /** Back from one group's full list to the rows. */
+    backToRows: "All quizzes",
     /** Shown on a box when neither the quiz nor its category has a mark. */
     glyph: "प्र",
     until: (date: string) => `Open till ${date}`,
