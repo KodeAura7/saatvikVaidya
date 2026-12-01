@@ -133,6 +133,7 @@ export const account = {
     failed: (detail: string) => `The mail server refused the email: ${detail}`,
     tooMany: "Too many tests. Please wait a few minutes and try again.",
     noEmail: "Add an email address to your account first.",
+    adminOnly: "Only admins can send test emails.",
   },
 
   password: {

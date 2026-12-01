@@ -120,6 +120,8 @@ export async function sendVerificationEmailAction(): Promise<FormState> {
 /** Sends a test email to the signed-in user's own address and says what happened. */
 export async function sendTestEmailAction(): Promise<FormState> {
   const { user } = await requireUser("/account");
+  // Admin-only tool for checking mail delivery; the button is hidden from everyone else.
+  if (user.role !== "admin") return { status: "error", message: copy.testEmail.adminOnly };
   const profile = await readAccount(user.id);
   if (!profile?.email || isPlaceholderEmail(profile.email)) {
     return { status: "error", message: copy.testEmail.noEmail };

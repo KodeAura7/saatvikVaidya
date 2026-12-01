@@ -167,7 +167,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
                     <>
                       <Contact value={profile.email} verified={profile.emailVerified} />
                       {!profile.emailVerified && <VerifyEmailButton />}
-                      <TestEmailButton />
+                      {user.role === "admin" && <TestEmailButton />}
                     </>
                   ) : (
                     <span className="text-muted">{copy.notAdded}</span>
