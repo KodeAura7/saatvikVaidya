@@ -116,9 +116,9 @@ describe("earning", () => {
     await giveCoins(userId, 5_000);
     const order = await makeOrder(db, { userId, redeemCoins: true });
     await deliver(order.orderId);
-    // ₹640 items − ₹128 of coins = ₹512 → 51 coins (rounded down).
+    // ₹640 items − ₹50 of coins (the 500-coin cap) = ₹590 → 59 coins.
     const earned = await db.coinLedger.findFirstOrThrow({ where: { userId, reason: "earn_order" } });
-    expect(earned.amount).toBe(51);
+    expect(earned.amount).toBe(59);
   });
 
   it("gives the profile rewards once each", async () => {
@@ -140,6 +140,7 @@ describe("earning", () => {
 
 describe("using coins at checkout", () => {
   it("takes coins and the discount off the order, within the share cap", async () => {
+    await setRules({ maxRedeemCoins: 5_000 });
     const userId = await makeUser(db);
     await giveCoins(userId, 2_000);
     const order = await makeOrder(db, { userId, redeemCoins: true });
@@ -224,12 +225,84 @@ describe("using coins at checkout", () => {
   });
 });
 
+describe("redeem limits: 500 per order, a 7-day wait, no limit on courses", () => {
+  const rulesNow = async () => (await db.setting.findUniqueOrThrow({ where: { key: "coins.rules" } })).value as (typeof settingDefaults)["coins.rules"];
+
+  it("uses at most 500 coins on a products order", async () => {
+    const userId = await makeUser(db);
+    await giveCoins(userId, 5_000);
+    // ₹6,400 of products: 20% would be 12,800 coins; the cap is 500.
+    const order = await makeOrder(db, { userId, redeemCoins: true, quantity: 20 });
+    const row = await db.order.findUniqueOrThrow({ where: { id: order.orderId } });
+    expect(row).toMatchObject({ coinsRedeemed: 500, storeCoinsRedeemed: 500, coinDiscountPaise: 5_000 });
+    expect(await balance(userId)).toBe(4_500);
+  });
+
+  it("can't use coins on products again for 7 days, then can", async () => {
+    const userId = await makeUser(db);
+    await giveCoins(userId, 5_000);
+    const first = await makeOrder(db, { userId, redeemCoins: true });
+    const offer = await checkoutOffer(userId, 64_000, await rulesNow());
+    expect(offer.coins).toBe(0);
+    expect(offer.blockedUntil).not.toBeNull();
+    const placedAt = (await db.order.findUniqueOrThrow({ where: { id: first.orderId } })).createdAt;
+    expect(offer.blockedUntil!.getTime() - placedAt.getTime()).toBe(7 * 86_400_000);
+    // Asking for coins anyway places the order without them.
+    const second = await makeOrder(db, { userId, redeemCoins: true });
+    expect((await db.order.findUniqueOrThrow({ where: { id: second.orderId } })).coinsRedeemed).toBe(0);
+
+    // Eight days later the wait is over.
+    await db.order.update({ where: { id: first.orderId }, data: { createdAt: new Date(Date.now() - 8 * 86_400_000) } });
+    const later = await checkoutOffer(userId, 64_000, await rulesNow());
+    expect(later.blockedUntil).toBeNull();
+    expect(later.coins).toBe(500);
+  });
+
+  it("doesn't start the wait when the order was cancelled or its payment failed", async () => {
+    const userId = await makeUser(db);
+    await giveCoins(userId, 5_000);
+    const order = await makeOrder(db, { userId, redeemCoins: true, pay: false });
+    await cancelOrder(adminId, order.orderId);
+    expect((await checkoutOffer(userId, 64_000, await rulesNow())).coins).toBe(500);
+  });
+
+  it("won't retry a failed payment with coins once another order used them", async () => {
+    const userId = await makeUser(db);
+    await giveCoins(userId, 5_000);
+    const failed = await makeOrder(db, { userId, redeemCoins: true, pay: false });
+    const attempt = await startPaymentAttempt(failed.orderId);
+    await completePayment({ reference: attempt!.reference, outcome: "failed" });
+    await db.cartItem.deleteMany({ where: { cart: { userId } } });
+    await makeOrder(db, { userId, redeemCoins: true });
+    expect(await retryPayment(userId, failed.orderId)).toBeNull();
+    expect((await db.order.findUniqueOrThrow({ where: { id: failed.orderId } })).status).toBe("payment_failed");
+  });
+
+  it("lets courses use any number of coins, even during the wait", async () => {
+    const userId = await makeUser(db);
+    await giveCoins(userId, 60_000);
+    await makeOrder(db, { userId, redeemCoins: true });
+    // ₹5,000 course during the wait: 50,000 coins pay all of it.
+    const offer = await checkoutOffer(userId, 500_000, await rulesNow(), 500_000);
+    expect(offer).toMatchObject({ coins: 50_000, discountPaise: 500_000, storeCoins: 0 });
+    expect(offer.blockedUntil).not.toBeNull();
+  });
+
+  it("takes the wait from the admin's setting, and none when it is 0", async () => {
+    await setRules({ redeemCooldownDays: 0 });
+    const userId = await makeUser(db);
+    await giveCoins(userId, 5_000);
+    await makeOrder(db, { userId, redeemCoins: true });
+    expect((await checkoutOffer(userId, 64_000, await rulesNow())).coins).toBe(500);
+  });
+});
+
 describe("giving coins back", () => {
   it("returns them when the payment fails, and takes them again on a retry", async () => {
     const userId = await makeUser(db);
     await giveCoins(userId, 2_000);
     const order = await makeOrder(db, { userId, redeemCoins: true, pay: false });
-    expect(await balance(userId)).toBe(720);
+    expect(await balance(userId)).toBe(1_500);
 
     const attempt = await startPaymentAttempt(order.orderId);
     await completePayment({ reference: attempt!.reference, outcome: "failed", failureReason: "declined" });
@@ -240,9 +313,9 @@ describe("giving coins back", () => {
 
     const next = await retryPayment(userId, order.orderId);
     expect(next?.attempt).toBe(2);
-    expect(await balance(userId)).toBe(720);
+    expect(await balance(userId)).toBe(1_500);
     await completePayment({ reference: next!.reference, outcome: "succeeded" });
-    expect(await balance(userId)).toBe(720);
+    expect(await balance(userId)).toBe(1_500);
     expect((await db.order.findUniqueOrThrow({ where: { id: order.orderId } })).status).toBe("paid");
   });
 
@@ -261,7 +334,7 @@ describe("giving coins back", () => {
     const userId = await makeUser(db);
     await giveCoins(userId, 2_000);
     const unpaid = await makeOrder(db, { userId, redeemCoins: true, pay: false });
-    expect(await balance(userId)).toBe(720);
+    expect(await balance(userId)).toBe(1_500);
     await cancelOrder(adminId, unpaid.orderId);
     await cancelOrder(adminId, unpaid.orderId);
     expect(await balance(userId)).toBe(2_000);
@@ -269,7 +342,7 @@ describe("giving coins back", () => {
     // The unpaid order's items are still in the cart; start the next one clean.
     await db.cartItem.deleteMany({ where: { cart: { userId } } });
     const paid = await makeOrder(db, { userId, redeemCoins: true });
-    expect(await balance(userId)).toBe(720);
+    expect(await balance(userId)).toBe(1_500);
     await cancelOrder(adminId, paid.orderId);
     expect(await balance(userId)).toBe(2_000);
     const returns = await db.coinLedger.count({ where: { userId, reason: "redeem_return" } });
@@ -326,7 +399,7 @@ describe("history and rules", () => {
     const order = await makeOrder(db, { userId, redeemCoins: true });
     const { items, total } = await readCoinHistory(userId, 1);
     expect(total).toBe(2);
-    expect(items[0]).toMatchObject({ reason: "redeem", amount: -1_280, orderNumber: order.number });
+    expect(items[0]).toMatchObject({ reason: "redeem", amount: -500, orderNumber: order.number });
     expect(items[1]).toMatchObject({ reason: "admin_adjust", amount: 2_000 });
   });
 

@@ -6,6 +6,7 @@ import { cart } from "../../src/content/cart";
 import { checkout } from "../../src/content/checkout";
 import { coins } from "../../src/content/coins";
 import { settingDefaults } from "../../src/content/settings";
+import { formatPaise } from "../../src/lib/format";
 import { E2E_CONTENT_PREFIX, e2eDb, signInAs } from "./auth-helpers";
 import { axeViolations, collectErrors, horizontalOverflow } from "./helpers";
 
@@ -20,7 +21,7 @@ test.beforeEach(async ({ page }) => {
 
 const fields = checkout.address.fields;
 
-async function makeProduct() {
+async function makeProduct(stock = 20) {
   const db = e2eDb();
   const form = await db.category.findFirstOrThrow({ where: { kind: "FORM", active: true } });
   const token = `${Date.now().toString(36)}${randomInt(10_000)}`;
@@ -36,7 +37,7 @@ async function makeProduct() {
       gstRate: 5,
       hsnCode: "30049011",
       moq: 1,
-      stockItem: stockCreate("E2E Coins Vati", 20),
+      stockItem: stockCreate("E2E Coins Vati", stock),
     },
     select: { id: true, slug: true, name: true },
   });
@@ -83,14 +84,21 @@ test("coins are used at checkout within the limits, shown on /coins, and returne
 
   await openCheckout(page, product);
   const summary = page.getByRole("region", { name: checkout.summary.title });
-  // ₹640 + ₹80 delivery; 20% of ₹640 allows 1,280 coins, so all 1,000 (₹100) can be used.
+  // ₹640 + ₹80 delivery; 20% of ₹640 allows 1,280 coins, but one order uses at most 500 (₹50).
   await expect(summary).toContainText("₹720");
-  const useCoins = page.getByRole("checkbox", { name: /Use 1,000 coins/ });
+  // Under ₹10,000 the order earns nothing yet; the note says how much more.
+  await expect(summary.getByTestId("coins-earn-note")).toContainText(
+    coins.earnNote.toEarn(formatPaise(1_000_000 - 64_000), 1_000, formatPaise(1_000_000)),
+  );
+  const useCoins = page.getByRole("checkbox", { name: /Use 500 coins/ });
   await expect(useCoins).not.toBeChecked();
   await useCoins.check();
   await expect(summary).toContainText(coins.order.row);
-  await expect(summary).toContainText("₹620");
+  await expect(summary).toContainText("₹670");
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+  // Ticking the box scrolled the page; back to the top so axe doesn't read the
+  // address "Edit" link as too small while the sticky header covers it.
+  await page.evaluate(() => window.scrollTo(0, 0));
   expect(await axeViolations(page)).toEqual([]);
 
   // Place the order: the coins are held straight away.
@@ -98,8 +106,8 @@ test("coins are used at checkout within the limits, shown on /coins, and returne
   await expect(page).toHaveURL(/\/checkout\/pay\//);
   const orderId = page.url().split("/").pop()!;
   const placed = await e2eDb().order.findUniqueOrThrow({ where: { id: orderId } });
-  expect(placed).toMatchObject({ coinsRedeemed: 1_000, coinDiscountPaise: 10_000, totalPaise: 62_000 });
-  expect(await balanceOf(buyer.id)).toBe(0);
+  expect(placed).toMatchObject({ coinsRedeemed: 500, storeCoinsRedeemed: 500, coinDiscountPaise: 5_000, totalPaise: 67_000 });
+  expect(await balanceOf(buyer.id)).toBe(500);
 
   // A failed payment gives them back; "Try again" takes them again.
   await page.getByRole("button", { name: checkout.pay.failure }).click();
@@ -107,14 +115,15 @@ test("coins are used at checkout within the limits, shown on /coins, and returne
   expect(await balanceOf(buyer.id)).toBe(1_000);
   await page.getByRole("button", { name: checkout.failed.tryAgain }).click();
   await expect(page).toHaveURL(`/checkout/pay/${orderId}`);
-  expect(await balanceOf(buyer.id)).toBe(0);
+  expect(await balanceOf(buyer.id)).toBe(500);
   await page.getByRole("button", { name: checkout.pay.success }).click();
   await expect(page).toHaveURL(`/checkout/confirmation/${orderId}`);
   await expect(page.getByText(coins.order.row)).toBeVisible();
 
   // The history lists both moves; the order earns its coins only after delivery.
   await page.goto("/coins");
-  await expect(page.getByText(coins.balance.coins(0), { exact: true })).toBeVisible();
+  await expect(page.getByText(coins.balance.coins(500), { exact: true })).toBeVisible();
+  await expect(page.getByText(coins.use.limits(500, 7))).toBeVisible();
   const history = page.getByRole("list", { name: coins.history.title });
   // Used on the first attempt, returned, then used again on the retry.
   await expect(history.getByText(coins.history.reason.redeem(placed.number))).toHaveCount(2);
@@ -122,7 +131,34 @@ test("coins are used at checkout within the limits, shown on /coins, and returne
   await expect(history.getByText(coins.history.reason.admin_adjust("e2e start"))).toBeVisible();
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
   expect(await axeViolations(page)).toEqual([]);
+
+  // For the next 7 days the coins can't go on products: checkout says until when.
+  await page.goto(`/products/${product.slug}`);
+  await page.getByRole("button", { name: cart.add.button }).click();
+  await expect(page.getByText(cart.add.addedLine(product.name))).toBeVisible();
+  await page.goto("/checkout");
+  await expect(page.getByText(/You used coins on a recent order/)).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: /Use \d+ coins/ })).toHaveCount(0);
+  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
   expect(errors).toEqual([]);
+});
+
+test("the cart says a ₹10,000 order earns 1,000 coins", async ({ page, baseURL }) => {
+  const product = await makeProduct(40);
+  await signInAs(page, baseURL!, { role: "user" });
+  // 32 × ₹320 = ₹10,240 of products.
+  await page.goto(`/products/${product.slug}`);
+  await page.getByRole("button", { name: cart.add.button }).click();
+  await expect(page.getByText(cart.add.addedLine(product.name))).toBeVisible();
+  await page.goto("/cart");
+  const note = page.getByTestId("coins-earn-note");
+  await expect(note).toContainText(coins.earnNote.toEarn(formatPaise(1_000_000 - 32_000), 1_000, formatPaise(1_000_000)));
+  const quantity = page.getByLabel(cart.line.quantityFor(product.name));
+  await quantity.fill("32");
+  await quantity.blur();
+  await expect(note).toContainText(coins.earnNote.earn(1_024, true));
+  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+  expect(await axeViolations(page)).toEqual([]);
 });
 
 test("checkout offers no coin option without a balance, and /coins explains the rules when signed out", async ({

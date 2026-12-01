@@ -3,6 +3,7 @@ import { settingDefaults } from "@/content/settings";
 import { allocateDiscount, computeTotals } from "@/server/checkout/totals";
 import {
   coinsEarned,
+  cooldownEnds,
   exampleOrderRupees,
   coinValuePaise,
   expiryFrom,
@@ -97,16 +98,51 @@ describe("earning and value", () => {
 
 describe("maxRedemption", () => {
   it("is capped by the balance", () => {
-    expect(maxRedemption(300, 1_000_000, rules)).toEqual({ coins: 300, discountPaise: 3_000 });
+    expect(maxRedemption(300, 1_000_000, rules)).toEqual({ coins: 300, discountPaise: 3_000, storeCoins: 300 });
   });
 
   it("is capped by the share of the items total", () => {
-    // 20% of ₹640 = ₹128 = 1,280 coins.
-    expect(maxRedemption(50_000, 64_000, rules)).toEqual({ coins: 1_280, discountPaise: 12_800 });
+    // 20% of ₹640 = ₹128 = 1,280 coins, under the 500 cap only if the cap is higher.
+    const wide = { ...rules, maxRedeemCoins: 5_000 };
+    expect(maxRedemption(50_000, 64_000, wide)).toEqual({ coins: 1_280, discountPaise: 12_800, storeCoins: 1_280 });
   });
 
-  it("is capped by the coins-per-order limit", () => {
-    expect(maxRedemption(50_000, 100_000_000, rules)).toEqual({ coins: 5_000, discountPaise: 50_000 });
+  it("uses at most 500 coins on products per order", () => {
+    expect(rules.maxRedeemCoins).toBe(500);
+    expect(maxRedemption(50_000, 100_000_000, rules)).toEqual({ coins: 500, discountPaise: 5_000, storeCoins: 500 });
+    // A ₹10,000 order with 2,000 coins in hand still uses only 500.
+    expect(maxRedemption(2_000, 1_000_000, rules).coins).toBe(500);
+  });
+
+  it("has no limit on courses: their price can be paid fully with coins", () => {
+    // A ₹5,000 course, 60,000 coins: 50,000 coins pay all of it.
+    expect(maxRedemption(60_000, 500_000, rules, { coursePaise: 500_000 })).toEqual({
+      coins: 50_000,
+      discountPaise: 500_000,
+      storeCoins: 0,
+    });
+    // Within the balance.
+    expect(maxRedemption(3_000, 500_000, rules, { coursePaise: 500_000 }).coins).toBe(3_000);
+  });
+
+  it("pays the course part first, then up to 500 on the products", () => {
+    // ₹2,000 course + ₹10,000 of products, 30,000 coins: 20,000 + 500.
+    expect(maxRedemption(30_000, 1_200_000, rules, { coursePaise: 200_000 })).toEqual({
+      coins: 20_500,
+      discountPaise: 205_000,
+      storeCoins: 500,
+    });
+    // Only enough for the course: no coins go on the products.
+    expect(maxRedemption(15_000, 1_200_000, rules, { coursePaise: 200_000 }).storeCoins).toBe(0);
+  });
+
+  it("uses none on products during the waiting period, but courses still can", () => {
+    expect(maxRedemption(5_000, 1_000_000, rules, { coolingDown: true }).coins).toBe(0);
+    expect(maxRedemption(5_000, 1_200_000, rules, { coursePaise: 200_000, coolingDown: true })).toEqual({
+      coins: 5_000,
+      discountPaise: 50_000,
+      storeCoins: 0,
+    });
   });
 
   it("is nothing when the programme is off, or there's nothing to use or pay", () => {
@@ -114,6 +150,7 @@ describe("maxRedemption", () => {
     expect(maxRedemption(0, 64_000, rules).coins).toBe(0);
     expect(maxRedemption(1_000, 0, rules).coins).toBe(0);
     expect(maxRedemption(1_000, 64_000, { ...rules, maxRedeemPercent: 0 }).coins).toBe(0);
+    expect(maxRedemption(1_000, 64_000, { ...rules, enabled: false }, { coursePaise: 64_000 }).coins).toBe(0);
   });
 
   it("uses only coins that take off a whole paisa", () => {
@@ -122,6 +159,15 @@ describe("maxRedemption", () => {
     const result = maxRedemption(10, 1_000, odd);
     expect(result.discountPaise).toBe(coinValuePaise(result.coins, odd));
     expect(result.coins).toBeLessThanOrEqual(10);
+    expect(result.storeCoins).toBeLessThanOrEqual(result.coins);
+  });
+});
+
+describe("cooldownEnds", () => {
+  it("is 7 days after the coins were used, or none when the wait is 0", () => {
+    expect(rules.redeemCooldownDays).toBe(7);
+    expect(cooldownEnds(at("2026-12-01T10:00:00Z"), rules)).toEqual(at("2026-12-08T10:00:00Z"));
+    expect(cooldownEnds(at("2026-12-01T10:00:00Z"), { redeemCooldownDays: 0 })).toBeNull();
   });
 });
 

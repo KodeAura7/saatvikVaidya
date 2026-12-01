@@ -29,6 +29,7 @@ export const coinRulesForm = z.object({
   maxRedeemPercent: whole(0, 100),
   maxRedeemCoins: whole(0, 100_000_000),
   expiryDays: whole(0, 3_650),
+  redeemCooldownDays: whole(0, 365),
 }) satisfies z.ZodType<unknown>;
 
 export async function updateCoinRules(

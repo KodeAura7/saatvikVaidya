@@ -1,8 +1,7 @@
 import { randomUUID } from "node:crypto";
 import type { PrismaClient } from "@/generated/prisma/client";
 import { addToCart, readCart, type CartOwner } from "@/server/cart/cart";
-import { maxRedemption } from "@/lib/coins";
-import { coinSummary } from "@/server/coins/ledger";
+import { checkoutOffer } from "@/server/coins/ledger";
 import { computeTotals } from "@/server/checkout/totals";
 import { getSetting } from "@/server/content/settings";
 import { createAddress, parseAddress } from "@/server/checkout/addresses";
@@ -60,8 +59,7 @@ export async function makeOrder(
   const coinRules = await getSetting("coins.rules");
   let expectedTotalPaise = cart.totals.totalPaise;
   if (options.redeemCoins) {
-    const { balance } = await coinSummary(db, userId);
-    const redemption = maxRedemption(balance, cart.totals.subtotalPaise, coinRules);
+    const redemption = await checkoutOffer(userId, cart.totals.subtotalPaise, coinRules);
     expectedTotalPaise = computeTotals(cart.lines, shipping, redemption.discountPaise).totalPaise;
   }
   const placed = await placeOrder({

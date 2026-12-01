@@ -64,6 +64,7 @@ export default async function CoinsPage({ searchParams }: PageProps<"/coins">) {
       body: (
         <>
           <p>{copy.use.line(rules.coinsPerRupee, rules.maxRedeemPercent)}</p>
+          <p className="mt-1">{copy.use.limits(rules.maxRedeemCoins, rules.redeemCooldownDays)}</p>
           <Link href="/products" className="mt-2 inline-flex min-h-11 items-center gap-1 font-extrabold text-brand hover:underline">
             {copy.use.shop}
             <ButtonArrow />

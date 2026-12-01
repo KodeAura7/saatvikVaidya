@@ -45,6 +45,9 @@ export type SettingValues = {
    * - `maxRedeemPercent` / `maxRedeemCoins`: most of an order's items total
    *   (and most coins) that can be paid with coins.
    * - `expiryDays`: how many days earned coins last; 0 never expires.
+   * - `redeemCooldownDays`: after an order uses coins on products, how many
+   *   days before the next order can (0: no wait). Courses have no caps and
+   *   no wait: their price can be paid fully with coins.
    */
   "coins.rules": {
     enabled: boolean;
@@ -58,6 +61,7 @@ export type SettingValues = {
     maxRedeemPercent: number;
     maxRedeemCoins: number;
     expiryDays: number;
+    redeemCooldownDays: number;
   };
   /**
    * The site-wide ebook download switch (P1.8). Each book has its own switch
@@ -124,8 +128,9 @@ export const settingDefaults: SettingValues = {
   },
   // From the mockup: 1,000 coins on a ₹10,000 order, 10 coins = ₹1, 250 +
   // 750 for completing the profile. Coins last 60 days (client, 1 December
-  // 2026; was 60 months). The redeem caps are placeholders until the client confirms them. Orders under ₹10,000 earn
-  // no coins (client, 1 November 2026).
+  // 2026; was 60 months). Orders under ₹10,000 earn no coins (client, 1 November 2026). At most
+  // 500 coins on an order's products, then a 7-day wait before coins can be
+  // used on products again; courses have no limit (client, 1 December 2026).
   "coins.rules": {
     enabled: true,
     earnPerThousandRupees: 100,
@@ -136,8 +141,9 @@ export const settingDefaults: SettingValues = {
     quizReward: 100,
     coinsPerRupee: 10,
     maxRedeemPercent: 20,
-    maxRedeemCoins: 5_000,
+    maxRedeemCoins: 500,
     expiryDays: 60,
+    redeemCooldownDays: 7,
   },
   "ebooks.downloads": { enabled: true },
   "site.announcement": { enabled: false, text: "", href: null },

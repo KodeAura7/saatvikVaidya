@@ -1188,6 +1188,10 @@ model Order {
   /// Coins the buyer chose to use; held from their balance while the order
   /// waits for payment and returned if payment fails or it is cancelled.
   coinsRedeemed     Int                @default(0)
+  /// How many of coinsRedeemed went on the products and ebooks (not course
+  /// seats). Above 0, it starts the wait before the buyer can use coins on
+  /// products again ("coins.rules" redeemCooldownDays).
+  storeCoinsRedeemed Int               @default(0)
   /// Items total minus coin discount plus delivery: what the buyer pays.
   totalPaise        Int
   /// When payment succeeded and stock was taken.

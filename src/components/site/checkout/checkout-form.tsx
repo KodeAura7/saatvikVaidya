@@ -5,6 +5,7 @@ import { MapPin, Plus } from "lucide-react";
 import { placeOrderAction, saveAddressAction } from "@/app/(site)/checkout/actions";
 import { AddressForm } from "@/components/site/address-form";
 import { FormAlert } from "@/components/site/auth/form-alert";
+import { CoinsEarnNote, type EarnRules } from "@/components/site/cart/coins-earn-note";
 import { OrderSummary, type OrderSummaryProps } from "@/components/site/cart/order-summary";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -29,7 +30,11 @@ export type CheckoutFormProps = {
     coins: number;
     discountPaise: number;
     totals: OrderSummaryProps["totals"];
+    /** Formatted date coins can go on products again (the wait after the last use); null when no wait. */
+    blockedUntil: string | null;
   } | null;
+  /** The earning rules, for the "you'll earn" note; null when the order earns no coins (Build Your Brand). */
+  earnRules?: EarnRules | null;
   /** Shown instead of "Place order" when online payment can't be taken. */
   paymentsOff: ReactNode | null;
   /**
@@ -61,6 +66,7 @@ export function CheckoutForm({
   placeLabel = copy.place.button,
   placeNote = copy.place.note,
   digitalOnly = false,
+  earnRules = null,
 }: CheckoutFormProps) {
   const [useCoins, setUseCoins] = useState(false);
   const canUseCoins = coinOffer !== null && coinOffer.coins > 0;
@@ -192,6 +198,15 @@ export function CheckoutForm({
         totals={totals}
         items={items}
         itemsLabel={copy.summary.title}
+        coinsNote={
+          earnRules ? (
+            <CoinsEarnNote
+              rules={earnRules}
+              orderPaise={totals.subtotalPaise}
+              basePaise={totals.subtotalPaise - (totals.coinDiscountPaise ?? 0)}
+            />
+          ) : null
+        }
         className="lg:sticky lg:top-40"
       >
         {paymentsOff ?? (
@@ -206,12 +221,20 @@ export function CheckoutForm({
                     name="redeemCoins"
                     checked={useCoins}
                     onChange={(event) => setUseCoins(event.target.checked)}
-                    help={coinCopy.checkout.help(coinOffer.balance)}
+                    help={
+                      coinOffer.blockedUntil
+                        ? `${coinCopy.checkout.help(coinOffer.balance)} ${coinCopy.checkout.waiting(coinOffer.blockedUntil)}`
+                        : coinCopy.checkout.help(coinOffer.balance)
+                    }
                   >
                     {coinCopy.checkout.label(coinOffer.coins, formatPaise(coinOffer.discountPaise))}
                   </Checkbox>
                 ) : (
-                  <p className="py-2.5 text-small text-muted">{coinCopy.checkout.none(coinOffer.balance)}</p>
+                  <p className="py-2.5 text-small text-muted">
+                    {coinOffer.blockedUntil
+                      ? coinCopy.checkout.waiting(coinOffer.blockedUntil)
+                      : coinCopy.checkout.none(coinOffer.balance)}
+                  </p>
                 )}
               </div>
             )}

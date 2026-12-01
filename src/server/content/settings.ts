@@ -53,6 +53,8 @@ export const settingSchemas = {
     // Coins last 60 days (client, 1 December 2026). Rows saved before then
     // held `expiryMonths`, which is dropped; they get the 60-day default.
     expiryDays: z.number().int().min(0).max(3_650).default(60),
+    // Added on 1 December 2026 (client): rows saved before then get 7 days.
+    redeemCooldownDays: z.number().int().min(0).max(365).default(7),
   }),
   "ebooks.downloads": z.object({ enabled: z.boolean() }),
   "site.announcement": z.object({

@@ -2,6 +2,7 @@ import "server-only";
 import type { CoinReason, Prisma } from "@/generated/prisma/client";
 import {
   coinsEarned,
+  cooldownEnds,
   expiryFrom,
   maxRedemption,
   summariseCoins,
@@ -66,15 +67,65 @@ export async function coinSummary(
   return summariseCoins(rows, now);
 }
 
-/** What the user can use at checkout for items worth `subtotalPaise`. */
+/**
+ * When the buyer can next use coins on products: the end of the wait after
+ * their latest order that used coins on products and still holds them (not
+ * cancelled, payment not failed). Null when there is no wait now.
+ */
+export async function storeCoinsBlockedUntil(
+  client: Client | typeof db,
+  userId: string,
+  rules: Pick<CoinRules, "redeemCooldownDays">,
+  now = new Date(),
+  /** Leave this order out (one being retried). */
+  exceptOrderId?: string,
+): Promise<Date | null> {
+  if (rules.redeemCooldownDays <= 0) return null;
+  const since = new Date(now);
+  since.setUTCDate(since.getUTCDate() - rules.redeemCooldownDays);
+  const latest = await client.order.findFirst({
+    where: {
+      userId,
+      ...(exceptOrderId ? { id: { not: exceptOrderId } } : {}),
+      storeCoinsRedeemed: { gt: 0 },
+      createdAt: { gt: since },
+      status: { notIn: ["cancelled", "payment_failed"] },
+    },
+    orderBy: { createdAt: "desc" },
+    select: { createdAt: true },
+  });
+  const ends = latest ? cooldownEnds(latest.createdAt, rules) : null;
+  return ends && ends > now ? ends : null;
+}
+
+export type CheckoutOffer = Redemption & {
+  balance: number;
+  /** Coins can't go on products until then (the wait after the last use). */
+  blockedUntil: Date | null;
+};
+
+/**
+ * What the user can use at checkout for items worth `subtotalPaise`, of
+ * which `coursePaise` is course seats. With `tx`, read under the user's lock
+ * (see ledgerTransaction).
+ */
 export async function checkoutOffer(
   userId: string,
   subtotalPaise: number,
   rules: CoinRules,
-): Promise<Redemption & { balance: number }> {
-  if (!rules.enabled) return { coins: 0, discountPaise: 0, balance: 0 };
-  const { balance } = await coinSummary(db, userId);
-  return { ...maxRedemption(balance, subtotalPaise, rules), balance };
+  coursePaise = 0,
+  tx?: Client,
+): Promise<CheckoutOffer> {
+  if (!rules.enabled) return { coins: 0, discountPaise: 0, storeCoins: 0, balance: 0, blockedUntil: null };
+  const client = tx ?? db;
+  // One after the other: a transaction client runs one query at a time.
+  const { balance } = await coinSummary(client, userId);
+  const blockedUntil = await storeCoinsBlockedUntil(client, userId, rules);
+  return {
+    ...maxRedemption(balance, subtotalPaise, rules, { coursePaise, coolingDown: blockedUntil !== null }),
+    balance,
+    blockedUntil,
+  };
 }
 
 type Credit = {

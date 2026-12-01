@@ -4,6 +4,7 @@ import { ShoppingBag } from "lucide-react";
 import { CartCourseItem } from "@/components/site/cart/cart-course-item";
 import { CartEbookItem } from "@/components/site/cart/cart-ebook-item";
 import { CartLineItem } from "@/components/site/cart/cart-line-item";
+import { CoinsEarnNote } from "@/components/site/cart/coins-earn-note";
 import { OrderSummary } from "@/components/site/cart/order-summary";
 import { ButtonArrow, buttonClasses } from "@/components/ui/button";
 import { Button } from "@/components/ui/button";
@@ -29,12 +30,13 @@ export const metadata: Metadata = {
  * sold out, under the MOQ, over the stock) say so and hold up checkout.
  */
 export default async function CartPage() {
-  const [viewer, owner, shipping, discount, session] = await Promise.all([
+  const [viewer, owner, shipping, discount, session, coinRules] = await Promise.all([
     getPricingViewer(),
     currentCartOwner(),
     getSetting("checkout.shipping"),
     getSetting("pricing.discount"),
     getSession(),
+    getSetting("coins.rules"),
   ]);
   const cart = await readCart(owner, viewer, shipping, discount.percent);
 
@@ -91,7 +93,11 @@ export default async function CartPage() {
           )}
         </div>
 
-        <OrderSummary totals={cart.totals} className="lg:sticky lg:top-40">
+        <OrderSummary
+          totals={cart.totals}
+          coinsNote={<CoinsEarnNote rules={coinRules} orderPaise={cart.totals.subtotalPaise} />}
+          className="lg:sticky lg:top-40"
+        >
           {cart.hasIssues ? (
             <>
               <p id="cart-blocked" className="text-small font-bold text-danger">

@@ -24,9 +24,16 @@ import { sellableByProduct } from "@/server/inventory/availability";
 import { StockError } from "@/server/inventory/engine";
 import { HOLD_MINUTES, OFFLINE_HOLD_MINUTES, reserveOrderStock } from "@/server/inventory/orders";
 import { getPaymentProvider } from "@/server/payments";
+import { getSetting } from "@/server/content/settings";
 import type { PricingViewer } from "@/server/pricing/rules";
-import { holdCoins, ledgerTransaction, lockedSummary, lockUser } from "@/server/coins/ledger";
-import { maxRedemption, type CoinRules } from "@/lib/coins";
+import {
+  checkoutOffer,
+  holdCoins,
+  ledgerTransaction,
+  lockUser,
+  storeCoinsBlockedUntil,
+} from "@/server/coins/ledger";
+import type { CoinRules } from "@/lib/coins";
 import { findAddress } from "./addresses";
 import { computeTotals, gstIncluded, type ShippingRule } from "./totals";
 
@@ -195,13 +202,17 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
         const priced = [...lines.map(({ line }) => line), ...ebookLines, ...courseLines];
         // Coins are worked out from the ledger under a lock on the user, so
         // two checkouts at once can't use the same coins.
+        // Courses have no coin limit; the products' cap and the wait after
+        // the last use are checked here too.
         let coinsUsed = 0;
+        let storeCoinsUsed = 0;
         let totals = computeTotals(priced, input.shipping);
         if (input.redeemCoins && input.coinRules?.enabled) {
           await lockUser(tx, userId);
-          const { balance } = await lockedSummary(tx, userId);
-          const redemption = maxRedemption(balance, totals.subtotalPaise, input.coinRules);
+          const coursePaise = courseLines.reduce((sum, line) => sum + line.lineTotalPaise, 0);
+          const redemption = await checkoutOffer(userId, totals.subtotalPaise, input.coinRules, coursePaise, tx);
           coinsUsed = redemption.coins;
+          storeCoinsUsed = redemption.storeCoins;
           totals = computeTotals(priced, input.shipping, redemption.discountPaise);
         }
         if (totals.totalPaise !== input.expectedTotalPaise) {
@@ -228,6 +239,7 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
             shippingPaise: totals.shippingPaise,
             coinDiscountPaise: totals.coinDiscountPaise,
             coinsRedeemed: coinsUsed,
+            storeCoinsRedeemed: storeCoinsUsed,
             totalPaise: totals.totalPaise,
             items: {
               create: [
@@ -407,10 +419,11 @@ export async function retryPayment(userId: string, orderId: string): Promise<Liv
   if (!getPaymentProvider().isAvailable()) return null;
   const order = await db.order.findFirst({
     where: { id: orderId, userId },
-    select: { status: true, type: true, coinsRedeemed: true },
+    select: { status: true, type: true, coinsRedeemed: true, storeCoinsRedeemed: true },
   });
   if (!order) return null;
   if (order.status === "payment_failed") {
+    const coinRules = order.storeCoinsRedeemed > 0 ? await getSetting("coins.rules") : null;
     // A failed payment gave the coins back: take them again for this
     // attempt, or leave the order as it is if they have been spent since.
     // The order is claimed first, then the coins (the order every other
@@ -423,6 +436,11 @@ export async function retryPayment(userId: string, orderId: string): Promise<Liv
           data: { status: "pending_payment" },
         });
         if (order.coinsRedeemed > 0 && !(await holdCoins(tx, userId, orderId, order.coinsRedeemed))) {
+          throw new CannotRetry();
+        }
+        // Another order has used coins on products since: this one can't
+        // use them again until that wait is over.
+        if (coinRules && (await storeCoinsBlockedUntil(tx, userId, coinRules, new Date(), orderId))) {
           throw new CannotRetry();
         }
         // The failed attempt gave the stock back: hold it again, or leave

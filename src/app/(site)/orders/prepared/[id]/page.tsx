@@ -124,6 +124,7 @@ export default async function PreparedOrderPage({ params }: PageProps<"/orders/p
           balance: offer.balance,
           coins: offer.coins,
           discountPaise: offer.discountPaise,
+          blockedUntil: offer.blockedUntil ? formatDateTime(offer.blockedUntil) : null,
           totals: computeTotals(totalsLinesOf(lines), shipping, offer.discountPaise),
         }
       : null;
@@ -169,6 +170,7 @@ export default async function PreparedOrderPage({ params }: PageProps<"/orders/p
           checkoutKey={randomUUID()}
           totals={totals}
           coinOffer={coinOffer}
+          earnRules={coinRules}
           items={lines.map((line) => ({
             key: line.productId,
             name: line.name,

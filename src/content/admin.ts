@@ -1203,11 +1203,14 @@ export const admin = {
       coinsPerRupee: "Coins worth ₹1",
       coinsPerRupeeHelp: "10 means 10 coins = ₹1, so 1,000 coins = ₹100.",
       maxRedeemPercent: "Most of an order that coins can pay (%)",
-      maxRedeemPercentHelp: "Of the items total, before delivery. 0 to 100.",
+      maxRedeemPercentHelp: "Of the products total, before delivery. 0 to 100. Courses can be paid fully with coins.",
       maxRedeemCoins: "Most coins on one order",
-      maxRedeemCoinsHelp: "A cap on top of the percentage.",
+      maxRedeemCoinsHelp: "A cap on top of the percentage, for products. Courses have no cap.",
       expiryDays: "Coins expire after (days)",
       expiryDaysHelp: "0 means never. 60 means coins last 60 days from the day they are earned.",
+      redeemCooldownDays: "Wait between orders using coins (days)",
+      redeemCooldownDaysHelp:
+        "After an order uses coins on products, the buyer waits this many days before using coins on products again. 0 means no wait. Courses are not affected.",
     },
     errors: {
       form: "Check the highlighted fields.",

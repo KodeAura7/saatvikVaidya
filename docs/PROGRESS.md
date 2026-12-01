@@ -7158,3 +7158,47 @@ signed-out visitors to sign in.
 coverage. Checked at 375 and 1280 px; typecheck, lint, test (1108), all e2e
 configs (one inventory test flaked under load and passed on its own) and
 build pass.
+
+## Saatvik Coins: 500 per order, 7-day wait, no limit on courses (2026-12-01)
+
+Client rules: an order earns coins only at ₹10,000 or more (1,000 coins on
+₹10,000, already in place since 1 November); one order can use at most 500
+coins; after using coins, the buyer waits 7 days before using them again;
+courses have no limit.
+
+- **Cap 500.** `coins.rules.maxRedeemCoins` default 5,000 → 500. Migration
+  `20261201180000_coins_redeem_cooldown` changes saved rules still at the old
+  5,000 placeholder (an admin-set value is left alone). The 20% share cap
+  stays on top, for products.
+- **7-day wait.** New rule `redeemCooldownDays` (default 7, editable on
+  /admin/coins, 0 = no wait). New column `Order.storeCoinsRedeemed`: the coins
+  an order used on products/ebooks. `storeCoinsBlockedUntil` (ledger.ts)
+  finds the latest such order in the last 7 days that wasn't cancelled and
+  whose payment didn't fail; until 7 days after it was placed, products get 0
+  coins. Checked under the user's lock in `placeOrder`, so two checkouts at
+  once can't both get round it. "Try again" on a failed payment is refused if
+  another order used coins on products since. Checkout shows "You can use
+  them on products again from <date and time>". The migration backfills
+  `storeCoinsRedeemed` on older orders without a course.
+- **Courses: no limit.** Course seats can be paid fully with coins (no 500
+  cap, no 20% share, no wait). In a mixed cart the course part is paid first,
+  so a mixed order only starts the wait if coins also went on its products.
+  `maxRedemption(balance, subtotal, rules, { coursePaise, coolingDown })`
+  returns `storeCoins` as well.
+- **Earn note in the cart and at checkout** (`CoinsEarnNote`, under the
+  totals): "You'll earn 1,024 Saatvik Coins on this order once it is
+  delivered", or under ₹10,000 "Orders of ₹10,000 or more earn 1,000 Saatvik
+  Coins. Add ₹X more to earn them." Not shown on Build Your Brand (it earns
+  none). /coins "How to use" lists the limits.
+
+Decisions to confirm with the client: courses can use coins for their whole
+price (read from "no limits"); the wait starts when the order is placed and
+counts only coins used on products; ebooks follow the product rules.
+
+Tests: `src/lib/coins.test.ts` (cap, courses, mixed, wait),
+`src/server/coins/ledger.test.ts` (cap at checkout, 7-day wait and its end,
+cancelled orders don't count, retry refused, courses during the wait, 0
+days), `tests/e2e/coins.spec.ts` (500 at checkout, wait message, cart earn
+note). Older tests updated to the 500 cap. typecheck, lint, test (1118), build and all e2e configs pass (388 main: 377 passed, 11 skipped; the known inventory flake passed on re-run). Cart and checkout checked at 375
+and 1280 px. The coins checkout e2e now scrolls to the top before axe: with
+the taller summary the sticky header covered the address "Edit" link.
