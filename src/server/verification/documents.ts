@@ -96,6 +96,27 @@ export type ProfessionalVerification = {
  * The verification state of a professional whose type needs documents, or
  * null (no such user, or a type that needs no verification).
  */
+/**
+ * The state of a signed-in professional whose account still needs verifying,
+ * for the "verify your account" banner. Null when the account type needs no
+ * verification or is already verified.
+ */
+export async function readUnverifiedState(
+  userId: string,
+): Promise<Exclude<VerificationState, "approved"> | null> {
+  const user = await db.user.findUnique({
+    where: { id: userId },
+    select: {
+      verificationStatus: true,
+      verificationSubmittedAt: true,
+      userType: { select: { requiresVerification: true } },
+    },
+  });
+  if (!user?.userType.requiresVerification) return null;
+  const state = verificationStateOf(user.verificationStatus, user.verificationSubmittedAt);
+  return state === "approved" ? null : state;
+}
+
 export async function readProfessionalVerification(
   userId: string,
 ): Promise<ProfessionalVerification | null> {

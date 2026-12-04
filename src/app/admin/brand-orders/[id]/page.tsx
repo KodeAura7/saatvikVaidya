@@ -166,6 +166,11 @@ export default async function AdminBrandOrderPage({ params }: PageProps<"/admin/
                 <dt className="text-small font-bold text-muted">{text.total}</dt>
                 <dd className="text-lg font-extrabold text-ink">{formatPaise(order.totalPaise)}</dd>
                 <dd className="text-small text-muted">
+                  {order.coinDiscountPaise > 0 && (
+                    <>
+                      {adminCopy.orderDetail.totals.coins(order.coinsRedeemed)}: −{formatPaise(order.coinDiscountPaise)} ·{" "}
+                    </>
+                  )}
                   {adminCopy.orderDetail.totals.tax}: {formatPaise(order.taxPaise)} ·{" "}
                   {adminCopy.orderDetail.totals.shipping}:{" "}
                   {order.shippingPaise === 0 ? adminCopy.orderDetail.totals.free : formatPaise(order.shippingPaise)}

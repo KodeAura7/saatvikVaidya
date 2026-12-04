@@ -3,6 +3,7 @@ import { randomBytes, randomInt } from "node:crypto";
 import { test, expect, type Page } from "@playwright/test";
 import { brand } from "../../src/content/brand";
 import { checkout } from "../../src/content/checkout";
+import { coins } from "../../src/content/coins";
 import { E2E_CONTENT_PREFIX, e2eDb, signInAs, useFreshIp } from "./auth-helpers";
 import { png, writeStorageFile } from "./brand-helpers";
 import { axeViolations, collectErrors, horizontalOverflow } from "./helpers";
@@ -99,10 +100,13 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   // asks to sign in first.
   await page.goto("/launch");
   await expect(page.getByRole("heading", { name: brand.launch.guest.title })).toBeVisible();
+  // The bulk discount note shows under the steps bar on every step.
+  await expect(page.getByText(brand.launch.discountNote)).toBeVisible();
   await expect(
     page.getByRole("link", { name: brand.launch.guest.signIn }),
   ).toHaveAttribute("href", /next=%2Flaunch/);
   await page.goto(`/launch/${product.slug}`);
+  await expect(page.getByText(brand.launch.discountNote)).toBeVisible();
   await expect(page.getByRole("link", { name: brand.customise.signIn })).toHaveAttribute(
     "href",
     new RegExp(`next=%2Flaunch%2F${product.slug}`),
@@ -210,6 +214,10 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   await expect(page.getByRole("heading", { name: extra.name })).toHaveCount(0);
   // 4 × ₹260 + 50 × ₹90
   await expect(summary).toContainText("₹5,540");
+  // Below ₹10,000 the summary asks for more items to earn Saatvik Coins.
+  await expect(summary.getByTestId("coins-earn-note")).toContainText(
+    coins.earnNote.toEarn("₹4,460", 1_000, "₹10,000"),
+  );
 
   // Brand details on the same step: the button waits until everything is filled in.
   const details = page.getByRole("form", { name: brand.brandStep.detailsTitle });
@@ -218,7 +226,7 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   await expect(page.getByText(brand.brandStep.hint)).toBeVisible();
   await details.getByLabel(brand.brandStep.brandName).fill("Asha Ayurveda");
   await details.getByLabel(brand.brandStep.mrpLabel(product.name)).fill("399");
-  // An MRP below the net rate (₹100 per pack of the bulk product) is refused by the server.
+  // An MRP below the net rate (₹100 per pack of the bulk product) is refused.
   await details.getByLabel(brand.brandStep.mrpLabel(bulk.name)).fill("90");
   await details.getByLabel(brand.brandStep.address).fill("Flat 4, MG Road, Pune 411001");
   await details.locator('input[type="file"]').setInputFiles(pngLogo);
@@ -227,6 +235,11 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   await expect(goOn).toBeEnabled();
   await goOn.click();
   await expect(page.getByText(brand.brandStep.errors.mrp.low("₹100"))).toBeVisible();
+  await expect(page).toHaveURL("/launch?step=2");
+  // So is one above the product's highest MRP (10 times the net rate, ₹1,000).
+  await details.getByLabel(brand.brandStep.mrpLabel(bulk.name)).fill("1001");
+  await goOn.click();
+  await expect(page.getByText(brand.brandStep.errors.mrp.high("₹1,000"))).toBeVisible();
   await expect(page).toHaveURL("/launch?step=2");
   await details.getByLabel(brand.brandStep.mrpLabel(bulk.name)).fill("150");
   await goOn.click();
@@ -422,6 +435,68 @@ test("a returning buyer's saved brand fills the brand details, and changing it k
   await checkPage(page, errors);
 });
 
+test("Saatvik Coins can be used on a brand order of ₹10,000 or more", async ({ page, baseURL }) => {
+  await useFreshIp(page);
+  const errors = collectErrors(page);
+  const db = e2eDb();
+  const tube = await makeBrandProduct({ label: "Ointment" });
+  const buyer = await signInAs(page, baseURL!, { role: "user", userType: "customer" });
+  const key = `brand-logos/coins-${randomBytes(12).toString("hex")}.png`;
+  await writeStorageFile(key, png);
+  const profile = await db.brandProfile.create({
+    data: {
+      userId: buyer.id,
+      profileName: "Coins brand",
+      isDefault: true,
+      brandName: "Coin Herbals",
+      marketedByAddress: "Plot 9, Station Road, Nagpur 440001",
+      logoKey: key,
+      logoName: "logo.png",
+      logoContentType: "image/png",
+      logoSizeBytes: png.byteLength,
+    },
+  });
+  // A ready order of 4 × ₹260 = ₹1,040, an address and 2,000 coins.
+  await db.brandCartItem.create({
+    data: { userId: buyer.id, productId: tube.id, quantity: 4, labelTheme: "minimal-white", packMrpPaise: 32_000 },
+  });
+  await db.brandDraft.create({ data: { userId: buyer.id, profileId: profile.id, packagingDone: true } });
+  await db.address.create({
+    data: {
+      userId: buyer.id,
+      name: "Coin Buyer",
+      phone: "+919876543210",
+      line1: "Flat 4, Shanti Apartments",
+      city: "Pune",
+      state: "MH",
+      pincode: "411001",
+    },
+  });
+  await db.coinLedger.create({ data: { userId: buyer.id, amount: 2_000, reason: "admin_adjust", note: "e2e start" } });
+
+  // Below ₹10,000 the coins can't be used yet.
+  await page.goto("/launch?step=3");
+  await expect(page.getByText(coins.checkout.brandMinimum(2_000, "₹10,000"))).toBeVisible();
+  await expect(page.getByRole("checkbox", { name: /coins/ })).toHaveCount(0);
+
+  // 40 × ₹260 = ₹10,400: up to 500 coins (₹50) can be used.
+  await db.brandCartItem.updateMany({ where: { userId: buyer.id }, data: { quantity: 40 } });
+  await page.reload();
+  const useCoins = page.getByRole("checkbox", { name: coins.checkout.label(500, "₹50") });
+  await useCoins.check();
+  await expect(page.getByText("₹10,350").first()).toBeVisible();
+  await checkPage(page, errors);
+  await page.getByRole("button", { name: brand.review.place }).click();
+  await expect(page).toHaveURL(/\/checkout\/pay\/[A-Za-z0-9_-]{22}$/);
+  const orderId = page.url().split("/").pop()!;
+  expect(await db.order.findUniqueOrThrow({ where: { id: orderId } })).toMatchObject({
+    type: "brand",
+    coinsRedeemed: 500,
+    coinDiscountPaise: 5_000,
+    totalPaise: 1_035_000,
+  });
+});
+
 test("a catalogue admin imports brand terms from a CSV after a preview", async ({ page, baseURL }) => {
   const errors = collectErrors(page);
   const db = e2eDb();
@@ -513,6 +588,13 @@ test("the brand catalogue filters by branded price and product type, like the st
   await expect(page).not.toHaveURL(/minPrice/);
   await expect(page).toHaveURL(/q=/);
   await expect(choices.getByRole("listitem")).toHaveCount(1);
+
+  // The product-type chips above the list, as on the store listing.
+  const types = page.getByRole("navigation", { name: text.formsLabel });
+  await expect(types.getByRole("link", { name: text.allForms })).toHaveAttribute("aria-current", "true");
+  await types.getByRole("link").nth(1).click();
+  await expect(page).toHaveURL(/form=/);
+  await expect(types.getByRole("link", { name: text.allForms })).not.toHaveAttribute("aria-current", "true");
 
   await e2eDb().product.delete({ where: { id: product.id } });
 });

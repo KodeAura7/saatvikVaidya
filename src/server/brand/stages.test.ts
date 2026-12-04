@@ -44,8 +44,8 @@ afterAll(async () => {
   await db.$disconnect();
 });
 
-async function setup() {
-  const order = await makeBrandOrder(db);
+async function setup(quantity?: number) {
+  const order = await makeBrandOrder(db, { quantity });
   const adminId = await makeAdmin(db);
   await db.user.update({ where: { id: adminId }, data: { adminRole: "orders" } });
   sent.length = 0;
@@ -59,8 +59,8 @@ const stageOf = async (orderId: string) =>
   (await db.brandOrderDetails.findUniqueOrThrow({ where: { orderId } })).stage;
 
 /** A paid order taken to an approved proof. */
-async function approved() {
-  const ctx = await setup();
+async function approved(quantity?: number) {
+  const ctx = await setup(quantity);
   const proof = await send(ctx);
   expect(proof.ok).toBe(true);
   const row = await db.brandProof.findFirstOrThrow({ where: { orderId: ctx.orderId } });
@@ -245,6 +245,18 @@ describe("production", () => {
     expect(await stageOf(ctx.orderId)).toBe("in_production");
   });
 
+  it("earns Saatvik Coins on delivery for an order of ₹10,000 or more", async () => {
+    // 40 × ₹260 = ₹10,400: 100 coins per ₹1,000 → 1,040 coins, once delivered.
+    const ctx = await approved(40);
+    expect(await advance(ctx, "proof_approved", "in_production")).toMatchObject({ ok: true });
+    expect(await advance(ctx, "in_production", "quality_check")).toMatchObject({ ok: true });
+    expect(await advance(ctx, "quality_check", "dispatched")).toMatchObject({ ok: true });
+    expect(await db.coinLedger.count({ where: { userId: ctx.userId } })).toBe(0);
+    expect(await advance(ctx, "dispatched", "delivered")).toMatchObject({ ok: true, stage: "delivered" });
+    const rows = await db.coinLedger.findMany({ where: { userId: ctx.userId } });
+    expect(rows).toMatchObject([{ amount: 1_040, reason: "earn_order", reference: ctx.orderId }]);
+  });
+
   it("goes through each step in order, with the test courier at dispatch", async () => {
     const ctx = await approved();
     sent.length = 0;
@@ -262,7 +274,7 @@ describe("production", () => {
     const done = await db.order.findUniqueOrThrow({ where: { id: ctx.orderId }, include: { shipment: true } });
     expect(done.status).toBe("delivered");
     expect(done.shipment?.status).toBe("delivered");
-    // No coins for a brand order.
+    // No coins for an order below ₹10,000 (8 × ₹260).
     expect(await db.coinLedger.count({ where: { userId: ctx.userId } })).toBe(0);
 
     const stages = (await readBrandStages(ctx.orderId))!;

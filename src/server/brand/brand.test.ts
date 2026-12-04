@@ -6,6 +6,7 @@ import { createAddress, parseAddress } from "@/server/checkout/addresses";
 import { startPaymentAttempt } from "@/server/checkout/orders";
 import { completePayment } from "@/server/checkout/payments";
 import { computeTotals } from "@/server/checkout/totals";
+import { settingDefaults } from "@/content/settings";
 import { db } from "@/server/db";
 import type { Message } from "@/server/notify";
 import { listOrdersForUser } from "@/server/orders/history";
@@ -156,6 +157,7 @@ describe("eligible products", () => {
       minQty: 6,
       unitPricePaise: 15_000,
       unitLabel: "bottles",
+      maxMrpPaise: 150_000,
       tiers: [],
     });
     // The seeded samples are open too (sample values until the client's sheet).
@@ -355,8 +357,9 @@ describe("drafts", () => {
     expect(await chooseBrandProduct(userId, product.id, "minimal-white")).toMatchObject({ ok: true, quantity: 8 });
     expect((await readBrandCart(userId)).lines[0]).toMatchObject({ theme: "minimal-white", packMrpPaise: null });
 
-    // A missing, too low (below the ₹260 net rate) or absurd MRP is refused and nothing is saved.
-    for (const [rupees, problem] of [[0, "missing"], [259, "low"], [100_001, "high"]] as const) {
+    // A missing, too low (below the ₹260 net rate) or too high (above 10 times,
+    // ₹2,600, the default highest MRP) MRP is refused and nothing is saved.
+    for (const [rupees, problem] of [[0, "missing"], [259, "low"], [2_601, "high"], [100_001, "high"]] as const) {
       expect(await savePackaging(userId, { mrps: new Map([[product.id, rupees]]) })).toEqual({
         ok: false,
         mrpProblems: new Map([[product.id, problem]]),
@@ -365,6 +368,19 @@ describe("drafts", () => {
     expect((await readBrandCart(userId)).lines[0]?.packMrpPaise).toBeNull();
     expect((await readDraft(userId))?.packagingDone ?? false).toBe(false);
 
+    // The admin's own highest MRP for the product applies instead.
+    await db.product.update({ where: { id: product.id }, data: { brandMaxMrpPaise: 30_000 } });
+    expect(await savePackaging(userId, { mrps: new Map([[product.id, 301]]) })).toEqual({
+      ok: false,
+      mrpProblems: new Map([[product.id, "high"]]),
+    });
+
+    expect(await savePackaging(userId, { mrps: new Map([[product.id, 2_600]]) })).toEqual({
+      ok: false,
+      mrpProblems: new Map([[product.id, "high"]]),
+    });
+    await db.product.update({ where: { id: product.id }, data: { brandMaxMrpPaise: null } });
+    expect(await savePackaging(userId, { mrps: new Map([[product.id, 2_600]]) })).toEqual({ ok: true });
     expect(await savePackaging(userId, { mrps: new Map([[product.id, 399]]) })).toEqual({ ok: true });
     expect((await readBrandCart(userId)).lines[0]).toMatchObject({ packMrpPaise: 39_900, theme: "minimal-white" });
     expect(await stepOf(userId)).toBe(3);
@@ -589,8 +605,44 @@ describe("placing a brand order", () => {
   });
 });
 
+describe("Saatvik Coins on a brand order", () => {
+  const rules = settingDefaults["coins.rules"];
+  const give = (userId: string, amount: number) =>
+    db.coinLedger.create({ data: { userId, amount, reason: "admin_adjust", note: "test" } });
+
+  it("uses coins from ₹10,000 (the store's cap applies) and gives them back if payment fails", async () => {
+    // 40 × ₹260 = ₹10,400: at least the ₹10,000 minimum.
+    const who = await readyDraft({ quantity: 40 });
+    await give(who.userId, 2_000);
+    // At most 500 coins (₹50) on products.
+    const expected = computeTotals([{ lineTotalPaise: 26_000 * 40, gstRate: 5 }], shipping, 5_000).totalPaise;
+    const placed = await place(who, 40, { redeemCoins: true, coinRules: rules, expectedTotalPaise: expected });
+    if (!placed.ok) throw new Error(`not placed: ${placed.error}`);
+    const order = await db.order.findUniqueOrThrow({ where: { id: placed.orderId }, include: { items: true } });
+    expect(order).toMatchObject({ coinsRedeemed: 500, storeCoinsRedeemed: 500, coinDiscountPaise: 5_000, totalPaise: expected });
+    expect(order.items[0]).toMatchObject({ discountPaise: 5_000 });
+    const balance = async () =>
+      (await db.coinLedger.aggregate({ where: { userId: who.userId }, _sum: { amount: true } }))._sum.amount;
+    expect(await balance()).toBe(1_500);
+
+    await pay(placed.orderId, who.userId, "failed");
+    expect(await balance()).toBe(2_000);
+  });
+
+  it("uses no coins below ₹10,000, even when asked", async () => {
+    const who = await readyDraft();
+    await give(who.userId, 2_000);
+    const placed = await place(who, 8, { redeemCoins: true, coinRules: rules });
+    if (!placed.ok) throw new Error(`not placed: ${placed.error}`);
+    expect(await db.order.findUniqueOrThrow({ where: { id: placed.orderId } })).toMatchObject({
+      coinsRedeemed: 0,
+      coinDiscountPaise: 0,
+    });
+  });
+});
+
 describe("paying for a brand order", () => {
-  it("is paid once, takes no stock, earns no coins and tells the buyer and order admins", async () => {
+  it("is paid once, takes no stock, earns no coins below ₹10,000 and tells the buyer and order admins", async () => {
     const who = await readyDraft();
     const ordersAdmin = await makeAdmin(db);
     await db.user.update({ where: { id: ordersAdmin }, data: { adminRole: "orders" } });
@@ -755,6 +807,19 @@ describe("admin catalogue form", () => {
     }
     const noTerms = parseProductForm({ ...base, "brandTiers.0.minQuantity": "50", "brandTiers.0.price": "90" });
     expect(noTerms.success).toBe(false);
+  });
+
+  it("sets the highest MRP to 10 times the branded price unless the admin gives one", () => {
+    const terms = { ...base, brandEligible: "on", brandMinQty: "10", brandUnitPrice: "180", brandUnitLabel: "packs" };
+    const blank = parseProductForm(terms);
+    expect(blank.success && blank.data.brandMaxMrpPaise).toBe(180_000);
+    const own = parseProductForm({ ...terms, brandMaxMrp: "999" });
+    expect(own.success && own.data.brandMaxMrpPaise).toBe(99_900);
+    for (const bad of ["179", "100001", "abc"]) {
+      const parsed = parseProductForm({ ...terms, brandMaxMrp: bad });
+      expect(parsed.success).toBe(false);
+      if (!parsed.success) expect(parsed.fieldErrors.brandMaxMrp).toBeDefined();
+    }
   });
 
   it("checks each term", () => {

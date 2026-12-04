@@ -113,7 +113,7 @@ export const adminSettings = {
 };
 
 export const adminHome = {
-  nav: { sections: "Sections", hero: "Hero slides", offers: "Offers", stats: "Trust stats", quickActions: "Quick actions", categories: "Categories", feedback: "Feedback", why: "Why Saatvik", quizCategories: "Quiz categories" },
+  nav: { sections: "Sections", hero: "Hero slides", offers: "Offers", stats: "Trust stats", quickActions: "Quick actions", categories: "Categories", feedback: "Feedback", why: "Why Saatvik", quizCategories: "Quiz categories", threadCategories: "Dr. Talk categories" },
   notFound: "That item could not be found.",
   keyTaken: "That key is already used. Choose another.",
   keyInvalid: "Use lowercase letters, numbers and dashes only.",
@@ -174,7 +174,8 @@ export type HomeKindKey =
   | "category"
   | "feedback"
   | "why"
-  | "quiz-category";
+  | "quiz-category"
+  | "thread-category";
 
 export type HomeFieldType = "text" | "textarea" | "select" | "checkbox" | "number" | "json";
 
@@ -349,6 +350,17 @@ export const homeKinds: Record<HomeKindKey, HomeKindSpec> = {
       { name: "name", label: "Name", type: "text", max: 80, help: "The heading its quizzes are grouped under on /quiz." },
       { name: "glyph", label: "Box mark", type: "text", max: 8, optional: true, help: 'A short mark shown on its quizzes\' boxes, such as "वात". A quiz can set its own.' },
       ...placement,
+    ],
+  },
+  "thread-category": {
+    label: "Dr. Talk category",
+    plural: "Dr. Talk categories",
+    path: "thread-categories",
+    titleField: "name",
+    fields: [
+      { name: "name", label: "Name", type: "text", max: 80, help: 'Doctors pick it when they start a thread, and it is a filter on /doctor-talk, such as "Kidney care".' },
+      { name: "sortOrder", label: "Sort order", type: "number", help: "Lower numbers show first." },
+      { name: "active", label: "Show on the site", type: "checkbox", help: "Hidden categories are not offered for new threads; their threads still show under Latest." },
     ],
   },
 };

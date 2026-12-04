@@ -82,6 +82,7 @@ export default async function BrandOrderPage({ params }: PageProps<"/my-brand/[i
     subtotalPaise: order.subtotalPaise,
     gst: order.gst,
     shippingPaise: order.shippingPaise,
+    coinDiscountPaise: order.coinDiscountPaise,
     totalPaise: order.totalPaise,
   };
 

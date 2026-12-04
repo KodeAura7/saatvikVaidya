@@ -228,7 +228,9 @@ Until then the main address keeps its "Coming soon" page. To switch:
 
 ## Smoke test after any deploy
 
-On the address, in order: the homepage loads; a product page loads; the
+On the address, in order: `/api/health` says `"ok":true` (if not, its
+`database` value and the `[health]` line in the runtime log say what to fix,
+see `docs/PRODUCTION_SETUP.md`); the homepage loads; a product page loads; the
 sign-in window opens; sign in as an admin and open Admin > Orders; place one
 test order and see the QR screen; `/design` is a 404. Remember that orders made
 on the live site are real: do the order test on the test address only.

@@ -77,6 +77,17 @@ export const catalogue = {
     inStock: "In stock",
     netRate: "Professional Net Rate",
     ourPrice: "Our price",
+    /**
+     * A product in more than one pack: the card's own size (its price is the
+     * one shown) and the others, e.g. "1 kg · also in 500 gm".
+     */
+    alsoIn: (pack: string, others: string[]) => `${pack} · also in ${others.join(", ")}`,
+  },
+
+  /** The size picker on a product page (one medicine in several packs). */
+  sizes: {
+    label: "Size",
+    choose: "Choose a size",
   },
 
   pagination: {
@@ -157,10 +168,10 @@ export const catalogue = {
     metaTitle: "Search",
     metaTitleFor: (q: string) => `Search: ${q}`,
     eyebrow: "Search",
-    title: "Find a product",
-    description: "Search every brand in the catalogue by product name, brand, form or ingredient.",
-    label: "Search products",
-    placeholder: "Search by name, brand, form or ingredient",
+    title: "Search Saatvik Vaidya",
+    description: "Find influencers, products from every brand, courses, eBooks and Dr. Talk discussions.",
+    label: "Search the site",
+    placeholder: "Products, courses, eBooks, doctors…",
     submit: "Search",
     popular: "Popular searches",
     browseAll: "Browse all products",
@@ -169,6 +180,47 @@ export const catalogue = {
       title: (q: string) => `Nothing found for “${q}”`,
       line: "Check the spelling, try a shorter word, or browse the catalogue.",
     },
-    prompt: "Type a product, brand, form or ingredient to search the catalogue.",
+    prompt: "Type a product, brand, ingredient, course, book or doctor's name.",
+    // Result tabs, like a social app's "Posts / People / Pages".
+    tabsLabel: "Search results by category",
+    tabs: {
+      all: "All",
+      influencers: "Influencers",
+      products: "Products",
+      courses: "Courses",
+      ebooks: "eBooks",
+      threads: "Dr. Talk",
+    },
+    tabCount: (name: string, count: number) => `${name} (${count})`,
+    resultsTitle: (q: string) => `Results for “${q}”`,
+    seeAll: (name: string) => `See all ${name}`,
+    countFor: (count: number, one: string, many: string, q: string) =>
+      `${count} ${count === 1 ? one : many} for “${q}”`,
+    nouns: {
+      influencers: ["influencer", "influencers"],
+      courses: ["course", "courses"],
+      ebooks: ["eBook", "eBooks"],
+      threads: ["discussion", "discussions"],
+    },
+    moreNote: (shown: number) => `Showing the first ${shown}. Add a word to narrow the results.`,
+    by: (name: string) => `By ${name}`,
+    free: "Free",
+    replies: (count: number) => `${count} ${count === 1 ? "reply" : "replies"}`,
+    verified: "Verified",
+    followers: (count: number) => `${count} ${count === 1 ? "follower" : "followers"}`,
+    posts: (count: number) => `${count} ${count === 1 ? "post" : "posts"}`,
+    threadsSignIn: {
+      title: "Sign in to search Dr. Talk",
+      text: "Discussions are open to signed-in members. Sign in or register for free to search them.",
+      action: "Sign in",
+    },
+    emptyTab: {
+      title: (name: string, q: string) => `No ${name} for “${q}”`,
+      line: "Try another word, or look in the other tabs.",
+    },
+    browseCourses: "Browse all courses",
+    browseEbooks: "Browse all eBooks",
+    browseThreads: "Open Dr. Talk",
+    browseInfluencers: "Open Dr. Talk",
   },
 } as const;

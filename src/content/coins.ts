@@ -14,8 +14,8 @@ export const coins = {
       "Earn Saatvik Coins through eligible orders, learning activities and verified profile completion. Use them on upcoming orders.",
     status: "Built for professionals",
     noteTitle: "Simple and transparent",
-    noteText: (coinsPerRupee: number, months: number) =>
-      `${count(coinsPerRupee)} Coins = ₹1 · ${months > 0 ? `Coins remain valid for ${count(months)} months from the date they are earned.` : "Coins never expire."}`,
+    noteText: (coinsPerRupee: number, days: number) =>
+      `${count(coinsPerRupee)} Coins = ₹1 · ${days > 0 ? `Coins remain valid for ${count(days)} days from the date they are earned.` : "Coins never expire."}`,
   },
   wallet: {
     eyebrow: "Your Saatvik wallet",
@@ -30,8 +30,8 @@ export const coins = {
     earnIcon: "+S",
     useIcon: "₹",
     validityTitle: "Validity",
-    validity: (months: number) =>
-      months > 0 ? `Each Coin entry remains valid for ${count(months)} months from its earning date.` : "Coins never expire.",
+    validity: (days: number) =>
+      days > 0 ? `Each Coin entry remains valid for ${count(days)} days from its earning date.` : "Coins never expire.",
     historyIcon: "↺",
     historyTitle: "Clear history",
     historyText: "See earned, used, returned and expired entries after signing in.",
@@ -64,14 +64,17 @@ export const coins = {
       ].filter(Boolean);
       return parts.length ? `Also ${parts.join(", ")}.` : null;
     },
-    expiry: (months: number) =>
-      months > 0 ? `Coins are valid for ${count(months)} months.` : "Coins never expire.",
+    expiry: (days: number) =>
+      days > 0 ? `Coins are valid for ${count(days)} days.` : "Coins never expire.",
   },
 
   use: {
     title: "How to use",
     line: (coinsPerRupee: number, percent: number) =>
       `${count(coinsPerRupee)} coins = ₹1. At checkout, coins can pay up to ${count(percent)}% of the products total.`,
+    /** "At most 500 coins per order, then 7 days before you can use coins on products again." */
+    limits: (maxCoins: number, cooldownDays: number) =>
+      `Up to ${count(maxCoins)} coins per order on products${cooldownDays > 0 ? `, then ${cooldownDays === 1 ? "1 day" : `${count(cooldownDays)} days`} before you can use coins on products again` : ""}. Courses have no limit: pay for a course fully with coins.`,
     shop: "Shop products",
   },
 
@@ -110,7 +113,23 @@ export const coins = {
     label: (coinsUsed: number, rupees: string) => `Use ${count(coinsUsed)} coins (save ${rupees})`,
     help: (balance: number) => `You have ${count(balance)} coins. Some stay in your balance if the limit is lower.`,
     none: (balance: number) => `You have ${count(balance)} coins, but this order can't use them.`,
+    /** Build Your Brand: coins only go on orders from the smallest order that earns coins. */
+    brandMinimum: (balance: number, minOrder: string) =>
+      `You have ${count(balance)} coins. Build Your Brand orders of ${minOrder} or more can use them. Add more items to use your coins.`,
+    /** In the waiting period after the last order that used coins on products. */
+    waiting: (date: string) =>
+      `You used coins on a recent order. You can use them on products again from ${date}. Courses can still use coins.`,
+    courseNoLimit: "Courses have no coin limit.",
     saved: (rupees: string) => `Saatvik Coins (${rupees} off)`,
+  },
+
+  /** Under the order summary in the cart and at checkout. */
+  earnNote: {
+    label: "Saatvik Coins",
+    earn: (n: number, afterDelivery: boolean) =>
+      `You'll earn ${count(n)} Saatvik Coins on this order${afterDelivery ? " once it is delivered" : ""}.`,
+    toEarn: (more: string, n: number, minOrder: string) =>
+      `Add more items and get the benefits of Saatvik Coins: orders of ${minOrder} or more earn ${count(n)} coins. Add ${more} more to earn them.`,
   },
 
   order: {

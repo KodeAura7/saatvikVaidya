@@ -1,0 +1,217 @@
+import "server-only";
+import { z } from "zod";
+import {
+  canWriteThreads,
+  profilePath,
+  type PersonView,
+  type ProfileView,
+} from "@/lib/threads";
+import { threads as copy } from "@/content/threads";
+import { db } from "@/server/db";
+import { createNotifications } from "@/server/notifications/notifications";
+
+// Dr. Talk follows, like Facebook's: any signed-in member can follow a
+// verified doctor, and sees their new threads in the notifications and under
+// the feed's "Following" pill. Only verified doctors have a profile page, so
+// only they can be followed. The follower is always the session's user, never
+// a form value.
+
+const userId = z.string().trim().min(1).max(64);
+
+/** How many people a profile's followers or following list shows. */
+export const peopleLimit = 100;
+
+const personSelect = {
+  id: true,
+  name: true,
+  verificationStatus: true,
+  userType: { select: { key: true } },
+} as const;
+
+type PersonRow = {
+  id: string;
+  name: string;
+  verificationStatus: string;
+  userType: { key: string };
+};
+
+const isDoctorRow = (row: PersonRow) =>
+  canWriteThreads({
+    userTypeKey: row.userType.key,
+    verificationStatus: row.verificationStatus,
+  });
+
+/** The user if they are a verified doctor (so they have a profile), else null. */
+async function findDoctor(id: string): Promise<PersonRow | null> {
+  const row = await db.user.findUnique({ where: { id }, select: personSelect });
+  return row && isDoctorRow(row) ? row : null;
+}
+
+/**
+ * A verified doctor's profile as `viewerId` sees it: counts, whether the
+ * viewer follows them. Null for anyone else (customers have no profile).
+ */
+export async function readProfile(
+  viewerId: string,
+  rawId: unknown,
+): Promise<ProfileView | null> {
+  const id = userId.safeParse(rawId);
+  if (!id.success) return null;
+  const row = await db.user.findUnique({
+    where: { id: id.data },
+    select: {
+      ...personSelect,
+      createdAt: true,
+      _count: {
+        select: {
+          threads: { where: { hidden: false } },
+          followers: true,
+          following: true,
+        },
+      },
+      followers: { where: { followerId: viewerId }, select: { followerId: true } },
+    },
+  });
+  if (!row || !isDoctorRow(row)) return null;
+  return {
+    id: row.id,
+    name: row.name,
+    isDoctor: true,
+    isMe: row.id === viewerId,
+    followedByMe: row.followers.length > 0,
+    postCount: row._count.threads,
+    followerCount: row._count.followers,
+    followingCount: row._count.following,
+    memberSince: row.createdAt.toISOString(),
+  };
+}
+
+export type FollowResult =
+  | { ok: true; following: boolean }
+  | { ok: false; error: "notFound" | "self" };
+
+/**
+ * Follows the doctor, or unfollows if `follow` is false. Following twice (or
+ * unfollowing someone not followed) changes nothing. A new follow tells the
+ * doctor in their notifications.
+ */
+export async function setFollow(
+  followerId: string,
+  rawTargetId: unknown,
+  follow: boolean,
+): Promise<FollowResult> {
+  const target = userId.safeParse(rawTargetId);
+  if (!target.success) return { ok: false, error: "notFound" };
+  if (target.data === followerId) return { ok: false, error: "self" };
+  const doctor = await findDoctor(target.data);
+  const follower = await db.user.findUnique({
+    where: { id: followerId },
+    select: { id: true, name: true },
+  });
+  if (!doctor || !follower) return { ok: false, error: "notFound" };
+  const key = {
+    followerId_followingId: { followerId, followingId: doctor.id },
+  };
+  if (!follow) {
+    await db.userFollow.deleteMany({ where: key.followerId_followingId });
+    return { ok: true, following: false };
+  }
+  const existing = await db.userFollow.findUnique({ where: key });
+  if (existing) return { ok: true, following: true };
+  try {
+    await db.userFollow.create({ data: key.followerId_followingId });
+  } catch (error) {
+    // Two taps at once: the other request already saved the follow.
+    if ((error as { code?: string }).code === "P2002") {
+      return { ok: true, following: true };
+    }
+    throw error;
+  }
+  await createNotifications([
+    {
+      userId: doctor.id,
+      kind: "doctor_talk",
+      title: copy.people.notifyFollowTitle(follower.name),
+      body: copy.people.notifyFollowBody,
+      href: `${profilePath(doctor.id)}?tab=followers`,
+    },
+  ]);
+  return { ok: true, following: true };
+}
+
+/**
+ * A profile's followers or the doctors it follows, newest first, each with
+ * whether the viewer follows them. Empty for someone without a profile.
+ */
+export async function listPeople(
+  viewerId: string,
+  rawId: unknown,
+  list: "followers" | "following",
+): Promise<PersonView[]> {
+  const id = userId.safeParse(rawId);
+  if (!id.success || !(await findDoctor(id.data))) return [];
+  const person = {
+    select: {
+      ...personSelect,
+      followers: { where: { followerId: viewerId }, select: { followerId: true } },
+    },
+  } as const;
+  const rows =
+    list === "followers"
+      ? (
+          await db.userFollow.findMany({
+            where: { followingId: id.data },
+            orderBy: { createdAt: "desc" },
+            take: peopleLimit,
+            select: { follower: person },
+          })
+        ).map((row) => row.follower)
+      : (
+          await db.userFollow.findMany({
+            where: { followerId: id.data },
+            orderBy: { createdAt: "desc" },
+            take: peopleLimit,
+            select: { following: person },
+          })
+        ).map((row) => row.following);
+  return rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    isDoctor: isDoctorRow(row),
+    followedByMe: row.followers.length > 0,
+  }));
+}
+
+/**
+ * Tells every follower of `authorId` about their new thread. Never throws (see
+ * createNotifications), so a failed notification can't undo the post.
+ */
+export async function notifyFollowersOfThread(
+  authorId: string,
+  threadId: number,
+  title: string,
+): Promise<number> {
+  try {
+    const author = await db.user.findUnique({
+      where: { id: authorId },
+      select: { name: true },
+    });
+    if (!author) return 0;
+    const followers = await db.userFollow.findMany({
+      where: { followingId: authorId },
+      select: { followerId: true },
+    });
+    return await createNotifications(
+      followers.map(({ followerId }) => ({
+        userId: followerId,
+        kind: "doctor_talk" as const,
+        title: copy.people.notifyPostTitle(author.name),
+        body: title,
+        href: `/doctor-talk/${threadId}`,
+      })),
+    );
+  } catch (error) {
+    console.error("notifyFollowersOfThread: not sent.", error);
+    return 0;
+  }
+}

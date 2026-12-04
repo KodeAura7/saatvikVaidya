@@ -20,6 +20,8 @@ export type OrderSummaryProps = {
   items?: SummaryItem[];
   itemsLabel?: string;
   title?: string;
+  /** The Saatvik Coins this order earns (CoinsEarnNote), under the totals. */
+  coinsNote?: ReactNode;
   /** Hide the "checked again at checkout" note (on placed orders). */
   hideNote?: boolean;
   /** Buttons and notes under the totals. */
@@ -37,6 +39,7 @@ export function OrderSummary({
   itemsLabel,
   title = text.title,
   hideNote = false,
+  coinsNote,
   children,
   className,
 }: OrderSummaryProps) {
@@ -97,6 +100,7 @@ export function OrderSummary({
       {totals.toFreeShippingPaise ? (
         <p className="mt-3 text-small text-brand">{text.addForFree(formatPaise(totals.toFreeShippingPaise))}</p>
       ) : null}
+      {coinsNote}
       {!hideNote && <p className="mt-3 text-small text-muted">{text.pricesNote}</p>}
 
       {children && <div className="mt-5 flex flex-col gap-3">{children}</div>}

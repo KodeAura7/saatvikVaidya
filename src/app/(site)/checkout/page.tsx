@@ -12,7 +12,7 @@ import { cart as cartCopy } from "@/content/cart";
 import { courses as coursesCopy } from "@/content/courses";
 import { checkout as copy } from "@/content/checkout";
 import { checkoutOff as paused } from "@/content/maintenance";
-import { formatPaise } from "@/lib/format";
+import { formatDateTime, formatPaise } from "@/lib/format";
 import { telHref } from "@/lib/phone";
 import { requireUser } from "@/server/auth/session";
 import { readCart, totalsLinesOf } from "@/server/cart/cart";
@@ -69,7 +69,12 @@ export default async function CheckoutPage() {
   // What the buyer's coins could take off this order, if they choose to use
   // them. The server works it out again when the order is placed.
   const offer = coinRules.enabled
-    ? await checkoutOffer(user.id, cart.totals.subtotalPaise, coinRules)
+    ? await checkoutOffer(
+        user.id,
+        cart.totals.subtotalPaise,
+        coinRules,
+        cart.courses.reduce((sum, line) => (line.issue === null ? sum + line.lineTotalPaise : sum), 0),
+      )
     : null;
   const coinOffer =
     offer && offer.balance > 0
@@ -77,6 +82,7 @@ export default async function CheckoutPage() {
           balance: offer.balance,
           coins: offer.coins,
           discountPaise: offer.discountPaise,
+          blockedUntil: offer.blockedUntil ? formatDateTime(offer.blockedUntil) : null,
           totals: computeTotals(
             totalsLinesOf(cart.lines, cart.ebooks, cart.courses),
             shipping,
@@ -110,6 +116,7 @@ export default async function CheckoutPage() {
           checkoutKey={randomUUID()}
           totals={cart.totals}
           coinOffer={coinOffer}
+          earnRules={coinRules}
           items={[
             ...cart.lines.map((line) => ({
               key: line.productId,

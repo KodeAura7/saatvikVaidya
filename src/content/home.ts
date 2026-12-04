@@ -131,7 +131,7 @@ export const home = {
     earned: "Saatvik Coins",
     value: "Redemption value",
     view: "View My Coins",
-    notes: (rate: string, months: number) => [rate, `Coins valid for ${months} months`, "Terms apply"],
+    notes: (rate: string, days: number) => [rate, days > 0 ? `Coins valid for ${days} days` : "Coins never expire", "Terms apply"],
   },
   feedback: {
     original: "Original",

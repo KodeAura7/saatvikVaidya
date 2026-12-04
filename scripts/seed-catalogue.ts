@@ -75,8 +75,34 @@ async function main(): Promise<void> {
     created += 1;
   }
   console.info(`Catalogue: ${created} products created, ${existing} already there.`);
+  console.info(`Sizes: ${await linkSameNameSizes()} packs linked to their main product.`);
   await seedLabelSpecs(db);
   console.info(`Label specs: ${await assignLabelSpecs(db)} products given a spec by their form.`);
+}
+
+/**
+ * The list has one row per pack (Chyawanprash - Regular 1 kg and 500 gm):
+ * packs with the same name and brand become sizes of the first one added, as
+ * the product_sizes migration did. Products already in a size group (the
+ * admin's choice) are left alone, so it is safe to repeat.
+ */
+async function linkSameNameSizes(): Promise<number> {
+  const free = await db.product.findMany({
+    where: { isSample: false, sizeOfId: null, sizes: { none: {} } },
+    orderBy: { id: "asc" },
+    select: { id: true, name: true, brandId: true },
+  });
+  const groups = new Map<string, number[]>();
+  for (const product of free) {
+    const key = `${product.brandId ?? ""}|${product.name}`;
+    groups.set(key, [...(groups.get(key) ?? []), product.id]);
+  }
+  let linked = 0;
+  for (const [mainId, ...rest] of groups.values()) {
+    if (mainId === undefined || rest.length === 0) continue;
+    linked += (await db.product.updateMany({ where: { id: { in: rest } }, data: { sizeOfId: mainId } })).count;
+  }
+  return linked;
 }
 
 main()

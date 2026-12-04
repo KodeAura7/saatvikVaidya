@@ -21,6 +21,7 @@ export type CourseCardItem = {
   meta: { label: string; value: string };
   instructor: string | null;
   duration: string | null;
+  category: string | null;
   link: ContentLink;
   /** Sold online (B1): its price including GST; the card then opens the course page. */
   pricePaise: number | null;
@@ -78,6 +79,7 @@ async function readLearning(): Promise<{
       meta: { label: c.metaLabel, value: c.metaValue },
       instructor: c.instructor,
       duration: c.duration,
+      category: c.category,
       link: link(c.linkLabel, c.linkHref, `CourseTeaser ${c.key}`),
       pricePaise: courseForSale(c) ? c.pricePaise : null,
       href: courseForSale(c) ? courseHref(c.key) : null,

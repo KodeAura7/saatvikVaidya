@@ -6770,3 +6770,570 @@ code sent to that email; log in with email and password only.
   `pnpm.overrides` field in package.json); checks were run with
   `pnpm_config_verify_deps_before_run=false`. Worth moving the overrides
   to `pnpm-workspace.yaml` separately.
+
+## Live site answers every page with an error (2026-11-30)
+
+**Found.** `https://saatvikvaidya.in/` returned HTTP 500, and so did
+`/courses`, `/doctor-talk`, `/quiz` and `/launch`. `/terms` loaded, but its
+sign-up account types were empty. `staging.saatvikvaidya.in` (same code) was
+fine. DNS, SSL and `SITE_COMING_SOON` (off) were fine. So the live app could
+not use its database: no tables, or a wrong `DATABASE_URL`. The layout's
+reads fall back quietly; page queries don't, so they 500. Reproduced locally:
+the built site on an empty database gives exactly these 500s.
+
+**Cause in the code.** The database set-up runs only in the build
+(`scripts/hostinger-start.mjs`), and it could be skipped while the build still
+passed: `pnpm run build` without `RUN_DB_SETUP=true`; `DATABASE_URL` or
+`STORAGE_DIR` missing at build time (only a warning); or a `.setup/seeded`
+marker left in a reused `STORAGE_DIR`, so a new database was never seeded.
+
+**Built**
+- `hostinger-start.mjs`: with set-up asked for, a missing `DATABASE_URL` or
+  `STORAGE_DIR` now **fails the build** with a message naming it. Seeding is
+  decided by the database (`scripts/db-is-seeded.ts`: does the seeded
+  "customer" user type exist? Any row won't do, because a migration adds
+  "student"), not the marker. It ends with a one-line summary.
+- `GET /api/health` (`src/server/health.ts`, `health-db.ts`): `{ ok,
+  database: ok | unreachable | tables-missing | migrations-pending |
+  not-seeded, migrations: { applied, expected } }`; 200 or 503, `no-store`,
+  counts only. The migration count is baked in at build (`next.config.mjs`,
+  `APP_MIGRATION_COUNT`).
+- `src/instrumentation.ts`: on a production start, logs a `[health] ...` line
+  in plain English when the database isn't ready (log only).
+- Docs: `PRODUCTION_SETUP.md` (`RUN_DB_SETUP=true`, check `/api/health`),
+  `DEPLOY.md` smoke test, `.env.example`.
+- Tests: `src/server/health.test.ts` (7), `tests/e2e/health.spec.ts`
+  (phone and desktop).
+- Checked by hand on scratch databases: missing env fails (exit 1); disabled
+  is a no-op; a fresh database is migrated and seeded; a second run doesn't
+  reseed; an emptied database with the old marker is reseeded. The built
+  site answers `/api/health` with ok, tables-missing or unreachable as
+  expected, and the startup log names the fix.
+- Checks: typecheck, lint, 1084 unit tests, build. e2e: 335 passed, 3 failed
+  under load at the end of the full run (brand launch cart, sign-in header
+  refresh, Dr. Talk signed-out); all 3 pass alone. Manual and request
+  configs: 2 + 2 passed.
+
+**Owner steps to bring the live site up (agents never deploy)**
+1. Push `staging`, merge into `main`.
+2. Live app's environment variables: `RUN_DB_SETUP=true`; `DATABASE_URL`
+   (the live database, name without test/staging, user with all
+   privileges); `STORAGE_DIR` (not the test app's folder);
+   `BETTER_AUTH_URL=https://saatvikvaidya.in`; `BETTER_AUTH_SECRET`; SMTP_*.
+   Build command `pnpm run build`. Redeploy.
+3. Open `/api/health` and expect `"ok":true`. If the build fails, its log
+   names the missing setting.
+
+**Later**
+- `next start` warns that it doesn't fit `output: "standalone"`; it works on
+  staging, but `node .next/standalone/server.js` is the supported start.
+
+## Dr. Talk: reply to a reply (2026-12-01)
+
+Doctors can now answer a specific comment on a thread, as on Facebook or
+Instagram, instead of only adding to the flat list.
+
+- Data: `ThreadReply.parentId` (nullable, cascades with its parent).
+  Migration `20261130191806_thread_reply_parent`. Existing replies stay
+  top-level.
+- One level deep, like Instagram: answering a nested reply files it under
+  the same top-level reply, and the box starts with "@Name " so it is clear
+  who is being answered (`addReply` in `src/server/threads/threads.ts`).
+  The parent must be a visible reply on the same thread.
+- `readThread` returns top-level replies with `replies` nested inside.
+  Hiding a top-level reply hides the ones under it. The thread's reply count
+  still counts every reply.
+- UI (`/doctor-talk/[id]`): each reply has a small "Reply" link (verified
+  doctors only). It opens one inline form at the foot of that comment's
+  group (`ReplyGroup` / `ReplyToButton` in `thread-forms.tsx`), focused and
+  with Cancel. Nested replies are indented with a guide line. Checked at
+  375 and 1280 px.
+- Tests: a new Vitest case (nesting, @-chain, wrong thread or parent,
+  hidden parent) and new steps in `tests/e2e/threads.spec.ts`.
+- Fixed two order-dependent e2e checks (`threads.spec.ts` signed-out and
+  `sign-in.spec.ts` header sign-in). They expected an empty Dr. Talk and
+  failed once any thread existed. They now accept the preview-and-gate
+  state too.
+- Checks: typecheck, lint, 1085 unit tests, e2e 367 passed (11 skipped),
+  plus the manual and request configs (2 + 2); the build ran as part of e2e.
+
+**Later**
+- Notify a doctor when someone replies to their comment (through
+  `src/server/notify/`).
+- Collapse long reply groups behind "View N replies".
+
+## Dr. Talk: categories instead of types (2026-12-01)
+
+The "Type" choice when starting a thread (Question / Case discussion /
+Expert talk) is now "Category", with topics such as Kidney care, Women's
+health and Lifestyle diseases that the admin manages.
+
+- Data: new `ThreadCategory` (key, name, sortOrder, active), like
+  `QuizCategory`. `Thread.kind` and its enum are gone; `Thread.categoryId`
+  is nullable with `onDelete: SetNull`. Migration
+  `20261130194553_thread_categories` also inserts the eight starting
+  categories (Kidney care, Women's health, Lifestyle diseases, Digestive
+  health, Skin & hair, Joint & bone care, Mental wellness, General
+  discussion), because databases seeded earlier don't reseed. The seed
+  (`threadCategorySeed`) has the same keys. Existing threads get no category.
+- Admin: Content → "Dr. Talk categories" (`/admin/content/thread-categories`),
+  built on the existing homepage-content list/form (`homeKinds`
+  "thread-category"): add, rename, reorder, hide, delete; audited as
+  `ThreadCategory`.
+- Site: the composer's required "Category" select lists active categories in
+  admin order (`listThreadCategories`). `createThread` takes `categoryId` and
+  refuses a missing, unknown or hidden one. The feed's pills are "Latest" plus
+  every active category (`/doctor-talk?category=<key>`); an unknown or hidden
+  key falls back to Latest. A hidden or deleted category's threads stay under
+  Latest without a badge.
+- Tests: Vitest cases for category filtering, refusals, hiding and deleting;
+  a new e2e test where an admin adds a category and a doctor posts under it
+  and filters by it. The other thread e2e steps now pick a category.
+- Checked at 375 and 1280 px.
+
+**Later**
+- Let admins (or authors) set a category on older threads that have none.
+- On desktop the open composer sits beside the "Professional conversations"
+  heading (flex row in `PortalSectionTitle`); it would read better below it.
+  This was already the case before this change.
+
+## Dr. Talk: "What's on your mind" composer (2026-12-01)
+
+The "Start a thread" button is gone. Verified doctors now see a feed-style
+composer card under the "Professional conversations" heading: their avatar, a
+rounded "What's on your mind?" box, and Photo and Poll buttons beside
+it, like a social feed's post box.
+
+- Tapping the box opens the new-thread form in the same card (author name at
+  the top, then heading, details, category). The Photo button opens the file
+  picker right away and opens the form with the chosen images; the Poll button
+  opens the form with the poll choices. Inside the form, an "Add to your
+  thread" bar keeps the Photo and Poll buttons; the old file field is now
+  hidden behind the Photo button (still labelled "Images (optional)").
+- Cancel drops the draft (images and poll) and returns focus to the box.
+- Text in `src/content/threads.ts` (`composer`). No server or data changes.
+- This also fixes the Later note from the categories entry: the composer no
+  longer sits beside the section heading on desktop.
+- Tests: the thread e2e tests open the composer from the box; the image test
+  now uses the Photo button's file chooser and the poll test starts from the
+  Poll button.
+
+**Later**
+- Use the doctor's name in the prompt ("What's on your mind, Dr Sharma?") instead of the plain "What's on your mind?"
+  once names have a consistent "Dr" format.
+
+## Search: results grouped by category in tabs (2026-12-01)
+
+Asked for: search results by category, like a social app's search (reference:
+Facebook's "Posts / People / Reels / Groups" chips).
+
+- `/search` now shows tabs under the field: **All · Products (n) · Courses (n)
+  · eBooks (n) · Dr. Talk (n)**, as `?type=` (unknown values fall back to All).
+  "All" shows up to 4 products and 3 of each other kind, each group with a
+  "See all …" link to its tab. The Products tab is the old product search
+  (heading, "Filter these results", paging). The other tabs list up to 30
+  matches and say when there are more.
+- New `src/server/search/search.ts` (Zod tab schema, `searchCourses`,
+  `searchEbooks`, `searchThreads`): every word must match, as in the
+  catalogue. Courses: listed ones only, by title, text, tag or instructor.
+  eBooks: active ones, by title, author or description. Dr. Talk: visible
+  threads by title, body, **author's name** or category, for signed-in members
+  only (the feed is members-only); signed out, the tab has no count and asks
+  to sign in. Thread bodies are cut to 160 characters on the server.
+- Searching again from a tab stays on that tab (hidden `type` field).
+- Copy in `src/content/catalogue.ts` (`search.*`); hero now "Search Saatvik
+  Vaidya".
+- Tests: `src/server/search/search.test.ts`, `tests/e2e/search.spec.ts`;
+  catalogue and shell search specs updated for the All tab. The catalogue
+  quick-add test now scrolls to the top before its axe scan: left mid-page,
+  the tabs peek out from under the sticky header and trip axe's target-size
+  rule (same quirk as courses.spec.ts).
+- Checked at 375 and 1280 px. typecheck, lint, test (1093), all three e2e
+  configs and build pass.
+
+Later: there are no public doctor profile pages, so there is no "People" tab;
+doctors are found through their courses (instructor) and Dr. Talk posts.
+
+## Dr. Talk: doctor profiles, follow / unfollow, updates from followed doctors (2026-12-01)
+
+Asked for: make the author names on Dr. Talk clickable, opening that person's
+profile, with Facebook-style Follow / Unfollow, follower counts, a list of who
+follows them, and updates from the people you follow.
+
+- New `UserFollow` table (follower → followed, both cascade on account
+  delete). Migration `20261201090000_user_follows`.
+- A verified doctor's avatar and name (threads, replies, feed cards) now link
+  to `/doctor-talk/people/[id]`. Only verified doctors have a profile (they
+  are the only authors); anyone else's id is a 404. Signed-out visitors are
+  sent to sign in, as for the feed.
+- Profile: large avatar, name, verified badge, "Member since", counts
+  (posts · followers · following), Follow / Following button (pressing
+  "Following" unfollows), and tabs Posts / Followers / Following (`?tab=`).
+  Lists show up to 100 people newest first; doctors in them link to their
+  profiles and have their own Follow button; other members show as "Member".
+- Any signed-in member can follow a doctor (not themselves). `followAction`
+  takes the follower from the session and is rate-limited like other thread
+  writes. Code: `src/server/threads/follows.ts`.
+- Updates: when a followed doctor posts a thread, each follower gets a
+  Dr. Talk notification ("<name> posted in Dr. Talk", opening the thread).
+  A new follow notifies the doctor. The feed has a new **Following** pill
+  (`/doctor-talk?feed=following`) with only the threads of followed doctors.
+- Copy in `src/content/threads.ts` (`people`, `following…`).
+- Tests: `src/server/threads/follows.test.ts`, `tests/e2e/follows.spec.ts`.
+  Checked at 375 and 1280 px. typecheck, lint, test (1102), all three e2e
+  configs (379) and build pass.
+- Note: `threads.spec.ts` "admins manage Dr. Talk categories" failed once on
+  phone under full parallel load (submit button covered by the mobile dock),
+  then passed 3/3 alone and in the full run. It looks flaky from before this
+  change, but keep an eye on it.
+
+**Later**
+- Followers lists show members' names (including buyers) to every signed-in
+  member, as on Facebook. If the owner wants buyers kept private, show only
+  the count for non-doctors.
+- No bio, photo or practice details on profiles yet. They could come from the
+  verification documents/account page.
+- A "People" tab in search can now link to these profiles.
+
+## Products: admin-managed page sections (2026-12-01)
+
+Owner request: show the product description on the product page, editable in
+the admin, and let the admin add any number of extra sections (heading +
+text) per product.
+
+- The description was already shown ("About this product") and already
+  edited in the product form; it stays first. Ingredients and Dosage follow
+  when filled, then the new sections in the admin's order.
+- New table `ProductSection` (id, productId, label ≤ 80, body text ≤ 10,000,
+  sortOrder), migration `20261201120000_product_sections`. Deleted with its
+  product.
+- Admin: `/admin/catalogue/<id>/edit` has a new **Product page sections**
+  form below the product form: **Add section**, a heading and a text box per
+  section, move up / down, remove, and **Save sections** (the whole list at
+  once, up to 20). Saving is logged in the product's activity.
+  Code: `src/components/admin/product-sections.tsx`,
+  `parseSectionsForm` / `saveProductSections` in
+  `src/server/admin/catalogue.ts`, `saveSectionsAction`.
+- Text is plain with line breaks kept (no HTML/markdown). Copy in
+  `src/content/admin.ts` (`catalogue.productSections`).
+- Tests: `src/server/admin/catalogue.test.ts` ("product page sections"),
+  admin flow added to `tests/e2e/catalogue.spec.ts`. Checked at 375 and
+  1280 px. typecheck, lint, test (1104), build, the manual and request e2e
+  configs and the catalogue spec pass. Main e2e: 345 passed, 1 failed:
+  `threads.spec.ts` "admins manage Dr. Talk categories" (axe color-contrast
+  on `.border-orange-strong`, nav rail/page hero). That's the flaky test noted
+  above, and it also failed 1 of 4 runs on its own. It isn't related to
+  products. The run also included uncommitted verify-banner work that was
+  already in the tree.
+
+**Later**
+- Sections can only be added after the product is created (on the edit
+  page, like photos).
+- Rich text (bold, lists) if the owner wants it.
+- Fix the intermittent color-contrast hit in the Dr. Talk categories e2e.
+
+## Build Your Brand: highest MRP per pack, set per product (2026-12-01)
+
+- The buyer's MRP per pack must now sit between the net rate and the
+  product's **highest MRP**. Above it, step 2 shows "The MRP can't be above
+  ₹X for this product." (checked in the browser and again on the server).
+  The help line under each MRP box now shows both limits.
+- New column `Product.brandMaxMrpPaise` (migration
+  `20261201150000_product_brand_max_mrp`). The migration fills it with 10×
+  the branded price for every product that has one (e.g. Punarnava Mandoor
+  ₹180 → ₹1,800).
+- Admin: product form → Build Your Brand → "Highest MRP per pack (₹)".
+  Leaving it empty saves 10× the branded price. It can't be below the branded
+  price or above ₹1,00,000. Seeds and `db:seed:catalogue` set 10×. The CSV
+  brand import keeps the max at 10× while it is still the default. A max the
+  admin set by hand is kept, unless it ends up below the new price.
+- Code: `brandMaxMrpOf` / `defaultBrandMaxMrpPaise` in `src/lib/brand.ts`
+  (`BrandTerms.maxMrpPaise`; null in the DB falls back to 10×),
+  `packMrpProblem(rupees, unitPricePaise, maxMrpPaise)` in
+  `src/lib/brand-theme.ts`.
+- Tests: `src/lib/brand.test.ts`, `src/server/brand/brand.test.ts`, and a
+  too-high step in `tests/e2e/brand.spec.ts`. typecheck, lint, test (1105)
+  and build pass. brand + catalogue e2e pass at 375 and 1280 px. The full
+  e2e suite was not re-run.
+
+**Later**
+- If the admin changes the branded price, the highest MRP doesn't follow it
+  on its own. The admin edits it in the same form.
+
+## Store products: minimum order of 3 pieces, set per product (2026-12-01)
+
+- Every top-brand (store) product now needs at least **3 pieces per order**.
+  Migration `20261201160000_product_moq_three` sets `Product.moq` to 3 where
+  it was below 3 (higher minimums are kept) and makes 3 the column default.
+  All 171 local products are at 3.
+- Admin: product form → Stock → "Minimum order quantity" (already there)
+  changes it per product, from 1 to 10,000. New products start at 3; the help
+  line says so. Seeds (`db:seed`, `db:seed:catalogue`) use 3.
+- Nothing else changed: the cart, quick add, product page, buy again and
+  assisted orders already start at and enforce `moq`. Build Your Brand keeps
+  its own minimum (`brandMinQty`).
+- Tests: the shared e2e product fixtures (`tests/e2e/order-helpers.ts`,
+  `coins.spec.ts`) now set `moq: 1` explicitly, since they order 1–2 pieces.
+  typecheck, lint, test (1105), build and the full e2e suite (main, manual,
+  request) pass. One catalogue phone test failed once and then passed when
+  re-run (flaky, not caused by this change).
+
+## Saatvik Coins: valid for 60 days, 10 coins = ₹1 (2026-12-01)
+
+- Coins now expire **60 days** after they are earned (was 60 months). The
+  `coins.rules` setting field is renamed `expiryMonths` → `expiryDays`
+  (default 60, 0 = never, max 3,650). Rules saved before this with
+  `expiryMonths` drop that field and read as 60 days, so nothing breaks on
+  the test site. `expiryFrom` in `src/lib/coins.ts` adds days.
+- 10 coins = ₹1 was already the default (`coinsPerRupee: 10`); unchanged.
+- Text updated everywhere coins are explained: orange bar, home coins strip,
+  /coins page, admin "Coins expire after (days)". Migration
+  `20261201170000_coins_expiry_days` rewrites the seeded home text ("within
+  60 days", "Valid for 60 days") only where the admin hasn't edited it.
+- Coins already in the ledger keep the expiry date they were given.
+- Tests: `src/lib/coins.test.ts`, `src/server/coins/ledger.test.ts`,
+  `src/server/content/settings.test.ts` (old saved rules → 60 days),
+  seed text check, `tests/e2e/coins.spec.ts`. typecheck, lint, test (1106),
+  coins + homepage e2e pass.
+
+## Dr. Talk: image viewer and replies sheet in the feed (2026-12-01)
+
+Tapping a thread's image or its replies count no longer opens the thread
+page first.
+
+- **Image viewer** (`image-viewer.tsx`): a tap on an image (feed or thread
+  page) opens it full screen on a dark background, as in a social feed app.
+  It has a counter and dots, arrows (desktop) and swipe left/right (phone),
+  and closes on Esc, the cross, a tap beside the image or a swipe down.
+  Pinch-zoom stays on. The feed's "+N" tile opens the viewer, which shows
+  every image. Each image is still a link to the file, so it works without
+  JavaScript and opens in a new tab with Ctrl/Cmd-click. `ThreadImages`
+  and `FeedImages` moved here from `thread-card.tsx`.
+- **Replies sheet** (`comments-sheet.tsx`): the "N replies" count in the
+  feed slides a sheet up from the bottom (`animate-sheet-up/-down` in
+  globals.css). It holds the replies with nested replies (reply to a reply
+  works inside it), a slim reply box at the foot for verified doctors, and
+  a link to the full discussion. Drag the top down, tap outside or press Esc
+  to close. It loads from the new `GET /api/threads/[id]/replies`
+  (signed-in only, no-store) and reloads after each reply. Signed-out
+  previews keep the plain link to the page.
+- The reply list is shared between the page and the sheet (`reply-list.tsx`).
+  `ReplyForm` gained `onPosted` and `compact`.
+- **Fix: doctors who replied to a reply could not be deleted.** The
+  self-referencing cascade on `ThreadReply.parentId` (from "reply to a
+  reply") pushed a user delete past MySQL's 30-table cascade limit (error
+  6575). Admin account deletion, the e2e cleanup and `db:clear-test-data`
+  would all fail for such a doctor. Migration
+  `20261201044722_thread_reply_parent_no_fk` drops that foreign key and
+  keeps the column and index. `readThread` now keeps replies under a
+  hidden parent hidden, and moves replies whose parent was deleted up to the
+  top level instead of losing them.
+- Tests: a Vitest case for deleting such doctors and for promoted replies.
+  New e2e steps cover the viewer (feed and page), the sheet (open, reply,
+  reply to a reply, Esc) and a 401 from the replies API when signed out.
+- Checks: typecheck, lint, 1107 unit tests, build. e2e: 345 passed, 1 failed
+  (`inventory.spec.ts` "components and a recipe" on phone). That test fails
+  at a different select each run, only in the full parallel run; it passes
+  alone with and without these changes. Admin inventory isn't touched here.
+
+**Later**
+- `inventory.spec.ts`: the select that applies on change seems to race page
+  load under full-suite load; wait for the page to be ready first.
+- The floating chat buttons (bottom right) can cover a thread's Like button
+  at some scroll positions (axe target-size). Worth a look in the layout.
+
+## Search: Influencers tab (2026-12-01)
+
+In place of a "People" tab, search now has **Influencers** (second, after
+All): verified users (staff-approved documents, any professional type,
+admins excluded) whose name has every word, most followed first. Each card
+shows the name, verified badge, account type, followers and posts; nothing
+private (no email or phone) leaves the server. A verified doctor's card opens
+their Dr. Talk profile; other verified accounts (clinic, pharmacy, student,
+stockist) have no profile yet, so their card is not a link. "All" shows the
+top 3. The tab is visible to everyone; the profile itself still asks
+signed-out visitors to sign in.
+
+`searchInfluencers` in `src/server/search/search.ts`, with Vitest and e2e
+coverage. Checked at 375 and 1280 px; typecheck, lint, test (1108), all e2e
+configs (one inventory test flaked under load and passed on its own) and
+build pass.
+
+## Saatvik Coins: 500 per order, 7-day wait, no limit on courses (2026-12-01)
+
+Client rules: an order earns coins only at ₹10,000 or more (1,000 coins on
+₹10,000, already in place since 1 November); one order can use at most 500
+coins; after using coins, the buyer waits 7 days before using them again;
+courses have no limit.
+
+- **Cap 500.** `coins.rules.maxRedeemCoins` default 5,000 → 500. Migration
+  `20261201180000_coins_redeem_cooldown` changes saved rules still at the old
+  5,000 placeholder (an admin-set value is left alone). The 20% share cap
+  stays on top, for products.
+- **7-day wait.** New rule `redeemCooldownDays` (default 7, editable on
+  /admin/coins, 0 = no wait). New column `Order.storeCoinsRedeemed`: the coins
+  an order used on products/ebooks. `storeCoinsBlockedUntil` (ledger.ts)
+  finds the latest such order in the last 7 days that wasn't cancelled and
+  whose payment didn't fail; until 7 days after it was placed, products get 0
+  coins. Checked under the user's lock in `placeOrder`, so two checkouts at
+  once can't both get round it. "Try again" on a failed payment is refused if
+  another order used coins on products since. Checkout shows "You can use
+  them on products again from <date and time>". The migration backfills
+  `storeCoinsRedeemed` on older orders without a course.
+- **Courses: no limit.** Course seats can be paid fully with coins (no 500
+  cap, no 20% share, no wait). In a mixed cart the course part is paid first,
+  so a mixed order only starts the wait if coins also went on its products.
+  `maxRedemption(balance, subtotal, rules, { coursePaise, coolingDown })`
+  returns `storeCoins` as well.
+- **Earn note in the cart and at checkout** (`CoinsEarnNote`, under the
+  totals): "You'll earn 1,024 Saatvik Coins on this order once it is
+  delivered", or under ₹10,000 "Orders of ₹10,000 or more earn 1,000 Saatvik
+  Coins. Add ₹X more to earn them." Not shown on Build Your Brand (it earns
+  none). /coins "How to use" lists the limits.
+
+Decisions to confirm with the client: courses can use coins for their whole
+price (read from "no limits"); the wait starts when the order is placed and
+counts only coins used on products; ebooks follow the product rules.
+
+Tests: `src/lib/coins.test.ts` (cap, courses, mixed, wait),
+`src/server/coins/ledger.test.ts` (cap at checkout, 7-day wait and its end,
+cancelled orders don't count, retry refused, courses during the wait, 0
+days), `tests/e2e/coins.spec.ts` (500 at checkout, wait message, cart earn
+note). Older tests updated to the 500 cap. typecheck, lint, test (1118), build and all e2e configs pass (388 main: 377 passed, 11 skipped; the known inventory flake passed on re-run). Cart and checkout checked at 375
+and 1280 px. The coins checkout e2e now scrolls to the top before axe: with
+the taller summary the sticky header covered the address "Edit" link.
+
+## Quiz leaderboard: column headings, photos, attempt time and player profiles (2026-12-01)
+
+Client request: the leaderboard shows Sr. no., profile image, name, marks,
+duration and attempt time, with visible headings, and each name opens that
+person's profile.
+
+- **Leaderboard table** (`LeaderboardCard`): a visible heading row (Sr. no.,
+  Photo, Name, Marks, Duration, Attempt time). The photo is the initials
+  avatar: there are no profile photo uploads yet (`User.image` is unused).
+  Attempt time is the latest finished attempt in the week or month (the board
+  adds up a player's attempts). On phones and in the narrow side card the
+  attempt time sits under the name instead of in its own column.
+- **Player profiles** at `/quiz/players/[id]` (`readPlayerProfile`), open to
+  everyone like the leaderboard: short name (first name + last initial),
+  account type, member since, totals (quizzes played, total marks, best
+  score, total time) and the last 10 quizzes. Verified doctors get the badge
+  and a link to their Dr. Talk profile. Only people with a finished quiz have
+  one; anyone else gets 404, so the page can't be used to look up accounts.
+- **Decision:** leaderboard rows now carry the user id (needed for the link).
+  Full names, emails and phones still never leave the server; the unit test
+  checks that instead of "no ids".
+
+Tests: `src/server/quiz/attempts.test.ts` (ids and latest attempt time on
+the board, profile totals and privacy, doctors, null cases),
+`tests/e2e/quiz.last.spec.ts` (headings at both widths, name link opens the
+profile, signed out too). Checked at 375 and 1280 px.
+
+Later: real profile photos need an upload feature (R2 is parked).
+
+## Quiz & Win: "Participate and win" rows with View all (2026-12-01)
+
+- The heading for quizzes without a category is now "Participate and win"
+  (was "More quizzes").
+- Each group on /quiz is one row of boxes that scrolls sideways (snaps to
+  each box), with a **View all →** link beside the heading. View all opens
+  `/quiz?view=<group key>#quizzes`: just that group, as the old wrapping grid,
+  with "← All quizzes" back to the rows. An unknown key shows the rows.
+- e2e (`quiz.last.spec.ts`): the row scrolls, View all shows the group's
+  boxes, back link. Axe on the View all page runs from the top of the page:
+  jumping to #quizzes puts the sticky header over the hero link, which axe
+  reports as a small target. Checked at 375 and 1280 px.
+
+## Product sizes: one medicine in several packs (2026-12-01)
+
+Client request: buyers choose the quantity (500 gm, 1 kg...) of a medicine,
+and the admin can upload several quantity options per medicine, each shown
+in inventory. Example: Chyawanprash - Regular in 1 kg and 500 gm.
+
+- **Model:** each size stays its own `Product` (own pack size, MRP,
+  professional price, Build Your Brand minimum/price, stock item, photos), so
+  carts, orders, invoices and inventory work per size unchanged. New
+  `Product.sizeOfId` links a size to the group's main product (null for the
+  main one). Migration `20261201190000_product_sizes`.
+- **Existing data:** the migration links the client list's packs that share
+  a name and brand (first added = main): Chyawanprash - Regular, - Black
+  container, - Extra Honey, Chyawanpran Avleh - Gold, Pranjeevan Avleh,
+  Mahamanjisthadi Kwath, Mahanarayan Tail, Samirpannag Ras (8 groups).
+  `pnpm db:seed:catalogue` does the same for a fresh database.
+- **Site** (`src/server/catalogue/sizes.ts`): shop and Build Your Brand list
+  one card per group (the main size; "1 kg · also in 500 gm"). A size whose
+  main product is hidden is listed on its own. Each size's page has a
+  **Size** picker (`SizePicker`, links to each size's page) showing that
+  size's own price, batch and rate. A Build Your Brand card shows "In cart"
+  when any of its sizes is in the cart.
+- **Admin:** a **Sizes** panel on the product edit page lists the group
+  (MRP, professional, branded price, minimum, Main/Hidden), with **Add a
+  size** (copies the main product: name, texts, form, areas, GST/HSN, label
+  spec, variants, sections; new pack and prices; own stock item at 0),
+  **Link an existing product**, **Make main** and **Unlink**. All logged in
+  the audit log. Inventory (B2C) shows the pack size next to the name, and
+  search there matches it.
+
+Tests: `src/server/admin/product-sizes.test.ts` (form, add/copy, duplicate
+pack, link/unlink/main, shop and Build Your Brand listings),
+`tests/e2e/product-sizes.spec.ts` (admin adds 500 gm, shop card and picker,
+Build Your Brand picker with 24 jars / ₹153, axe at 375 and 1280 px).
+typecheck, lint, test (1132), build and all e2e configs pass (main: 345
+passed, 10 skipped; 5 desktop tests timed out under load and passed on
+re-run: brand-proof, brand, checkout, follows, inventory).
+
+Later: the header search still lists each size as its own result; photos are
+not copied to a new size (upload per size); Chandraprabha Vati and Triphala
+Churna have a sample twin with the same name and were not linked.
+
+## Build Your Brand cart: Saatvik Coins note under the total (2026-12-01)
+
+- The Build Your Brand cart total now has the same coins note as the store
+  cart (`CoinsEarnNote`). Under the smallest order that earns coins (admin:
+  /admin/coins, "Smallest order that earns coins", ₹10,000 now) it reads
+  "Add more items and get the benefits of Saatvik Coins: orders of ₹10,000
+  or more earn 1,000 coins. Add ₹X more to earn them." At or above it, it
+  shows the coins the order will earn. (Correction: brand orders did not
+  earn coins at the time; the next entry makes the note true.)
+- The wording (`coins.earnNote.toEarn`) is shared, so the store cart and
+  checkout show the new opening too.
+- Tests: a step in `tests/e2e/brand.spec.ts`. brand + coins e2e (16), unit
+  tests (1132), typecheck, lint and build pass.
+
+## Build Your Brand: Saatvik Coins can be used and earned (2026-12-01)
+
+Client: on a brand order over ₹10,000 there was no option to use coins.
+This answers the open question "no coins on brand orders" (top of this file).
+
+- **Using coins:** Build Your Brand step 3 now has the store's "Use N coins
+  (save ₹X)" box, but only when the items total is at least the smallest
+  order that earns coins (/admin/coins, ₹10,000 now). The same limits as
+  the store apply: at most 500 coins (and 20%) per order, then a 7-day wait.
+  Below ₹10,000, a buyer who has coins sees "You have N coins. Build Your
+  Brand orders of ₹10,000 or more can use them. Add more items to use your
+  coins." With 0 coins nothing shows, as at the store checkout.
+- `brandCheckoutOffer` (src/server/coins/ledger.ts) wraps `checkoutOffer`
+  with the minimum. `placeBrandOrder` now runs in `ledgerTransaction`. It
+  works the coins out again under the user lock, spreads the discount over
+  the lines (`discountPaise`, GST on the net), stores
+  `coinDiscountPaise` / `coinsRedeemed` / `storeCoinsRedeemed` and holds
+  the coins. A failed payment, a retry and an admin cancel already used the
+  shared code, so they give the coins back or take them again.
+- **Earning:** brand orders now earn like store orders (100 per ₹1,000 on
+  ₹10,000+). With "earn after delivery" on (the default), coins are credited
+  when the admin moves the brand order to Delivered (`advanceProduction`).
+  With it off, they are credited on payment (`completePayment` no longer
+  skips brand orders). Cancelling takes them back, as before.
+- My Brand order page, the admin brand order page, the payment page and the
+  emails show the coin discount.
+- Tests: `src/server/brand/brand.test.ts` (use from ₹10,000, none below it,
+  returned after a failed payment) and `stages.test.ts` (earned on delivery).
+  New e2e test in `tests/e2e/brand.spec.ts`. typecheck, lint, test (1136)
+  and build pass. brand, coins, checkout and account-brands e2e (26) pass at
+  375 and 1280 px. The full e2e suite was not re-run: another session was
+  running it on the same port and test database at the time.
+
+**Later**
+- The minimum to *use* coins applies to brand orders only. Store orders can
+  still use coins at any value. Ask the client if store orders should match.

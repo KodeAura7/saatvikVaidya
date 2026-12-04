@@ -119,8 +119,10 @@ describe("every admin page, action and route checks its area", () => {
       .map(rel);
     // The maintenance banner, checkout, orders prepared by staff and Build
     // Your Brand (any signed-in admin may order), and the two-factor setup
-    // (any admin, before they have admin access).
+    // (any admin, before they have admin access), and the test email on the
+    // account page (any admin may check mail delivery).
     expect(offenders.sort()).toEqual([
+      "(site)/account/actions.ts",
       "(site)/account/two-factor/actions.ts",
       "(site)/account/two-factor/page.tsx",
       "(site)/checkout/actions.ts",

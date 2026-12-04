@@ -163,12 +163,10 @@ test("an admin renames, adds and removes a product's variants and buyers see the
 
   await page.goto(`/launch/${product.slug}`);
   const radios = page.getByRole("radiogroup").getByRole("radio");
-  await expect(radios).toHaveText([
-    themes["classic-green"]!,
-    "Hingwastak label",
-    themes["royal-maroon"]!,
-    "Lavan Bhaskar",
-  ]);
+  // Each thumbnail draws a small pack, so check the radios' names, not text.
+  const names = [themes["classic-green"]!, "Hingwastak label", themes["royal-maroon"]!, "Lavan Bhaskar"];
+  await expect(radios).toHaveCount(names.length);
+  for (const [i, name] of names.entries()) await expect(radios.nth(i)).toHaveAccessibleName(name);
   await page.getByRole("radio", { name: "Lavan Bhaskar" }).click();
   await expect(page.getByRole("img", { name: "Lavan Bhaskar jar" })).toBeVisible();
   await checkPage(page, errors);
@@ -181,6 +179,7 @@ test("an admin renames, adds and removes a product's variants and buyers see the
   await expect(form.getByRole("status")).toHaveText(admin.common.notices.saved);
   await expect(images.getByText(text.main, { exact: true })).toHaveCount(1);
   await page.goto(`/launch/${product.slug}`);
-  await expect(radios).toHaveText([themes["classic-green"]!]);
+  await expect(radios).toHaveCount(1);
+  await expect(radios.first()).toHaveAccessibleName(themes["classic-green"]!);
   expect(errors).toEqual([]);
 });

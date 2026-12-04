@@ -113,12 +113,17 @@ export async function brandCartCount(userId: string): Promise<number> {
 }
 
 /** Totals for the cart's available lines (GST is included in the prices). */
-export function brandCartTotals(cart: Pick<BrandCartView, "lines">, shipping: ShippingRule): OrderTotals {
+export function brandCartTotals(
+  cart: Pick<BrandCartView, "lines">,
+  shipping: ShippingRule,
+  coinDiscountPaise = 0,
+): OrderTotals {
   return computeTotals(
     cart.lines.flatMap((line) =>
       line.product ? [{ lineTotalPaise: line.lineTotalPaise, gstRate: line.product.gstRate }] : [],
     ),
     shipping,
+    coinDiscountPaise,
   );
 }
 

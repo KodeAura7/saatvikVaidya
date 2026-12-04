@@ -11,6 +11,22 @@ export const courses = {
     view: "View course",
   },
 
+  categories: {
+    title: "Browse by topic",
+    open: (label: string) => `Show ${label} courses`,
+    count: (n: number) => `${n} ${n === 1 ? "course" : "courses"}`,
+    items: {
+      kidney: { label: "Kidney care", text: "Renal health, diet and clinical protocols" },
+      digestive: { label: "Digestive health", text: "Agni, gut balance and Panchakarma" },
+      womens: { label: "Women's health", text: "Menstrual, fertility and menopause care" },
+      general: { label: "General health", text: "Rasayana, lifestyle and everyday practice" },
+    },
+    allCourses: "All courses",
+    coursesIn: (label: string) => `${label} courses`,
+    none: "No courses in this topic yet. Check back soon.",
+    clear: "Show all topics",
+  },
+
   page: {
     eyebrow: "Course",
     by: (name: string) => `By ${name}`,
@@ -20,6 +36,13 @@ export const courses = {
     priceNote: "Including GST. You get a GST invoice.",
     about: "About this course",
     video: "Introduction video",
+    enrolledCount: "Learners enrolled",
+    publishedBy: "Published by",
+    certification: "Certificate",
+    fee: "Course fee",
+    feeFree: "On request",
+    defaultPublisher: "Saatvik Vaidya",
+    defaultCertification: "Certificate of completion from Saatvik Vaidya",
     back: "All courses",
     enrol: "Enrol: add to cart",
     inCart: "In your cart",

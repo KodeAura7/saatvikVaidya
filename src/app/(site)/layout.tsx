@@ -8,6 +8,7 @@ import { MobileDock } from "@/components/site/mobile-dock";
 import { PageViewTracker } from "@/components/site/page-view-tracker";
 import { StickyActions } from "@/components/site/sticky-actions";
 import { SiteModalsProvider } from "@/components/site/site-modals";
+import { VerifyBanner } from "@/components/site/verify-banner";
 import { SkipLink } from "@/components/site/skip-link";
 import { shell } from "@/content/shell";
 import { coinsEarned, exampleOrderRupees } from "@/lib/coins";
@@ -18,6 +19,7 @@ import { isComingSoon, isDevOtpVisible } from "@/server/env";
 import { getSession } from "@/server/auth/session";
 import { cartCount } from "@/server/cart/cart";
 import { currentCartOwner } from "@/server/cart/request";
+import { readUnverifiedState } from "@/server/verification/documents";
 import { unreadBySection, unreadCount } from "@/server/notifications/notifications";
 
 // Every public page: skip link, header with nav rail, footer, and the dock on
@@ -65,6 +67,11 @@ export default async function SiteLayout({
   const [notificationCount, sectionBadges] = session
     ? await Promise.all([unreadCount(session.user.id), unreadBySection(session.user.id)])
     : [0, {}];
+  // Professionals who aren't verified yet are nudged to verify (not admins).
+  const unverified =
+    session && session.user.role !== "admin"
+      ? await readUnverifiedState(session.user.id)
+      : null;
   // The orange bar: the admin's announcement when it's on, otherwise the
   // Saatvik Coins message built from the coin rules (U.4).
   const bar =
@@ -76,7 +83,7 @@ export default async function SiteLayout({
               formatNumber(exampleOrderRupees(coinRules)),
               formatNumber(coinsEarned(exampleOrderRupees(coinRules) * 100, coinRules)),
             ),
-            detail: `${shell.announcement.rate(formatNumber(coinRules.coinsPerRupee))} · ${shell.announcement.validity(coinRules.expiryMonths)}`,
+            detail: `${shell.announcement.rate(formatNumber(coinRules.coinsPerRupee))} · ${shell.announcement.validity(coinRules.expiryDays)}`,
             href: "/coins",
             linkLabel: shell.announcement.cta,
           }
@@ -100,6 +107,7 @@ export default async function SiteLayout({
         notificationCount={notificationCount}
         sectionBadges={sectionBadges}
       />
+      {unverified && <VerifyBanner state={unverified} />}
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}
       </main>

@@ -115,7 +115,7 @@ export type CoinMaths = {
   coins: number;
   valueRupees: number;
   coinsPerRupee: number;
-  expiryMonths: number;
+  expiryDays: number;
 };
 
 /** The coins strip's worked example: a ₹10,000 order (or the minimum). */
@@ -128,6 +128,6 @@ export async function getCoinMaths(): Promise<CoinMaths> {
     coins,
     valueRupees: Math.floor(coins / rules.coinsPerRupee),
     coinsPerRupee: rules.coinsPerRupee,
-    expiryMonths: rules.expiryMonths,
+    expiryDays: rules.expiryDays,
   };
 }

@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { brand as copy } from "@/content/brand";
+import { checkout as checkoutCopy } from "@/content/checkout";
 import { formValues, type FormState } from "@/server/admin/form";
 import { requireUser } from "@/server/auth/session";
 import { MAX_BRAND_UNITS, packagingLimits } from "@/lib/brand";
@@ -320,13 +321,13 @@ export async function confirmBrandDetailsAction(input: unknown): Promise<BrandDe
   if ("noLogo" in result) return { ok: false, message: errors.generic, fieldErrors: { logo: copy.brandStep.logoRequired } };
   if ("mrpProblems" in result) {
     const fieldErrors: Record<string, string> = {};
-    const prices = new Map((await readBrandCart(user.id)).lines.map((line) => [line.productId, line.product?.terms.unitPricePaise ?? 0]));
+    const terms = new Map((await readBrandCart(user.id)).lines.map((line) => [line.productId, line.product?.terms]));
     for (const [productId, problem] of result.mrpProblems) {
       fieldErrors[`mrp-${productId}`] =
         problem === "low"
-          ? errors.mrp.low(formatPaise(prices.get(productId) ?? 0))
+          ? errors.mrp.low(formatPaise(terms.get(productId)?.unitPricePaise ?? 0))
           : problem === "high"
-            ? errors.mrp.high
+            ? errors.mrp.high(formatPaise(terms.get(productId)?.maxMrpPaise ?? 0))
             : errors.mrp.missing;
     }
     return { ok: false, message: copy.packaging.errors.form, fieldErrors };
@@ -348,6 +349,11 @@ const placeSchema = z.object({
   addressId: z.coerce.number().int().positive().max(2_147_483_647),
   checkoutKey: z.uuid(),
   expectedTotalPaise: z.coerce.number().int().min(0).max(Number.MAX_SAFE_INTEGER),
+  /** The "Use my coins" checkbox: "on" when ticked, missing otherwise. */
+  redeemCoins: z
+    .literal("on")
+    .optional()
+    .transform((value) => value === "on"),
 });
 
 const placeErrors: Record<PlaceBrandOrderError, string> = {
@@ -356,6 +362,7 @@ const placeErrors: Record<PlaceBrandOrderError, string> = {
   changed: copy.review.errors.changed,
   payments_off: copy.review.errors.paymentsOff,
   rate_limited: copy.review.errors.generic,
+  coins: checkoutCopy.place.errors.coins,
 };
 
 /** Step 3: "Place order and pay" opens the P1.4 payment screen. */
@@ -369,17 +376,18 @@ export async function placeBrandOrderAction(_: FormState, formData: FormData): P
       message: missingAddress ? copy.review.errors.address : copy.review.errors.generic,
     };
   }
-  const [shipping, checkoutSwitch, maintenance] = await Promise.all([
+  const [shipping, checkoutSwitch, maintenance, coinRules] = await Promise.all([
     getSetting("checkout.shipping"),
     getSetting("checkout.enabled"),
     getSetting("site.maintenance"),
+    getSetting("coins.rules"),
   ]);
   // The checkout switch and maintenance mode stop brand orders too (admins
   // with two-factor can still order, as at the store checkout).
   if (!checkoutSwitch.enabled || (maintenance.enabled && (user.role !== "admin" || !user.twoFactorEnabled))) {
     return { status: "error", message: copy.review.errors.checkoutOff };
   }
-  const result = await placeBrandOrder({ userId: user.id, shipping, ...parsed.data });
+  const result = await placeBrandOrder({ userId: user.id, shipping, coinRules, ...parsed.data });
   if (!result.ok) {
     if (result.error === "changed" || result.error === "draft") revalidatePath("/launch");
     return { status: "error", message: placeErrors[result.error] };

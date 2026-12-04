@@ -124,6 +124,22 @@ describe("getSetting", () => {
 });
 
 describe("resolveSetting", () => {
+  it("gives coin rules saved with months the 60-day expiry", () => {
+    const saved = { ...settingDefaults["coins.rules"], expiryMonths: 60 } as Record<string, unknown>;
+    delete saved.expiryDays;
+    const rules = resolveSetting("coins.rules", saved);
+    expect(rules.expiryDays).toBe(60);
+    expect(rules).not.toHaveProperty("expiryMonths");
+  });
+
+  it("never lets coins last longer than 60 days", () => {
+    for (const expiryDays of [0, 61, 1_825]) {
+      const rules = resolveSetting("coins.rules", { ...settingDefaults["coins.rules"], expiryDays });
+      expect(rules.expiryDays).toBe(60);
+    }
+    expect(resolveSetting("coins.rules", { ...settingDefaults["coins.rules"], expiryDays: 30 }).expiryDays).toBe(30);
+  });
+
   it("uses a valid stored value", () => {
     expect(resolveSetting("contact.phone", "+91 98765 43210")).toBe(
       "+91 98765 43210",

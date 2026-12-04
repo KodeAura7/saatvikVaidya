@@ -6,23 +6,70 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/cn";
 import { formatDateTime } from "@/lib/format";
-import { pollPercent, splitLinks, type PollView, type ThreadAuthor, type ThreadView } from "@/lib/threads";
+import {
+  pollPercent,
+  profilePath,
+  splitLinks,
+  type PollView,
+  type ThreadAuthor,
+  type ThreadView,
+} from "@/lib/threads";
 import { threads as copy } from "@/content/threads";
 import { portalCardClasses } from "../portal/page-hero";
+import { FeedImages } from "./image-viewer";
+import { CommentsButton } from "./comments-sheet";
 
-export function AuthorLine({ author, createdAt }: { author: ThreadAuthor; createdAt: string }) {
+/**
+ * The author's avatar, name and time. A verified doctor's avatar and name
+ * open their profile (where members follow them).
+ */
+export function AuthorLine({
+  author,
+  createdAt,
+}: {
+  author: ThreadAuthor;
+  createdAt: string;
+}) {
+  const href = author.isDoctor ? profilePath(author.id) : null;
   return (
     <div className="flex items-center gap-2.5">
-      <Avatar name={author.name} size="sm" decorative />
+      {href ? (
+        <Link
+          href={href}
+          tabIndex={-1}
+          aria-hidden
+          className="shrink-0 rounded-[9px]"
+        >
+          <Avatar name={author.name} size="sm" decorative />
+        </Link>
+      ) : (
+        <Avatar name={author.name} size="sm" decorative />
+      )}
       <div className="min-w-0">
         <p className="flex items-center gap-1.5 text-small font-extrabold text-ink">
-          <span className="truncate">{author.name}</span>
+          {href ? (
+            <Link
+              href={href}
+              title={copy.people.viewProfile(author.name)}
+              className="block truncate hover:text-brand hover:underline"
+            >
+              {author.name}
+            </Link>
+          ) : (
+            <span className="truncate">{author.name}</span>
+          )}
           {author.isDoctor && (
-            <BadgeCheck aria-label={copy.doctorBadge} role="img" className="size-4 shrink-0 text-orange-strong" />
+            <BadgeCheck
+              aria-label={copy.doctorBadge}
+              role="img"
+              className="size-4 shrink-0 fill-orange-strong text-orange-strong [&_path:last-child]:stroke-surface"
+            />
           )}
         </p>
         <p className="text-xs text-muted">
-          <time dateTime={createdAt}>{formatDateTime(new Date(createdAt))}</time>
+          <time dateTime={createdAt}>
+            {formatDateTime(new Date(createdAt))}
+          </time>
         </p>
       </div>
     </div>
@@ -53,53 +100,21 @@ export function LinkedText({ text }: { text: string }) {
   );
 }
 
-const imageSrc = (id: number) => `/api/thread-images/${id}`;
-
-/**
- * A thread's images. On the thread page they show large and each opens full
- * size in a new tab; in the feed (`href`) they are a row of small squares
- * that lead to the thread.
- */
-export function ThreadImages({ thread, href }: { thread: ThreadView; href?: string }) {
-  const { images } = thread;
-  if (images.length === 0) return null;
-  const large = !href && images.length === 1;
-  return (
-    <ul
-      aria-label={copy.imagesLabel}
-      className={cn(
-        "mt-3.5 grid gap-2",
-        href ? "max-w-md grid-cols-4" : large ? "grid-cols-1" : "grid-cols-2",
-      )}
-    >
-      {images.map((id, index) => (
-        <li key={id}>
-          <a
-            href={href ?? imageSrc(id)}
-            {...(!href && { target: "_blank", rel: "noopener" })}
-            className="block overflow-hidden rounded-md border border-line bg-surface-alt"
-          >
-            {/* Plain <img>: our own private route, which next/image can't fetch with the member's cookie. */}
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={imageSrc(id)}
-              alt={copy.imageAlt(index + 1, images.length, thread.author.name)}
-              loading="lazy"
-              className={cn("w-full", large ? "max-h-96 object-contain" : "aspect-square object-cover")}
-            />
-          </a>
-        </li>
-      ))}
-    </ul>
-  );
-}
-
 /** Like button: a plain form so it works without client JavaScript. */
-export function LikeButton({ thread, canLike }: { thread: ThreadView; canLike: boolean }) {
+export function LikeButton({
+  thread,
+  canLike,
+}: {
+  thread: ThreadView;
+  canLike: boolean;
+}) {
   const label = copy.like(thread.likeCount);
   const body = (
     <>
-      <Heart aria-hidden className={cn("size-4", thread.likedByMe && "fill-current")} />
+      <Heart
+        aria-hidden
+        className={cn("size-4", thread.likedByMe && "fill-current")}
+      />
       {label}
     </>
   );
@@ -128,14 +143,22 @@ export function LikeButton({ thread, canLike }: { thread: ThreadView; canLike: b
  * client JavaScript. Results (bars and percentages) show once the viewer has
  * voted, and always to the author.
  */
-export function ThreadPoll({ threadId, poll }: { threadId: number; poll: PollView }) {
+export function ThreadPoll({
+  threadId,
+  poll,
+}: {
+  threadId: number;
+  poll: PollView;
+}) {
   return (
     <section aria-label={copy.poll.label} className="mt-3.5 grid gap-2">
       <ul className="grid gap-2">
         {poll.options.map((option) => {
           const mine = option.id === poll.myOptionId;
           const percent = pollPercent(option.votes, poll.totalVotes);
-          const result = poll.showResults ? `, ${percent}%, ${copy.poll.votes(option.votes)}` : "";
+          const result = poll.showResults
+            ? `, ${percent}%, ${copy.poll.votes(option.votes)}`
+            : "";
           return (
             <li key={option.id}>
               <form action={voteAction}>
@@ -153,16 +176,26 @@ export function ThreadPoll({ threadId, poll }: { threadId: number; poll: PollVie
                   {poll.showResults && (
                     <span
                       aria-hidden
-                      className={cn("absolute inset-y-0 left-0", mine ? "bg-brand-soft" : "bg-surface-alt")}
+                      className={cn(
+                        "absolute inset-y-0 left-0",
+                        mine ? "bg-brand-soft" : "bg-surface-alt",
+                      )}
                       style={{ width: `${percent}%` }}
                     />
                   )}
                   <span className="relative flex w-full min-w-0 items-center justify-between gap-3 py-2">
                     <span className="flex min-w-0 items-center gap-1.5">
-                      {mine && <Check aria-hidden className="size-4 shrink-0 text-brand" />}
+                      {mine && (
+                        <Check
+                          aria-hidden
+                          className="size-4 shrink-0 text-brand"
+                        />
+                      )}
                       <span className="break-words">{option.label}</span>
                     </span>
-                    {poll.showResults && <span className="shrink-0 text-muted">{percent}%</span>}
+                    {poll.showResults && (
+                      <span className="shrink-0 text-muted">{percent}%</span>
+                    )}
                   </span>
                 </button>
               </form>
@@ -171,18 +204,39 @@ export function ThreadPoll({ threadId, poll }: { threadId: number; poll: PollVie
         })}
       </ul>
       <p className="text-xs text-muted">
-        {copy.poll.votes(poll.totalVotes)} · {poll.myOptionId === null ? copy.poll.pick : copy.poll.voted}
+        {copy.poll.votes(poll.totalVotes)} ·{" "}
+        {poll.myOptionId === null ? copy.poll.pick : copy.poll.voted}
       </p>
     </section>
   );
 }
 
-export function ThreadCard({ thread, canLike }: { thread: ThreadView; canLike: boolean }) {
+/**
+ * Rough check for text that the three-line clamp in the feed will cut off.
+ * Wider screens fit about twice as much on a line, so "short" text there
+ * hides the link from the small breakpoint up.
+ */
+const bodySize = (body: string): "short" | "medium" | "long" => {
+  const lines = body.split("\n").length;
+  if (body.length > 320 || lines > 3) return "long";
+  return body.length > 140 ? "medium" : "short";
+};
+
+export function ThreadCard({
+  thread,
+  canLike,
+}: {
+  thread: ThreadView;
+  canLike: boolean;
+}) {
   return (
-    <article className={cn(portalCardClasses, "p-5 max-sm:p-4")} aria-labelledby={`thread-${thread.id}`}>
+    <article
+      className={cn(portalCardClasses, "p-5 max-sm:p-4")}
+      aria-labelledby={`thread-${thread.id}`}
+    >
       <div className="flex items-start justify-between gap-3">
         <AuthorLine author={thread.author} createdAt={thread.createdAt} />
-        <Badge>{copy.kindLabel[thread.kind]}</Badge>
+        {thread.category && <Badge>{thread.category.name}</Badge>}
       </div>
       <h3 id={`thread-${thread.id}`} className="mt-3.5 text-h3 text-ink">
         <Link href={`/doctor-talk/${thread.id}`} className="hover:text-brand">
@@ -192,17 +246,37 @@ export function ThreadCard({ thread, canLike }: { thread: ThreadView; canLike: b
       <p className="mt-1.5 line-clamp-3 text-small whitespace-pre-line text-muted">
         <LinkedText text={thread.body} />
       </p>
-      <ThreadImages thread={thread} href={`/doctor-talk/${thread.id}`} />
+      {bodySize(thread.body) !== "short" && (
+        <Link
+          href={`/doctor-talk/${thread.id}`}
+          className={cn(
+            "mt-0.5 inline-block text-small font-bold text-ink hover:text-brand hover:underline",
+            bodySize(thread.body) === "medium" && "sm:hidden",
+          )}
+        >
+          {copy.seeMore}
+          <span className="sr-only">: {thread.title}</span>
+        </Link>
+      )}
+      <FeedImages thread={thread} />
       {thread.poll && <ThreadPoll threadId={thread.id} poll={thread.poll} />}
       <div className="mt-3 flex items-center gap-3 border-t border-line pt-2">
         <LikeButton thread={thread} canLike={canLike} />
-        <Link
-          href={`/doctor-talk/${thread.id}`}
-          className="inline-flex min-h-11 items-center gap-1.5 text-small font-bold text-muted hover:text-brand"
-        >
-          <MessageCircle aria-hidden className="size-4" />
-          {copy.reply.count(thread.replyCount)}
-        </Link>
+        {canLike ? (
+          <CommentsButton
+            threadId={thread.id}
+            title={thread.title}
+            replyCount={thread.replyCount}
+          />
+        ) : (
+          <Link
+            href={`/doctor-talk/${thread.id}`}
+            className="inline-flex min-h-11 items-center gap-1.5 text-small font-bold text-muted hover:text-brand"
+          >
+            <MessageCircle aria-hidden className="size-4" />
+            {copy.reply.count(thread.replyCount)}
+          </Link>
+        )}
       </div>
     </article>
   );

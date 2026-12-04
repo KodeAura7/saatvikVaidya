@@ -131,6 +131,9 @@ model User {
   threadReplies           ThreadReply[]
   threadLikes             ThreadLike[]
   threadPollVotes         ThreadPollVote[]
+  /// Dr. Talk follows: the doctors this user follows, and who follows them.
+  following               UserFollow[]           @relation("FollowFollower")
+  followers               UserFollow[]           @relation("FollowFollowing")
   coursesAuthored         CourseTeaser[]         @relation("CourseAuthor")
   /// Orders our staff prepared for this customer.
   assistedOrders          AssistedOrder[]        @relation("AssistedOrderCustomer")
@@ -713,23 +716,23 @@ model Brand {
 }
 
 model CourseTeaser {
-  id         Int      @id @default(autoincrement())
-  key        String   @unique @db.VarChar(64)
-  sortOrder  Int      @default(0)
-  active     Boolean  @default(true)
-  tag        String   @db.VarChar(60)
-  title      String   @db.VarChar(160)
-  body       String   @db.VarChar(300)
-  metaLabel  String   @db.VarChar(40)
-  metaValue  String   @db.VarChar(80)
+  id            Int          @id @default(autoincrement())
+  key           String       @unique @db.VarChar(64)
+  sortOrder     Int          @default(0)
+  active        Boolean      @default(true)
+  tag           String       @db.VarChar(60)
+  title         String       @db.VarChar(160)
+  body          String       @db.VarChar(300)
+  metaLabel     String       @db.VarChar(40)
+  metaValue     String       @db.VarChar(80)
   /// For the admin list and the future course page (Phase 3).
-  instructor String?  @db.VarChar(80)
+  instructor    String?      @db.VarChar(80)
   /// Display text, e.g. "3 days" or "6 hours".
-  duration   String?  @db.VarChar(40)
+  duration      String?      @db.VarChar(40)
   /// YouTube video or embed URL (courses are YouTube-based).
-  videoUrl   String?  @db.VarChar(300)
-  linkLabel  String   @db.VarChar(80)
-  linkHref   String?  @db.VarChar(200)
+  videoUrl      String?      @db.VarChar(300)
+  linkLabel     String       @db.VarChar(80)
+  linkHref      String?      @db.VarChar(200)
   /// Online sales (B1). Null: not sold online (the card offers a call).
   /// Otherwise the price including GST; buyers enrol through the cart.
   pricePaise    Int?
@@ -737,6 +740,13 @@ model CourseTeaser {
   gstRate       Int          @default(18)
   /// The longer description on the course page.
   details       String?      @db.Text
+  /// Topic tile on /courses (a key from src/lib/courses.ts); null: only under "All".
+  category      String?      @db.VarChar(40)
+  /// What certificate the learner gets, shown on the course page.
+  certification String?      @db.VarChar(300)
+  /// Learners enrolled before the site (or shown as an example); real paid
+  /// enrolments are added to it on the course page.
+  enrolledBase  Int          @default(0)
   /// Shown only to enrolled buyers, the author and staff: joining link,
   /// schedule, materials.
   accessDetails String?      @db.Text
@@ -749,8 +759,8 @@ model CourseTeaser {
   /// Staff's reason when they send a course back.
   reviewNote    String?      @db.VarChar(500)
   submittedAt   DateTime?
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
   cartItems     CartItem[]
   orderItems    OrderItem[]
 
@@ -918,24 +928,24 @@ model QuizAttempt {
 // themselves.
 
 model Product {
-  id                     Int              @id @default(autoincrement())
+  id                     Int                 @id @default(autoincrement())
   /// URL segment: /products/<slug>. Lowercase words joined by dashes.
-  slug                   String           @unique @db.VarChar(120)
-  name                   String           @db.VarChar(160)
+  slug                   String              @unique @db.VarChar(120)
+  name                   String              @db.VarChar(160)
   /// Null only if the brand was deleted; the admin form requires one.
   brandId                Int?
-  brand                  Brand?           @relation(fields: [brandId], references: [id], onDelete: SetNull)
+  brand                  Brand?              @relation(fields: [brandId], references: [id], onDelete: SetNull)
   /// The product's form (a Category of kind FORM), e.g. Churna.
   formId                 Int
-  form                   Category         @relation("ProductForm", fields: [formId], references: [id], onDelete: Restrict)
+  form                   Category            @relation("ProductForm", fields: [formId], references: [id], onDelete: Restrict)
   /// Practice areas (Categories of kind PRACTICE_AREA).
-  practiceAreas          Category[]       @relation("ProductPracticeAreas")
+  practiceAreas          Category[]          @relation("ProductPracticeAreas")
   /// Plain text; line breaks are kept when shown.
-  description            String           @db.Text
-  ingredients            String?          @db.Text
-  dosage                 String?          @db.Text
+  description            String              @db.Text
+  ingredients            String?             @db.Text
+  dosage                 String?             @db.Text
   /// Display text, e.g. "60 tablets" or "200 ml".
-  packSize               String           @db.VarChar(60)
+  packSize               String              @db.VarChar(60)
   /// Retail price (MRP), including GST, in paise.
   mrpPaise               Int
   /// Price for approved professionals, including GST, in paise. At most MRP.
@@ -943,27 +953,42 @@ model Product {
   /// GST percentage included in the prices, e.g. 5 or 12.
   gstRate                Int
   /// HSN code for GST invoices (4, 6 or 8 digits).
-  hsnCode                String           @db.VarChar(8)
-  /// Minimum order quantity.
-  moq                    Int              @default(1)
-  active                 Boolean          @default(true)
-  featured               Boolean          @default(false)
-  sortOrder              Int              @default(0)
+  hsnCode                String              @db.VarChar(8)
+  /// Minimum order quantity (pieces). New products start at 3; the admin
+  /// can change it per product.
+  moq                    Int                 @default(3)
+  active                 Boolean             @default(true)
+  featured               Boolean             @default(false)
+  sortOrder              Int                 @default(0)
   /// Seeded example, not a real product: the site labels it "Sample".
-  isSample               Boolean          @default(false)
+  isSample               Boolean             @default(false)
   /// Launch Your Brand (P2.1): can be ordered in the buyer's own packaging.
-  brandEligible          Boolean          @default(false)
+  brandEligible          Boolean             @default(false)
   /// Smallest branded order, which is also the step: 4 allows 4, 8, 12...
   brandMinQty            Int?
   /// Branded price per unit, including GST, in paise (one price for everyone).
   brandUnitPricePaise    Int?
+  /// The highest MRP per pack a buyer may print, in paise. Set to 10 times
+  /// the branded price by default; the admin can change it per product.
+  /// Null: 10 times the branded price (src/lib/brand.ts).
+  brandMaxMrpPaise       Int?
   /// What one unit is called on Launch Your Brand, e.g. "bottles".
-  brandUnitLabel         String?          @db.VarChar(30)
-  createdAt              DateTime         @default(now())
-  updatedAt              DateTime         @updatedAt
+  brandUnitLabel         String?             @db.VarChar(30)
+  /// Sizes: null for a main product; otherwise the main product this is
+  /// another size (pack) of, e.g. the 500 gm of a 1 kg Chyawanprash. Each
+  /// size keeps its own pack size, prices, minimums, stock and photos; the
+  /// shop and Build Your Brand show the group as one product with a size
+  /// picker (src/server/catalogue/sizes.ts).
+  sizeOfId               Int?
+  sizeOf                 Product?            @relation("ProductSizes", fields: [sizeOfId], references: [id], onDelete: SetNull)
+  sizes                  Product[]           @relation("ProductSizes")
+  createdAt              DateTime            @default(now())
+  updatedAt              DateTime            @updatedAt
   images                 ProductImage[]
   /// Build Your Brand: this product's label variants (none: the four defaults).
   variants               ProductVariant[]
+  /// Extra sections on the product page (label and text), set in the admin.
+  sections               ProductSection[]
   bulkTiers              BulkPriceTier[]
   cartItems              CartItem[]
   orderItems             OrderItem[]
@@ -972,7 +997,7 @@ model Product {
   brandTiers             BrandPriceTier[]
   /// What the label of this product can print (null: the general spec).
   labelSpecId            Int?
-  labelSpec              LabelSpec?       @relation(fields: [labelSpecId], references: [id], onDelete: SetNull)
+  labelSpec              LabelSpec?          @relation(fields: [labelSpecId], references: [id], onDelete: SetNull)
   /// B2C finished-goods stock of this product (src/server/inventory).
   stockItem              StockItem?
   /// What one Launch unit is made of (B2B inventory).
@@ -982,6 +1007,7 @@ model Product {
   @@index([brandId])
   @@index([formId])
   @@index([brandEligible, active])
+  @@index([sizeOfId])
 }
 
 /// A product photo, stored in Storage (src/server/storage) and served by
@@ -1009,6 +1035,21 @@ model ProductImage {
 /// One Build Your Brand label variant of a product, in the admin's order.
 /// A product without rows offers the four default variants
 /// (src/lib/brand-theme.ts, defaultBrandVariants).
+/// An extra section on a product page, below Description, Ingredients and
+/// Dosage: a heading the admin chooses and plain text (line breaks kept).
+model ProductSection {
+  id        Int      @id @default(autoincrement())
+  productId Int
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  label     String   @db.VarChar(80)
+  body      String   @db.Text
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([productId, sortOrder])
+}
+
 model ProductVariant {
   productId Int
   product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
@@ -1062,19 +1103,19 @@ model Cart {
 /// A cart line: a product, or a paid ebook (P1.8). Exactly one of
 /// productId and ebookId is set; an ebook line's quantity is always 1.
 model CartItem {
-  id        Int      @id @default(autoincrement())
+  id        Int           @id @default(autoincrement())
   cartId    Int
-  cart      Cart     @relation(fields: [cartId], references: [id], onDelete: Cascade)
+  cart      Cart          @relation(fields: [cartId], references: [id], onDelete: Cascade)
   productId Int?
-  product   Product? @relation(fields: [productId], references: [id], onDelete: Cascade)
+  product   Product?      @relation(fields: [productId], references: [id], onDelete: Cascade)
   ebookId   Int?
-  ebook     Ebook?   @relation(fields: [ebookId], references: [id], onDelete: Cascade)
+  ebook     Ebook?        @relation(fields: [ebookId], references: [id], onDelete: Cascade)
   /// A course seat (B1): one per course, like an ebook.
   courseId  Int?
   course    CourseTeaser? @relation(fields: [courseId], references: [id], onDelete: Cascade)
   quantity  Int
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
 
   @@unique([cartId, productId])
   @@unique([cartId, ebookId])
@@ -1163,6 +1204,10 @@ model Order {
   /// Coins the buyer chose to use; held from their balance while the order
   /// waits for payment and returned if payment fails or it is cancelled.
   coinsRedeemed     Int                @default(0)
+  /// How many of coinsRedeemed went on the products and ebooks (not course
+  /// seats). Above 0, it starts the wait before the buyer can use coins on
+  /// products again ("coins.rules" redeemCooldownDays).
+  storeCoinsRedeemed Int               @default(0)
   /// Items total minus coin discount plus delivery: what the buyer pays.
   totalPaise        Int
   /// When payment succeeded and stock was taken.
@@ -1882,17 +1927,30 @@ model RecipeLine {
 // Anyone signed in can read; only approved doctors write. Code:
 // src/server/threads/.
 
-enum ThreadKind {
-  question
-  case_discussion
-  expert_talk
+/// A topic doctors file threads under on Dr. Talk ("Kidney care", "Women's
+/// health"...). Managed at /admin/content/thread-categories; a hidden one is
+/// not offered for new threads and drops out of the filters, and its threads
+/// stay under "Latest".
+model ThreadCategory {
+  id        Int      @id @default(autoincrement())
+  key       String   @unique @db.VarChar(64)
+  sortOrder Int      @default(0)
+  active    Boolean  @default(true)
+  name      String   @db.VarChar(80)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  threads   Thread[]
+
+  @@index([active, sortOrder])
 }
 
 model Thread {
   id          Int                @id @default(autoincrement())
   authorId    String             @db.VarChar(64)
   author      User               @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  kind        ThreadKind         @default(question)
+  /// Null for threads from before categories, or whose category was deleted.
+  categoryId  Int?
+  category    ThreadCategory?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   title       String             @db.VarChar(160)
   body        String             @db.Text
   /// Admin moderation: a hidden thread is not shown to anyone.
@@ -1908,7 +1966,7 @@ model Thread {
   images      ThreadImage[]
 
   @@index([hidden, createdAt])
-  @@index([kind, createdAt])
+  @@index([categoryId, createdAt])
 }
 
 model ThreadReply {
@@ -1918,10 +1976,17 @@ model ThreadReply {
   authorId  String   @db.VarChar(64)
   author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
   body      String   @db.VarChar(2000)
+  /// A reply to another reply (like Facebook or Instagram comments). Only one
+  /// level deep: replying to a nested reply points at its top-level reply.
+  /// A plain column, not a foreign key: a cascade from ThreadReply to itself
+  /// pushes deleting a user past MySQL's limit of 30 cascaded tables. If the
+  /// parent is deleted, readThread shows these replies at the top level.
+  parentId  Int?
   hidden    Boolean  @default(false)
   createdAt DateTime @default(now())
 
   @@index([threadId, createdAt])
+  @@index([parentId, createdAt])
 }
 
 model ThreadLike {
@@ -1971,6 +2036,20 @@ model ThreadPollVote {
 
   @@id([threadId, userId])
   @@index([optionId])
+}
+
+/// A member following a verified doctor on Dr. Talk (like Facebook's
+/// follow). Followers get an in-app notification when the doctor posts a new
+/// thread, and the feed's "Following" filter shows those doctors' threads.
+model UserFollow {
+  followerId  String   @db.VarChar(64)
+  follower    User     @relation("FollowFollower", fields: [followerId], references: [id], onDelete: Cascade)
+  followingId String   @db.VarChar(64)
+  following   User     @relation("FollowFollowing", fields: [followingId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+
+  @@id([followerId, followingId])
+  @@index([followingId, createdAt])
 }
 
 // ─── Orders prepared by staff ───────────────────────────────────────────────

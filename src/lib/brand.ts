@@ -90,6 +90,8 @@ export type BrandTerms = {
   /** The base price, below the first tier. */
   unitPricePaise: number;
   unitLabel: string;
+  /** The highest MRP per pack the buyer may print (see brandMaxMrpOf). */
+  maxMrpPaise: number;
   /** Bulk tiers, smallest quantity first, each cheaper than the one before. */
   tiers: BrandPriceTier[];
 };
@@ -114,12 +116,29 @@ export function usableBrandTiers(
   return usable;
 }
 
+/** How many times the branded price the MRP per pack may be, by default. */
+export const DEFAULT_MAX_MRP_MULTIPLE = 10;
+
+/** The default highest MRP per pack: 10 times the branded price. */
+export function defaultBrandMaxMrpPaise(unitPricePaise: number): number {
+  return unitPricePaise * DEFAULT_MAX_MRP_MULTIPLE;
+}
+
+/**
+ * The highest MRP per pack for a product: the admin's value, or 10 times the
+ * branded price when none is set (or the stored one is below the price).
+ */
+export function brandMaxMrpOf(unitPricePaise: number, maxMrpPaise: number | null | undefined): number {
+  return maxMrpPaise && maxMrpPaise >= unitPricePaise ? maxMrpPaise : defaultBrandMaxMrpPaise(unitPricePaise);
+}
+
 /** The product's brand terms, or null if it isn't set up for Build Your Brand. */
 export function brandTermsOf(product: {
   brandEligible: boolean;
   brandMinQty: number | null;
   brandUnitPricePaise: number | null;
   brandUnitLabel: string | null;
+  brandMaxMrpPaise?: number | null;
   brandTiers?: readonly { minQuantity: number; pricePaise: number }[];
 }): BrandTerms | null {
   const { brandMinQty, brandUnitPricePaise, brandUnitLabel } = product;
@@ -128,7 +147,12 @@ export function brandTermsOf(product: {
   }
   if (brandMinQty < 1 || brandUnitPricePaise < 1) return null;
   const base = { minQty: brandMinQty, unitPricePaise: brandUnitPricePaise };
-  return { ...base, unitLabel: brandUnitLabel, tiers: usableBrandTiers(base, product.brandTiers ?? []) };
+  return {
+    ...base,
+    unitLabel: brandUnitLabel,
+    maxMrpPaise: brandMaxMrpOf(brandUnitPricePaise, product.brandMaxMrpPaise),
+    tiers: usableBrandTiers(base, product.brandTiers ?? []),
+  };
 }
 
 /** The unit price for `quantity` units: the cheapest tier reached, or the base price. */

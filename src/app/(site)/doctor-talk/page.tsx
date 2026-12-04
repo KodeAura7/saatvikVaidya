@@ -1,3 +1,4 @@
+import { ReadOnlyNotice } from "@/components/site/doctor-talk/read-only-notice";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BadgeCheck, MessagesSquare, PlayCircle, ShieldCheck } from "lucide-react";
@@ -10,15 +11,17 @@ import {
   PortalShell,
   pillClasses,
 } from "@/components/site/portal/page-hero";
-import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
-import { signInPath } from "@/lib/auth-routes";
-import { isThreadFilter, threadFilters } from "@/lib/threads";
 import { portalPages } from "@/content/portal-pages";
 import { threads } from "@/content/threads";
 import { getSession } from "@/server/auth/session";
 import { SignInGate } from "@/components/site/doctor-talk/sign-in-gate";
-import { canWrite, listThreads, previewThread } from "@/server/threads/threads";
+import {
+  canWrite,
+  listThreadCategories,
+  listThreads,
+  previewThread,
+} from "@/server/threads/threads";
 
 const copy = portalPages.doctorTalk;
 
@@ -31,13 +34,21 @@ export const metadata: Metadata = { title: copy.metaTitle };
 export default async function DoctorTalkPage({
   searchParams,
 }: {
-  searchParams: Promise<{ filter?: string }>;
+  searchParams: Promise<{ category?: string; feed?: string }>;
 }) {
-  const { filter: rawFilter } = await searchParams;
-  const filter = isThreadFilter(rawFilter) ? rawFilter : "latest";
+  const { category: rawCategory, feed } = await searchParams;
+  // "Following": threads by the doctors this member follows.
+  const following = feed === "following";
   const session = await getSession();
+  const categories = session ? await listThreadCategories() : [];
+  // An unknown or hidden category falls back to "Latest".
+  const current = following
+    ? null
+    : (categories.find((category) => category.key === rawCategory)?.key ?? null);
   const writer = session ? await canWrite(session.user.id) : false;
-  const items = session ? await listThreads(session.user.id, filter) : [];
+  const items = session
+    ? await listThreads(session.user.id, { categoryKey: current, following })
+    : [];
   const preview = session ? null : await previewThread();
 
   return (
@@ -50,28 +61,50 @@ export default async function DoctorTalkPage({
               id="talk-title"
               title={copy.title}
               text={copy.intro}
-              action={writer ? <ThreadComposer /> : undefined}
             />
+            {session && writer && (
+              <ThreadComposer categories={categories} authorName={session.user.name} />
+            )}
             {session ? (
               <>
                 <nav aria-label={threads.filtersLabel} className="scrollbar-none mb-5 flex gap-1.5 overflow-x-auto">
-                  {threadFilters.map((key) => (
+                  <Link
+                    href="/doctor-talk"
+                    aria-current={current === null && !following ? "page" : undefined}
+                    className={pillClasses(current === null && !following)}
+                  >
+                    {threads.latest}
+                  </Link>
+                  <Link
+                    href="/doctor-talk?feed=following"
+                    aria-current={following ? "page" : undefined}
+                    className={pillClasses(following)}
+                  >
+                    {threads.following}
+                  </Link>
+                  {categories.map((category) => (
                     <Link
-                      key={key}
-                      href={key === "latest" ? "/doctor-talk" : `/doctor-talk?filter=${key}`}
-                      aria-current={key === filter ? "page" : undefined}
-                      className={pillClasses(key === filter)}
+                      key={category.id}
+                      href={`/doctor-talk?category=${encodeURIComponent(category.key)}`}
+                      aria-current={category.key === current ? "page" : undefined}
+                      className={pillClasses(category.key === current)}
                     >
-                      {threads.filters[key]}
+                      {category.name}
                     </Link>
                   ))}
                 </nav>
-                {!writer && <p className="mb-4 text-small text-muted">{threads.readOnlyNote}</p>}
+                {!writer && <ReadOnlyNotice className="mb-4" />}
                 {items.length === 0 ? (
                   <EmptyState
                     icon={<MessagesSquare aria-hidden />}
-                    title={threads.emptyTitle}
-                    description={writer ? threads.emptyText : threads.emptyReadOnlyText}
+                    title={following ? threads.followingEmptyTitle : threads.emptyTitle}
+                    description={
+                      following
+                        ? threads.followingEmptyText
+                        : writer
+                          ? threads.emptyText
+                          : threads.emptyReadOnlyText
+                    }
                     className="rounded-xl border-solid border-line bg-surface py-14 shadow-card"
                   />
                 ) : (
@@ -86,24 +119,8 @@ export default async function DoctorTalkPage({
               </>
             ) : (
               <>
-                {preview ? (
-                  <>
-                    <ThreadCard thread={preview} canLike={false} />
-                    <SignInGate next="/doctor-talk" />
-                  </>
-                ) : (
-                  <EmptyState
-                    icon={<MessagesSquare aria-hidden />}
-                    title={threads.signedOutTitle}
-                    description={threads.signedOutText}
-                    className="rounded-xl border-solid border-line bg-surface py-14 shadow-card"
-                    action={
-                      <Link href={signInPath("/doctor-talk")} className={buttonClasses({})}>
-                        {threads.signIn}
-                      </Link>
-                    }
-                  />
-                )}
+                {preview && <ThreadCard thread={preview} canLike={false} />}
+                <SignInGate next="/doctor-talk" rows={preview ? 3 : 4} />
               </>
             )}
           </section>

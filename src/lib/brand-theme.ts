@@ -91,14 +91,17 @@ export const MAX_PACK_MRP_RUPEES = 100_000;
 /**
  * Why an MRP typed by the buyer can't be used, or null when it can. The MRP
  * is the price printed on the pack, in whole rupees: a positive number, not
- * below what the buyer pays for one unit (the branded price), and not absurd.
+ * below what the buyer pays for one unit (the branded price), and not above
+ * the product's highest MRP (`maxMrpPaise`, by default 10 times the branded
+ * price; set per product in the admin) nor absurd.
  */
 export function packMrpProblem(
   rupees: number,
   unitPricePaise: number,
+  maxMrpPaise: number,
 ): "missing" | "low" | "high" | null {
   if (!Number.isInteger(rupees) || rupees < 1) return "missing";
   if (rupees * 100 < unitPricePaise) return "low";
-  if (rupees > MAX_PACK_MRP_RUPEES) return "high";
+  if (rupees > MAX_PACK_MRP_RUPEES || rupees * 100 > maxMrpPaise) return "high";
   return null;
 }

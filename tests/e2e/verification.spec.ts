@@ -15,6 +15,9 @@ import { axeViolations, collectErrors, horizontalOverflow } from "./helpers";
 // review page, and who may see the files. Accounts are e2e-marked and their
 // files removed by tests/e2e/cleanup.ts.
 
+/** "Verify profile and earn 500 Saatvik Coins" (the amount is an admin setting). */
+const verifyReward = /^Verify profile and earn [\d,]+ Saatvik Coins$/;
+
 const token = () => `${Date.now().toString(36)}${randomInt(1000)}`;
 
 /** A small, valid one-page PDF. */
@@ -94,6 +97,11 @@ test("a doctor uploads their registration and degree and waits for review", asyn
   });
   await page.goto("/account");
   await expect(statusCard(page)).toContainText(copy.state.needed.badge);
+  // Until approved, the profile card offers coins for verifying.
+  await expect(page.getByRole("link", { name: verifyReward })).toHaveAttribute(
+    "href",
+    "/account#account-status",
+  );
   const card = documentCard(page, certificate);
   await expect(card).toContainText(copy.missing);
   const picker = card.getByLabel(copy.fileFor(copy.choose, certificate));
@@ -339,6 +347,7 @@ test("admin review: reject with a reason, re-upload, then approve", async ({
   // Verified: no more uploads.
   await proPage.goto("/account");
   await expect(statusCard(proPage)).toContainText(copy.state.approved.badge);
+  await expect(proPage.getByRole("link", { name: verifyReward })).toHaveCount(0);
   await expect(proPage.getByText(copy.documentsLocked)).toBeVisible();
   await expect(proPage.getByLabel(copy.fileFor(copy.replace, certificate))).toHaveCount(0);
   await expect(documentCard(proPage, certificate)).toContainText(copy.verifiedBadge);

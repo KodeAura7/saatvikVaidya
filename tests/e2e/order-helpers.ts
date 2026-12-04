@@ -27,6 +27,7 @@ export async function makeE2eProduct(stock = 20) {
       professionalPricePaise: 24_000,
       gstRate: 5,
       hsnCode: "30049011",
+      moq: 1,
       stockItem: stockCreate(`E2E Order Vati ${token}`, stock),
     },
     select: { id: true, name: true, slug: true },

@@ -24,7 +24,7 @@ export type TestBrandOrder = { orderId: string; userId: string; productId: numbe
 
 export async function makeBrandOrder(
   db: PrismaClient,
-  options: { pay?: boolean; userId?: string } = {},
+  options: { pay?: boolean; userId?: string; quantity?: number } = {},
 ): Promise<TestBrandOrder> {
   const product = await makeProduct(db, { stock: 3, brand: { minQty: 4, unitPricePaise: 26_000 } });
   const userId = options.userId ?? (await makeUser(db));
@@ -42,7 +42,7 @@ export async function makeBrandOrder(
   if (!logo.ok) throw new Error("logo not saved");
   const packaged = await savePackaging(userId, { notes: "" });
   if (!packaged.ok) throw new Error("packaging not saved");
-  const quantity = await setBrandCartQuantity(userId, product.id, 8);
+  const quantity = await setBrandCartQuantity(userId, product.id, options.quantity ?? 8);
   if (!quantity.ok) throw new Error("quantity not saved");
   const expectedTotalPaise = brandCartTotals(await readBrandCart(userId), shipping).totalPaise;
   const parsed = parseAddress(validAddress);

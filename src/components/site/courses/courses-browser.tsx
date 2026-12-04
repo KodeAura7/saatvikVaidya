@@ -1,14 +1,19 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { GraduationCap, Phone } from "lucide-react";
-import { buttonClasses } from "@/components/ui/button";
+import {
+  Activity,
+  ChevronLeft,
+  ChevronRight,
+  GraduationCap,
+  Leaf,
+  Salad,
+  Sprout,
+} from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
-import { Modal, ModalContent, ModalTrigger } from "@/components/ui/modal";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/cn";
-import { telHref } from "@/lib/phone";
+import { courseCategoryKeys, courseHref, type CourseCategoryKey } from "@/lib/courses";
 import { courses as coursesCopy } from "@/content/courses";
 import { portalPages } from "@/content/portal-pages";
 import type { CourseCardItem } from "@/server/content/pages";
@@ -17,6 +22,13 @@ import { pillClasses, portalCardClasses } from "../portal/page-hero";
 const copy = portalPages.courses;
 
 /** Course cover colours, in turn (`.course-card:nth-child(n) .course-cover`). */
+const categoryIcons = {
+  kidney: Activity,
+  digestive: Salad,
+  womens: Sprout,
+  general: Leaf,
+} as const satisfies Record<CourseCategoryKey, unknown>;
+
 const covers = ["bg-pack-green", "bg-pack-saffron", "bg-pack-blue"] as const;
 
 function sentenceCase(text: string): string {
@@ -29,19 +41,25 @@ function sentenceCase(text: string): string {
  * sold online (B1) shows its price and opens its course page; the others
  * open the details with a call to enrol.
  */
-export function CoursesBrowser({
-  courses,
-  phone,
-}: {
-  courses: CourseCardItem[];
-  phone: string;
-}) {
+export function CoursesBrowser({ courses }: { courses: CourseCardItem[] }) {
   const topics = useMemo(
     () => [...new Set(courses.map((c) => c.tag))],
     [courses],
   );
   const [topic, setTopic] = useState<string | null>(null);
-  const shown = topic ? courses.filter((c) => c.tag === topic) : courses;
+  const [category, setCategory] = useState<CourseCategoryKey | null>(null);
+  const inCategory = category
+    ? courses.filter((c) => c.category === category)
+    : courses;
+  const shown = topic ? inCategory.filter((c) => c.tag === topic) : inCategory;
+  const cat = coursesCopy.categories;
+  const [showAll, setShowAll] = useState(false);
+  const rowRef = useRef<HTMLUListElement>(null);
+
+  function scrollRow(dir: 1 | -1) {
+    const el = rowRef.current;
+    if (el) el.scrollBy({ left: dir * 300, behavior: "smooth" });
+  }
 
   if (courses.length === 0) {
     return (
@@ -55,6 +73,66 @@ export function CoursesBrowser({
 
   return (
     <>
+      <section aria-labelledby="course-topics" className="mb-6">
+        <h2 id="course-topics" className="mb-3 text-h4 text-ink">
+          {cat.title}
+        </h2>
+        <ul className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {courseCategoryKeys.map((key) => {
+            const Icon = categoryIcons[key];
+            const item = cat.items[key];
+            const active = category === key;
+            const count = courses.filter((c) => c.category === key).length;
+            return (
+              <li key={key}>
+                <button
+                  type="button"
+                  aria-pressed={active}
+                  aria-label={cat.open(item.label)}
+                  onClick={() => {
+                    setCategory(active ? null : key);
+                    setTopic(null);
+                    setShowAll(false);
+                  }}
+                  className={cn(
+                    "flex h-full w-full cursor-pointer flex-col items-start gap-2 rounded-lg border bg-surface p-4 text-left shadow-card transition hover:shadow-raised",
+                    active ? "border-brand bg-brand-soft" : "border-line",
+                  )}
+                >
+                  <span
+                    aria-hidden
+                    className="grid size-11 shrink-0 place-items-center rounded-md bg-brand-soft text-brand"
+                  >
+                    <Icon className="size-6" />
+                  </span>
+                  <span className="rounded-full bg-gold-soft px-2.5 py-0.5 text-[12px] font-extrabold text-gold-ink">
+                    {cat.count(count)}
+                  </span>
+                  <span className="block font-heading text-base leading-tight font-extrabold text-ink">
+                    {item.label}
+                  </span>
+                  <span className="block text-small text-muted">{item.text}</span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+        {category && (
+          <div className="mt-3 flex items-center justify-between gap-3">
+            <p className="font-heading font-extrabold text-ink">
+              {cat.coursesIn(cat.items[category].label)}
+            </p>
+            <button
+              type="button"
+              onClick={() => setCategory(null)}
+              className="cursor-pointer px-1 text-small font-extrabold text-brand underline underline-offset-4"
+            >
+              {cat.clear}
+            </button>
+          </div>
+        )}
+      </section>
+
       {topics.length > 1 && (
         <div
           role="group"
@@ -87,22 +165,60 @@ export function CoursesBrowser({
       )}
 
       {shown.length === 0 ? (
-        <p className="text-sm text-muted">{copy.emptyTopicText}</p>
+        <p className="text-sm text-muted">{category ? cat.none : copy.emptyTopicText}</p>
       ) : (
-        <ul className="scrollbar-none -mr-3.25 flex snap-x snap-mandatory gap-3.75 overflow-x-auto pr-3.25 pb-1 sm:mr-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:pr-0 lg:grid-cols-3">
-          {shown.map((course, i) => (
-            <li
-              key={course.key}
-              className="w-[275px] shrink-0 snap-start sm:w-auto"
+        <>
+          <div className="mb-3 flex items-center justify-end gap-2">
+            {!showAll && (
+              <>
+                <button
+                  type="button"
+                  aria-label={copy.scrollPrev}
+                  onClick={() => scrollRow(-1)}
+                  className="grid size-10 cursor-pointer place-items-center rounded-full border border-line bg-surface text-ink transition hover:bg-brand-soft"
+                >
+                  <ChevronLeft aria-hidden className="size-5" />
+                </button>
+                <button
+                  type="button"
+                  aria-label={copy.scrollNext}
+                  onClick={() => scrollRow(1)}
+                  className="grid size-10 cursor-pointer place-items-center rounded-full border border-line bg-surface text-ink transition hover:bg-brand-soft"
+                >
+                  <ChevronRight aria-hidden className="size-5" />
+                </button>
+              </>
+            )}
+            <button
+              type="button"
+              aria-expanded={showAll}
+              onClick={() => setShowAll((v) => !v)}
+              className="cursor-pointer px-1 text-small font-extrabold text-brand underline underline-offset-4"
             >
-              <CourseCard
-                course={course}
-                cover={covers[i % covers.length]}
-                phone={phone}
-              />
-            </li>
-          ))}
-        </ul>
+              {showAll ? copy.showLess : copy.viewAll}
+            </button>
+          </div>
+          <ul
+            ref={rowRef}
+            className={cn(
+              showAll
+                ? "grid gap-3.75 sm:grid-cols-2 lg:grid-cols-3"
+                : "scrollbar-none -mr-3.25 flex snap-x snap-mandatory gap-3.75 overflow-x-auto pr-3.25 pb-1 sm:mr-0 sm:pr-0",
+            )}
+          >
+            {shown.map((course, i) => (
+              <li
+                key={course.key}
+                className={cn(!showAll && "w-[275px] shrink-0 snap-start")}
+              >
+                <CourseCard
+                  course={course}
+                  cover={covers[i % covers.length]}
+                />
+              </li>
+            ))}
+          </ul>
+        </>
       )}
     </>
   );
@@ -111,152 +227,52 @@ export function CoursesBrowser({
 function CourseCard({
   course,
   cover,
-  phone,
 }: {
   course: CourseCardItem;
   cover: (typeof covers)[number];
-  phone: string;
 }) {
-  const metas = [
-    course.duration
-      ? { label: copy.durationLabel, value: course.duration }
-      : course.instructor
-        ? { label: copy.instructorLabel, value: course.instructor }
-        : null,
-    course.meta,
-  ].filter((m): m is { label: string; value: string } => m !== null);
+  const detail = [course.duration, course.instructor].filter(Boolean).join(" · ");
 
   return (
-    <article
+    <Link
+      href={courseHref(course.key)}
       className={cn(
         portalCardClasses,
-        "flex h-full flex-col overflow-hidden transition hover:shadow-raised motion-safe:hover:-translate-y-0.75",
+        "flex h-full flex-col overflow-hidden transition hover:shadow-raised focus-visible:outline-2 focus-visible:outline-offset-2 motion-safe:hover:-translate-y-0.75",
       )}
     >
       <div
         className={cn(
-          "relative flex h-47.5 flex-col justify-between overflow-hidden p-5 text-white",
+          "relative flex h-28 flex-col justify-between overflow-hidden p-4 text-white",
           cover,
         )}
       >
         <span
           aria-hidden
-          className="absolute top-6.25 -right-17.5 size-45 rounded-full border-[28px] border-white/8"
+          className="absolute top-3 -right-12 size-32 rounded-full border-[20px] border-white/8"
         />
         <span className="relative text-[11px] font-extrabold tracking-[0.1em] text-gold-light uppercase">
           {course.meta.value}
         </span>
         <span
           aria-hidden
-          className="relative max-w-[240px] font-heading text-[22px] leading-[1.07] font-extrabold tracking-[-0.02em]"
+          className="relative max-w-[220px] font-heading text-lg leading-[1.1] font-extrabold tracking-[-0.02em]"
         >
           {course.title}
         </span>
       </div>
-      <div className="flex flex-1 flex-col p-4.5">
+      <div className="flex flex-1 flex-col gap-1 p-3.5">
         <p className="text-[11px] font-extrabold tracking-[0.1em] text-orange-ink uppercase">
           {course.tag}
         </p>
-        <h3 className="mt-1.5 mb-1.5 text-h4 text-ink">{course.title}</h3>
-        <p className="text-small text-muted">{course.body}</p>
-        <dl className="my-4 grid grid-cols-2 gap-2">
-          {metas.map((m) => (
-            <div
-              key={m.label}
-              className="flex flex-col border-l-2 border-orange pl-2"
-            >
-              <dt className="text-[11px] text-muted">{m.label}</dt>
-              <dd className="mt-0.5 text-small font-bold text-ink">
-                {m.value}
-              </dd>
-            </div>
-          ))}
-        </dl>
-        <div className="mt-auto">
-          {course.href && course.pricePaise !== null ? (
-            <>
-              <p className="mb-3 text-lg font-extrabold text-ink">
-                {coursesCopy.card.price(course.pricePaise)}
-              </p>
-              <Link
-                href={course.href}
-                className="flex min-h-11 w-full items-center justify-center rounded-[9px] bg-brand text-small font-extrabold text-white transition-colors hover:bg-brand-mid"
-              >
-                {coursesCopy.card.view}
-              </Link>
-            </>
-          ) : course.link.href ? (
-            <Link
-              href={course.link.href}
-              className="flex min-h-11 w-full items-center justify-center rounded-[9px] bg-brand text-small font-extrabold text-white transition-colors hover:bg-brand-mid"
-            >
-              {course.link.label || copy.viewCourse}
-            </Link>
-          ) : (
-            <Modal>
-              <ModalTrigger asChild>
-                <button
-                  type="button"
-                  className="flex min-h-11 w-full cursor-pointer items-center justify-center rounded-[9px] bg-brand text-small font-extrabold text-white transition-colors hover:bg-brand-mid"
-                >
-                  {copy.viewCourse}
-                </button>
-              </ModalTrigger>
-              <ModalContent
-                eyebrow={course.tag}
-                title={course.title}
-                description={course.body}
-                icon={<GraduationCap aria-hidden />}
-              >
-                <dl className="grid grid-cols-2 gap-3">
-                  {[
-                    course.meta,
-                    course.duration
-                      ? { label: copy.durationLabel, value: course.duration }
-                      : null,
-                    course.instructor
-                      ? {
-                          label: copy.instructorLabel,
-                          value: course.instructor,
-                        }
-                      : null,
-                  ]
-                    .filter(
-                      (m): m is { label: string; value: string } => m !== null,
-                    )
-                    .map((m) => (
-                      <div
-                        key={m.label}
-                        className="flex flex-col border-l-2 border-orange pl-2.5"
-                      >
-                        <dt className="text-xs text-muted">{m.label}</dt>
-                        <dd className="text-sm font-bold text-ink">
-                          {m.value}
-                        </dd>
-                      </div>
-                    ))}
-                </dl>
-                <div className="mt-5 rounded-md bg-gold-soft p-4">
-                  <Badge variant="soon">{portalPages.comingNext}</Badge>
-                  <p className="mt-2 font-heading font-extrabold text-ink">
-                    {copy.enrolSoonTitle}
-                  </p>
-                  <p className="mt-1 text-sm text-gold-ink">
-                    {copy.enrolSoonText}
-                  </p>
-                </div>
-                <a
-                  href={telHref(phone)}
-                  className={buttonClasses({ className: "mt-5 w-full" })}
-                >
-                  <Phone aria-hidden className="size-4" />
-                  {copy.call(phone)}
-                </a>
-              </ModalContent>
-            </Modal>
-          )}
-        </div>
+        <h3 className="text-base leading-snug font-extrabold text-ink">{course.title}</h3>
+        {detail && <p className="text-small text-muted">{detail}</p>}
+        {course.pricePaise !== null && (
+          <p className="mt-auto pt-1 text-lg font-extrabold text-ink">
+            {coursesCopy.card.price(course.pricePaise)}
+          </p>
+        )}
       </div>
-    </article>
+    </Link>
   );
 }

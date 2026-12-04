@@ -67,10 +67,10 @@ export function summariseCoins(rows: readonly LedgerRow[], now: Date): CoinSumma
 }
 
 /** When coins earned at `from` stop counting; null if they never expire. */
-export function expiryFrom(from: Date, rules: Pick<CoinRules, "expiryMonths">): Date | null {
-  if (rules.expiryMonths <= 0) return null;
+export function expiryFrom(from: Date, rules: Pick<CoinRules, "expiryDays">): Date | null {
+  if (rules.expiryDays <= 0) return null;
   const at = new Date(from);
-  at.setUTCMonth(at.getUTCMonth() + rules.expiryMonths);
+  at.setUTCDate(at.getUTCDate() + rules.expiryDays);
   return at;
 }
 
@@ -79,7 +79,11 @@ export function expiryFrom(from: Date, rules: Pick<CoinRules, "expiryMonths">): 
  * None when the order's items total, `orderPaise` (before coins used), is
  * under the minimum.
  */
-export function coinsEarned(basePaise: number, rules: CoinRules, orderPaise = basePaise): number {
+export function coinsEarned(
+  basePaise: number,
+  rules: Pick<CoinRules, "enabled" | "minOrderRupees" | "earnPerThousandRupees">,
+  orderPaise = basePaise,
+): number {
   if (!rules.enabled || basePaise <= 0 || orderPaise < rules.minOrderRupees * 100) return 0;
   return Math.floor((basePaise * rules.earnPerThousandRupees) / 100_000);
 }
@@ -99,23 +103,58 @@ export type Redemption = {
   coins: number;
   /** What they take off the order, in paise. */
   discountPaise: number;
+  /**
+   * How many of `coins` go on the non-course items (products, ebooks). Only
+   * these count toward the per-order cap and start the waiting period.
+   */
+  storeCoins: number;
+};
+
+export type RedemptionOptions = {
+  /** The part of the items total that is course seats; no coin limit applies to it. */
+  coursePaise?: number;
+  /** The buyer used coins on products within the waiting period, so products can't use any now. */
+  coolingDown?: boolean;
 };
 
 /**
- * The most coins an order of `subtotalPaise` (items, including GST) can use:
- * no more than the balance, the per-order coin cap, or the share of the items
- * total that may be paid with coins. Zero when the programme is off.
+ * The most coins an order of `subtotalPaise` (items, including GST) can use,
+ * never more than the balance. Course seats can be paid in full with coins.
+ * The other items can use no more than the per-order coin cap or the share
+ * of their total that may be paid with coins, and none at all while the
+ * buyer is in the waiting period after their last order that used coins on
+ * them. Courses are paid first, so a mixed order only starts a waiting
+ * period when coins are left over for its other items. Zero when the
+ * programme is off.
  */
 export function maxRedemption(
   balance: number,
   subtotalPaise: number,
   rules: CoinRules,
+  options: RedemptionOptions = {},
 ): Redemption {
-  if (!rules.enabled || balance <= 0 || subtotalPaise <= 0) return { coins: 0, discountPaise: 0 };
-  const byShare = Math.floor(((subtotalPaise * rules.maxRedeemPercent) / 100) * rules.coinsPerRupee / 100);
-  const coins = Math.max(0, Math.min(balance, rules.maxRedeemCoins, byShare));
+  const none = { coins: 0, discountPaise: 0, storeCoins: 0 };
+  if (!rules.enabled || balance <= 0 || subtotalPaise <= 0) return none;
+  const coursePaise = Math.max(0, Math.min(options.coursePaise ?? 0, subtotalPaise));
+  const storePaise = subtotalPaise - coursePaise;
+  // Coins that discount a whole paisa only, for the course part.
+  const courseCap = Math.floor((coursePaise * rules.coinsPerRupee) / 100);
+  const courseCoins = Math.min(balance, courseCap);
+  const byShare = Math.floor(((storePaise * rules.maxRedeemPercent) / 100) * rules.coinsPerRupee / 100);
+  const storeCap = options.coolingDown ? 0 : Math.max(0, Math.min(rules.maxRedeemCoins, byShare));
+  const storeCoins = Math.min(balance - courseCoins, storeCap);
+  const coins = courseCoins + storeCoins;
+  if (coins <= 0) return none;
   const discountPaise = coinValuePaise(coins, rules);
   // Only the coins that discount a whole paisa are used.
-  const used = Math.ceil((discountPaise * rules.coinsPerRupee) / 100);
-  return { coins: Math.min(coins, used), discountPaise };
+  const used = Math.min(coins, Math.ceil((discountPaise * rules.coinsPerRupee) / 100));
+  return { coins: used, discountPaise, storeCoins: Math.max(0, storeCoins - (coins - used)) };
+}
+
+/** When a waiting period that started at `from` ends; null if there is none. */
+export function cooldownEnds(from: Date, rules: Pick<CoinRules, "redeemCooldownDays">): Date | null {
+  if (rules.redeemCooldownDays <= 0) return null;
+  const at = new Date(from);
+  at.setUTCDate(at.getUTCDate() + rules.redeemCooldownDays);
+  return at;
 }

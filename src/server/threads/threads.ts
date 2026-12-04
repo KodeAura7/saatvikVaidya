@@ -4,17 +4,17 @@ import {
   canWriteThreads,
   pollLimits,
   threadImageUpload,
-  threadKinds,
   threadLimits,
   type PollView,
   type ReplyView,
-  type ThreadFilter,
+  type ThreadCategoryView,
   type ThreadView,
 } from "@/lib/threads";
 import { threads as copy } from "@/content/threads";
 import { db } from "@/server/db";
 import { deleteFilesQuietly, getStorage, newFileKey } from "@/server/storage";
 import { checkUpload } from "@/server/storage/files";
+import { notifyFollowersOfThread } from "@/server/threads/follows";
 
 // Dr. Talk threads: a feed that signed-in users read and like, and approved
 // doctors write. Every write checks the writer from the database (not the
@@ -22,18 +22,28 @@ import { checkUpload } from "@/server/storage/files";
 // form's.
 
 const authorSelect = {
-  select: { name: true, verificationStatus: true, userType: { select: { key: true } } },
+  select: {
+    id: true,
+    name: true,
+    verificationStatus: true,
+    userType: { select: { key: true } },
+  },
 } as const;
 
 type AuthorRow = {
+  id: string;
   name: string;
   verificationStatus: "none" | "pending" | "approved" | "rejected";
   userType: { key: string };
 };
 
-const toAuthor = (row: AuthorRow) => ({
+export const toAuthor = (row: AuthorRow) => ({
+  id: row.id,
   name: row.name,
-  isDoctor: canWriteThreads({ userTypeKey: row.userType.key, verificationStatus: row.verificationStatus }),
+  isDoctor: canWriteThreads({
+    userTypeKey: row.userType.key,
+    verificationStatus: row.verificationStatus,
+  }),
 });
 
 /** May this user post and reply? Read fresh from the database. */
@@ -42,13 +52,28 @@ export async function canWrite(userId: string): Promise<boolean> {
     where: { id: userId },
     select: { verificationStatus: true, userType: { select: { key: true } } },
   });
-  return Boolean(user && canWriteThreads({ userTypeKey: user.userType.key, verificationStatus: user.verificationStatus }));
+  return Boolean(
+    user &&
+    canWriteThreads({
+      userTypeKey: user.userType.key,
+      verificationStatus: user.verificationStatus,
+    }),
+  );
+}
+
+/** Active categories in admin order: the composer's choices and the feed's filters. */
+export async function listThreadCategories(): Promise<ThreadCategoryView[]> {
+  return db.threadCategory.findMany({
+    where: { active: true },
+    orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+    select: { id: true, key: true, name: true },
+  });
 }
 
 type ThreadRow = {
   id: number;
   authorId: string;
-  kind: ThreadView["kind"];
+  category: { key: string; name: string; active: boolean } | null;
   title: string;
   body: string;
   createdAt: Date;
@@ -64,7 +89,7 @@ const threadSelect = (viewerId: string) =>
   ({
     id: true,
     authorId: true,
-    kind: true,
+    category: { select: { key: true, name: true, active: true } },
     title: true,
     body: true,
     createdAt: true,
@@ -81,7 +106,11 @@ const threadSelect = (viewerId: string) =>
 
 function toPoll(row: ThreadRow, viewerId: string): PollView | null {
   if (row.pollOptions.length === 0) return null;
-  const options = row.pollOptions.map((option) => ({ id: option.id, label: option.label, votes: option._count.votes }));
+  const options = row.pollOptions.map((option) => ({
+    id: option.id,
+    label: option.label,
+    votes: option._count.votes,
+  }));
   const myOptionId = row.pollVotes[0]?.optionId ?? null;
   return {
     options,
@@ -93,7 +122,9 @@ function toPoll(row: ThreadRow, viewerId: string): PollView | null {
 
 const toThread = (row: ThreadRow, viewerId: string): ThreadView => ({
   id: row.id,
-  kind: row.kind,
+  category: row.category?.active
+    ? { key: row.category.key, name: row.category.name }
+    : null,
   title: row.title,
   body: row.body,
   author: toAuthor(row.author),
@@ -105,9 +136,37 @@ const toThread = (row: ThreadRow, viewerId: string): ThreadView => ({
   images: row.images.map((image) => image.id),
 });
 
-export async function listThreads(viewerId: string, filter: ThreadFilter): Promise<ThreadView[]> {
+/** Which threads a feed shows besides the newest of all. */
+export type ThreadFeedFilter = {
+  /** Only this active category. */
+  categoryKey?: string | null;
+  /** Only threads by this author (their profile). */
+  authorId?: string;
+  /** Only threads by the doctors the viewer follows (the "Following" pill). */
+  following?: boolean;
+};
+
+/**
+ * The newest threads: of all, in an active category (a key string, as the
+ * feed's pills pass it), by one author, or by the doctors the viewer follows.
+ */
+export async function listThreads(
+  viewerId: string,
+  filter: string | null | ThreadFeedFilter = null,
+): Promise<ThreadView[]> {
+  const { categoryKey, authorId, following }: ThreadFeedFilter =
+    typeof filter === "object" && filter !== null
+      ? filter
+      : { categoryKey: filter };
   const rows = await db.thread.findMany({
-    where: { hidden: false, ...(filter === "latest" ? {} : { kind: filter }) },
+    where: {
+      hidden: false,
+      ...(categoryKey && { category: { key: categoryKey, active: true } }),
+      ...(authorId && { authorId }),
+      ...(following && {
+        author: { followers: { some: { followerId: viewerId } } },
+      }),
+    },
     orderBy: { createdAt: "desc" },
     take: threadLimits.page,
     select: threadSelect(viewerId),
@@ -131,7 +190,9 @@ export async function previewThread(id?: number): Promise<ThreadView | null> {
   const cut = thread.body.length > threadLimits.previewChars;
   return {
     ...thread,
-    body: cut ? `${thread.body.slice(0, threadLimits.previewChars).trimEnd()}…` : thread.body,
+    body: cut
+      ? `${thread.body.slice(0, threadLimits.previewChars).trimEnd()}…`
+      : thread.body,
     poll: null,
     images: [],
     likedByMe: false,
@@ -146,29 +207,72 @@ export async function readThread(
     where: { id, hidden: false },
     select: {
       ...threadSelect(viewerId),
+      // Hidden replies come too, only so the replies under them stay hidden
+      // (see nestReplies); they are never shown.
       replies: {
-        where: { hidden: false },
-        orderBy: { createdAt: "asc" },
-        take: 200,
-        select: { id: true, body: true, createdAt: true, author: authorSelect },
+        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+        take: 500,
+        select: {
+          id: true,
+          parentId: true,
+          hidden: true,
+          body: true,
+          createdAt: true,
+          author: authorSelect,
+        },
       },
     },
   });
   if (!row) return null;
-  return {
-    thread: toThread(row, viewerId),
-    replies: row.replies.map((reply) => ({
-      id: reply.id,
-      body: reply.body,
-      author: toAuthor(reply.author),
-      createdAt: reply.createdAt.toISOString(),
-    })),
-  };
+  return { thread: toThread(row, viewerId), replies: nestReplies(row.replies) };
+}
+
+type ReplyRow = {
+  id: number;
+  parentId: number | null;
+  hidden: boolean;
+  body: string;
+  createdAt: Date;
+  author: AuthorRow;
+};
+
+/**
+ * Groups the visible replies under the reply they answer, one level deep.
+ * A nested reply whose parent is hidden stays hidden with it; one whose
+ * parent was deleted (its author's account went) moves up to the top level.
+ */
+function nestReplies(rows: ReplyRow[]): ReplyView[] {
+  const top: ReplyView[] = [];
+  const byId = new Map<number, ReplyView>();
+  const hidden = new Set(rows.filter((row) => row.hidden).map((row) => row.id));
+  for (const row of rows) {
+    if (row.hidden || (row.parentId !== null && hidden.has(row.parentId)))
+      continue;
+    const view: ReplyView = {
+      id: row.id,
+      body: row.body,
+      author: toAuthor(row.author),
+      createdAt: row.createdAt.toISOString(),
+      replies: [],
+    };
+    const parent = row.parentId === null ? undefined : byId.get(row.parentId);
+    if (parent) {
+      parent.replies.push(view);
+    } else {
+      top.push(view);
+      byId.set(row.id, view);
+    }
+  }
+  return top;
 }
 
 export type ThreadResult<T = object> =
   | ({ ok: true } & T)
-  | { ok: false; error: "forbidden" | "notFound" | "invalid"; fieldErrors?: Record<string, string> };
+  | {
+      ok: false;
+      error: "forbidden" | "notFound" | "invalid";
+      fieldErrors?: Record<string, string>;
+    };
 
 // Blank choices are dropped, so a form with six boxes and three filled in
 // makes a three-choice poll.
@@ -177,12 +281,27 @@ const pollOptions = z
   .max(pollLimits.max, copy.errors.pollCount)
   .transform((list) => list.filter(Boolean))
   .refine((list) => list.length >= pollLimits.min, copy.errors.pollCount)
-  .refine((list) => new Set(list.map((option) => option.toLowerCase())).size === list.length, copy.errors.pollDuplicate);
+  .refine(
+    (list) =>
+      new Set(list.map((option) => option.toLowerCase())).size === list.length,
+    copy.errors.pollDuplicate,
+  );
 
 const newThread = z.object({
-  kind: z.enum(threadKinds, { error: copy.errors.kind }),
-  title: z.string().trim().min(3, copy.errors.title).max(threadLimits.title, copy.errors.title),
-  body: z.string().trim().min(10, copy.errors.body).max(threadLimits.body, copy.errors.body),
+  categoryId: z.coerce
+    .number({ error: copy.errors.category })
+    .int(copy.errors.category)
+    .positive(copy.errors.category),
+  title: z
+    .string()
+    .trim()
+    .min(3, copy.errors.title)
+    .max(threadLimits.title, copy.errors.title),
+  body: z
+    .string()
+    .trim()
+    .min(10, copy.errors.body)
+    .max(threadLimits.body, copy.errors.body),
   pollOptions: pollOptions.optional(),
 });
 
@@ -197,18 +316,46 @@ export async function createThread(
 ): Promise<ThreadResult<{ id: number }>> {
   if (!(await canWrite(userId))) return { ok: false, error: "forbidden" };
   const parsed = newThread.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "invalid", fieldErrors: firstErrors(parsed.error) };
+  if (!parsed.success)
+    return {
+      ok: false,
+      error: "invalid",
+      fieldErrors: firstErrors(parsed.error),
+    };
   if (images.length > threadImageUpload.maxCount) {
-    return { ok: false, error: "invalid", fieldErrors: { images: copy.errors.imageCount } };
+    return {
+      ok: false,
+      error: "invalid",
+      fieldErrors: { images: copy.errors.imageCount },
+    };
   }
   const files: { key: string; contentType: string; bytes: Uint8Array }[] = [];
   for (const bytes of images) {
     const checked = checkUpload(bytes, threadImageUpload);
     if (!checked.ok) {
-      const message = checked.error === "tooLarge" ? copy.errors.imageTooLarge : copy.errors.imageType;
+      const message =
+        checked.error === "tooLarge"
+          ? copy.errors.imageTooLarge
+          : copy.errors.imageType;
       return { ok: false, error: "invalid", fieldErrors: { images: message } };
     }
-    files.push({ key: newFileKey("threads", userId, checked.extension), contentType: checked.contentType, bytes });
+    files.push({
+      key: newFileKey("threads", userId, checked.extension),
+      contentType: checked.contentType,
+      bytes,
+    });
+  }
+
+  const category = await db.threadCategory.findFirst({
+    where: { id: parsed.data.categoryId, active: true },
+    select: { id: true },
+  });
+  if (!category) {
+    return {
+      ok: false,
+      error: "invalid",
+      fieldErrors: { categoryId: copy.errors.category },
+    };
   }
 
   const { pollOptions: options, ...thread } = parsed.data;
@@ -220,15 +367,25 @@ export async function createThread(
       data: {
         ...thread,
         authorId: userId,
-        ...(options && { pollOptions: { create: options.map((label, position) => ({ label, position })) } }),
+        ...(options && {
+          pollOptions: {
+            create: options.map((label, position) => ({ label, position })),
+          },
+        }),
         ...(files.length > 0 && {
           images: {
-            create: files.map((file, position) => ({ fileKey: file.key, contentType: file.contentType, position })),
+            create: files.map((file, position) => ({
+              fileKey: file.key,
+              contentType: file.contentType,
+              position,
+            })),
           },
         }),
       },
       select: { id: true },
     });
+    // Followers hear about it in their notifications. Never throws.
+    await notifyFollowersOfThread(userId, row.id, thread.title);
     return { ok: true, id: row.id };
   } catch (error) {
     await deleteFilesQuietly(files.map((file) => file.key));
@@ -237,7 +394,9 @@ export async function createThread(
 }
 
 /** A thread image for a signed-in member; null if the id is wrong or its thread is hidden. */
-export async function findViewableThreadImage(id: number): Promise<{ key: string; contentType: string } | null> {
+export async function findViewableThreadImage(
+  id: number,
+): Promise<{ key: string; contentType: string } | null> {
   const image = await db.threadImage.findFirst({
     where: { id, thread: { hidden: false } },
     select: { fileKey: true, contentType: true },
@@ -246,28 +405,79 @@ export async function findViewableThreadImage(id: number): Promise<{ key: string
 }
 
 const newReply = z.object({
-  body: z.string().trim().min(1, copy.errors.reply).max(threadLimits.reply, copy.errors.reply),
+  body: z
+    .string()
+    .trim()
+    .min(1, copy.errors.reply)
+    .max(threadLimits.reply, copy.errors.reply),
+  /** The reply being answered; absent for a reply to the thread itself. */
+  parentId: z.coerce.number().int().positive().optional(),
 });
 
-export async function addReply(userId: string, threadId: number, input: unknown): Promise<ThreadResult> {
+/**
+ * Replies to a thread, or (with `parentId`) to one of its replies. Replies
+ * nest one level deep, as on Instagram: answering a nested reply files the
+ * answer under the same top-level reply.
+ */
+export async function addReply(
+  userId: string,
+  threadId: number,
+  input: unknown,
+): Promise<ThreadResult> {
   if (!(await canWrite(userId))) return { ok: false, error: "forbidden" };
   const parsed = newReply.safeParse(input);
-  if (!parsed.success) return { ok: false, error: "invalid", fieldErrors: firstErrors(parsed.error) };
-  const thread = await db.thread.findFirst({ where: { id: threadId, hidden: false }, select: { id: true } });
+  if (!parsed.success)
+    return {
+      ok: false,
+      error: "invalid",
+      fieldErrors: firstErrors(parsed.error),
+    };
+  const thread = await db.thread.findFirst({
+    where: { id: threadId, hidden: false },
+    select: { id: true },
+  });
   if (!thread) return { ok: false, error: "notFound" };
-  await db.threadReply.create({ data: { threadId, authorId: userId, body: parsed.data.body } });
+  let parentId: number | null = null;
+  if (parsed.data.parentId) {
+    const parent = await db.threadReply.findFirst({
+      where: { id: parsed.data.parentId, threadId, hidden: false },
+      select: { id: true, parentId: true },
+    });
+    if (!parent) return { ok: false, error: "notFound" };
+    parentId = parent.id;
+    // Answering a nested reply files the answer under its top-level reply,
+    // unless that one was deleted (then the nested reply shows at the top).
+    if (parent.parentId !== null) {
+      const top = await db.threadReply.findFirst({
+        where: { id: parent.parentId, threadId },
+        select: { id: true },
+      });
+      if (top) parentId = top.id;
+    }
+  }
+  await db.threadReply.create({
+    data: { threadId, parentId, authorId: userId, body: parsed.data.body },
+  });
   return { ok: true };
 }
 
 /** May this user like threads? Any signed-in member, read fresh from the database. */
 export async function canLike(userId: string): Promise<boolean> {
-  return Boolean(await db.user.findUnique({ where: { id: userId }, select: { id: true } }));
+  return Boolean(
+    await db.user.findUnique({ where: { id: userId }, select: { id: true } }),
+  );
 }
 
 /** Likes the thread, or removes the like if there already is one. Open to every member. */
-export async function toggleLike(userId: string, threadId: number): Promise<ThreadResult<{ liked: boolean }>> {
+export async function toggleLike(
+  userId: string,
+  threadId: number,
+): Promise<ThreadResult<{ liked: boolean }>> {
   if (!(await canLike(userId))) return { ok: false, error: "forbidden" };
-  const thread = await db.thread.findFirst({ where: { id: threadId, hidden: false }, select: { id: true } });
+  const thread = await db.thread.findFirst({
+    where: { id: threadId, hidden: false },
+    select: { id: true },
+  });
   if (!thread) return { ok: false, error: "notFound" };
   const key = { threadId_userId: { threadId, userId } };
   const existing = await db.threadLike.findUnique({ where: key });
@@ -295,17 +505,25 @@ export async function votePoll(
   });
   if (!option) return { ok: false, error: "notFound" };
   const key = { threadId_userId: { threadId, userId } };
-  const existing = await db.threadPollVote.findUnique({ where: key, select: { optionId: true } });
+  const existing = await db.threadPollVote.findUnique({
+    where: key,
+    select: { optionId: true },
+  });
   if (existing?.optionId === optionId) {
     await db.threadPollVote.delete({ where: key });
     return { ok: true, optionId: null };
   }
-  await db.threadPollVote.upsert({ where: key, create: { threadId, userId, optionId }, update: { optionId } });
+  await db.threadPollVote.upsert({
+    where: key,
+    create: { threadId, userId, optionId },
+    update: { optionId },
+  });
   return { ok: true, optionId };
 }
 
 function firstErrors(error: z.ZodError): Record<string, string> {
   const out: Record<string, string> = {};
-  for (const issue of error.issues) out[String(issue.path[0] ?? "form")] ??= issue.message;
+  for (const issue of error.issues)
+    out[String(issue.path[0] ?? "form")] ??= issue.message;
   return out;
 }

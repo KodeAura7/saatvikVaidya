@@ -62,6 +62,8 @@ export type B2cRow = {
   productId: number | null;
   name: string;
   slug: string | null;
+  /** The product's pack (1 kg, 500 gm): sizes of one medicine share a name. */
+  packSize: string | null;
   brandName: string | null;
   isPartner: boolean;
   onHand: number;
@@ -98,7 +100,7 @@ export async function readB2cOverview(filters: B2cFilters): Promise<B2cOverview>
         reserved: true,
         lowThreshold: true,
         purchaseCostPaise: true,
-        product: { select: { id: true, slug: true, brand: { select: { name: true, isPartner: true } } } },
+        product: { select: { id: true, slug: true, packSize: true, brand: { select: { name: true, isPartner: true } } } },
         batches: { where: { qtyOnHand: { gt: 0 } }, select: { qtyOnHand: true, qtyReserved: true, expiryDate: true } },
       },
     }),
@@ -124,6 +126,7 @@ export async function readB2cOverview(filters: B2cFilters): Promise<B2cOverview>
       productId: item.product?.id ?? null,
       name: item.name,
       slug: item.product?.slug ?? null,
+      packSize: item.product?.packSize ?? null,
       brandName: item.product?.brand?.name ?? null,
       isPartner: item.product?.brand?.isPartner ?? false,
       onHand: item.onHand,
@@ -146,7 +149,7 @@ export async function readB2cOverview(filters: B2cFilters): Promise<B2cOverview>
   };
   const q = filters.q?.toLowerCase();
   const matching = all.filter((row) => {
-    if (q && !`${row.name} ${row.slug ?? ""}`.toLowerCase().includes(q)) return false;
+    if (q && !`${row.name} ${row.packSize ?? ""} ${row.slug ?? ""}`.toLowerCase().includes(q)) return false;
     if (brandName && row.brandName !== brandName) return false;
     if (filters.partner && !row.isPartner) return false;
     switch (filters.view) {

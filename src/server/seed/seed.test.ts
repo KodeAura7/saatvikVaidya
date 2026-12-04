@@ -46,6 +46,7 @@ async function snapshot() {
     feedback: strip(await db.feedback.findMany(byId)),
     whySteps: strip(await db.whyStep.findMany(byId)),
     quizCategories: strip(await db.quizCategory.findMany(byId)),
+    threadCategories: strip(await db.threadCategory.findMany(byId)),
   };
 }
 
@@ -207,6 +208,8 @@ describe("seedDatabase", () => {
             ),
           )
           .replace(/launch studio/i, "Brand Studio")
+          // Coins last 60 days now; the mockup says 60 months.
+          .replace(/60 months/g, "60 days")
           // Leading/trailing decoration that components draw as icons. An
           // arrow inside text ("₹10,000 order → 1,000 Coins") is content.
           .replace(/^[→←✓▶]\s*|\s*[→←✓▶]$/g, "")
@@ -217,7 +220,7 @@ describe("seedDatabase", () => {
     // Shown by the mockup but computed rather than stored: step numbers
     // (01, 02...) come from the order, "S" is the coin emblem, "=" sits in the
     // coin equation, and 40% / +250 / +750 come from the partner section's
-    // examplePercent and step coins.
+    // examplePercent and step coins (now 1,000 for details; the mockup says 750).
     const derived = new Set(["S", "=", "40%", "+250", "+750"]);
     const missing = texts.filter(
       (text) =>

@@ -3,6 +3,7 @@
 // this file directly. The .ts import below works through Node's built-in type
 // stripping (Node 22.18+ / 24).
 import { execSync } from "node:child_process";
+import { readdirSync } from "node:fs";
 import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
 import {
   documentFileHeaders,
@@ -22,6 +23,17 @@ function appVersion() {
   }
 }
 
+/** How many migrations this build ships with, for /api/health (src/server/health.ts). */
+function migrationCount() {
+  try {
+    return String(
+      readdirSync("prisma/migrations", { withFileTypes: true }).filter((entry) => entry.isDirectory()).length,
+    );
+  } catch {
+    return "";
+  }
+}
+
 /** @param {string} phase */
 export default function config(phase) {
   const isDev = phase === PHASE_DEVELOPMENT_SERVER;
@@ -37,7 +49,7 @@ export default function config(phase) {
     outputFileTracingIncludes: {
       "/admin/catalogue/photos": ["./prisma/product-photos/*.jpg"],
     },
-    env: { NEXT_PUBLIC_APP_VERSION: appVersion() },
+    env: { NEXT_PUBLIC_APP_VERSION: appVersion(), APP_MIGRATION_COUNT: migrationCount() },
     async headers() {
       return [
         { source: "/:path*", headers: securityHeaders({ isDev, siteOrigin }) },

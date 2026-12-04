@@ -13,6 +13,8 @@ export const brand = {
     intro:
       "Add the products you want to your brand cart and set how many of each. Then add your logo and packaging details once for the whole order, and pay. Your cart is saved to your account.",
     stepsLabel: "Build Your Brand steps",
+    /** Shown under the steps bar on every Build Your Brand step. */
+    discountNote: "Order more pieces and your discount gets bigger.",
     steps: ["Choose product", "Quantity & brand", "Delivery & payment"] as const,
     /** Second line under each step in the steps bar. */
     stepDetails: [
@@ -88,7 +90,7 @@ export const brand = {
     searchPlaceholder: "Search by name",
     search: "Search",
     formsLabel: "Browse by product type",
-    allForms: "All types",
+    allForms: "All forms",
     empty: "No products match these filters. Try another search or clear the filters.",
     clearAll: "Clear all filters",
     results: (n: number) => (n === 1 ? "1 product" : `${count(n)} products`),
@@ -214,8 +216,6 @@ export const brand = {
     details: { form: "Form", pack: "Pack", batch: "Batch size", rate: "Net rate" },
     batch: (n: number, unit: string) => `${count(n)} ${unit}`,
     rate: (price: string) => `${price} / unit`,
-    variantTitle: "Select variant",
-    variantLine: "Pick a label theme — the image updates as you choose.",
     variantLabel: "Label theme",
     themes: {
       "classic-green": "Classic Green",
@@ -248,10 +248,11 @@ export const brand = {
     brandName: "Brand name",
     brandNamePlaceholder: "e.g. Arogya Clinic",
     mrpTitle: "MRP per pack",
-    mrpHelp: (price: string) => `Printed on the pack. Not below ${price}, your net rate.`,
+    mrpHelp: (price: string, max: string) =>
+      `Printed on the pack. Not below ${price}, your net rate, and not above ${max}.`,
     mrpLabel: (name: string) => `MRP per pack of ${name}`,
-    address: "Marketed-by address",
-    addressPlaceholder: "Clinic name, street, city, PIN",
+    address: "Please enter your complete details (Email, phone, city, state, PIN code)",
+    addressPlaceholder: "Email, phone, city, state, PIN code",
     logo: "Brand logo",
     logoHelp: "PNG or JPG, square works best",
     logoPlaceholder: "Logo",
@@ -260,17 +261,17 @@ export const brand = {
     replaceLogo: "Replace logo",
     continue: "Continue to delivery & payment",
     saving: "Saving…",
-    hint: "Fill brand name, MRP for each product, marketed-by address and a logo.",
+    hint: "Fill brand name, MRP for each product, your complete details and a logo.",
     summaryUnits: (n: number) => `${count(n)} units`,
     summaryNote: "GST and delivery added in the next step",
     previewTitle: "Live label preview",
     errors: {
       brandName: "Enter your brand name (up to 80 characters).",
-      address: "Enter the marketed-by address (up to 300 characters).",
+      address: "Enter your complete details: email, phone, city, state and PIN code (up to 300 characters).",
       mrp: {
         missing: "Enter the MRP in rupees.",
         low: (price: string) => `The MRP can't be below your net rate of ${price}.`,
-        high: "That MRP is too high. Check it and try again.",
+        high: (max: string) => `The MRP can't be above ${max} for this product.`,
       },
       notReady: "Set a valid quantity for every product first.",
       generic: "We couldn't save your brand details. Please try again.",
@@ -702,6 +703,8 @@ export const brand = {
     minQty: "Minimum (and step)",
     unitPrice: "Branded price each (₹, incl. GST)",
     unitPriceHelp: "One price for every customer.",
+    maxMrp: "Highest MRP per pack (₹)",
+    maxMrpHelp: "The most a buyer may print as MRP. Leave empty for 10 times the branded price.",
     unitLabel: "Unit name",
     unitLabelHelp: "Plural, e.g. bottles, jars or packs.",
     labelSpec: "Label size (pack type)",
@@ -716,6 +719,7 @@ export const brand = {
     errors: {
       minQty: `Enter a whole number from 1 to ${count(10_000)}.`,
       unitPrice: "Enter a price above ₹0, up to ₹1,00,000.",
+      maxMrp: "Enter a highest MRP not below the branded price, up to ₹1,00,000.",
       unitLabel: "Enter the unit name (up to 30 characters).",
       labelSpec: "Choose one of the listed label sizes.",
       needed: "Fill in the minimum, price and unit name to open this product for branded orders.",

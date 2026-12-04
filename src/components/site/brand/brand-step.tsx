@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { brand as copy } from "@/content/brand";
 import { brandLogoUpload, isImageLogo, packagingLimits } from "@/lib/brand";
+import { packMrpProblem } from "@/lib/brand-theme";
 import { formatPaise } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { LabelPreview } from "./label-preview";
@@ -24,6 +25,8 @@ export type BrandStepLine = {
   name: string;
   /** The product's net rate before bulk tiers, in paise (the least an MRP may be). */
   unitPricePaise: number;
+  /** The highest MRP per pack the product allows, in paise (set per product in the admin). */
+  maxMrpPaise: number;
   /** MRP saved earlier, in whole rupees. */
   mrp: number | null;
 };
@@ -100,7 +103,11 @@ export function BrandStep({
     if (!brandName.trim()) found.brandName = text.errors.brandName;
     if (!address.trim()) found.marketedByAddress = text.errors.address;
     for (const line of lines) {
-      if (!/^\d+$/.test((mrps[String(line.productId)] ?? "").trim())) found[`mrp-${line.productId}`] = text.errors.mrp.missing;
+      const typed = (mrps[String(line.productId)] ?? "").trim();
+      const problem = packMrpProblem(/^\d+$/.test(typed) ? Number(typed) : 0, line.unitPricePaise, line.maxMrpPaise);
+      if (problem === "missing") found[`mrp-${line.productId}`] = text.errors.mrp.missing;
+      if (problem === "low") found[`mrp-${line.productId}`] = text.errors.mrp.low(formatPaise(line.unitPricePaise));
+      if (problem === "high") found[`mrp-${line.productId}`] = text.errors.mrp.high(formatPaise(line.maxMrpPaise));
     }
     if (!hasLogo) found.logo = text.logoRequired;
     setErrors(found);
@@ -197,7 +204,7 @@ export function BrandStep({
                   id={`${formId}-mrp-help-${line.productId}`}
                   className={cn("text-small", errors[`mrp-${line.productId}`] ? "font-medium text-danger" : "text-muted")}
                 >
-                  {errors[`mrp-${line.productId}`] ?? text.mrpHelp(formatPaise(line.unitPricePaise))}
+                  {errors[`mrp-${line.productId}`] ?? text.mrpHelp(formatPaise(line.unitPricePaise), formatPaise(line.maxMrpPaise))}
                 </p>
               </div>
             ))}

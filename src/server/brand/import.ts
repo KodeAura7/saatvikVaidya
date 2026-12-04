@@ -1,6 +1,6 @@
 import "server-only";
 import { brand as copy } from "@/content/brand";
-import { MAX_BRAND_MIN_QTY, MAX_BRAND_UNIT_PRICE_PAISE } from "@/lib/brand";
+import { MAX_BRAND_MIN_QTY, MAX_BRAND_UNIT_PRICE_PAISE, defaultBrandMaxMrpPaise } from "@/lib/brand";
 import { rupeesToPaise } from "@/lib/format";
 import { diffFields, logAdminAction } from "@/server/admin/audit";
 import { db } from "@/server/db";
@@ -180,14 +180,23 @@ export async function applyBrandImport(text: string, actorId: string): Promise<A
           brandEligible: true,
           brandMinQty: true,
           brandUnitPricePaise: true,
+          brandMaxMrpPaise: true,
           brandUnitLabel: true,
         },
       });
       if (!before) throw new ProductGone();
+      // The highest MRP follows the price while it is still the default
+      // (10 times); one the admin set by hand is kept unless now below it.
+      const followsPrice =
+        before.brandMaxMrpPaise === null ||
+        before.brandUnitPricePaise === null ||
+        before.brandMaxMrpPaise === defaultBrandMaxMrpPaise(before.brandUnitPricePaise) ||
+        before.brandMaxMrpPaise < row.values.unitPricePaise;
       const after = {
         brandEligible: true,
         brandMinQty: row.values.minQty,
         brandUnitPricePaise: row.values.unitPricePaise,
+        brandMaxMrpPaise: followsPrice ? defaultBrandMaxMrpPaise(row.values.unitPricePaise) : before.brandMaxMrpPaise,
         brandUnitLabel: row.values.unitLabel,
       };
       const changes = diffFields(before, after);

@@ -123,7 +123,7 @@ export const shell = {
     earn: (orderRupees: string, coins: string) =>
       `₹${orderRupees} order = ${coins} Saatvik Coins`,
     rate: (coinsPerRupee: string) => `${coinsPerRupee} Coins = ₹1`,
-    validity: (months: number) => `Valid for ${months} months`,
+    validity: (days: number) => (days > 0 ? `Valid for ${days} days` : "Never expire"),
     cta: "View Coins",
   },
   nav: {

@@ -1,4 +1,5 @@
 import "server-only";
+import { z } from "zod";
 import {
   QUIZ_QUESTION_COUNT,
   deadlineOf,
@@ -8,6 +9,7 @@ import {
   rankEntries,
   type LeaderboardPeriod,
 } from "@/lib/quiz";
+import { canWriteThreads } from "@/lib/threads";
 import { db } from "@/server/db";
 import { closeAttempt, closeExpiredAttempts, findNextQuiz, findOpenQuiz, readAnswers } from "./attempts";
 
@@ -245,7 +247,17 @@ async function finishedView(
   };
 }
 
-export type LeaderboardRow = { rank: number; name: string; score: number; seconds: number; isYou: boolean };
+export type LeaderboardRow = {
+  rank: number;
+  /** Links the name to the player's public quiz profile (/quiz/players/[id]). */
+  userId: string;
+  name: string;
+  score: number;
+  seconds: number;
+  /** When their latest finished attempt in the period was submitted. */
+  lastAttemptAt: Date;
+  isYou: boolean;
+};
 
 export type Leaderboard = {
   period: LeaderboardPeriod;
@@ -261,7 +273,8 @@ export const LEADERBOARD_SIZE = 20;
 /**
  * The India-time week or month so far: each user's points and time added up
  * over their finished attempts that started in it, ranked by points then time.
- * Names are first name and last initial, made here; no ids leave the server.
+ * Names are first name and last initial, made here. The user id goes along
+ * only so the name can link to the player's public quiz profile.
  */
 export async function readLeaderboard(
   period: LeaderboardPeriod,
@@ -273,25 +286,39 @@ export async function readLeaderboard(
   const until = periodEnd(period, now);
   const attempts = await db.quizAttempt.findMany({
     where: { submittedAt: { not: null }, startedAt: { gte: from, lt: until } },
-    select: { userId: true, score: true, timeTakenSeconds: true, user: { select: { name: true } } },
+    select: {
+      userId: true,
+      score: true,
+      timeTakenSeconds: true,
+      submittedAt: true,
+      user: { select: { name: true } },
+    },
   });
-  const totals = new Map<string, { userId: string; name: string; score: number; seconds: number }>();
+  const totals = new Map<
+    string,
+    { userId: string; name: string; score: number; seconds: number; lastAttemptAt: Date }
+  >();
   for (const attempt of attempts) {
+    const submittedAt = attempt.submittedAt!;
     const entry = totals.get(attempt.userId) ?? {
       userId: attempt.userId,
       name: publicName(attempt.user.name),
       score: 0,
       seconds: 0,
+      lastAttemptAt: submittedAt,
     };
     entry.score += attempt.score;
     entry.seconds += attempt.timeTakenSeconds;
+    if (submittedAt > entry.lastAttemptAt) entry.lastAttemptAt = submittedAt;
     totals.set(attempt.userId, entry);
   }
   const ranked = rankEntries([...totals.values()]).map((entry) => ({
     rank: entry.rank,
+    userId: entry.userId,
     name: entry.name,
     score: entry.score,
     seconds: entry.seconds,
+    lastAttemptAt: entry.lastAttemptAt,
     isYou: entry.userId === viewerId,
   }));
   return {
@@ -300,6 +327,101 @@ export async function readLeaderboard(
     until,
     rows: ranked.slice(0, LEADERBOARD_SIZE),
     you: ranked.find((row) => row.isYou) ?? null,
+  };
+}
+
+export type PlayerAttempt = {
+  quizTitle: string;
+  score: number;
+  maxScore: number;
+  seconds: number;
+  submittedAt: Date;
+};
+
+export type PlayerProfile = {
+  id: string;
+  /** First name and last initial, as on the leaderboard. */
+  name: string;
+  /** The account type's label, e.g. "Doctor" or "Customer". */
+  typeLabel: string;
+  /** A verified doctor, who also has a Dr. Talk profile. */
+  isDoctor: boolean;
+  memberSince: Date;
+  quizzesPlayed: number;
+  totalPoints: number;
+  bestScore: number;
+  totalSeconds: number;
+  /** Newest first, at most PLAYER_RECENT_ATTEMPTS. */
+  recent: PlayerAttempt[];
+};
+
+export const PLAYER_RECENT_ATTEMPTS = 10;
+
+const playerId = z.string().min(1).max(64);
+
+/**
+ * A player's public quiz profile, opened from a leaderboard name. Only people
+ * who have finished at least one quiz have one (null for anyone else, so the
+ * page can't be used to look up other accounts). Shows the same short name as
+ * the leaderboard and nothing private: no email, phone or full name.
+ */
+export async function readPlayerProfile(rawId: unknown, now = new Date()): Promise<PlayerProfile | null> {
+  const id = playerId.safeParse(rawId);
+  if (!id.success) return null;
+  await closeExpiredAttempts(now);
+  const user = await db.user.findUnique({
+    where: { id: id.data },
+    select: {
+      id: true,
+      name: true,
+      createdAt: true,
+      verificationStatus: true,
+      userType: { select: { key: true, label: true } },
+    },
+  });
+  if (!user) return null;
+  const finished = { userId: user.id, submittedAt: { not: null } };
+  const [stats, recent] = await Promise.all([
+    db.quizAttempt.aggregate({
+      where: finished,
+      _count: { _all: true },
+      _sum: { score: true, timeTakenSeconds: true },
+      _max: { score: true },
+    }),
+    db.quizAttempt.findMany({
+      where: finished,
+      orderBy: [{ submittedAt: "desc" }, { id: "desc" }],
+      take: PLAYER_RECENT_ATTEMPTS,
+      select: {
+        score: true,
+        maxScore: true,
+        timeTakenSeconds: true,
+        submittedAt: true,
+        quiz: { select: { title: true } },
+      },
+    }),
+  ]);
+  if (stats._count._all === 0) return null;
+  return {
+    id: user.id,
+    name: publicName(user.name),
+    typeLabel: user.userType.label,
+    isDoctor: canWriteThreads({
+      userTypeKey: user.userType.key,
+      verificationStatus: user.verificationStatus,
+    }),
+    memberSince: user.createdAt,
+    quizzesPlayed: stats._count._all,
+    totalPoints: stats._sum.score ?? 0,
+    bestScore: stats._max.score ?? 0,
+    totalSeconds: stats._sum.timeTakenSeconds ?? 0,
+    recent: recent.map((attempt) => ({
+      quizTitle: attempt.quiz.title,
+      score: attempt.score,
+      maxScore: attempt.maxScore,
+      seconds: attempt.timeTakenSeconds,
+      submittedAt: attempt.submittedAt!,
+    })),
   };
 }
 

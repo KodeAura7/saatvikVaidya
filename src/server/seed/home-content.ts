@@ -116,7 +116,7 @@ export const homeSectionSeed: HomeSectionSeed[] = [
     eyebrow: "SAATVIK COINS",
     title: "Growth should feel rewarding.",
     description:
-      "Earn 1,000 Saatvik Coins on an eligible ₹10,000 order. Redeem them on upcoming orders within 60 months.",
+      "Earn 1,000 Saatvik Coins on an eligible ₹10,000 order. Redeem them on upcoming orders within 60 days.",
     linkLabel: "View my rewards",
     linkHref: "/coins",
     content: {
@@ -209,7 +209,7 @@ export const homeSectionSeed: HomeSectionSeed[] = [
           {
             key: "professionalDetails",
             label: "Add professional details",
-            coins: 750,
+            coins: 1000,
             exampleDone: false,
           },
         ],
@@ -432,7 +432,7 @@ export const offerSeed: Seed<Prisma.OfferCreateInput>[] = [
     iconText: "SV",
     eyebrow: "SAATVIK REWARDS",
     title: "₹10,000 order → 1,000 Coins",
-    body: "Reward value ₹100 • Valid for 60 months",
+    body: "Reward value ₹100 • Valid for 60 days",
     linkLabel: "View Saatvik Rewards",
     linkHref: "/#coins",
   },
@@ -506,6 +506,20 @@ export const quizCategorySeed: Seed<Prisma.QuizCategoryCreateInput>[] = [
   { key: "dosha-prakriti", sortOrder: 20, name: "Dosha & Prakriti", glyph: "दो" },
   { key: "herbs-formulations", sortOrder: 30, name: "Herbs & Formulations", glyph: "औ" },
   { key: "diet-lifestyle", sortOrder: 40, name: "Diet & Daily Routine", glyph: "दि" },
+];
+
+// Starting topics for Dr. Talk threads; the same rows are added by the
+// thread_categories migration for databases seeded before it. Admins rename,
+// hide or add more at /admin/content/thread-categories.
+export const threadCategorySeed: Seed<Prisma.ThreadCategoryCreateInput>[] = [
+  { key: "kidney-care", sortOrder: 10, name: "Kidney care" },
+  { key: "womens-health", sortOrder: 20, name: "Women's health" },
+  { key: "lifestyle-diseases", sortOrder: 30, name: "Lifestyle diseases" },
+  { key: "digestive-health", sortOrder: 40, name: "Digestive health" },
+  { key: "skin-hair", sortOrder: 50, name: "Skin & hair" },
+  { key: "joint-bone", sortOrder: 60, name: "Joint & bone care" },
+  { key: "mental-wellness", sortOrder: 70, name: "Mental wellness" },
+  { key: "general", sortOrder: 80, name: "General discussion" },
 ];
 
 // The mockup's "By Practice Area" tab has no entries, so the practice areas
@@ -634,6 +648,7 @@ export const courseTeaserSeed: Seed<Prisma.CourseTeaserCreateInput>[] = [
     body: "Clinical assessment, diet planning and structured practice protocols.",
     metaLabel: "Format",
     metaValue: "3-Day Online CME",
+    category: "kidney",
     linkLabel: "View course",
     linkHref: null,
   },

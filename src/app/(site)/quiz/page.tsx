@@ -14,16 +14,22 @@ export const metadata: Metadata = { title: copy.metaTitle };
 
 /**
  * Quiz & Win (P2.3, v2 look in U.10), under a two-slide hero carousel like
- * the homepage's. The open and upcoming quizzes show as boxes grouped by
- * category (each box opens /quiz/[id] to play); the side card is the real
+ * the homepage's. The open and upcoming quizzes show as sideways-scrolling
+ * rows of boxes grouped by category, each with a View all link
+ * (`?view=<key>`, that group as a grid); each box opens /quiz/[id] to play.
+ * The side card is the real
  * weekly or monthly leaderboard.
  */
 export default async function QuizPage({ searchParams }: PageProps<"/quiz">) {
-  const period = boardOf((await searchParams).board);
+  const query = await searchParams;
+  const period = boardOf(query.board);
   const session = await getSession();
   const userId = session?.user.id ?? null;
   const [groups, board] = await Promise.all([listQuizGroups(userId), readLeaderboard(period, userId)]);
   const hero = copy.carousel;
+  // ?view=<group key>: that group's View all page, every box in a grid.
+  const viewKey = Array.isArray(query.view) ? query.view[0] : query.view;
+  const shown = viewKey ? groups.find((group) => group.key === viewKey) : undefined;
 
   return (
     <>
@@ -61,7 +67,19 @@ export default async function QuizPage({ searchParams }: PageProps<"/quiz">) {
         <div className="shell grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-6">
           <div id="quizzes" className="min-w-0 scroll-mt-28">
             {groups.length > 0 ? (
-              <QuizGrid groups={groups} />
+              shown ? (
+                <>
+                  <Link
+                    href="/quiz#quizzes"
+                    className="mb-3 inline-flex min-h-11 items-center text-small font-bold text-brand hover:underline"
+                  >
+                    ← {copy.grid.backToRows}
+                  </Link>
+                  <QuizGrid groups={[shown]} expanded />
+                </>
+              ) : (
+                <QuizGrid groups={groups} />
+              )
             ) : (
               <section aria-labelledby="quiz-none" className={quizCardClass}>
                 <h2 id="quiz-none" className="font-heading text-[20px] leading-[1.35] font-extrabold tracking-[-0.025em] text-ink sm:text-[24px]">

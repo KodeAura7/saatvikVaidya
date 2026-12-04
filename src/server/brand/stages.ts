@@ -14,6 +14,7 @@ import {
 } from "@/lib/brand-stage";
 import { isOrderId } from "@/lib/orders";
 import { logAdminAction } from "@/server/admin/audit";
+import { earnForOrder } from "@/server/coins/ledger";
 import { db } from "@/server/db";
 import { consumeBrandOrder } from "@/server/inventory/orders";
 import {
@@ -425,6 +426,13 @@ export async function advanceProduction(options: {
     return failure(error);
   }
   await notifyQuietly(() => sendStageUpdate(orderId, to));
+  // Brand orders earn Saatvik Coins like store orders (when the rules say
+  // after delivery; once per order).
+  if (to === "delivered") {
+    await earnForOrder(orderId, "delivered").catch((error: unknown) => {
+      console.error("advanceProduction: coins not credited.", error);
+    });
+  }
   return { ok: true, changed: true, stage: to };
 }
 
