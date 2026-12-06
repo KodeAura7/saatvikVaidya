@@ -29,6 +29,7 @@
     "db:seed": "prisma db seed",
     "db:seed:demo": "tsx scripts/seed-demo.ts",
     "db:seed:catalogue": "tsx scripts/seed-catalogue.ts",
+    "db:seed:pranacharya": "tsx scripts/seed-pranacharya.ts",
     "photos:prepare": "tsx scripts/prepare-product-photos.ts",
     "db:reset": "prisma migrate reset --force && prisma db seed",
     "db:test:prepare": "tsx scripts/db-test-prepare.ts",
