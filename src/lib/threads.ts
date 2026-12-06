@@ -77,6 +77,12 @@ export type ThreadView = {
   poll: PollView | null;
   /** Image ids in order; each is served by /api/thread-images/[id]. */
   images: number[];
+  /** A link shared with the talk; its thumbnail is `images[0]` (when it has one). */
+  link: { url: string; title: string | null; host: string } | null;
+  /** Pinned to the top of Dr. Talk by an admin. */
+  pinned: boolean;
+  /** Pinned to the top of the author's profile by the author. */
+  profilePinned: boolean;
 };
 
 export type PollView = {
@@ -148,3 +154,57 @@ export function splitLinks(text: string): TextPart[] {
   if (last < text.length) parts.push({ type: "text", value: text.slice(last) });
   return parts;
 }
+
+/** A link on a talk is a web address of up to this many characters. */
+export const linkMaxLength = 500;
+
+/**
+ * A pasted link as a clean http(s) address, or null if it isn't one.
+ * "www.example.com/x" gets "https://" in front.
+ */
+export function normalizeLink(raw: string): string | null {
+  const text = raw.trim();
+  if (!text || text.length > linkMaxLength || /\s/.test(text)) return null;
+  const href = /^[a-z][a-z0-9+.-]*:/i.test(text) ? text : `https://${text}`;
+  let url: URL;
+  try {
+    url = new URL(href);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "http:" && url.protocol !== "https:") return null;
+  if (url.username || url.password || !url.hostname.includes(".")) return null;
+  return url.href.length <= linkMaxLength ? url.href : null;
+}
+
+/** The 11-character video id of a YouTube watch, short, shorts or embed link; else null. */
+export function youtubeVideoId(link: string): string | null {
+  let url: URL;
+  try {
+    url = new URL(link);
+  } catch {
+    return null;
+  }
+  const host = url.hostname.replace(/^(www|m|music)\./, "");
+  let id: string | null = null;
+  if (host === "youtu.be") id = url.pathname.split("/")[1] ?? null;
+  else if (host === "youtube.com" || host === "youtube-nocookie.com") {
+    const [first, second] = url.pathname.split("/").filter(Boolean);
+    if (first === "watch") id = url.searchParams.get("v");
+    else if (first === "shorts" || first === "embed" || first === "live")
+      id = second ?? null;
+  }
+  return id && /^[A-Za-z0-9_-]{11}$/.test(id) ? id : null;
+}
+
+/** The site name of a link for the card ("youtube.com"). */
+export function linkHost(link: string): string {
+  try {
+    return new URL(link).hostname.replace(/^www\./, "");
+  } catch {
+    return link;
+  }
+}
+
+/** How many talks one member may pin to their profile. */
+export const profilePinLimit = 3;

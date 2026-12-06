@@ -6,9 +6,16 @@ import { threads as copy } from "@/content/threads";
 import { formValues, type FormState } from "@/server/admin/form";
 import { rateLimitRules } from "@/server/auth/policy";
 import { hitRateLimit } from "@/server/auth/rate-limit";
-import { requireUser } from "@/server/auth/session";
+import { adminAccess, requireUser } from "@/server/auth/session";
 import { setFollow } from "@/server/threads/follows";
-import { addReply, toggleLike, votePoll, type ThreadResult } from "@/server/threads/threads";
+import {
+  addReply,
+  setAdminPin,
+  setProfilePin,
+  toggleLike,
+  votePoll,
+  type ThreadResult,
+} from "@/server/threads/threads";
 
 // Server actions for Dr. Talk (a new thread goes to /api/threads, so images
 // can come along). Each checks the session itself; the server
@@ -69,5 +76,26 @@ export async function followAction(formData: FormData): Promise<void> {
   if (!targetId.success || !follow.success || !(await allowed(user.id))) return;
   const result = await setFollow(user.id, targetId.data, follow.data === "follow");
   if (!result.ok) return;
+  revalidatePath("/doctor-talk", "layout");
+}
+
+/** An admin pins a talk to the top of Dr. Talk for everyone, or unpins it. Admins only. */
+export async function adminPinAction(formData: FormData): Promise<void> {
+  const session = await requireUser("/doctor-talk");
+  if (adminAccess(session, "content") !== "ok") return;
+  const id = idSchema.safeParse(formData.get("threadId"));
+  const pin = z.enum(["pin", "unpin"]).safeParse(formData.get("intent"));
+  if (!id.success || !pin.success) return;
+  await setAdminPin(id.data, pin.data === "pin");
+  revalidatePath("/doctor-talk", "layout");
+}
+
+/** An author pins one of their own talks to the top of their profile, or unpins it. */
+export async function profilePinAction(formData: FormData): Promise<void> {
+  const { user } = await requireUser("/doctor-talk");
+  const id = idSchema.safeParse(formData.get("threadId"));
+  const pin = z.enum(["pin", "unpin"]).safeParse(formData.get("intent"));
+  if (!id.success || !pin.success || !(await allowed(user.id))) return;
+  await setProfilePin(user.id, id.data, pin.data === "pin");
   revalidatePath("/doctor-talk", "layout");
 }

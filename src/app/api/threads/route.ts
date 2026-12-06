@@ -20,7 +20,7 @@ const FORM_OVERHEAD_BYTES = 64 * 1024;
 const MAX_BYTES = threadImageUpload.maxCount * threadImageUpload.maxBytes + FORM_OVERHEAD_BYTES;
 
 const textField = z.string().max(20_000);
-const fieldNames = ["categoryId", "title", "body", "poll"] as const;
+const fieldNames = ["categoryId", "title", "body", "poll", "link"] as const;
 
 function fail(status: number, message: string, fieldErrors?: Record<string, string>) {
   return NextResponse.json({ ok: false, message, fieldErrors }, { status });

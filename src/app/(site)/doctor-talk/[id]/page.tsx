@@ -8,6 +8,7 @@ import {
   LikeButton,
   ThreadPoll,
 } from "@/components/site/doctor-talk/thread-card";
+import { LinkCard } from "@/components/site/doctor-talk/link-card";
 import { ThreadImages } from "@/components/site/doctor-talk/image-viewer";
 import { ReplyList } from "@/components/site/doctor-talk/reply-list";
 import { ReplyForm } from "@/components/site/doctor-talk/thread-forms";
@@ -76,7 +77,7 @@ export default async function ThreadPage({
           <p className="mt-3 text-body-lg whitespace-pre-line text-ink">
             <LinkedText text={thread.body} />
           </p>
-          <ThreadImages thread={thread} />
+          {thread.link ? <LinkCard thread={thread} /> : <ThreadImages thread={thread} />}
           {thread.poll && (
             <ThreadPoll threadId={thread.id} poll={thread.poll} />
           )}

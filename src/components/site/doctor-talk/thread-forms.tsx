@@ -14,7 +14,7 @@ import {
   type ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
-import { ImagePlus, ListChecks, X } from "lucide-react";
+import { ImagePlus, Link2, ListChecks, X } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -22,6 +22,7 @@ import { inputClasses } from "@/components/ui/field";
 import { IconButton } from "@/components/ui/icon-button";
 import { idleForm } from "@/server/admin/form";
 import {
+  linkMaxLength,
   pollLimits,
   threadImageUpload,
   threadLimits,
@@ -69,6 +70,8 @@ export function ThreadComposer({
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
   const [pollOpen, setPollOpen] = useState(false);
+  // A link replaces images: its thumbnail is the talk's picture.
+  const [linkOpen, setLinkOpen] = useState(false);
   const [choices, setChoices] = useState<number>(pollLimits.min);
   const [images, setImages] = useState<ChosenImage[]>([]);
   const fileInput = useRef<HTMLInputElement>(null);
@@ -114,6 +117,11 @@ export function ThreadComposer({
 
   const pickPhotos = () => fileInput.current?.click();
 
+  const openLink = () => {
+    setOpen(true);
+    setLinkOpen(true);
+  };
+
   const openPoll = () => {
     setOpen(true);
     setPollOpen(true);
@@ -124,6 +132,7 @@ export function ThreadComposer({
     images.forEach((image) => URL.revokeObjectURL(image.url));
     setImages([]);
     setPollOpen(false);
+    setLinkOpen(false);
     setChoices(pollLimits.min);
     setErrors({});
     setFormError(null);
@@ -189,7 +198,7 @@ export function ThreadComposer({
       multiple
       tabIndex={-1}
       aria-label={copy.form.images}
-      disabled={images.length >= threadImageUpload.maxCount}
+      disabled={linkOpen || images.length >= threadImageUpload.maxCount}
       onChange={(event) => {
         addImages(Array.from(event.target.files ?? []));
         event.target.value = "";
@@ -207,10 +216,22 @@ export function ThreadComposer({
       label={copy.composer.photo}
       shape="round"
       onClick={pickPhotos}
-      disabled={images.length >= threadImageUpload.maxCount}
+      disabled={linkOpen || images.length >= threadImageUpload.maxCount}
       className="[&_svg]:text-success"
     >
       <ImagePlus aria-hidden />
+    </IconButton>
+  );
+
+  const linkAction = (
+    <IconButton
+      label={copy.composer.addLink}
+      shape="round"
+      onClick={openLink}
+      disabled={linkOpen || images.length > 0}
+      className="[&_svg]:text-brand"
+    >
+      <Link2 aria-hidden />
     </IconButton>
   );
 
@@ -237,6 +258,7 @@ export function ThreadComposer({
         </button>
         {imagesInput}
         {photoAction}
+        {linkAction}
         <IconButton
           label={copy.poll.add}
           shape="round"
@@ -365,6 +387,25 @@ export function ThreadComposer({
           ))}
         </ul>
       )}
+      {linkOpen && (
+        <div className="grid gap-1.5">
+          <Input
+            name="link"
+            inputMode="url"
+            label={copy.form.link}
+            help={copy.form.linkHint}
+            placeholder={copy.form.linkPlaceholder}
+            error={errors.link}
+            maxLength={linkMaxLength}
+            autoFocus
+          />
+          <div>
+            <Button variant="link" size="sm" onClick={() => setLinkOpen(false)}>
+              {copy.composer.removeLink}
+            </Button>
+          </div>
+        </div>
+      )}
       {pollOpen && (
         <fieldset className="grid min-w-0 gap-3 rounded-lg border border-line p-4">
           <legend className="px-1 text-xs font-extrabold text-ink">
@@ -410,6 +451,7 @@ export function ThreadComposer({
           </p>
           {imagesInput}
           {photoAction}
+          {linkAction}
           {!pollOpen && (
             <IconButton
               label={copy.poll.add}
@@ -431,7 +473,7 @@ export function ThreadComposer({
           </p>
         ) : (
           <p id={imagesHelpId} className="text-xs text-muted">
-            {imagesHint}
+            {linkOpen ? copy.form.linkOnlyNote : imagesHint}
           </p>
         )}
       </div>
