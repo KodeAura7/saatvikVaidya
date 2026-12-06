@@ -29,6 +29,8 @@ import {
   MAX_SECTION_BODY,
   MAX_SECTION_LABEL,
   gstRates,
+  productSystems,
+  medicineTypes,
   productImageUpload,
   productSlugPattern,
   slugify,
@@ -109,6 +111,8 @@ const productFormSchema = z
     practiceAreaIds: z
       .array(z.coerce.number().int().positive(), { error: errors.practiceAreas })
       .max(50, errors.practiceAreas),
+    medicineType: z.preprocess((v) => (v === "" || v === null ? undefined : v), z.enum(medicineTypes).default("AYURVEDIC")),
+    system: z.preprocess((v) => (v === "" || v === null ? undefined : v), z.enum(productSystems, { error: errors.system }).default("AYURVEDA")),
     packSize: requiredText(60, errors.packSize),
     description: requiredText(5000, errors.description),
     ingredients: optionalText(5000, errors.longText),
@@ -272,6 +276,8 @@ const productFormSchema = z
       brandId: data.brandId,
       formId: data.formId,
       practiceAreaIds: [...new Set(data.practiceAreaIds)].sort((a, b) => a - b),
+      system: data.system,
+      medicineType: data.medicineType,
       packSize: data.packSize,
       description: data.description,
       ingredients: data.ingredients,
@@ -498,6 +504,8 @@ export function productFormValues(
     slug: product.slug,
     brandId: product.brandId,
     formId: product.formId,
+    system: product.system,
+    medicineType: product.medicineType,
     packSize: product.packSize,
     description: product.description,
     ingredients: product.ingredients,
@@ -533,6 +541,8 @@ export function productFormValues(
 
 /** Starting values for a new product. */
 export const newProductValues = {
+  system: "AYURVEDA",
+  medicineType: "AYURVEDIC",
   gstRate: 5,
   hsnCode: "3004",
   moq: 3,

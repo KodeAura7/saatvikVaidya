@@ -1,3 +1,4 @@
+import { GuestDiscountBanner } from "@/components/site/catalogue/guest-discount-banner";
 import type { Metadata } from "next";
 import { ShareButton } from "@/components/share-button";
 import { share as shareCopy } from "@/content/share";
@@ -81,6 +82,8 @@ export default async function ProductPage({
   ];
 
   return (
+    <>
+    {product.viewer === "guest" && <GuestDiscountBanner next={`/products/${product.slug}`} />}
     <div className="shell pt-5 pb-24 sm:pt-8">
       <nav aria-label={text.breadcrumb} className="mb-4 text-small">
         <ol className="flex flex-wrap items-center gap-1 text-muted">
@@ -196,5 +199,6 @@ export default async function ProductPage({
         </section>
       </div>
     </div>
+    </>
   );
 }

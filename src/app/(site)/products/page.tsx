@@ -1,3 +1,4 @@
+import { GuestDiscountBanner } from "@/components/site/catalogue/guest-discount-banner";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PackageSearch } from "lucide-react";
@@ -49,6 +50,7 @@ export default async function ProductsPage({
 
   return (
     <>
+      {viewer.kind === "guest" && <GuestDiscountBanner next="/products" />}
       <PageHero
         eyebrow={text.eyebrow}
         title={text.title}

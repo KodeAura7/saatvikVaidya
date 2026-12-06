@@ -940,6 +940,10 @@ model Product {
   form                   Category            @relation("ProductForm", fields: [formId], references: [id], onDelete: Restrict)
   /// Practice areas (Categories of kind PRACTICE_AREA).
   practiceAreas          Category[]          @relation("ProductPracticeAreas")
+  /// Medical system for the Top Brands "Category" filter: AYURVEDA or UNANI.
+  system                 String              @default("AYURVEDA") @db.VarChar(20)
+  /// Build Your Brand section: PATENT or AYURVEDIC.
+  medicineType           String              @default("AYURVEDIC") @db.VarChar(20)
   /// Plain text; line breaks are kept when shown.
   description            String              @db.Text
   ingredients            String?             @db.Text
@@ -1175,56 +1179,56 @@ enum OrderType {
 }
 
 model Order {
-  id                String             @id @db.VarChar(32)
+  id                 String             @id @db.VarChar(32)
   /// Shown to the customer, e.g. "SV-7K2Q9F4M".
-  number            String             @unique @db.VarChar(20)
-  type              OrderType          @default(store)
+  number             String             @unique @db.VarChar(20)
+  type               OrderType          @default(store)
   /// Null only if the account was deleted; the order is kept for records.
-  userId            String?            @db.VarChar(64)
-  user              User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
+  userId             String?            @db.VarChar(64)
+  user               User?              @relation(fields: [userId], references: [id], onDelete: SetNull)
   /// Random key from the checkout page, so a double submit places one order.
-  checkoutKey       String             @db.VarChar(36)
-  status            OrderStatus        @default(pending_payment)
-  shipName          String             @db.VarChar(100)
-  shipPhone         String             @db.VarChar(20)
-  shipLine1         String             @db.VarChar(200)
-  shipLine2         String?            @db.VarChar(200)
-  shipLandmark      String?            @db.VarChar(120)
-  shipCity          String             @db.VarChar(100)
-  shipState         String             @db.VarChar(4)
-  shipPincode       String             @db.Char(6)
+  checkoutKey        String             @db.VarChar(36)
+  status             OrderStatus        @default(pending_payment)
+  shipName           String             @db.VarChar(100)
+  shipPhone          String             @db.VarChar(20)
+  shipLine1          String             @db.VarChar(200)
+  shipLine2          String?            @db.VarChar(200)
+  shipLandmark       String?            @db.VarChar(120)
+  shipCity           String             @db.VarChar(100)
+  shipState          String             @db.VarChar(4)
+  shipPincode        String             @db.Char(6)
   /// Sum of the line totals (prices include GST), in paise.
-  subtotalPaise     Int
+  subtotalPaise      Int
   /// GST included in the subtotal, in paise.
-  taxPaise          Int
-  shippingPaise     Int
+  taxPaise           Int
+  shippingPaise      Int
   /// Value of the Super Coins used, taken off the items (P1.7). Spread over
   /// the lines in OrderItem.discountPaise; the total below is already net.
-  coinDiscountPaise Int                @default(0)
+  coinDiscountPaise  Int                @default(0)
   /// Coins the buyer chose to use; held from their balance while the order
   /// waits for payment and returned if payment fails or it is cancelled.
-  coinsRedeemed     Int                @default(0)
+  coinsRedeemed      Int                @default(0)
   /// How many of coinsRedeemed went on the products and ebooks (not course
   /// seats). Above 0, it starts the wait before the buyer can use coins on
   /// products again ("coins.rules" redeemCooldownDays).
-  storeCoinsRedeemed Int               @default(0)
+  storeCoinsRedeemed Int                @default(0)
   /// Items total minus coin discount plus delivery: what the buyer pays.
-  totalPaise        Int
+  totalPaise         Int
   /// When payment succeeded and stock was taken.
-  paidAt            DateTime?
+  paidAt             DateTime?
   /// When an admin cancelled it (stock taken by payment is put back).
-  cancelledAt       DateTime?
-  createdAt         DateTime           @default(now())
-  updatedAt         DateTime           @updatedAt
-  items             OrderItem[]
-  payments          Payment[]
-  shipment          Shipment?
+  cancelledAt        DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  items              OrderItem[]
+  payments           Payment[]
+  shipment           Shipment?
   /// The tax invoice once paid, and a credit note if cancelled after (P1.6).
-  invoices          Invoice[]
+  invoices           Invoice[]
   /// Logo and packaging details of a brand order (P2.1).
-  brandDetails      BrandOrderDetails?
+  brandDetails       BrandOrderDetails?
   /// Set when our staff prepared this order for the customer.
-  assistedOrder     AssistedOrder?
+  assistedOrder      AssistedOrder?
 
   @@unique([userId, checkoutKey])
   @@index([userId, createdAt])
@@ -1945,29 +1949,29 @@ model ThreadCategory {
 }
 
 model Thread {
-  id          Int                @id @default(autoincrement())
-  authorId    String             @db.VarChar(64)
-  author      User               @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  id              Int                @id @default(autoincrement())
+  authorId        String             @db.VarChar(64)
+  author          User               @relation(fields: [authorId], references: [id], onDelete: Cascade)
   /// Null for threads from before categories, or whose category was deleted.
-  categoryId  Int?
-  category    ThreadCategory?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  title       String             @db.VarChar(160)
-  body        String             @db.Text
+  categoryId      Int?
+  category        ThreadCategory?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  title           String             @db.VarChar(160)
+  body            String             @db.Text
   /// Admin moderation: a hidden thread is not shown to anyone.
-  hidden      Boolean            @default(false)
-  createdAt   DateTime           @default(now())
-  updatedAt   DateTime           @updatedAt
-  replies     ThreadReply[]
-  likes       ThreadLike[]
+  hidden          Boolean            @default(false)
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  replies         ThreadReply[]
+  likes           ThreadLike[]
   /// Optional poll: two to six choices. The thread title is the question.
-  pollOptions ThreadPollOption[]
-  pollVotes   ThreadPollVote[]
+  pollOptions     ThreadPollOption[]
+  pollVotes       ThreadPollVote[]
   /// Up to four images shared with the thread (private files in Storage).
-  images      ThreadImage[]
+  images          ThreadImage[]
   /// Optional link (YouTube, Instagram, any web address). Its thumbnail is
   /// saved as the thread's one image.
-  linkUrl     String?            @db.VarChar(500)
-  linkTitle   String?            @db.VarChar(200)
+  linkUrl         String?            @db.VarChar(500)
+  linkTitle       String?            @db.VarChar(200)
   /// Set by an admin: the talk stays at the top of Dr. Talk for everyone.
   pinnedAt        DateTime?
   /// Set by the author: the talk stays at the top of their profile.

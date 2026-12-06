@@ -12,6 +12,13 @@ export const catalogueSorts = [
 
 export type CatalogueSort = (typeof catalogueSorts)[number];
 
+/** Medical systems a product can belong to (Top Brands "Categories" filter). */
+export const productSystems = ["AYURVEDA", "UNANI"] as const;
+/** Build Your Brand sections: Patent and Ayurvedic medicines. */
+export const medicineTypes = ["PATENT", "AYURVEDIC"] as const;
+export type MedicineType = (typeof medicineTypes)[number];
+export type ProductSystem = (typeof productSystems)[number];
+
 export const CATALOGUE_PAGE_SIZE = 12;
 
 /** GST percentages an admin can choose for a product. */
@@ -62,7 +69,7 @@ export const productImageSrc = (id: number) => `/api/product-images/${id}`;
 
 /** The catalogue listing with these filters, e.g. { brand: "flowgra" }. */
 export function catalogueHref(
-  filters: Partial<Record<"q" | "form" | "area" | "brand" | "sort", string>> = {},
+  filters: Partial<Record<"q" | "form" | "area" | "brand" | "system" | "sort", string>> = {},
 ): string {
   const query = new URLSearchParams();
   for (const [name, value] of Object.entries(filters)) {

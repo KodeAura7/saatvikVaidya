@@ -3,7 +3,7 @@
 import { useId, useState } from "react";
 import { Search, SlidersHorizontal } from "lucide-react";
 import { catalogue as copy } from "@/content/catalogue";
-import { catalogueSorts } from "@/lib/catalogue";
+import { catalogueSorts, productSystems } from "@/lib/catalogue";
 import { cn } from "@/lib/cn";
 import type { CatalogueFacets, CatalogueFilters } from "@/server/catalogue/products";
 
@@ -59,11 +59,11 @@ export function FilterPanel({ facets, filters, activeCount }: FilterPanelProps) 
     <form
       // Remount when the URL's filters change (a chip, say), so the
       // uncontrolled fields pick up the new defaults.
-      key={[filters.form, filters.area, filters.brand, filters.sort, filters.q].join("|")}
+      key={[filters.form, filters.area, filters.brand, filters.system, filters.sort, filters.q].join("|")}
       action="/products"
       method="get"
       aria-label={copy.filters.label}
-      className="grid grid-cols-2 gap-2.25 lg:grid-cols-[minmax(0,1fr)_repeat(4,minmax(0,11rem))_auto]"
+      className="grid grid-cols-2 gap-2.25 lg:grid-cols-[minmax(0,1fr)_repeat(5,minmax(0,11rem))_auto]"
     >
       <div className="col-span-2 flex h-11 min-w-0 items-center gap-2 rounded-md border border-line bg-surface px-3 transition focus-within:border-brand focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-brand lg:col-span-1">
         <Search aria-hidden className="size-4.5 shrink-0 text-muted" />
@@ -87,6 +87,24 @@ export function FilterPanel({ facets, filters, activeCount }: FilterPanelProps) 
         className={cn("col-span-2 grid grid-cols-2 gap-2.25 lg:contents", !open && "max-lg:hidden")}
       >
         {select("area", copy.filters.area, copy.filters.allAreas, facets.areas)}
+        <div className="min-w-0">
+          <label htmlFor={`${id}-system`} className="sr-only">
+            {copy.filters.system}
+          </label>
+          <select
+            id={`${id}-system`}
+            name="system"
+            defaultValue={filters.system ?? ""}
+            className={control}
+          >
+            <option value="">{copy.filters.allSystems}</option>
+            {productSystems.map((key) => (
+              <option key={key} value={key}>
+                {copy.filters.systems[key]}
+              </option>
+            ))}
+          </select>
+        </div>
         <div className="min-w-0">
           <label htmlFor={`${id}-sort`} className="sr-only">
             {copy.filters.sort}

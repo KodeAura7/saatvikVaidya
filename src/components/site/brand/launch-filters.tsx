@@ -9,12 +9,11 @@ import { brand } from "@/content/brand";
 import { cn } from "@/lib/cn";
 import { formatPaise } from "@/lib/format";
 import { brandSorts, type BrandSort } from "@/lib/brand";
-import type { BrandFilterOption, BrandProductFilters } from "@/server/brand/drafts";
+import type { BrandProductFilters } from "@/server/brand/drafts";
 
 const copy = brand.product.filters;
 
 export type LaunchFilterPanelProps = {
-  makers: BrandFilterOption[];
   filters: BrandProductFilters & { sort: BrandSort };
   /** Whole rupees, the cheapest and dearest branded price. */
   priceRange: { min: number; max: number };
@@ -22,14 +21,13 @@ export type LaunchFilterPanelProps = {
 };
 
 /**
- * More filters for the Launch product catalogue: brand, a branded-price
+ * More filters for the Launch product catalogue: a branded-price
  * range and the sort (product form and practice area are in the toolbar
  * and the side lists), as a plain GET form so the URL
  * holds them. Always open in the sidebar from 1100 px; a button shows and
  * hides it on smaller screens.
  */
 export function LaunchFilterPanel({
-  makers,
   filters,
   priceRange,
   activeCount,
@@ -41,32 +39,6 @@ export function LaunchFilterPanel({
   const [high, setHigh] = useState(filters.maxPrice ?? priceRange.max);
   const hasRange = priceRange.max > priceRange.min;
   const rupees = (n: number) => formatPaise(n * 100);
-
-  const select = (
-    name: "form" | "area" | "maker",
-    label: string,
-    options: BrandFilterOption[],
-  ) =>
-    options.length > 0 && (
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={`${id}-${name}`} className="text-xs font-extrabold text-ink">
-          {label}
-        </label>
-        <select
-          id={`${id}-${name}`}
-          name={name}
-          defaultValue={filters[name] ?? ""}
-          className={cn(inputClasses, "cursor-pointer")}
-        >
-          <option value="">{copy.any}</option>
-          {options.map((option) => (
-            <option key={option.key} value={option.key}>
-              {option.name}
-            </option>
-          ))}
-        </select>
-      </div>
-    );
 
   return (
     <div>
@@ -87,7 +59,6 @@ export function LaunchFilterPanel({
         key={[
           filters.form,
           filters.area,
-          filters.maker,
           filters.minPrice,
           filters.maxPrice,
           filters.sort,
@@ -106,7 +77,6 @@ export function LaunchFilterPanel({
         {/* Product form and practice area are chosen in the toolbar and the side lists. */}
         {filters.form && <input type="hidden" name="form" value={filters.form} />}
         {filters.area && <input type="hidden" name="area" value={filters.area} />}
-        {select("maker", copy.maker, makers)}
         {hasRange && (
           <fieldset className="flex flex-col gap-2">
             <legend className="text-xs font-extrabold text-ink">{copy.price}</legend>

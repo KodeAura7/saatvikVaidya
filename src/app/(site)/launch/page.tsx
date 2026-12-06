@@ -25,6 +25,7 @@ import { LaunchStudio } from "@/components/site/brand/launch-studio";
 import { CoinsEarnNote } from "@/components/site/cart/coins-earn-note";
 import { OrderSummary } from "@/components/site/cart/order-summary";
 import { CataloguePagination } from "@/components/site/catalogue/catalogue-pagination";
+import { HScroller } from "@/components/ui/hscroller";
 import { FormChips } from "@/components/site/catalogue/form-chips";
 import { ProductVisual } from "@/components/site/catalogue/product-visual";
 import { CheckoutForm } from "@/components/site/checkout/checkout-form";
@@ -32,6 +33,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button, ButtonArrow, buttonClasses } from "@/components/ui/button";
 import { FormAlert } from "@/components/site/auth/form-alert";
 import { ComingSoon, EmptyState } from "@/components/ui/empty-state";
+import { medicineTypes } from "@/lib/catalogue";
 import { brand as copy } from "@/content/brand";
 import { catalogue as catalogueCopy } from "@/content/catalogue";
 import { checkout as checkoutCopy } from "@/content/checkout";
@@ -136,6 +138,9 @@ export default async function LaunchPage({
 /** Pack header colours, in turn: green, saffron, blue (as in v2). */
 const packColours = ["bg-pack-green", "bg-pack-saffron", "bg-pack-blue"] as const;
 
+/** Cards shown per section on the Build Your Brand landing. */
+const SECTION_ITEMS = 5;
+
 async function ProductStep({
   cart,
   params,
@@ -144,11 +149,30 @@ async function ProductStep({
   cart: BrandCartView | null;
   params: Record<string, string | string[] | undefined>;
 }) {
+  const parsed = brandFiltersSchema.parse(params);
   const [listing, shipping] = await Promise.all([
-    listBrandProducts(brandFiltersSchema.parse(params)),
+    listBrandProducts(parsed),
     getSetting("checkout.shipping"),
   ]);
   const { filters, products } = listing;
+  // No section chosen and nothing searched or filtered: two rows of five
+  // (Patent, Ayurvedic), each with a View all link to the full section.
+  const showSections =
+    !filters.type &&
+    !filters.q &&
+    !filters.form &&
+    !filters.area &&
+    !filters.maker &&
+    filters.minPrice === undefined &&
+    filters.maxPrice === undefined;
+  const sections = showSections
+    ? await Promise.all(
+        medicineTypes.map(async (type) => ({
+          type,
+          listing: await listBrandProducts({ ...parsed, type, page: 1 }, { pageSize: SECTION_ITEMS }),
+        })),
+      )
+    : [];
   const inCart = new Map(
     (cart?.lines ?? []).map((line) => [line.productId, line.quantity]),
   );
@@ -192,9 +216,9 @@ async function ProductStep({
   const chips = (
     [
       [["q"], filters.q && filterText.search(filters.q)],
+      [["type"], filters.type && copy.launch.types[filters.type]],
       [["form"], nameOf(listing.forms, filters.form)],
       [["area"], nameOf(listing.areas, filters.area)],
-      [["maker"], nameOf(listing.makers, filters.maker)],
       [["minPrice", "maxPrice"], priceChip],
     ] as [(keyof typeof filters)[], string | undefined][]
   ).filter((chip): chip is [(keyof typeof filters)[], string] =>
@@ -302,7 +326,7 @@ async function ProductStep({
         aria-label={text.searchLabel}
         className="mb-4.25 grid grid-cols-[minmax(0,1fr)_auto] gap-2.25 md:grid-cols-[minmax(0,1fr)_auto_auto_auto]"
       >
-        {(["maker", "minPrice", "maxPrice", "sort"] as const).map(
+        {(["minPrice", "maxPrice", "sort"] as const).map(
           (name) =>
             filters[name] !== undefined &&
             !(name === "sort" && filters.sort === "featured") && (
@@ -400,7 +424,6 @@ async function ProductStep({
             )}
           </nav>
           <LaunchFilterPanel
-            makers={listing.makers}
             filters={filters}
             priceRange={listing.priceRange}
             activeCount={chips.length}
@@ -450,7 +473,46 @@ async function ProductStep({
             )}
           </div>
 
-          {products.length === 0 ? (
+          {showSections ? (
+            <div className="flex flex-col gap-8">
+              {sections.map(({ type, listing: section }) =>
+                section.total === 0 ? null : (
+                  <section key={type} aria-labelledby={`launch-type-${type}`}>
+                    <div className="mb-3 flex items-center justify-between gap-3">
+                      <h3 id={`launch-type-${type}`} className="text-h4 text-ink">
+                        {copy.launch.types[type]}
+                      </h3>
+                      <Link
+                        href={hrefFor({ type })}
+                        className="inline-flex min-h-11 items-center text-sm font-bold text-brand hover:underline"
+                      >
+                        {copy.launch.viewAll}
+                        <span className="sr-only"> {copy.launch.types[type]}</span>
+                      </Link>
+                    </div>
+                    <HScroller
+                      label={copy.launch.types[type]}
+                      itemClassName="w-[74vw] sm:w-[240px]"
+                    >
+                      {section.products.map((product, index) => (
+                        <ProductChoice
+                          key={product.id}
+                          bare
+                          product={product}
+                          inCart={
+                            [product.id, ...product.sizes.map((size) => size.id)]
+                              .map((id) => inCart.get(id))
+                              .find((quantity) => quantity !== undefined) ?? null
+                          }
+                          pack={packColours[index % packColours.length]}
+                        />
+                      ))}
+                    </HScroller>
+                  </section>
+                ),
+              )}
+            </div>
+          ) : products.length === 0 ? (
             <EmptyState
               as="h3"
               icon={<PackageSearch aria-hidden />}
@@ -559,11 +621,15 @@ function ProductChoice({
   product,
   inCart,
   pack,
+  bare = false,
 }: {
   product: BrandProduct;
   inCart: number | null;
   pack: (typeof packColours)[number];
+  /** A div, for rows whose scroller already wraps each card in a list item. */
+  bare?: boolean;
 }) {
+  const Tag = bare ? "div" : "li";
   const text = copy.product;
   const { terms } = product;
   const best = terms.tiers.at(-1);
@@ -573,7 +639,7 @@ function ProductChoice({
   return (
     // The whole card opens the product: "View & customise" is stretched over
     // it (one link for keyboards and screen readers). Sold-out cards have no link.
-    <li
+    <Tag
       className={cn(
         "group relative flex min-w-0 flex-col overflow-hidden rounded-xl border bg-surface shadow-card transition",
         "has-[a]:hover:border-brand/60 has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-brand/20",
@@ -675,7 +741,7 @@ function ProductChoice({
           )}
         </div>
       </div>
-    </li>
+    </Tag>
   );
 }
 

@@ -4,6 +4,7 @@ import type { Prisma } from "@/generated/prisma/client";
 import {
   CATALOGUE_PAGE_SIZE,
   catalogueSorts,
+  productSystems,
   productImageSrc,
   productSlugPattern,
   type CatalogueSort,
@@ -43,6 +44,7 @@ export const catalogueFiltersSchema = z.object({
   form: keyParam,
   area: keyParam,
   brand: keyParam,
+  system: z.preprocess(first, z.enum(productSystems).optional()).catch(undefined),
   sort: z.preprocess(first, z.enum(catalogueSorts)).catch("featured"),
   page: z.preprocess(first, z.coerce.number().int().min(1).max(10_000)).catch(1),
 });
@@ -67,6 +69,8 @@ export type ProductCard = {
   moq: number;
   image: ProductImageView | null;
   price: Pick<ViewerPrice, "unitPaise" | "mrpPaise" | "tier" | "discountPercent">;
+  /** Signed-out visitor: discount percentages are hidden. */
+  guest: boolean;
   /** All active sizes of this product (this one included); empty for one size. */
   sizes: SizeOption[];
 };
@@ -232,6 +236,7 @@ function toCard(
     moq: row.moq,
     image: image ? { src: productImageSrc(image.id), alt: image.alt } : null,
     price: { unitPaise, mrpPaise, tier, discountPercent },
+    guest: viewer.kind === "guest",
     sizes,
   };
 }
@@ -261,6 +266,7 @@ export async function listCatalogue(
     active: true,
     ...(filters.form && { form: { is: { key: filters.form } } }),
     ...(filters.brand && { brand: { is: { key: filters.brand } } }),
+    ...(filters.system && { system: filters.system }),
     ...(filters.area && { practiceAreas: { some: { key: filters.area } } }),
     ...searchWhere(filters.q),
     // One card per product: other sizes are picked on its page.

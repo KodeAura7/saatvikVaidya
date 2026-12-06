@@ -51,7 +51,7 @@ export function PriceBox({ product }: { product: ProductPage }) {
       aria-label={text.price.label}
       className="rounded-lg border border-line bg-cream p-4 sm:p-5"
     >
-      <PriceTag price={price} size="lg" />
+      <PriceTag price={price} size="lg" hidePercent={product.viewer === "guest"} />
       <p className="mt-1 text-small text-muted">{text.price.inclusive(product.gstRate)}</p>
       {price.savingPaise > 0 && (
         <p className="mt-1 text-small font-bold text-success">

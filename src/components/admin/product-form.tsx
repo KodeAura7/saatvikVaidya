@@ -4,7 +4,7 @@ import { useActionState } from "react";
 import { admin as copy } from "@/content/admin";
 import { brand as brandCopy } from "@/content/brand";
 import { MAX_BRAND_TIERS } from "@/lib/brand";
-import { MAX_BULK_TIERS, gstRates } from "@/lib/catalogue";
+import { MAX_BULK_TIERS, gstRates, medicineTypes, productSystems } from "@/lib/catalogue";
 import { idleForm, type FormState } from "@/server/admin/form";
 import {
   CheckboxField,
@@ -82,6 +82,18 @@ export function ProductForm({ action, initial, mode, options }: ProductFormProps
           values={values}
           maxLength={60}
           required
+        />
+        <SelectField
+          name="system"
+          label={form.system}
+          values={values}
+          options={productSystems.map((key) => ({ value: key, label: form.systems[key] }))}
+        />
+        <SelectField
+          name="medicineType"
+          label={form.medicineType}
+          values={values}
+          options={medicineTypes.map((key) => ({ value: key, label: form.medicineTypes[key] }))}
         />
         <fieldset className="sm:col-span-2" aria-describedby="practice-areas-help">
           <legend className="text-xs font-extrabold text-ink">{form.practiceAreas}</legend>
