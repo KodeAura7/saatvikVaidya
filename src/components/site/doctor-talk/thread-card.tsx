@@ -7,6 +7,8 @@ import {
   profilePinAction,
   voteAction,
 } from "@/app/(site)/doctor-talk/actions";
+import { ShareButton } from "@/components/share-button";
+import { share as shareCopy } from "@/content/share";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/cn";
@@ -338,6 +340,11 @@ export function ThreadCard({
             {copy.reply.count(thread.replyCount)}
           </Link>
         )}
+        <ShareButton
+          path={`/doctor-talk/${thread.id}`}
+          title={thread.title}
+          text={shareCopy.talkText(thread.title)}
+        />
         {isAdmin && context === "feed" && (
           <PinButton
             action={adminPinAction}

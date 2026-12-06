@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { ShareButton } from "@/components/share-button";
+import { share as shareCopy } from "@/content/share";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronRight } from "lucide-react";
@@ -134,6 +136,12 @@ export default async function ProductPage({
             <h1 className="mt-1 font-heading text-[32px] leading-[1.05] font-extrabold tracking-[-0.04em] text-balance text-ink md:text-[42px]">
               {product.name}
             </h1>
+            <ShareButton
+              path={`/products/${product.slug}`}
+              title={product.name}
+              text={shareCopy.productText(product.name)}
+              className="mt-1 -ml-2 w-fit"
+            />
             {product.sizes.length > 1 ? (
               <SizePicker
                 sizes={product.sizes}

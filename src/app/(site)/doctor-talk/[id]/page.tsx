@@ -22,6 +22,8 @@ import { portalPages } from "@/content/portal-pages";
 import { threads } from "@/content/threads";
 import { getSession } from "@/server/auth/session";
 import { SignInGate } from "@/components/site/doctor-talk/sign-in-gate";
+import { ShareButton } from "@/components/share-button";
+import { share as shareCopy } from "@/content/share";
 import { ThreadCard } from "@/components/site/doctor-talk/thread-card";
 import { canWrite, previewThread, readThread } from "@/server/threads/threads";
 
@@ -81,8 +83,13 @@ export default async function ThreadPage({
           {thread.poll && (
             <ThreadPoll threadId={thread.id} poll={thread.poll} />
           )}
-          <div className="mt-4 border-t border-line pt-2">
+          <div className="mt-4 flex items-center gap-3 border-t border-line pt-2">
             <LikeButton thread={thread} canLike />
+            <ShareButton
+              path={`/doctor-talk/${thread.id}`}
+              title={thread.title}
+              text={shareCopy.talkText(thread.title)}
+            />
           </div>
         </article>
 

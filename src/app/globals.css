@@ -359,6 +359,24 @@
       scroll-padding-top: 125px;
     }
   }
+  /* No copying text or saving pictures; typing fields stay usable. */
+  body {
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-touch-callout: none;
+  }
+  input,
+  textarea,
+  select,
+  [contenteditable="true"] {
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  img,
+  svg,
+  a {
+    -webkit-user-drag: none;
+  }
   body {
     background: var(--color-paper);
     color: var(--color-ink);
@@ -400,5 +418,12 @@
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* Printing (and "save as PDF") gives a blank page. */
+@media print {
+  html {
+    display: none !important;
   }
 }
