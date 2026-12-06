@@ -1964,6 +1964,14 @@ model Thread {
   pollVotes   ThreadPollVote[]
   /// Up to four images shared with the thread (private files in Storage).
   images      ThreadImage[]
+  /// Optional link (YouTube, Instagram, any web address). Its thumbnail is
+  /// saved as the thread's one image.
+  linkUrl     String?            @db.VarChar(500)
+  linkTitle   String?            @db.VarChar(200)
+  /// Set by an admin: the talk stays at the top of Dr. Talk for everyone.
+  pinnedAt        DateTime?
+  /// Set by the author: the talk stays at the top of their profile.
+  profilePinnedAt DateTime?
 
   @@index([hidden, createdAt])
   @@index([categoryId, createdAt])

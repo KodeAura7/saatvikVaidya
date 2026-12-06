@@ -59,6 +59,7 @@ export const emailInputId = "sign-in-email";
 export type EmailFlowProps = {
   userTypes: readonly SignUpUserType[];
   devShowOtp: boolean;
+  startMode?: "sign-in" | "register";
   onSignedIn: (result: SignedIn) => void;
 };
 
@@ -66,8 +67,8 @@ export type EmailFlowProps = {
  * Email sign-in: sign in with email and password, create an account (the
  * email is then confirmed with a 6-digit code), or ask for a reset link.
  */
-export function EmailFlow({ userTypes, devShowOtp, onSignedIn }: EmailFlowProps) {
-  const [mode, setMode] = useState<Mode>("sign-in");
+export function EmailFlow({ userTypes, devShowOtp, startMode = "sign-in", onSignedIn }: EmailFlowProps) {
+  const [mode, setMode] = useState<Mode>(startMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [registration, setRegistration] =

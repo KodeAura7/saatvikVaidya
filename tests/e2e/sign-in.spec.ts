@@ -71,7 +71,23 @@ async function openSignIn(page: Page) {
   }
   await expect(dialog(page)).toBeVisible();
   await expect(emailField(page)).toBeFocused();
+  // The header button opens on sign-up; the flows below start from sign-in.
+  const toSignIn = dialog(page).getByRole("button", {
+    name: signIn.email.toSignInLink,
+    exact: true,
+  });
+  if (await toSignIn.isVisible()) await toSignIn.click();
 }
+
+test("the header profile button opens on the sign-up form", async ({ page }) => {
+  test.skip(onPhone(page), "The phone has no header profile button.");
+  await page.goto("/");
+  await profileButton(page).click();
+  await expect(dialog(page)).toBeVisible();
+  await expect(
+    dialog(page).getByRole("heading", { name: signIn.email.registerHeading }),
+  ).toBeVisible();
+});
 
 /**
  * Fills "Create your account" and submits it; lands on the step that asks

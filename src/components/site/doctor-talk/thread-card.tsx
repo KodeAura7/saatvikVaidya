@@ -1,13 +1,21 @@
 import { Fragment } from "react";
 import Link from "next/link";
-import { BadgeCheck, Check, Heart, MessageCircle } from "lucide-react";
-import { likeAction, voteAction } from "@/app/(site)/doctor-talk/actions";
+import { BadgeCheck, Check, Heart, MessageCircle, Pin, PinOff } from "lucide-react";
+import {
+  adminPinAction,
+  likeAction,
+  profilePinAction,
+  voteAction,
+} from "@/app/(site)/doctor-talk/actions";
+import { ShareButton } from "@/components/share-button";
+import { share as shareCopy } from "@/content/share";
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/cn";
 import { formatDateTime } from "@/lib/format";
 import {
   pollPercent,
+  profilePinLimit,
   profilePath,
   splitLinks,
   type PollView,
@@ -17,6 +25,7 @@ import {
 import { threads as copy } from "@/content/threads";
 import { portalCardClasses } from "../portal/page-hero";
 import { FeedImages } from "./image-viewer";
+import { LinkCard } from "./link-card";
 import { CommentsButton } from "./comments-sheet";
 
 /**
@@ -222,18 +231,72 @@ const bodySize = (body: string): "short" | "medium" | "long" => {
   return body.length > 140 ? "medium" : "short";
 };
 
+/** A small Pin / Unpin button: a plain form, so it works without client JavaScript. */
+function PinButton({
+  action,
+  threadId,
+  pinned,
+  label,
+  disabled,
+  title,
+}: {
+  action: (formData: FormData) => Promise<void>;
+  threadId: number;
+  pinned: boolean;
+  label: string;
+  disabled?: boolean;
+  title?: string;
+}) {
+  const Icon = pinned ? PinOff : Pin;
+  return (
+    <form action={action} className="ml-auto">
+      <input type="hidden" name="threadId" value={threadId} />
+      <input type="hidden" name="intent" value={pinned ? "unpin" : "pin"} />
+      <button
+        type="submit"
+        disabled={disabled}
+        title={title}
+        className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md px-2 text-small font-bold text-muted hover:text-brand disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        <Icon aria-hidden className="size-4" />
+        {label}
+      </button>
+    </form>
+  );
+}
+
 export function ThreadCard({
   thread,
   canLike,
+  context = "feed",
+  isAdmin = false,
+  canProfilePin = false,
+  profilePinFull = false,
 }: {
   thread: ThreadView;
   canLike: boolean;
+  /** Where the card is shown: the Dr. Talk feed or an author's profile (which pins differently). */
+  context?: "feed" | "profile";
+  /** The viewer is an admin who may pin talks to the top of Dr. Talk. */
+  isAdmin?: boolean;
+  /** The viewer is the author, on their own profile: they may pin to it. */
+  canProfilePin?: boolean;
+  /** The author already pinned the most talks they may. */
+  profilePinFull?: boolean;
 }) {
+  const pinnedHere =
+    context === "profile" ? thread.profilePinned : thread.pinned;
   return (
     <article
       className={cn(portalCardClasses, "p-5 max-sm:p-4")}
       aria-labelledby={`thread-${thread.id}`}
     >
+      {pinnedHere && (
+        <p className="mb-2.5 flex items-center gap-1.5 text-xs font-extrabold text-orange-strong">
+          <Pin aria-hidden className="size-3.5" />
+          {context === "profile" ? copy.pin.pinnedOnProfile : copy.pin.pinned}
+        </p>
+      )}
       <div className="flex items-start justify-between gap-3">
         <AuthorLine author={thread.author} createdAt={thread.createdAt} />
         {thread.category && <Badge>{thread.category.name}</Badge>}
@@ -258,7 +321,7 @@ export function ThreadCard({
           <span className="sr-only">: {thread.title}</span>
         </Link>
       )}
-      <FeedImages thread={thread} />
+      {thread.link ? <LinkCard thread={thread} /> : <FeedImages thread={thread} />}
       {thread.poll && <ThreadPoll threadId={thread.id} poll={thread.poll} />}
       <div className="mt-3 flex items-center gap-3 border-t border-line pt-2">
         <LikeButton thread={thread} canLike={canLike} />
@@ -276,6 +339,29 @@ export function ThreadCard({
             <MessageCircle aria-hidden className="size-4" />
             {copy.reply.count(thread.replyCount)}
           </Link>
+        )}
+        <ShareButton
+          path={`/doctor-talk/${thread.id}`}
+          title={thread.title}
+          text={shareCopy.talkText(thread.title)}
+        />
+        {isAdmin && context === "feed" && (
+          <PinButton
+            action={adminPinAction}
+            threadId={thread.id}
+            pinned={thread.pinned}
+            label={thread.pinned ? copy.pin.adminUnpin : copy.pin.adminPin}
+          />
+        )}
+        {canProfilePin && context === "profile" && (
+          <PinButton
+            action={profilePinAction}
+            threadId={thread.id}
+            pinned={thread.profilePinned}
+            label={thread.profilePinned ? copy.pin.profileUnpin : copy.pin.profilePin}
+            disabled={!thread.profilePinned && profilePinFull}
+            title={!thread.profilePinned && profilePinFull ? copy.pin.limitReached(profilePinLimit) : undefined}
+          />
         )}
       </div>
     </article>

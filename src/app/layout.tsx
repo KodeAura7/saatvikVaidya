@@ -5,6 +5,7 @@ import {
   Noto_Sans_Devanagari,
   Noto_Serif_Devanagari,
 } from "next/font/google";
+import { ContentProtection } from "@/components/content-protection";
 import { ErrorReporter } from "@/components/error-reporter";
 import { ToastProvider } from "@/components/ui/toast";
 import { site } from "@/content/site";
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     >
       <body className="flex min-h-dvh flex-col">
         <ErrorReporter />
+        <ContentProtection />
         <ToastProvider>{children}</ToastProvider>
       </body>
     </html>

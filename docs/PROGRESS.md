@@ -7337,3 +7337,47 @@ This answers the open question "no coins on brand orders" (top of this file).
 **Later**
 - The minimum to *use* coins applies to brand orders only. Store orders can
   still use coins at any value. Ask the client if store orders should match.
+
+## Dr. Talk: "Talk" wording, link posts and pins (2026-12-06)
+
+Client: call a post a "talk" (not a "thread"); a talk can carry a YouTube,
+Instagram or any web link with its thumbnail instead of images; authors pin
+their own talks on their profile; admins pin a talk to the top of Dr. Talk.
+
+- **Wording:** every visible "thread" in `src/content/threads.ts` is now
+  "talk" ("Start a talk", "Post talk", "Talk not found"...). Code names
+  (`Thread`, `/api/threads`) are unchanged.
+- **Link on a talk:** a new "Add a link" button in the composer (turns the
+  image button off while a link is set; the server also refuses link plus
+  images). The server (`src/server/threads/link-preview.ts`) saves the
+  thumbnail as the talk's image, so it is served from our own
+  `/api/thread-images/[id]` (CSP unchanged). YouTube (watch, youtu.be,
+  shorts, embed): thumbnail from i.ytimg.com plus the title from oEmbed. Any
+  other link: the page's og:image / og:title. The fetch is guarded (http(s)
+  only, public addresses only after DNS and on each of up to 3 redirects,
+  5 s, 512 KB page, 5 MB image checked from its bytes). With no preview the
+  talk still posts, with a plain link card (title or site name). The card
+  opens in a new tab (`noopener noreferrer nofollow ugc`).
+- **Pins:** `Thread.pinnedAt` (admin, shown first on the Dr. Talk feed for
+  everyone, with a "Pinned" label; any admin with Content access sees a
+  Pin / Unpin button) and `Thread.profilePinnedAt` (the author, up to 3, on
+  their own profile; the button is disabled at the limit). Migration
+  `20261206100000_talk_links_and_pins` (4 nullable columns).
+- Tests: `src/server/threads/pins-links.test.ts` (link helpers, private
+  addresses, link and thumbnail saved, bad link, both pins) and
+  `tests/e2e/talk-links-pins.spec.ts` (375 and 1280 px, axe, no overflow).
+  typecheck, lint, test (1143) and build pass; threads, follows, admin and
+  sign-in e2e pass. Another session was using port 3100 at the same time,
+  so a few earlier e2e failures were port clashes and passed when re-run;
+  the full e2e suite was not run in one go.
+
+**Later**
+- Instagram usually hides its page preview from servers, so an Instagram
+  link shows the plain link card (site name) unless Instagram returns a
+  picture. A real Instagram preview needs Meta's oEmbed API and an app token.
+- The link check resolves DNS before fetching, so a DNS-rebinding attacker
+  could in theory still reach a private address; pin the resolved address if
+  this is ever opened beyond verified doctors.
+- Tell followers' notifications to say "talk" is done; old "thread" text in
+  stored notifications is unchanged.
+- Admin hide/delete of a talk is not in the admin area yet (unchanged).

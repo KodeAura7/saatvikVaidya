@@ -79,7 +79,7 @@ describe("verificationStateOf", () => {
 });
 
 describe("uploadDocument", () => {
-  it("a doctor's state board registration and degree complete the set and go to review", async () => {
+  it("a doctor's state board registration or degree completes the set and goes to review", async () => {
     await createUser("doc", "doctor");
     const before = await readProfessionalVerification("doc");
     expect(before).toMatchObject({
@@ -89,16 +89,9 @@ describe("uploadDocument", () => {
       phone: null,
     });
 
-    expect(await upload("doc", "registration_certificate")).toMatchObject({
-      ok: true,
-      complete: false,
-    });
-    expect(await readProfessionalVerification("doc")).toMatchObject({
-      state: "needed",
-      missing: ["degree_certificate"],
-    });
     sent.length = 0;
 
+    // Either certificate is enough, so one upload completes the set.
     const result = await upload("doc", "degree_certificate", pdf, "My degree.pdf");
     expect(result).toMatchObject({
       ok: true,

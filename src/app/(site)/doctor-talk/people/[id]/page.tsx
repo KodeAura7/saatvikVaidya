@@ -14,7 +14,7 @@ import { EmptyState } from "@/components/ui/empty-state";
 import { signInPath } from "@/lib/auth-routes";
 import { cn } from "@/lib/cn";
 import { formatDate } from "@/lib/format";
-import { profilePath, type PersonView } from "@/lib/threads";
+import { profilePath, profilePinLimit, type PersonView } from "@/lib/threads";
 import { portalPages } from "@/content/portal-pages";
 import { threads } from "@/content/threads";
 import { getSession } from "@/server/auth/session";
@@ -127,7 +127,7 @@ export default async function ProfilePage({
         </nav>
 
         {tab === "posts" ? (
-          <Posts viewerId={session.user.id} authorId={profile.id} />
+          <Posts viewerId={session.user.id} authorId={profile.id} isMe={profile.isMe} />
         ) : (
           <People
             viewerId={session.user.id}
@@ -141,7 +141,15 @@ export default async function ProfilePage({
   );
 }
 
-async function Posts({ viewerId, authorId }: { viewerId: string; authorId: string }) {
+async function Posts({
+  viewerId,
+  authorId,
+  isMe,
+}: {
+  viewerId: string;
+  authorId: string;
+  isMe: boolean;
+}) {
   const items = await listThreads(viewerId, { authorId });
   if (items.length === 0) {
     return (
@@ -152,11 +160,18 @@ async function Posts({ viewerId, authorId }: { viewerId: string; authorId: strin
       />
     );
   }
+  const pinnedCount = items.filter((thread) => thread.profilePinned).length;
   return (
     <ul className="grid gap-3.5">
       {items.map((thread) => (
         <li key={thread.id}>
-          <ThreadCard thread={thread} canLike />
+          <ThreadCard
+            thread={thread}
+            canLike
+            context="profile"
+            canProfilePin={isMe}
+            profilePinFull={pinnedCount >= profilePinLimit}
+          />
         </li>
       ))}
     </ul>

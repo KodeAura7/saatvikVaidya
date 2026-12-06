@@ -101,6 +101,8 @@ export const verification = {
   documentsTitle: "Your documents",
   documentsIntro: (maxSize: string) =>
     `PDF, JPG or PNG, up to ${maxSize} each. Only you and our verification team can see them.`,
+  either: "OR",
+  eitherHint: "Upload either one of these two documents.",
   documentsLocked: "Your documents are verified. Call us if anything changes.",
   missing: "Not uploaded yet",
   uploadedOn: (date: string) => `Uploaded ${date}`,

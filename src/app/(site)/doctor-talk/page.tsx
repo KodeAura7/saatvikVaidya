@@ -14,7 +14,7 @@ import {
 import { EmptyState } from "@/components/ui/empty-state";
 import { portalPages } from "@/content/portal-pages";
 import { threads } from "@/content/threads";
-import { getSession } from "@/server/auth/session";
+import { adminAccess, getSession } from "@/server/auth/session";
 import { SignInGate } from "@/components/site/doctor-talk/sign-in-gate";
 import {
   canWrite,
@@ -45,6 +45,7 @@ export default async function DoctorTalkPage({
   const current = following
     ? null
     : (categories.find((category) => category.key === rawCategory)?.key ?? null);
+  const isAdmin = adminAccess(session, "content") === "ok";
   const writer = session ? await canWrite(session.user.id) : false;
   const items = session
     ? await listThreads(session.user.id, { categoryKey: current, following })
@@ -111,7 +112,7 @@ export default async function DoctorTalkPage({
                   <ul className="grid gap-3.5">
                     {items.map((thread) => (
                       <li key={thread.id}>
-                        <ThreadCard thread={thread} canLike />
+                        <ThreadCard thread={thread} canLike isAdmin={isAdmin} />
                       </li>
                     ))}
                   </ul>

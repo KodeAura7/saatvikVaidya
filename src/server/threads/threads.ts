@@ -3,6 +3,9 @@ import { z } from "zod";
 import {
   canWriteThreads,
   pollLimits,
+  linkHost,
+  normalizeLink,
+  profilePinLimit,
   threadImageUpload,
   threadLimits,
   type PollView,
@@ -15,6 +18,7 @@ import { db } from "@/server/db";
 import { deleteFilesQuietly, getStorage, newFileKey } from "@/server/storage";
 import { checkUpload } from "@/server/storage/files";
 import { notifyFollowersOfThread } from "@/server/threads/follows";
+import { fetchLinkPreview } from "@/server/threads/link-preview";
 
 // Dr. Talk threads: a feed that signed-in users read and like, and approved
 // doctors write. Every write checks the writer from the database (not the
@@ -83,6 +87,10 @@ type ThreadRow = {
   pollOptions: { id: number; label: string; _count: { votes: number } }[];
   pollVotes: { optionId: number }[];
   images: { id: number }[];
+  linkUrl: string | null;
+  linkTitle: string | null;
+  pinnedAt: Date | null;
+  profilePinnedAt: Date | null;
 };
 
 const threadSelect = (viewerId: string) =>
@@ -102,6 +110,10 @@ const threadSelect = (viewerId: string) =>
     },
     pollVotes: { where: { userId: viewerId }, select: { optionId: true } },
     images: { orderBy: { position: "asc" }, select: { id: true } },
+    linkUrl: true,
+    linkTitle: true,
+    pinnedAt: true,
+    profilePinnedAt: true,
   }) as const;
 
 function toPoll(row: ThreadRow, viewerId: string): PollView | null {
@@ -134,6 +146,11 @@ const toThread = (row: ThreadRow, viewerId: string): ThreadView => ({
   likedByMe: row.likes.length > 0,
   poll: toPoll(row, viewerId),
   images: row.images.map((image) => image.id),
+  link: row.linkUrl
+    ? { url: row.linkUrl, title: row.linkTitle, host: linkHost(row.linkUrl) }
+    : null,
+  pinned: row.pinnedAt !== null,
+  profilePinned: row.profilePinnedAt !== null,
 });
 
 /** Which threads a feed shows besides the newest of all. */
@@ -167,7 +184,16 @@ export async function listThreads(
         author: { followers: { some: { followerId: viewerId } } },
       }),
     },
-    orderBy: { createdAt: "desc" },
+    // Pinned talks first (MySQL puts empty dates last when sorting newest
+    // first): the admin's pins in Dr. Talk, the author's own pins on a profile.
+    orderBy: [
+      ...(authorId
+        ? [{ profilePinnedAt: "desc" as const }]
+        : following
+          ? []
+          : [{ pinnedAt: "desc" as const }]),
+      { createdAt: "desc" },
+    ],
     take: threadLimits.page,
     select: threadSelect(viewerId),
   });
@@ -303,6 +329,12 @@ const newThread = z.object({
     .min(10, copy.errors.body)
     .max(threadLimits.body, copy.errors.body),
   pollOptions: pollOptions.optional(),
+  /** A link to share (YouTube, Instagram or any web address); replaces images. */
+  link: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => (value ? value : undefined)),
 });
 
 /**
@@ -358,7 +390,36 @@ export async function createThread(
     };
   }
 
-  const { pollOptions: options, ...thread } = parsed.data;
+  const { pollOptions: options, link: rawLink, ...thread } = parsed.data;
+  // A talk has a link or images, not both: the link's thumbnail is its picture.
+  let linkUrl: string | null = null;
+  let linkTitle: string | null = null;
+  if (rawLink) {
+    linkUrl = normalizeLink(rawLink);
+    if (!linkUrl) {
+      return {
+        ok: false,
+        error: "invalid",
+        fieldErrors: { link: copy.errors.link },
+      };
+    }
+    if (files.length > 0) {
+      return {
+        ok: false,
+        error: "invalid",
+        fieldErrors: { link: copy.errors.linkAndImages },
+      };
+    }
+    const preview = await fetchLinkPreview(linkUrl);
+    linkTitle = preview.title;
+    if (preview.image) {
+      files.push({
+        key: newFileKey("threads", userId, preview.image.extension),
+        contentType: preview.image.contentType,
+        bytes: preview.image.bytes,
+      });
+    }
+  }
   try {
     // Files first, then the rows that point at them; if the rows fail, the
     // files are removed again.
@@ -366,6 +427,8 @@ export async function createThread(
     const row = await db.thread.create({
       data: {
         ...thread,
+        linkUrl,
+        linkTitle,
         authorId: userId,
         ...(options && {
           pollOptions: {
@@ -526,4 +589,52 @@ function firstErrors(error: z.ZodError): Record<string, string> {
   for (const issue of error.issues)
     out[String(issue.path[0] ?? "form")] ??= issue.message;
   return out;
+}
+
+/**
+ * Pins a talk to the top of Dr. Talk for everyone, or takes the pin off. The
+ * caller (a server action) has already checked that the user is an admin.
+ */
+export async function setAdminPin(
+  threadId: number,
+  pinned: boolean,
+): Promise<ThreadResult> {
+  const result = await db.thread.updateMany({
+    where: { id: threadId, hidden: false },
+    data: { pinnedAt: pinned ? new Date() : null },
+  });
+  return result.count > 0 ? { ok: true } : { ok: false, error: "notFound" };
+}
+
+/**
+ * Pins one of the author's own talks to the top of their profile (up to
+ * `profilePinLimit` at a time), or takes the pin off. Only the author may.
+ */
+export async function setProfilePin(
+  userId: string,
+  threadId: number,
+  pinned: boolean,
+): Promise<ThreadResult> {
+  const thread = await db.thread.findFirst({
+    where: { id: threadId, authorId: userId, hidden: false },
+    select: { id: true, profilePinnedAt: true },
+  });
+  if (!thread) return { ok: false, error: "notFound" };
+  if (pinned && !thread.profilePinnedAt) {
+    const count = await db.thread.count({
+      where: { authorId: userId, hidden: false, profilePinnedAt: { not: null } },
+    });
+    if (count >= profilePinLimit) {
+      return {
+        ok: false,
+        error: "invalid",
+        fieldErrors: { pin: copy.errors.pinLimit },
+      };
+    }
+  }
+  await db.thread.update({
+    where: { id: threadId },
+    data: { profilePinnedAt: pinned ? (thread.profilePinnedAt ?? new Date()) : null },
+  });
+  return { ok: true };
 }

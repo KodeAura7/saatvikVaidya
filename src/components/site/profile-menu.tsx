@@ -61,7 +61,7 @@ export function ProfileMenu({
     return (
       <SiteModalButton
         ref={ref}
-        modal="signIn"
+        modal="signUp"
         data-focus-key={focusKey}
         className={cn(className, dock ? "text-muted" : "text-ink")}
       >
