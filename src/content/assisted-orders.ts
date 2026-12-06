@@ -207,6 +207,12 @@ export const assistedOrders = {
     expiredTitle: "This link has expired",
     expiredLine: "Please call us and we'll prepare the order again.",
     callUs: (phone: string) => `Call ${phone}`,
+    issuesSummary:
+      "Some items in this order can't be bought right now. You can't change them here, so please call us and we'll fix the order for you.",
+    issueUnavailable: "No longer available.",
+    issueOutOfStock: "Out of stock.",
+    issueBelowMoq: (n: number) => `Below the minimum order of ${n}.`,
+    issueAboveStock: (n: number) => `Only ${n} in stock.`,
     myOrders: "Your orders",
     notYoursTitle: "This link is for another account",
     notYoursLine:

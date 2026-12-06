@@ -17,7 +17,7 @@ import { formatDateTime, formatPaise } from "@/lib/format";
 import { telHref } from "@/lib/phone";
 import { readPreparedOrderForCustomer } from "@/server/assisted-orders/assisted-orders";
 import { requireUser } from "@/server/auth/session";
-import { totalsLinesOf } from "@/server/cart/cart";
+import { totalsLinesOf, type CartIssue } from "@/server/cart/cart";
 import { listAddresses } from "@/server/checkout/addresses";
 import { computeTotals } from "@/server/checkout/totals";
 import { checkoutOffer } from "@/server/coins/ledger";
@@ -53,6 +53,18 @@ export default async function PreparedOrderPage({ params }: PageProps<"/orders/p
       {copy.callUs(phone)}
     </a>
   );
+  const issueText = (issue: CartIssue) => {
+    switch (issue.kind) {
+      case "out_of_stock":
+        return copy.issueOutOfStock;
+      case "below_moq":
+        return copy.issueBelowMoq(issue.moq);
+      case "above_stock":
+        return copy.issueAboveStock(issue.available);
+      default:
+        return copy.issueUnavailable;
+    }
+  };
   const frame = (content: React.ReactNode) => <div className="shell section-y">{content}</div>;
 
   if (!order.mine) {
@@ -152,13 +164,14 @@ export default async function PreparedOrderPage({ params }: PageProps<"/orders/p
 
       {hasIssues ? (
         <div className="mt-8 flex max-w-2xl flex-col gap-4">
-          <FormAlert>{cartCopy.issues.summary}</FormAlert>
+          <FormAlert>{copy.issuesSummary}</FormAlert>
           <ul className="flex flex-col gap-1 text-sm text-ink">
             {lines
               .filter((line) => line.issue !== null)
               .map((line) => (
-                <li key={line.productId} className="font-bold">
-                  {line.name}
+                <li key={line.productId}>
+                  <span className="font-bold">{line.name}</span>
+                  {line.issue && <span className="text-muted"> — {issueText(line.issue)}</span>}
                 </li>
               ))}
           </ul>
