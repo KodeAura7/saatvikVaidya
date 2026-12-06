@@ -802,6 +802,10 @@ export const admin = {
       professionalPrice: "Professional price (₹)",
       professionalPriceHelp:
         "Including GST, for approved doctors, clinics, pharmacies and stockists. At most the MRP.",
+      system: "Category (Top Brands filter)",
+      systems: { AYURVEDA: "Ayurveda", UNANI: "Unani" } as Record<string, string>,
+      medicineType: "Build Your Brand section",
+      medicineTypes: { PATENT: "Patent", AYURVEDIC: "Ayurvedic" } as Record<string, string>,
       gstRate: "GST rate",
       gstOption: (rate: number) => `${rate}%`,
       hsnCode: "HSN code",
@@ -1002,6 +1006,7 @@ export const admin = {
       mrp: "Enter the MRP in rupees, more than ₹0.",
       professionalPrice: "Enter the professional price in rupees, more than ₹0 and at most the MRP.",
       gstRate: "Choose a GST rate.",
+      system: "Choose Ayurveda or Unani.",
       hsnCode: "Enter 4, 6 or 8 digits.",
       moq: "Enter a whole number from 1 to 10,000.",
       tierMin: "Enter a whole number from 2 to 1,000,000, larger than the tier before.",

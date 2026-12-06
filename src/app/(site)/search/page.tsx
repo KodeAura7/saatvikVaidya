@@ -1,3 +1,4 @@
+import { GuestDiscountBanner } from "@/components/site/catalogue/guest-discount-banner";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Lock, Search, SearchX } from "lucide-react";
@@ -95,6 +96,7 @@ export default async function SearchPage({
 
   return (
     <>
+    {viewer.kind === "guest" && <GuestDiscountBanner next="/search" />}
     <PageHero eyebrow={text.eyebrow} title={text.title} description={text.description} />
     <div className="shell pt-7 pb-24 md:pt-13.5">
       <form

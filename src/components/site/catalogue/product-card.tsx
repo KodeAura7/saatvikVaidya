@@ -10,9 +10,9 @@ import { QuickAdd } from "./quick-add";
 const pill = "inline-flex items-center rounded-sm px-2.5 py-1 text-[11px] leading-none font-extrabold";
 
 /** MRP on the left; the viewer's rate (and any percentage off) on the right. */
-function CardPrice({ price }: { price: ProductCardData["price"] }) {
+function CardPrice({ price, guest }: { price: ProductCardData["price"]; guest: boolean }) {
   const below = price.unitPaise < price.mrpPaise;
-  const percentOff = below
+  const percentOff = below && !guest
     ? Math.round(((price.mrpPaise - price.unitPaise) / price.mrpPaise) * 100)
     : 0;
   const rateLabel = price.tier === "mrp" ? copy.card.ourPrice : copy.card.netRate;
@@ -97,7 +97,7 @@ export function ProductCard({
           </h3>
           <p className="text-xs text-muted">{meta}</p>
           <div className="mt-auto">
-            <CardPrice price={product.price} />
+            <CardPrice price={product.price} guest={product.guest} />
           </div>
         </div>
       </Link>

@@ -24,7 +24,7 @@ function issueText(issue: CartIssue): string {
 }
 
 /** One cart line: product, the viewer's price, quantity, total and any problem. */
-export function CartLineItem({ line }: { line: CartLine }) {
+export function CartLineItem({ line, guest = false }: { line: CartLine; guest?: boolean }) {
   const issueId = `cart-issue-${line.productId}`;
   const limitsId = `cart-limits-${line.productId}`;
   const describedBy = [line.issue ? issueId : null, line.moq > 1 ? limitsId : null]
@@ -68,7 +68,7 @@ export function CartLineItem({ line }: { line: CartLine }) {
                 <s>{formatPaise(line.mrpPaise)}</s>
               </span>
             )}
-            {line.unitPaise < line.mrpPaise && (
+            {line.unitPaise < line.mrpPaise && !guest && (
               <span className="text-small font-bold text-success">
                 {catalogue.card.percentOff(
                   Math.round(((line.mrpPaise - line.unitPaise) / line.mrpPaise) * 100),

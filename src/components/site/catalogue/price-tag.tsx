@@ -6,6 +6,8 @@ import type { PriceTier } from "@/server/pricing/rules";
 export type PriceTagProps = {
   price: { unitPaise: number; mrpPaise: number; tier: PriceTier; discountPercent?: number };
   size?: "md" | "lg";
+  /** Hide the percentage off (signed-out visitors). */
+  hidePercent?: boolean;
   className?: string;
 };
 
@@ -15,7 +17,7 @@ export type PriceTagProps = {
  * through and the percentage off. Professional and bulk prices also say
  * "Your price".
  */
-export function PriceTag({ price, size = "md", className }: PriceTagProps) {
+export function PriceTag({ price, size = "md", hidePercent = false, className }: PriceTagProps) {
   const big = size === "lg" ? "text-3xl sm:text-4xl" : "text-lg";
   if (price.unitPaise >= price.mrpPaise) {
     return (
@@ -39,7 +41,7 @@ export function PriceTag({ price, size = "md", className }: PriceTagProps) {
           <span className="sr-only">{copy.card.mrp} </span>
           <s>{formatPaise(price.mrpPaise)}</s>
         </span>
-        {percentOff > 0 && (
+        {percentOff > 0 && !hidePercent && (
           <span data-testid="percent-off" className="text-small font-bold text-success">
             {copy.card.percentOff(percentOff)}
           </span>

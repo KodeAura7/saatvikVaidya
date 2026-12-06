@@ -73,7 +73,7 @@ export default async function CartPage() {
           {cart.lines.length > 0 && (
             <ul aria-label={copy.listLabel} className="flex flex-col gap-4">
               {cart.lines.map((line) => (
-                <CartLineItem key={line.productId} line={line} />
+                <CartLineItem key={line.productId} line={line} guest={viewer.kind === "guest"} />
               ))}
             </ul>
           )}

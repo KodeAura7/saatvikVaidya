@@ -7381,3 +7381,9 @@ their own talks on their profile; admins pin a talk to the top of Dr. Talk.
 - Tell followers' notifications to say "talk" is done; old "thread" text in
   stored notifications is unchanged.
 - Admin hide/delete of a talk is not in the admin area yet (unchanged).
+
+## Build Your Brand: Patent / Ayurvedic sections (6 Dec 2026)
+
+- New `Product.medicineType` (PATENT | AYURVEDIC, default AYURVEDIC; migration `20261206130000_product_medicine_type`), set in the admin product form ("Build Your Brand section").
+- `/launch` step 1 with no search or filter shows two rows (Patent, Ayurvedic) of 5 products each in a horizontal scroller (`HScroller`), each with a "View all" link to `/launch?type=PATENT|AYURVEDIC`, which shows that section's full grid with pagination and a removable chip. Empty sections are hidden.
+- Gap: all existing products default to Ayurvedic; the admin must mark Patent products. Not committed: it sits on top of other uncommitted work (Ayurveda/Unani `system` filter) in the same files.

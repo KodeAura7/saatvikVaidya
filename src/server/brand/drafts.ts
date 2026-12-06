@@ -10,7 +10,7 @@ import {
 } from "@/lib/brand";
 import { packMrpProblem, toBrandVariants, type BrandVariant } from "@/lib/brand-theme";
 import type { LabelProblem, LabelValues } from "@/lib/label";
-import { CATALOGUE_PAGE_SIZE, productImageSrc } from "@/lib/catalogue";
+import { CATALOGUE_PAGE_SIZE, medicineTypes, productImageSrc } from "@/lib/catalogue";
 import { searchWhere } from "@/server/catalogue/products";
 import { listedSizeWhere, sizeOptionsFor, type SizeOption } from "@/server/catalogue/sizes";
 import { db } from "@/server/db";
@@ -141,6 +141,7 @@ export const brandFiltersSchema = z.object({
   form: keyParam,
   area: keyParam,
   maker: keyParam,
+  type: z.preprocess(first, z.enum(medicineTypes).optional()).catch(undefined),
   minPrice: rupeesParam,
   maxPrice: rupeesParam,
   sort: z.preprocess(first, z.enum(brandSorts)).catch("featured"),
@@ -154,6 +155,8 @@ export type BrandProductFilters = {
   form?: string;
   area?: string;
   maker?: string;
+  /** Patent or Ayurvedic section; unset shows both. */
+  type?: (typeof medicineTypes)[number];
   /** Branded price range in whole rupees, both ends included. */
   minPrice?: number;
   maxPrice?: number;
@@ -198,6 +201,7 @@ function brandOrderFor(sort: BrandSort): Prisma.ProductOrderByWithRelationInput[
 /** Eligible products for step 1, filtered, sorted and paged like the store listing. */
 export async function listBrandProducts(
   filters: BrandProductFilters,
+  paging: { pageSize?: number } = {},
 ): Promise<BrandProductListing> {
   const all = await db.product.findMany({
     where: brandProductWhere,
@@ -245,6 +249,7 @@ export async function listBrandProducts(
     form: known(forms, filters.form),
     area: known(areas, filters.area),
     maker: known(makers, filters.maker),
+    type: filters.type,
     minPrice,
     maxPrice,
     sort: filters.sort ?? "featured",
@@ -255,6 +260,7 @@ export async function listBrandProducts(
     ...(used.form && { form: { is: { key: used.form } } }),
     ...(used.area && { practiceAreas: { some: { key: used.area } } }),
     ...(used.maker && { brand: { is: { key: used.maker } } }),
+    ...(used.type && { medicineType: used.type }),
     // Rupees are whole numbers in the filter, so the top is inclusive up to ₹x.99.
     ...((minPrice !== undefined || maxPrice !== undefined) && {
       brandUnitPricePaise: {
@@ -267,13 +273,14 @@ export async function listBrandProducts(
     ...listedSizeWhere(brandProductWhere),
   };
   const total = await db.product.count({ where });
-  const pageCount = Math.max(1, Math.ceil(total / BRAND_PRODUCTS_PAGE_SIZE));
+  const pageSize = paging.pageSize ?? BRAND_PRODUCTS_PAGE_SIZE;
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const page = Math.min(Math.max(1, filters.page ?? 1), pageCount);
   const rows = await db.product.findMany({
     where,
     orderBy: brandOrderFor(used.sort),
-    skip: (page - 1) * BRAND_PRODUCTS_PAGE_SIZE,
-    take: BRAND_PRODUCTS_PAGE_SIZE,
+    skip: (page - 1) * pageSize,
+    take: pageSize,
     select: brandProductSelect,
   });
   const ids = rows.map((row) => row.id);
