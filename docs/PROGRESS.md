@@ -7387,3 +7387,10 @@ their own talks on their profile; admins pin a talk to the top of Dr. Talk.
 - New `Product.medicineType` (PATENT | AYURVEDIC, default AYURVEDIC; migration `20261206130000_product_medicine_type`), set in the admin product form ("Build Your Brand section").
 - `/launch` step 1 with no search or filter shows two rows (Patent, Ayurvedic) of 5 products each in a horizontal scroller (`HScroller`), each with a "View all" link to `/launch?type=PATENT|AYURVEDIC`, which shows that section's full grid with pagination and a removable chip. Empty sections are hidden.
 - Gap: all existing products default to Ayurvedic; the admin must mark Patent products. Not committed: it sits on top of other uncommitted work (Ayurveda/Unani `system` filter) in the same files.
+
+## New logo everywhere (7 Dec 2026)
+
+- The header logo (mark without the Hindi line + "Empowering Doctors!" between an orange and a green rule) is now the only logo: `Logo` in `src/components/site/logo.tsx` always draws it (footer in white, sign-in modal, 404, maintenance).
+- `public/brand/logo-full.png` is the same artwork as one image, used by the emails (`src/server/notify/email-logo.ts`, 240 x 118 JPEG), the invoice / credit note PDF (top left, `src/server/invoices/pdf.ts`) and `coming-soon/logo.png`.
+- Checks: typecheck, lint, unit tests and build pass; the 4 e2e files that failed under load in the full run (brand, assisted-orders, brand-proof, orders) pass when re-run.
+- Gaps: `favicon.ico` is unchanged; `public/brand/logo.png` is now unused by the site but kept (the old artwork); screens not eyeballed at 375/1280 px beyond the e2e shell specs.

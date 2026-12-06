@@ -299,7 +299,7 @@ ${preheader}
 <tr><td align="center" style="padding:24px 12px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;background:${palette.surface};border-radius:16px;overflow:hidden;border:1px solid ${palette.line};">
 <tr><td style="padding:18px 24px 14px;border-bottom:3px solid ${palette.orange};">
-<a href="${home}" target="_blank" style="text-decoration:none;"><img src="cid:${logoCid}" width="120" height="60" alt="${escapeHtml(copy.layout.logoAlt)}" style="display:block;width:120px;height:60px;border:0;font-family:${font};font-size:18px;font-weight:800;color:${palette.brand};"></a>
+<a href="${home}" target="_blank" style="text-decoration:none;"><img src="cid:${logoCid}" width="120" height="59" alt="${escapeHtml(copy.layout.logoAlt)}" style="display:block;width:120px;height:59px;border:0;font-family:${font};font-size:18px;font-weight:800;color:${palette.brand};"></a>
 </td></tr>
 <tr><td style="padding:24px 24px 8px;">
 ${greeting}<h1 style="margin:0;padding:0 0 20px;font-family:${font};font-size:22px;line-height:29px;font-weight:800;color:${palette.brand};">${escapeHtml(content.heading)}</h1>
