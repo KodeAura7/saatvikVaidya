@@ -44,7 +44,7 @@ export default async function AdminLayout({
 
   return (
     <AdminConsole adminRole={user.adminRole ?? null}>
-      <div className="flex min-h-full flex-1 flex-col bg-surface-alt">
+      <div data-admin-area className="flex min-h-full flex-1 flex-col bg-surface-alt">
         <a
           href="#admin-main"
           className="sr-only z-500 rounded-md bg-brand px-4 py-3 font-bold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
