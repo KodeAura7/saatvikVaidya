@@ -338,6 +338,9 @@ const first = (value: unknown) => (Array.isArray(value) ? value[0] : value);
 export const PRODUCT_SORTS = ["order", "name", "brand", "price", "added"] as const;
 export const PRODUCT_SORT_DEFAULT: Sort<(typeof PRODUCT_SORTS)[number]> = { key: "order", dir: "asc" };
 
+/** The two product lines: shop (top brands) and Build Your Brand. */
+export type ProductLine = "top" | "brand";
+
 export const productFiltersSchema = z.object({
   q: z.preprocess(first, z.string().trim().max(100).optional()).catch(undefined),
   status: z.preprocess(first, z.enum(["active", "hidden"]).optional()).catch(undefined),
@@ -363,8 +366,9 @@ function productsOrderBy(sort: Sort<(typeof PRODUCT_SORTS)[number]>): Prisma.Pro
 
 export type ProductFilters = z.infer<typeof productFiltersSchema>;
 
-export async function listAdminProducts(filters: ProductFilters) {
+export async function listAdminProducts(filters: ProductFilters, line: ProductLine = "top") {
   const where: Prisma.ProductWhereInput = {
+    brandEligible: line === "brand",
     ...(filters.status && { active: filters.status === "active" }),
     ...(filters.q && {
       OR: [{ name: { contains: filters.q } }, { slug: { contains: filters.q } }],

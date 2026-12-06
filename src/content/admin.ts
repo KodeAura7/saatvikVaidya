@@ -14,6 +14,8 @@ export const admin = {
     users: "Users",
     approvals: "Approvals",
     catalogue: "Catalogue",
+    catalogueTop: "Catalogue: Top brands",
+    catalogueBrand: "Catalogue: Build your brand",
     ebooks: "Ebooks",
     contentGroup: "Content",
     reels: "Reels",
@@ -735,6 +737,18 @@ export const admin = {
     title: "Catalogue",
     description:
       "Products on the site: prices, bulk tiers, stock and images. Hidden products stay here but leave the site.",
+    lines: {
+      top: {
+        title: "Catalogue: Top brands",
+        description:
+          "Medicines sold in the shop from top brands: prices, bulk tiers, stock and images. Hidden products stay here but leave the site.",
+      },
+      brand: {
+        title: "Catalogue: Build your brand",
+        description:
+          "Medicines open for branded (private label) orders: Build Your Brand prices, minimums and images. Hidden products stay here but leave the site.",
+      },
+    },
     add: "Add product",
     newTitle: "Add a product",
     editTitle: (name: string) => `Edit ${name}`,

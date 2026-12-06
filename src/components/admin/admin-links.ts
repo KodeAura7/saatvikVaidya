@@ -163,8 +163,15 @@ export const adminLinkGroups: AdminLinkGroup[] = [
       {
         href: "/admin/catalogue",
         area: "catalogue",
-        label: copy.nav.catalogue,
+        label: copy.nav.catalogueTop,
         icon: Pill,
+        keywords: words.catalogue,
+      },
+      {
+        href: "/admin/catalogue/build-your-brand",
+        area: "catalogue",
+        label: copy.nav.catalogueBrand,
+        icon: Sparkles,
         keywords: words.catalogue,
       },
       {
@@ -175,9 +182,16 @@ export const adminLinkGroups: AdminLinkGroup[] = [
         keywords: words.ebooks,
       },
       {
-        href: "/admin/inventory",
+        href: "/admin/inventory/b2c",
         area: "inventory",
-        label: inventoryCopy.nav,
+        label: inventoryCopy.navTop,
+        icon: Boxes,
+        keywords: words.inventory,
+      },
+      {
+        href: "/admin/inventory/b2b",
+        area: "inventory",
+        label: inventoryCopy.navBrand,
         icon: Boxes,
         keywords: words.inventory,
       },
@@ -408,6 +422,12 @@ export function quickActionsFor(role: AdminRoleKey | null): AdminLink[] {
 /** True when `href` is the page being shown (or a page below it). */
 export function isCurrentLink(pathname: string, href: string): boolean {
   if (href === "/admin") return pathname === "/admin";
+  if (href === "/admin/catalogue") {
+    return (
+      (pathname === href || pathname.startsWith(`${href}/`)) &&
+      !pathname.startsWith("/admin/catalogue/build-your-brand")
+    );
+  }
   if (href === "/admin/database") {
     return pathname === href || pathname.startsWith("/admin/tables/");
   }
