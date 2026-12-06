@@ -13,6 +13,8 @@ import { PhoneFlow, phoneInputId, type SignedIn } from "./phone-flow";
 export type SignInModalProps = {
   userTypes: readonly SignUpUserType[];
   devShowOtp: boolean;
+  /** Which form the email flow opens on. */
+  startMode?: "sign-in" | "register";
   onSignedIn: (result: SignedIn) => void;
   onCloseAutoFocus: (event: Event) => void;
 };
@@ -31,6 +33,7 @@ const panelClasses = "data-[state=inactive]:hidden";
 export function SignInModal({
   userTypes,
   devShowOtp,
+  startMode,
   onSignedIn,
   onCloseAutoFocus,
 }: SignInModalProps) {
@@ -91,6 +94,7 @@ export function SignInModal({
             <EmailFlow
               userTypes={userTypes}
               devShowOtp={devShowOtp}
+              startMode={startMode}
               onSignedIn={onSignedIn}
             />
           </TabsContent>
@@ -99,6 +103,7 @@ export function SignInModal({
         <EmailFlow
           userTypes={userTypes}
           devShowOtp={devShowOtp}
+          startMode={startMode}
           onSignedIn={onSignedIn}
         />
       )}

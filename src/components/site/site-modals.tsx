@@ -30,7 +30,7 @@ import { SignInModal } from "./auth/sign-in-modal";
 import { TrackOrderForm } from "./orders/track-order-form";
 import { ReportProblemModal } from "./report-problem";
 
-export type SiteModal = "signIn" | "trackOrder" | "reportProblem";
+export type SiteModal = "signIn" | "signUp" | "trackOrder" | "reportProblem";
 
 type OpenModal = (modal: SiteModal, trigger?: HTMLElement | null) => void;
 
@@ -175,8 +175,12 @@ export function SiteModalsProvider({
       <Suspense fallback={null}>
         <SignInRequestWatcher onRequest={requestSignIn} />
       </Suspense>
-      <Modal open={open === "signIn"} onOpenChange={onOpenChange}>
+      <Modal
+        open={open === "signIn" || open === "signUp"}
+        onOpenChange={onOpenChange}
+      >
         <SignInModal
+          startMode={open === "signUp" ? "register" : "sign-in"}
           userTypes={userTypes}
           devShowOtp={devShowOtp}
           onSignedIn={onSignedIn}
