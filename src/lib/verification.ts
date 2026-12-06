@@ -44,6 +44,33 @@ export function requiredDocumentsFor(userTypeKey: string): readonly DocumentType
   return requiredByUserType[userTypeKey] ?? ["registration_certificate"];
 }
 
+/** Doctors give one of their two certificates, not both. */
+const eitherOneOf: Record<string, readonly DocumentType[]> = {
+  doctor: ["registration_certificate", "degree_certificate"],
+};
+
+/** The documents of which any one is enough for this type, or null. */
+export function alternativeDocumentsFor(
+  userTypeKey: string,
+): readonly DocumentType[] | null {
+  return eitherOneOf[userTypeKey] ?? null;
+}
+
+/** Required documents still missing, given what is uploaded. */
+export function missingDocumentsFor(
+  userTypeKey: string,
+  uploaded: Iterable<string>,
+): DocumentType[] {
+  const have = new Set(uploaded);
+  const either = alternativeDocumentsFor(userTypeKey);
+  if (either?.some((type) => have.has(type))) {
+    return requiredDocumentsFor(userTypeKey).filter(
+      (type) => !either.includes(type) && !have.has(type),
+    );
+  }
+  return requiredDocumentsFor(userTypeKey).filter((type) => !have.has(type));
+}
+
 /** Whether this type must have a phone number on the account to be reviewed. */
 export function requiresPhoneFor(userTypeKey: string): boolean {
   return phoneRequiredFor.has(userTypeKey);

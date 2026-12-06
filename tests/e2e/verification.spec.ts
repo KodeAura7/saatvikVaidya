@@ -34,7 +34,6 @@ const pdf = Buffer.from(
 const jpg = readFileSync("public/media/doctor-feedback-english.jpg");
 
 const certificate = copy.documentTypes.registration_certificate.label;
-const degree = copy.documentTypes.degree_certificate.label;
 const collegeId = copy.documentTypes.college_id_card.label;
 const aadhaar = copy.documentTypes.aadhaar_card.label;
 const pan = copy.documentTypes.pan_card.label;
@@ -84,7 +83,7 @@ async function professionalPage(
   return { proPage, account, context };
 }
 
-test("a doctor uploads their registration and degree and waits for review", async ({
+test("a doctor uploads their registration (or degree) and waits for review", async ({
   page,
   baseURL,
 }) => {
@@ -135,14 +134,8 @@ test("a doctor uploads their registration and degree and waits for review", asyn
     mimeType: "application/pdf",
     buffer: pdf,
   });
-  // The degree is still missing, so the review hasn't started.
-  await expect(statusCard(page)).toContainText(copy.state.needed.badge);
-  await expect(documentCard(page, degree)).toContainText(copy.missing);
-  await uploadThroughUi(page, degree, {
-    name: "degree.jpg",
-    mimeType: "image/jpeg",
-    buffer: jpg,
-  });
+  // Either document is enough, so the review starts, and "OR" is shown.
+  await expect(page.getByText(copy.either, { exact: true })).toBeVisible();
   await expect(statusCard(page)).toContainText(copy.state.review.badge);
   await expect(statusCard(page)).toContainText(/Submitted on \d{1,2} \w{3} \d{4}/);
   await expect(card).toContainText("registration.pdf");
@@ -273,7 +266,7 @@ test("admin review: reject with a reason, re-upload, then approve", async ({
       file: { name: "blurred.pdf", mimeType: "application/pdf", buffer: pdf },
     },
   });
-  expect(await sent.json()).toEqual({ ok: true, complete: false });
+  expect(await sent.json()).toEqual({ ok: true, complete: true });
   const second = await proPage.request.post("/api/account/documents", {
     headers: { origin: baseURL! },
     multipart: {

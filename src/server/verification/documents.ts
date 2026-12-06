@@ -5,6 +5,8 @@ import {
   documentUpload,
   isDocumentType,
   requiredDocumentsFor,
+  missingDocumentsFor,
+  alternativeDocumentsFor,
   requiresPhoneFor,
   type DocumentType,
 } from "@/lib/verification";
@@ -75,6 +77,8 @@ export type ProfessionalVerification = {
   state: VerificationState;
   /** What this user type must upload, in order. */
   required: readonly DocumentType[];
+  /** Documents of which uploading any one is enough, or null. */
+  alternatives: readonly DocumentType[] | null;
   /** Current files, required ones first (in order), then any others. */
   documents: DocumentView[];
   /** Required documents not uploaded yet. */
@@ -156,9 +160,11 @@ export async function readProfessionalVerification(
     ),
     required,
     documents: sortDocuments(user.documents, required),
-    missing: required.filter(
-      (type) => !user.documents.some((doc) => doc.documentType === type),
+    missing: missingDocumentsFor(
+      user.userType.key,
+      user.documents.map((doc) => doc.documentType),
     ),
+    alternatives: alternativeDocumentsFor(user.userType.key),
     phone: requiresPhoneFor(user.userType.key)
       ? {
           number: user.phoneNumber ?? user.contactPhone,
@@ -183,7 +189,7 @@ export function isSubmissionComplete(
 ): boolean {
   const have = new Set(uploaded);
   return (
-    requiredDocumentsFor(userTypeKey).every((type) => have.has(type)) &&
+    missingDocumentsFor(userTypeKey, have).length === 0 &&
     (!requiresPhoneFor(userTypeKey) ||
       phone.phoneNumber !== null ||
       phone.contactPhone !== null)

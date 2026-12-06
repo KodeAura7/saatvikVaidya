@@ -105,7 +105,7 @@ describe("POST /api/account/documents", () => {
   it("saves a professional's PDF and reports the set complete", async () => {
     session.user = { id: "doc", role: "user" };
     const first = await POST(uploadRequest(certificate()));
-    expect(await first.json()).toEqual({ ok: true, complete: false });
+    expect(await first.json()).toEqual({ ok: true, complete: true });
     const response = await POST(
       uploadRequest({ ...certificate(), documentType: "degree_certificate" }),
     );
