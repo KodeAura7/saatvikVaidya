@@ -64,7 +64,7 @@ export function Footer({ tagline, phone, className }: FooterProps) {
         <div className="col-span-2 md:col-span-1">
           <Logo
             tone="light"
-            imageClassName="h-20 w-41.25 sm:h-20 sm:w-41.25 md:h-20 md:w-41.25"
+            imageClassName="h-14 sm:h-14 md:h-14"
             className="focus-visible:outline-white"
           />
           <p className="mt-2.5 max-w-70 text-small text-night-ink">{tagline}</p>

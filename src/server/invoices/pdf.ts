@@ -1,5 +1,7 @@
 import "server-only";
-import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage, type RGB } from "pdf-lib";
+import { readFile } from "node:fs/promises";
+import path from "node:path";
+import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFImage, type PDFPage, type RGB } from "pdf-lib";
 import { invoices as copy } from "@/content/invoices";
 import { formatDate } from "@/lib/format";
 import { amountInWords, type DocumentTotals, type InvoiceKind, type TaxedLine } from "./gst";
@@ -121,6 +123,8 @@ class Writer {
   page!: PDFPage;
   /** Distance from the bottom of the page to the next baseline area. */
   y = 0;
+  /** The Saatvik Vaidya logo, drawn top left of the first page (absent if the file is missing). */
+  logo: PDFImage | null = null;
 
   constructor(
     private readonly pdf: PDFDocument,
@@ -313,6 +317,12 @@ function drawHeader(writer: Writer, doc: InvoiceDocument) {
   // Seller, top left.
   const sellerWidth = 290;
   let y = top - 12;
+  if (writer.logo) {
+    const logoHeight = 40;
+    const logoWidth = (writer.logo.width / writer.logo.height) * logoHeight;
+    writer.page.drawImage(writer.logo, { x: MARGIN, y: top - logoHeight, width: logoWidth, height: logoHeight });
+    y = top - logoHeight - 14;
+  }
   for (const line of wrap(bold, 13, printable(writer.fonts, seller.legalName), sellerWidth)) {
     writer.draw(line, MARGIN, y, { font: bold, size: 13 });
     y -= 16;
@@ -455,6 +465,15 @@ function drawFooters(writer: Writer) {
   });
 }
 
+/** The logo from public/brand; an invoice is still produced without it. */
+async function embedLogo(pdf: PDFDocument): Promise<PDFImage | null> {
+  try {
+    return await pdf.embedPng(await readFile(path.join(process.cwd(), "public", "brand", "logo-full.png")));
+  } catch {
+    return null;
+  }
+}
+
 /** The document as PDF bytes. */
 export async function renderInvoicePdf(doc: InvoiceDocument): Promise<Uint8Array> {
   const pdf = await PDFDocument.create();
@@ -475,6 +494,7 @@ export async function renderInvoicePdf(doc: InvoiceDocument): Promise<Uint8Array
     printable: new Set(regular.getCharacterSet()),
   };
   const writer = new Writer(pdf, fonts);
+  writer.logo = await embedLogo(pdf);
   drawHeader(writer, doc);
   drawLines(writer, doc);
   drawTotals(writer, doc);
