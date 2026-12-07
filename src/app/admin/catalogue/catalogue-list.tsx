@@ -44,15 +44,26 @@ export async function CatalogueList({
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   await requireAdmin("catalogue");
-  const basePath = line === "brand" ? "/admin/catalogue/build-your-brand" : "/admin/catalogue";
+  const basePath =
+    line === "brand" ? "/admin/catalogue/build-your-brand" : "/admin/catalogue";
   const lineText = text.lines[line];
   const params = await searchParams;
   const filters = productFiltersSchema.parse(params);
-  const { products, total, page, pageCount } = await listAdminProducts(filters, line);
+  const { products, total, page, pageCount } = await listAdminProducts(
+    filters,
+    line,
+  );
   const filtered = Boolean(filters.q || filters.status);
-  const listParams = { q: filters.q, status: filters.status, sort: sortParam(filters.sort, PRODUCT_SORT_DEFAULT) };
+  const listParams = {
+    q: filters.q,
+    status: filters.status,
+    sort: sortParam(filters.sort, PRODUCT_SORT_DEFAULT),
+  };
   const sortHref = (sort: typeof filters.sort) =>
-    listHref(basePath, { ...listParams, sort: sortParam(sort, PRODUCT_SORT_DEFAULT) });
+    listHref(basePath, {
+      ...listParams,
+      sort: sortParam(sort, PRODUCT_SORT_DEFAULT),
+    });
 
   return (
     <>
@@ -92,7 +103,10 @@ export async function CatalogueList({
         className="mt-6 grid gap-3 rounded-xl border border-line bg-surface p-4 shadow-card sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1.2fr_auto]"
       >
         <div className="flex flex-col">
-          <label htmlFor="filter-q" className="mb-1.5 text-xs font-extrabold text-ink">
+          <label
+            htmlFor="filter-q"
+            className="mb-1.5 text-xs font-extrabold text-ink"
+          >
             {text.searchLabel}
           </label>
           <span className="relative block">
@@ -112,7 +126,10 @@ export async function CatalogueList({
           </span>
         </div>
         <div className="flex flex-col">
-          <label htmlFor="filter-status" className="mb-1.5 text-xs font-extrabold text-ink">
+          <label
+            htmlFor="filter-status"
+            className="mb-1.5 text-xs font-extrabold text-ink"
+          >
             {text.statusFilter}
           </label>
           <select
@@ -128,11 +145,18 @@ export async function CatalogueList({
         </div>
         <SortSelect id="filter-sort" sort={filters.sort} options={text.sorts} />
         <div className="flex items-end gap-2">
-          <Button type="submit" variant="secondary" className="flex-1 sm:flex-none">
+          <Button
+            type="submit"
+            variant="secondary"
+            className="flex-1 sm:flex-none"
+          >
             {copy.common.filter}
           </Button>
           {filtered && (
-            <Link href={listHref(basePath, { sort: listParams.sort })} className={buttonClasses({ variant: "link" })}>
+            <Link
+              href={listHref(basePath, { sort: listParams.sort })}
+              className={buttonClasses({ variant: "link" })}
+            >
               {copy.common.clearFilters}
             </Link>
           )}
@@ -147,9 +171,11 @@ export async function CatalogueList({
           <SortTh column="name" sort={filters.sort} href={sortHref}>
             {text.columns.name}
           </SortTh>
-          <SortTh column="brand" sort={filters.sort} href={sortHref}>
-            {text.columns.brand}
-          </SortTh>
+          {line !== "brand" && (
+            <SortTh column="brand" sort={filters.sort} href={sortHref}>
+              {text.columns.brand}
+            </SortTh>
+          )}
           <SortTh column="price" sort={filters.sort} href={sortHref}>
             {text.columns.prices}
           </SortTh>
@@ -161,7 +187,9 @@ export async function CatalogueList({
         </THead>
         <TBody>
           {products.length === 0 && (
-            <EmptyRow colSpan={7}>{filtered ? copy.common.noResults : text.empty}</EmptyRow>
+            <EmptyRow colSpan={line === "brand" ? 6 : 7}>
+              {filtered ? copy.common.noResults : text.empty}
+            </EmptyRow>
           )}
           {products.map((product) => (
             <Tr key={product.id}>
@@ -174,26 +202,44 @@ export async function CatalogueList({
                     className="size-10 rounded-md border border-line bg-surface-alt object-contain"
                   />
                 ) : (
-                  <span aria-hidden className="block size-10 rounded-md bg-brand-soft" />
+                  <span
+                    aria-hidden
+                    className="block size-10 rounded-md bg-brand-soft"
+                  />
                 )}
               </Td>
               <Td>
                 <span className="flex flex-wrap items-center gap-2">
                   <span className="font-bold text-ink">{product.name}</span>
-                  {product.featured && <Badge variant="gold">{text.featured}</Badge>}
-                  {product.isSample && <Badge variant="soon">{text.sample}</Badge>}
+                  {product.featured && (
+                    <Badge variant="gold">{text.featured}</Badge>
+                  )}
+                  {product.isSample && (
+                    <Badge variant="soon">{text.sample}</Badge>
+                  )}
                   {product.brandEligible && (
-                    <Badge variant="orange">{brandCopy.catalogue.listBadge}</Badge>
+                    <Badge variant="orange">
+                      {brandCopy.catalogue.listBadge}
+                    </Badge>
                   )}
                 </span>
-                <code className="block text-small text-muted">{product.slug}</code>
+                <code className="block text-small text-muted">
+                  {product.slug}
+                </code>
               </Td>
-              <Td label={text.columns.brand}>{product.brand?.name ?? text.noBrand}</Td>
+              {line !== "brand" && (
+                <Td label={text.columns.brand}>
+                  {product.brand?.name ?? text.noBrand}
+                </Td>
+              )}
               <Td label={text.columns.prices} className="whitespace-nowrap">
-                {formatPaise(product.mrpPaise)} / {formatPaise(product.professionalPricePaise)}
+                {formatPaise(product.mrpPaise)} /{" "}
+                {formatPaise(product.professionalPricePaise)}
               </Td>
               <Td label={text.columns.stock}>
-                <span className="block">{text.stockShop(formatNumber(product.shopStock))}</span>
+                <span className="block">
+                  {text.stockShop(formatNumber(product.shopStock))}
+                </span>
                 {product.launchMakeable !== undefined && (
                   <span className="block text-small text-muted">
                     {product.launchMakeable === null
@@ -210,7 +256,10 @@ export async function CatalogueList({
                   <Link
                     href={`/admin/catalogue/${product.id}/edit`}
                     aria-label={`${copy.common.edit} ${product.name}`}
-                    className={buttonClasses({ variant: "secondary", size: "sm" })}
+                    className={buttonClasses({
+                      variant: "secondary",
+                      size: "sm",
+                    })}
                   >
                     <Pencil aria-hidden className="size-4" />
                     {copy.common.edit}
