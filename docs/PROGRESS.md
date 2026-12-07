@@ -7394,3 +7394,25 @@ their own talks on their profile; admins pin a talk to the top of Dr. Talk.
 - `public/brand/logo-full.png` is the same artwork as one image, used by the emails (`src/server/notify/email-logo.ts`, 240 x 118 JPEG), the invoice / credit note PDF (top left, `src/server/invoices/pdf.ts`) and `coming-soon/logo.png`.
 - Checks: typecheck, lint, unit tests and build pass; the 4 e2e files that failed under load in the full run (brand, assisted-orders, brand-proof, orders) pass when re-run.
 - Gaps: `favicon.ico` is unchanged; `public/brand/logo.png` is now unused by the site but kept (the old artwork); screens not eyeballed at 375/1280 px beyond the e2e shell specs.
+
+## Remove all Top Brands products (2026-12-07)
+
+- New `pnpm db:remove-top-brands` (`scripts/remove-top-brands.ts`, logic in
+  `src/server/launch/remove-top-brands.ts`, Vitest test beside it). It removes
+  every product that is not a Build Your Brand item (`brandEligible = false`,
+  the admin's "Top brands" catalogue): deleted with its sizes, tiers, carts,
+  stock item and photo files; a product an order points to is only hidden.
+  Build Your Brand items are untouched. Safe to repeat.
+- `scripts/hostinger-start.mjs` runs it **once** on start-up, only when the
+  database name has "test" or "staging" in it (marker
+  `STORAGE_DIR/.setup/top-brands-removed`). So pushing to `staging` empties
+  staging's Top Brands; the live site is never touched. Products added in the
+  admin afterwards stay.
+- Run locally: 451 Pranacharya products removed (`pnpm db:seed:pranacharya`
+  brings them back).
+- Fixed a failing test from 7723d28: the admin catalogue pages call
+  `requireAdmin("catalogue")` themselves again (admin-access.test.ts).
+- Known gap: the public Top Brands page (`/products`) lists every active
+  product, including the 157 Sabka Vaidya Build Your Brand items, so it is not
+  empty. Hiding Build Your Brand items from it is a one-line filter in
+  `listCatalogue` if the owner wants that.

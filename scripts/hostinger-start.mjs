@@ -12,9 +12,12 @@
 //      can't skip it.
 //   3. `admin:create` when ADMIN_EMAIL and ADMIN_PASSWORD are set, once per
 //      admin email. Delete both ADMIN_ lines after the first sign-in.
-//   4. `next start`.
+//   4. On the test address only (database name with "test" or "staging"),
+//      once: `db:remove-top-brands`, which empties the Top Brands shop
+//      (December 2026). Products added in the admin afterwards stay.
+//   5. `next start`.
 //
-// With `--setup-only` it does steps 1 to 3 and stops (no `next start`). That is
+// With `--setup-only` it does steps 1 to 4 and stops (no `next start`). That is
 // for hosts whose form has no Start command box: the Build command is then
 // `pnpm run build:hostinger`, which builds the site and runs this set-up.
 // If the database or storage settings are missing when the set-up was asked
@@ -87,6 +90,20 @@ if (email && process.env.ADMIN_PASSWORD) {
   } else {
     console.info("[setup] The admin account was already created. Remove the ADMIN_ lines.");
   }
+}
+
+// The test address's database name has "test" or "staging" in it
+// (src/server/site-check.ts); the live site's never does.
+let databaseName = "";
+try {
+  databaseName = decodeURIComponent(new URL(process.env.DATABASE_URL).pathname.slice(1));
+} catch {
+  databaseName = "";
+}
+if (/test|staging/i.test(databaseName) && !done("top-brands-removed")) {
+  run("Removing the Top Brands products", ["db:remove-top-brands"]);
+  mark("top-brands-removed");
+  summary.push("Top Brands products removed");
 }
 
 if (setupOnly) {
