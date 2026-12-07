@@ -674,7 +674,7 @@ function ProductChoice({
       </div>
       <div className="flex flex-1 flex-col p-3.5 sm:p-4">
         <p className="truncate text-[11px] font-extrabold tracking-wide text-orange-ink uppercase">
-          {product.makerName ?? product.formName}
+          {product.formName}
         </p>
         <h4 className="mt-1.25 font-heading text-base leading-snug font-extrabold text-ink">
           {product.name}

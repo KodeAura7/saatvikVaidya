@@ -77,7 +77,7 @@ export default async function LaunchProductPage({ params }: PageProps<"/launch/[
       >
         <div>
           <p className="text-[11px] font-extrabold tracking-wide text-orange-ink uppercase">
-            {product.makerName ?? product.formName}
+            {product.formName}
           </p>
           <h2 id="launch-step-title" className="mt-1 text-h2 text-ink">
             {product.name}

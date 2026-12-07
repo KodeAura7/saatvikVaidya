@@ -67,7 +67,6 @@ export function LaunchStudio({ product }: { product: LaunchPreview }) {
         <div>
           <span className="font-heading text-[11px] font-extrabold tracking-[0.12em] text-orange-ink uppercase">
             {product.formName}
-            {product.makerName ? ` • ${product.makerName}` : ""}
           </span>
           <p className="my-2.25 font-heading text-[23px] leading-[1.05] font-extrabold tracking-[-0.04em] sm:text-[29px]">
             {text.infoTitle}
