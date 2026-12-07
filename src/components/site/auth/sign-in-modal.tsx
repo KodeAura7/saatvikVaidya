@@ -46,7 +46,7 @@ export function SignInModal({
       logo={
         <Logo
           asLink={false}
-          imageClassName="h-17 w-33.75 sm:h-17 sm:w-33.75 md:h-17 md:w-33.75"
+          imageClassName="h-12 sm:h-12 md:h-12"
         />
       }
       onOpenAutoFocus={(event) => {

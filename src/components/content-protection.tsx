@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { share as copy } from "@/content/share";
 
 /** Fields where people type: copy, paste and selecting stay allowed there. */
@@ -19,8 +20,11 @@ const editable = (target: EventTarget | null) =>
  */
 export function ContentProtection() {
   const [covered, setCovered] = useState(false);
+  // The admin portal keeps copy, select, save and print: staff need them.
+  const isAdmin = usePathname().startsWith("/admin");
 
   useEffect(() => {
+    if (isAdmin) return;
     const block = (event: Event) => {
       if (!editable(event.target)) event.preventDefault();
     };
@@ -57,9 +61,9 @@ export function ContentProtection() {
       document.removeEventListener("keydown", onKeyDown);
       clearTimeout(timer);
     };
-  }, []);
+  }, [isAdmin]);
 
-  if (!covered) return null;
+  if (!covered || isAdmin) return null;
   return (
     <div role="alert" className="fixed inset-0 z-[1000] grid place-items-center bg-paper p-6 text-center">
       <div className="max-w-sm">

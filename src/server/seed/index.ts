@@ -184,6 +184,9 @@ async function createMissingProducts(
       .map((c) => [c.key, c.id]),
   );
 
+  // SEED_SAMPLE_PRODUCTS="false" keeps the demo "Sample" products off the site.
+  if (process.env.SEED_SAMPLE_PRODUCTS === "false") return 0;
+
   let created = 0;
   for (const product of productSeed) {
     const { brandKey, formKey, practiceAreaKeys, bulkTiers, brand, stock, ...fields } = product;
@@ -234,6 +237,7 @@ function brandFields(brand: NonNullable<ProductSeed["brand"]>) {
  * still has the seeded minimum and price and no brand tiers yet.
  */
 async function addBrandSamples(tx: Prisma.TransactionClient): Promise<void> {
+  if (process.env.SEED_SAMPLE_PRODUCTS === "false") return;
   for (const product of productSeed) {
     const brand = product.brand;
     if (!brand) continue;

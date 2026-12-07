@@ -14,6 +14,8 @@ export const admin = {
     users: "Users",
     approvals: "Approvals",
     catalogue: "Catalogue",
+    catalogueTop: "Catalogue: Top brands",
+    catalogueBrand: "Catalogue: Build your brand",
     ebooks: "Ebooks",
     contentGroup: "Content",
     reels: "Reels",
@@ -203,6 +205,7 @@ export const admin = {
       "quiz.delete": "Deleted quiz",
       "product.create": "Created product",
       "product.update": "Edited product",
+      "product.delete": "Deleted product",
       "product.image.add": "Added product image",
       "product.size.add": "Added product size",
       "product.size.link": "Linked product as a size",
@@ -735,10 +738,30 @@ export const admin = {
     title: "Catalogue",
     description:
       "Products on the site: prices, bulk tiers, stock and images. Hidden products stay here but leave the site.",
+    lines: {
+      top: {
+        title: "Catalogue: Top brands",
+        description:
+          "Medicines sold in the shop from top brands: prices, bulk tiers, stock and images. Hidden products stay here but leave the site.",
+      },
+      brand: {
+        title: "Catalogue: Build your brand",
+        description:
+          "Medicines open for branded (private label) orders: Build Your Brand prices, minimums and images. Hidden products stay here but leave the site.",
+      },
+    },
     add: "Add product",
     newTitle: "Add a product",
     editTitle: (name: string) => `Edit ${name}`,
     view: "View on site",
+    /** Deleting a product (Edit page). Past orders keep their own copy. */
+    deleteBlocked: {
+      inProgress:
+        "This product can't be deleted yet: stock is held for an order that is still in progress. Hide it now, and delete it once that order is finished or cancelled.",
+      prepared:
+        "This product is in an order prepared by staff. Remove it from that order (or cancel the order) first, or hide the product instead.",
+      sizes: "Other sizes are linked to this product. Delete or unlink those sizes first.",
+    },
     activityTitle: "Recent changes",
     activityEmpty: "No changes yet.",
     searchLabel: "Search products",

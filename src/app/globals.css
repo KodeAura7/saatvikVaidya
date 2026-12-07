@@ -377,6 +377,16 @@
   a {
     -webkit-user-drag: none;
   }
+  /* The admin portal keeps selecting, copying and dragging. */
+  [data-admin-area],
+  [data-admin-area] img,
+  [data-admin-area] svg,
+  [data-admin-area] a {
+    -webkit-user-select: text;
+    user-select: text;
+    -webkit-touch-callout: default;
+    -webkit-user-drag: auto;
+  }
   body {
     background: var(--color-paper);
     color: var(--color-ink);
@@ -423,7 +433,7 @@
 
 /* Printing (and "save as PDF") gives a blank page. */
 @media print {
-  html {
+  html:not(:has([data-admin-area])) {
     display: none !important;
   }
 }

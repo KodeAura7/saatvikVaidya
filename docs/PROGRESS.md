@@ -7387,3 +7387,51 @@ their own talks on their profile; admins pin a talk to the top of Dr. Talk.
 - New `Product.medicineType` (PATENT | AYURVEDIC, default AYURVEDIC; migration `20261206130000_product_medicine_type`), set in the admin product form ("Build Your Brand section").
 - `/launch` step 1 with no search or filter shows two rows (Patent, Ayurvedic) of 5 products each in a horizontal scroller (`HScroller`), each with a "View all" link to `/launch?type=PATENT|AYURVEDIC`, which shows that section's full grid with pagination and a removable chip. Empty sections are hidden.
 - Gap: all existing products default to Ayurvedic; the admin must mark Patent products. Not committed: it sits on top of other uncommitted work (Ayurveda/Unani `system` filter) in the same files.
+
+## New logo everywhere (7 Dec 2026)
+
+- The header logo (mark without the Hindi line + "Empowering Doctors!" between an orange and a green rule) is now the only logo: `Logo` in `src/components/site/logo.tsx` always draws it (footer in white, sign-in modal, 404, maintenance).
+- `public/brand/logo-full.png` is the same artwork as one image, used by the emails (`src/server/notify/email-logo.ts`, 240 x 118 JPEG), the invoice / credit note PDF (top left, `src/server/invoices/pdf.ts`) and `coming-soon/logo.png`.
+- Checks: typecheck, lint, unit tests and build pass; the 4 e2e files that failed under load in the full run (brand, assisted-orders, brand-proof, orders) pass when re-run.
+- Gaps: `favicon.ico` is unchanged; `public/brand/logo.png` is now unused by the site but kept (the old artwork); screens not eyeballed at 375/1280 px beyond the e2e shell specs.
+
+## Remove all Top Brands products (2026-12-07)
+
+- New `pnpm db:remove-top-brands` (`scripts/remove-top-brands.ts`, logic in
+  `src/server/launch/remove-top-brands.ts`, Vitest test beside it). It removes
+  every product that is not a Build Your Brand item (`brandEligible = false`,
+  the admin's "Top brands" catalogue): deleted with its sizes, tiers, carts,
+  stock item and photo files; a product an order points to is only hidden.
+  Build Your Brand items are untouched. Safe to repeat.
+- `scripts/hostinger-start.mjs` runs it **once** on start-up, only when the
+  database name has "test" or "staging" in it (marker
+  `STORAGE_DIR/.setup/top-brands-removed`). So pushing to `staging` empties
+  staging's Top Brands; the live site is never touched. Products added in the
+  admin afterwards stay.
+- Run locally: 451 Pranacharya products removed (`pnpm db:seed:pranacharya`
+  brings them back).
+- Fixed a failing test from 7723d28: the admin catalogue pages call
+  `requireAdmin("catalogue")` themselves again (admin-access.test.ts).
+- Known gap: the public Top Brands page (`/products`) lists every active
+  product, including the 157 Sabka Vaidya Build Your Brand items, so it is not
+  empty. Hiding Build Your Brand items from it is a one-line filter in
+  `listCatalogue` if the owner wants that.
+
+### Follow-up: Delete product in the admin (2026-12-07)
+
+- On staging, the Top brands catalogue still listed Chandraprabha Vati and
+  Chyawanprash (seeded Samples): they were in test orders, so the removal step
+  hid them instead of deleting them, and the admin had no way to delete.
+- New **Delete** button (with a confirm dialog) on every product's Edit page
+  (`deleteProduct` in `src/server/admin/catalogue.ts`, `deleteProductAction`).
+  It deletes the product, its photos, tiers, carts and its shop stock item;
+  past orders keep their lines (each line has its own copy of the name and
+  price). Refused, with a message, while an unpaid or in-progress order holds
+  its stock, while it is in a staff-prepared order, or while other sizes are
+  linked to it. Logged as "Deleted product" in the admin activity.
+- Tests: `src/server/admin/delete-product.test.ts`; e2e "an admin deletes a
+  product" in `tests/e2e/catalogue.spec.ts` (phone and desktop). The catalogue
+  axe e2e now makes its own product (the Top brands list can be empty).
+- Not run: the full e2e suite. A stray full run (stopped) showed failures in
+  admin users tests (5 s transaction timeouts under load) and the /design axe
+  check, outside this change.

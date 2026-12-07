@@ -122,7 +122,7 @@ test("each role sees and reaches only its own area", async ({ page, baseURL, isM
   await page.goto("/admin");
   await expect(page.locator("#admin-main")).toBeVisible();
   const visible = isMobile ? page.locator("header nav") : page.locator("aside nav");
-  await expect(visible.getByRole("link", { name: adminCopy.nav.catalogue })).toBeVisible();
+  await expect(visible.getByRole("link", { name: adminCopy.nav.catalogueTop })).toBeVisible();
   await expect(visible.getByRole("link", { name: adminCopy.nav.users })).toHaveCount(0);
   await expect(visible.getByRole("link", { name: adminCopy.nav.settings })).toHaveCount(0);
   await expect(visible.getByRole("link", { name: copy.admins.nav })).toHaveCount(0);

@@ -55,8 +55,9 @@ import {
 // The catalogue in the admin panel (/admin/catalogue): products with their
 // prices, bulk tiers, stock and images. Callers (server actions and the image
 // upload route) check the admin session first and pass the admin's id as
-// `actorId`. Products are hidden rather than deleted, so later orders can
-// still point at them.
+// `actorId`. Products are usually hidden rather than deleted; deleting is for
+// products that should leave for good (orders keep their own copy of the
+// name and price, see deleteProduct).
 
 const errors = copy.catalogue.errors;
 const brandErrors = brandCopy.catalogue.errors;
@@ -338,6 +339,9 @@ const first = (value: unknown) => (Array.isArray(value) ? value[0] : value);
 export const PRODUCT_SORTS = ["order", "name", "brand", "price", "added"] as const;
 export const PRODUCT_SORT_DEFAULT: Sort<(typeof PRODUCT_SORTS)[number]> = { key: "order", dir: "asc" };
 
+/** The two product lines: shop (top brands) and Build Your Brand. */
+export type ProductLine = "top" | "brand";
+
 export const productFiltersSchema = z.object({
   q: z.preprocess(first, z.string().trim().max(100).optional()).catch(undefined),
   status: z.preprocess(first, z.enum(["active", "hidden"]).optional()).catch(undefined),
@@ -363,8 +367,9 @@ function productsOrderBy(sort: Sort<(typeof PRODUCT_SORTS)[number]>): Prisma.Pro
 
 export type ProductFilters = z.infer<typeof productFiltersSchema>;
 
-export async function listAdminProducts(filters: ProductFilters) {
+export async function listAdminProducts(filters: ProductFilters, line: ProductLine = "top") {
   const where: Prisma.ProductWhereInput = {
+    brandEligible: line === "brand",
     ...(filters.status && { active: filters.status === "active" }),
     ...(filters.q && {
       OR: [{ name: { contains: filters.q } }, { slug: { contains: filters.q } }],
@@ -701,6 +706,63 @@ export async function updateProduct(
     if (isUniqueClash(error)) return slugTaken;
     throw error;
   }
+}
+
+const deleteBlocks = ["inProgress", "prepared", "sizes"] as const;
+export type DeleteProductBlock = (typeof deleteBlocks)[number];
+
+/** Reads `?blocked=` on the Edit page after a refused delete. */
+export function parseDeleteBlock(value: unknown): DeleteProductBlock | null {
+  const text = Array.isArray(value) ? value[0] : value;
+  return deleteBlocks.find((key) => key === text) ?? null;
+}
+export type DeleteProductResult =
+  | { ok: true; brandEligible: boolean }
+  | { ok: false; reason: DeleteProductBlock };
+
+/**
+ * Deletes a product for good, with its photos, tiers, carts and its shop
+ * stock item. Past orders keep their lines (each holds a copy of the name
+ * and price; OrderItem.productId becomes null). Refused while the product
+ * is held for an order in progress, is in a staff-prepared order (deleting
+ * would drop that line), or has other sizes linked to it. Null when the
+ * product no longer exists.
+ */
+export async function deleteProduct(id: number, actorId: string): Promise<DeleteProductResult | null> {
+  const result = await db.$transaction(async (tx) => {
+    const product = await tx.product.findUnique({
+      where: { id },
+      select: {
+        id: true,
+        name: true,
+        slug: true,
+        brandEligible: true,
+        images: { select: { fileKey: true } },
+        _count: { select: { sizes: true, assistedOrderItems: true } },
+      },
+    });
+    if (!product) return null;
+    if (product._count.sizes > 0) return { ok: false as const, reason: "sizes" as const };
+    if (product._count.assistedOrderItems > 0) return { ok: false as const, reason: "prepared" as const };
+    const stock = await tx.stockItem.findUnique({ where: { productId: id }, select: { id: true } });
+    if (stock) {
+      const held = await tx.stockReservation.count({ where: { itemId: stock.id, status: "active" } });
+      if (held > 0) return { ok: false as const, reason: "inProgress" as const };
+      await tx.stockItem.delete({ where: { id: stock.id } });
+    }
+    await tx.product.delete({ where: { id } });
+    await logAdminAction(tx, {
+      actorId,
+      action: "product.delete",
+      resource: "Product",
+      resourceId: id,
+      changes: { name: { from: product.name, to: null }, slug: { from: product.slug, to: null } },
+    });
+    return { ok: true as const, brandEligible: product.brandEligible, fileKeys: product.images.map((i) => i.fileKey) };
+  });
+  if (!result || !result.ok) return result;
+  await deleteFilesQuietly(result.fileKeys);
+  return { ok: true, brandEligible: result.brandEligible };
 }
 
 // ─── Images ─────────────────────────────────────────────────────────────────

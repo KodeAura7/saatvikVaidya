@@ -6,11 +6,13 @@ const count = (n: number, one: string, many: string) => `${n.toLocaleString("en-
 export const inventory = {
   metaTitle: "Inventory",
   nav: "Inventory",
+  navTop: "Inventory: Top brands",
+  navBrand: "Inventory: Build your brand",
   eyebrow: "Stock",
   title: "Inventory",
   description:
     "One stock engine, two inventories: finished goods the shop sells (B2C), and the packaging and product base we fill and brand for Build Your Brand orders (B2B).",
-  tabs: { label: "Inventory sections", b2c: "B2C Inventory", b2b: "B2B Inventory" },
+  tabs: { label: "Inventory sections", b2c: "Top brands (B2C)", b2b: "Build your brand (B2B)" },
 
   unitLabel: "Unit",
   common: { yes: "Yes", no: "No" },
