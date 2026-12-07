@@ -7416,3 +7416,22 @@ their own talks on their profile; admins pin a talk to the top of Dr. Talk.
   product, including the 157 Sabka Vaidya Build Your Brand items, so it is not
   empty. Hiding Build Your Brand items from it is a one-line filter in
   `listCatalogue` if the owner wants that.
+
+### Follow-up: Delete product in the admin (2026-12-07)
+
+- On staging, the Top brands catalogue still listed Chandraprabha Vati and
+  Chyawanprash (seeded Samples): they were in test orders, so the removal step
+  hid them instead of deleting them, and the admin had no way to delete.
+- New **Delete** button (with a confirm dialog) on every product's Edit page
+  (`deleteProduct` in `src/server/admin/catalogue.ts`, `deleteProductAction`).
+  It deletes the product, its photos, tiers, carts and its shop stock item;
+  past orders keep their lines (each line has its own copy of the name and
+  price). Refused, with a message, while an unpaid or in-progress order holds
+  its stock, while it is in a staff-prepared order, or while other sizes are
+  linked to it. Logged as "Deleted product" in the admin activity.
+- Tests: `src/server/admin/delete-product.test.ts`; e2e "an admin deletes a
+  product" in `tests/e2e/catalogue.spec.ts` (phone and desktop). The catalogue
+  axe e2e now makes its own product (the Top brands list can be empty).
+- Not run: the full e2e suite. A stray full run (stopped) showed failures in
+  admin users tests (5 s transaction timeouts under load) and the /design axe
+  check, outside this change.

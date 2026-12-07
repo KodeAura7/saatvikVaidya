@@ -27,6 +27,7 @@ export type AdminAction =
   | "quiz.delete"
   | "product.create"
   | "product.update"
+  | "product.delete"
   | "product.brand_import"
   | "product.image.add"
   | "product.size.add"

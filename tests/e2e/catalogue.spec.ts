@@ -7,6 +7,7 @@ import { cart } from "../../src/content/cart";
 import { catalogue as copy } from "../../src/content/catalogue";
 import { E2E_CONTENT_PREFIX, e2eDb, signInAs, useFreshIp } from "./auth-helpers";
 import { axeViolations, collectErrors, horizontalOverflow } from "./helpers";
+import { makeE2eProduct } from "./order-helpers";
 
 // The catalogue (P1.3): listing, filters, search, the product page's price
 // for each kind of viewer, homepage links, and the admin catalogue. Runs
@@ -421,13 +422,26 @@ test.describe("admin catalogue", () => {
     expect(response?.status()).toBe(404);
   });
 
+  test("an admin deletes a product, after confirming", async ({ page, baseURL, request }) => {
+    await signInAs(page, baseURL!, { role: "admin" });
+    const product = await makeE2eProduct();
+    await page.goto(`/admin/catalogue/${product.id}/edit`);
+    await main(page).getByRole("button", { name: `${admin.common.delete} ${product.name}` }).click();
+    await page.getByRole("dialog").getByRole("button", { name: admin.common.confirmDelete.confirm }).click();
+    await expect(page).toHaveURL("/admin/catalogue?notice=deleted");
+    await expect(main(page).getByRole("status")).toContainText(admin.common.notices.deleted);
+    expect((await request.get(`/products/${product.slug}`)).status()).toBe(404);
+    expect(await e2eDb().product.findUnique({ where: { id: product.id } })).toBeNull();
+  });
+
   test("admin catalogue pages: no axe issues or sideways scroll", async ({ page, baseURL }) => {
     await signInAs(page, baseURL!, { role: "admin" });
+    // Its own product: the Top brands list may be empty.
+    const product = await makeE2eProduct();
     await page.goto("/admin/catalogue");
     expect(await horizontalOverflow(page)).toBe(0);
     expect(await axeViolations(page)).toEqual([]);
-    // Whatever products the database holds (demo seed or the real catalogue).
-    await main(page).getByRole("link", { name: /^Edit / }).first().click();
+    await page.goto(`/admin/catalogue/${product.id}/edit`);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^Edit /);
     expect(await horizontalOverflow(page)).toBe(0);
     expect(await axeViolations(page)).toEqual([]);

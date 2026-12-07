@@ -205,6 +205,7 @@ export const admin = {
       "quiz.delete": "Deleted quiz",
       "product.create": "Created product",
       "product.update": "Edited product",
+      "product.delete": "Deleted product",
       "product.image.add": "Added product image",
       "product.size.add": "Added product size",
       "product.size.link": "Linked product as a size",
@@ -753,6 +754,14 @@ export const admin = {
     newTitle: "Add a product",
     editTitle: (name: string) => `Edit ${name}`,
     view: "View on site",
+    /** Deleting a product (Edit page). Past orders keep their own copy. */
+    deleteBlocked: {
+      inProgress:
+        "This product can't be deleted yet: stock is held for an order that is still in progress. Hide it now, and delete it once that order is finished or cancelled.",
+      prepared:
+        "This product is in an order prepared by staff. Remove it from that order (or cancel the order) first, or hide the product instead.",
+      sizes: "Other sizes are linked to this product. Delete or unlink those sizes first.",
+    },
     activityTitle: "Recent changes",
     activityEmpty: "No changes yet.",
     searchLabel: "Search products",

@@ -6,6 +6,7 @@ import { z } from "zod";
 import { admin as copy } from "@/content/admin";
 import {
   createProduct,
+  deleteProduct,
   deleteProductImage,
   imageAltSchema,
   imageVariantSchema,
@@ -77,6 +78,17 @@ export async function updateProductAction(
   if (!result.ok) return { status: "error", fieldErrors: result.fieldErrors, values };
   afterChange();
   redirect("/admin/catalogue?notice=saved");
+}
+
+export async function deleteProductAction(formData: FormData): Promise<void> {
+  const { user } = await requireAdmin("catalogue");
+  const id = intId.safeParse(formData.get("id"));
+  if (!id.success) notFound();
+  const result = await deleteProduct(id.data, user.id);
+  if (!result) notFound();
+  if (!result.ok) redirect(`${editPath(id.data)}?blocked=${result.reason}`);
+  afterChange();
+  redirect(`/admin/catalogue${result.brandEligible ? "/build-your-brand" : ""}?notice=deleted`);
 }
 
 export async function deleteProductImageAction(formData: FormData): Promise<void> {

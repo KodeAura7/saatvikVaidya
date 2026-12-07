@@ -3,12 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { ActivityList } from "@/components/admin/activity-list";
+import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { Notice, parseNotice } from "@/components/admin/notice";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { ProductForm } from "@/components/admin/product-form";
 import { ProductImages } from "@/components/admin/product-images";
 import { ProductSections } from "@/components/admin/product-sections";
 import { ProductSizes } from "@/components/admin/product-sizes";
+import { FormAlert } from "@/components/site/auth/form-alert";
 import { buttonClasses } from "@/components/ui/button";
 import { admin as copy } from "@/content/admin";
 import { toBrandVariants } from "@/lib/brand-theme";
@@ -16,6 +18,7 @@ import { brand as brandCopy } from "@/content/brand";
 import { productHref, productImageSrc } from "@/lib/catalogue";
 import {
   getAdminProduct,
+  parseDeleteBlock,
   productFormValues,
   readProductFormOptions,
 } from "@/server/admin/catalogue";
@@ -27,6 +30,7 @@ import {
   addSizeAction,
   changeSizeAction,
   linkSizeAction,
+  deleteProductAction,
   deleteProductImageAction,
   moveProductImageAction,
   updateProductAction,
@@ -51,6 +55,7 @@ export default async function EditProductPage({
     searchParams,
     readAdminSizes(product.id),
   ]);
+  const deleteBlock = parseDeleteBlock(query.blocked);
   const sizeNotice = sizeNotices.find((key) => key === query.notice) ?? null;
 
   return (
@@ -59,18 +64,26 @@ export default async function EditProductPage({
         eyebrow={copy.catalogue.eyebrow}
         title={copy.catalogue.editTitle(product.name)}
         action={
-          product.active ? (
-            <Link
-              href={productHref(product.slug)}
-              className={buttonClasses({ variant: "secondary" })}
-            >
-              {copy.catalogue.view}
-              <ExternalLink aria-hidden className="size-4" />
-            </Link>
-          ) : undefined
+          <div className="flex flex-wrap gap-2 max-sm:*:flex-1">
+            {product.active && (
+              <Link
+                href={productHref(product.slug)}
+                className={buttonClasses({ variant: "secondary" })}
+              >
+                {copy.catalogue.view}
+                <ExternalLink aria-hidden className="size-4" />
+              </Link>
+            )}
+            <ConfirmDelete action={deleteProductAction} id={product.id} name={product.name} size="md" />
+          </div>
         }
       />
       <Notice notice={parseNotice(query.notice)} />
+      {deleteBlock && (
+        <FormAlert tone="error" className="mt-6">
+          {copy.catalogue.deleteBlocked[deleteBlock]}
+        </FormAlert>
+      )}
       <ProductImages
         productId={product.id}
         images={product.images.map((image) => ({
