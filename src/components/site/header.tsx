@@ -6,6 +6,7 @@ import { shell, type NavItem, type SiteNavLink } from "@/content/shell";
 import { HeaderSearch } from "./header-search";
 import { Logo } from "./logo";
 import { NavRail } from "./nav-rail";
+import { PracticeDesk } from "./practice-desk";
 import { NotificationBell } from "./notifications/notification-bell";
 import { ProfileMenu } from "./profile-menu";
 
@@ -76,6 +77,7 @@ export function Header({
         </div>
       </div>
       <NavRail links={navLinks} badges={sectionBadges} />
+      <PracticeDesk badges={sectionBadges} />
     </header>
   );
 }

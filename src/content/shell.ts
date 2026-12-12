@@ -39,7 +39,12 @@ export type SiteNavLink = {
   tone?: SiteNavTone;
   /** Hidden on phones, where the bottom dock already covers it. */
   wideOnly?: boolean;
+  /** Shown in the Practice desk row (UI v3) instead of the main row. */
+  desk?: boolean;
 };
+
+/** A Practice desk link; `soon` items are not built yet and are not links. */
+export type DeskLink = { href: string; label: string; soon?: boolean };
 
 /**
  * The v2 nav rail (U.4), in the client's order (30 Oct 2026). Every link is
@@ -50,14 +55,28 @@ export type SiteNavLink = {
 export const siteNav: readonly SiteNavLink[] = [
   { href: "/doctor-talk", label: "Dr. Talk", tone: "brand" },
   { href: "/courses", label: "Courses" },
-  { href: "/quiz", label: "Quiz & Win", wideOnly: true },
+  { href: "/quiz", label: "Quiz & Win", wideOnly: true, desk: true },
   { href: "/launch", label: "Build Your Brand" },
   { href: "/products", label: "Top Brands" },
-  { href: "/coins", label: "Saatvik Coins", wideOnly: true },
-  { href: "/track", label: "Track Order", wideOnly: true },
+  { href: "/coins", label: "Saatvik Coins", wideOnly: true, desk: true },
+  { href: "/track", label: "Track Order", wideOnly: true, desk: true },
   { href: "/feedback", label: "Real Feedback" },
   { href: "/partner", label: "Partner & Grow" },
   { href: "/why-saatvik", label: "Why Saatvik" },
+];
+
+/**
+ * The Practice desk row under the main nav (UI v3, client's v10 mockup),
+ * from 560 px up. Patient Orders and Dr. Tool are not built yet and show a
+ * "Soon" tag. Phones use the bottom dock instead.
+ */
+export const deskNav: readonly DeskLink[] = [
+  { href: "/coins", label: "Coins" },
+  { href: "#patient-orders", label: "Patient Orders", soon: true },
+  { href: "#dr-tool", label: "Dr. Tool", soon: true },
+  { href: "/quiz", label: "Quiz & Win" },
+  { href: "/orders", label: "My Orders" },
+  { href: "/track", label: "Track Order" },
 ];
 
 /** Footer link columns (U.4). `modal:` entries open a site modal. */
@@ -129,6 +148,8 @@ export const shell = {
   nav: {
     label: "Sections",
     soon: "Soon",
+    deskLabel: "Practice desk",
+    deskTitle: "Practice desk",
   },
   footer: {
     platformTitle: "Platform",

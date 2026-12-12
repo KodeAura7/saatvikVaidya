@@ -30,6 +30,8 @@ const policyCopy: Record<string, PolicyPageCopy> = {
 const header = (page: Page) => page.getByRole("banner");
 const rail = (page: Page) =>
   page.getByRole("navigation", { name: shell.nav.label });
+const deskNav = (page: Page) =>
+  page.getByRole("navigation", { name: shell.nav.deskLabel });
 const dock = (page: Page) =>
   page.getByRole("navigation", { name: shell.dock.label });
 const footer = (page: Page) => page.getByRole("contentinfo");
@@ -63,7 +65,8 @@ test.describe("header", () => {
     // Coins live in the orange bar above the header, so the only Coins link
     // in the header is the nav rail's; the bar has no coin pill.
     await expect(bar.getByRole("link", { name: /Coins/ })).toHaveCount(
-      await rail(page).getByRole("link", { name: /Coins/ }).count(),
+      (await rail(page).getByRole("link", { name: /Coins/ }).count()) +
+        (await deskNav(page).getByRole("link", { name: /Coins/ }).count()),
     );
     // Phones have no profile trigger in the bar: the dock's "You" tab
     // (/account) signs in instead.
@@ -209,6 +212,11 @@ test.describe("nav rail", () => {
     await expect(nav.getByRole("link", { name: /^home$/i })).toHaveCount(0);
     for (const link of siteNav) {
       const navLink = nav.getByRole("link", { name: link.label, exact: true });
+      // UI v3: these moved to the Practice desk row (checked below).
+      if (link.desk) {
+        await expect(navLink).toBeHidden();
+        continue;
+      }
       // Quiz & Win, Saatvik Coins and Track Order are left off on phones,
       // where the bottom dock has them.
       if (isMobile && link.wideOnly) await expect(navLink).toBeHidden();
@@ -240,16 +248,27 @@ test.describe("nav rail", () => {
         : [
             "Dr. Talk",
             "Courses",
-            "Quiz & Win",
             "Build Your Brand",
             "Top Brands",
-            "Saatvik Coins",
-            "Track Order",
             "Real Feedback",
             "Partner & Grow",
             "Why Saatvik",
           ],
     );
+
+    // UI v3: the Practice desk row (560 px and up; phones use the dock).
+    const desk = page.getByRole("navigation", { name: shell.nav.deskLabel });
+    if (isMobile) await expect(desk).toBeHidden();
+    else {
+      for (const name of ["Coins", "Quiz & Win", "My Orders", "Track Order"]) {
+        await expect(
+          desk.getByRole("link", { name, exact: true }),
+        ).toBeVisible();
+      }
+      // Not built yet: a "Soon" tag, not a link.
+      await expect(desk.getByRole("link", { name: /Dr\. Tool/ })).toHaveCount(0);
+      await expect(desk.getByText("Dr. Tool")).toBeVisible();
+    }
 
     if (isMobile) {
       // The links don't fit on a phone, so the rail scrolls sideways.

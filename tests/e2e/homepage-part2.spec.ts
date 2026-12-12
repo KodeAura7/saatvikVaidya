@@ -38,22 +38,24 @@ test.describe("Homepage part 2 (bottom half)", () => {
 
     // v2 rail links to pages, not to homepage sections. On phones the bottom
     // dock has Quiz & Win, Coins and Order, so the rail leaves those out.
-    const wideOnly = ["Quiz & Win", "Saatvik Coins", "Track Order"];
+    // UI v3: Quiz & Win, Coins and Track Order moved to the Practice desk row.
     for (const name of [
       "Dr. Talk",
-      "Quiz & Win",
       "Build Your Brand",
       "Top Brands",
       "Courses",
-      "Saatvik Coins",
-      "Track Order",
       "Real Feedback",
       "Partner & Grow",
       "Why Saatvik",
     ]) {
-      const link = nav.getByRole("link", { name, exact: true });
-      if (isMobile && wideOnly.includes(name)) await expect(link).toBeHidden();
-      else await expect(link).toBeVisible();
+      await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
+    }
+    const desk = page.getByRole("navigation", { name: "Practice desk" });
+    if (isMobile) await expect(desk).toBeHidden();
+    else {
+      for (const name of ["Coins", "Quiz & Win", "Track Order"]) {
+        await expect(desk.getByRole("link", { name, exact: true })).toBeVisible();
+      }
     }
   });
 

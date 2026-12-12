@@ -3,6 +3,19 @@
 import { useEffect, useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import {
+  BookOpen,
+  Coins,
+  Heart,
+  Leaf,
+  MessagesSquare,
+  ShieldCheck,
+  ShoppingBag,
+  Sparkles,
+  Star,
+  Truck,
+  type LucideIcon,
+} from "lucide-react";
 import { useAuthSession } from "@/lib/auth-client";
 import { cn } from "@/lib/cn";
 import { useReducedMotion } from "@/lib/use-reduced-motion";
@@ -39,7 +52,7 @@ const pollMs = 60_000;
  * minute while the tab is visible, on focus, and whenever a notification is
  * read or marked read elsewhere on the page.
  */
-function useSectionBadges(
+export function useSectionBadges(
   initial: SectionCounts,
   signedIn: boolean,
 ): SectionCounts {
@@ -88,23 +101,29 @@ function isCurrent(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
+// UI v3 (client's v10): flat links on the cream strip; the current page is a
+// solid forest-green pill. Tones no longer change the colour.
+const flatTone = {
+  idle: "border-transparent bg-transparent text-brand group-hover:bg-brand-soft",
+  active: "border-brand bg-brand text-white shadow-sm",
+};
 const toneClasses: Record<SiteNavTone, { idle: string; active: string }> = {
-  plain: {
-    idle: "border-line bg-surface text-ink/80 shadow-sm group-hover:border-brand/40 group-hover:bg-brand-soft group-hover:text-brand",
-    // orange-strong keeps white text AA (DESIGN.md, differences 1).
-    active: "border-orange-strong bg-orange-strong text-white shadow-sm",
-  },
-  brand: {
-    idle: "border-brand bg-brand text-white group-hover:bg-brand-mid",
-    active:
-      "border-brand bg-brand text-white ring-2 ring-brand/25 ring-offset-1 ring-offset-paper",
-  },
-  orange: {
-    // orange-strong keeps white text AA (DESIGN.md, differences 1).
-    idle: "border-orange-strong bg-orange-strong text-white group-hover:bg-orange-dark",
-    active:
-      "border-orange-strong bg-orange-strong text-white ring-2 ring-orange/30 ring-offset-1 ring-offset-paper",
-  },
+  plain: flatTone,
+  brand: flatTone,
+  orange: flatTone,
+};
+
+const railIcons: Record<string, LucideIcon> = {
+  "/doctor-talk": MessagesSquare,
+  "/courses": BookOpen,
+  "/launch": Leaf,
+  "/products": ShoppingBag,
+  "/partner": ShieldCheck,
+  "/feedback": Heart,
+  "/why-saatvik": Sparkles,
+  "/quiz": Star,
+  "/coins": Coins,
+  "/track": Truck,
 };
 
 /**
@@ -158,9 +177,11 @@ export function NavRail({
             <li
               key={link.href}
               className={cn(
-                link.tone && link.tone !== "plain" && "mr-0.75",
-                // The phone dock covers these under 560 px (sm).
+                "md:flex-1",
+                // The phone dock covers these under 560 px (sm); from 560 px
+                // the Practice desk row shows them instead.
                 link.wideOnly && "max-sm:hidden",
+                link.desk && "hidden",
               )}
             >
               <RailLink
@@ -194,12 +215,13 @@ function RailLink({
   children: ReactNode;
 }) {
   const classes = toneClasses[tone];
+  const Icon = railIcons[href];
   return (
     <Link
       href={href}
       aria-current={current ? "page" : undefined}
       // The link is 44 px tall for touch; the visible pill inside is ~32 px.
-      className="group relative inline-flex h-11 items-center focus-visible:outline-offset-[-2px]"
+      className="group relative inline-flex h-11 w-full items-center justify-center focus-visible:outline-offset-[-2px]"
     >
       <span
         className={cn(
@@ -207,6 +229,7 @@ function RailLink({
           current ? classes.active : classes.idle,
         )}
       >
+        {Icon && <Icon aria-hidden className="size-4 shrink-0" />}
         {children}
         {badge > 0 && (
           <>

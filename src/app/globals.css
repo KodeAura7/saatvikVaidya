@@ -77,20 +77,20 @@
   --text-display: clamp(44px, 6vw, 82px);
   --text-display--line-height: 1;
   --text-display--letter-spacing: -0.045em;
-  --text-display--font-weight: 800;
+  --text-display--font-weight: 500;
   --text-h1: clamp(36px, 5vw, 64px);
   --text-h1--line-height: 1.02;
   --text-h1--letter-spacing: -0.045em;
-  --text-h1--font-weight: 800;
+  --text-h1--font-weight: 500;
   /* Inner-page hero titles: kept below the home hero title (24 -> 44 px). */
   --text-page-title: clamp(24px, 1.6vw + 18px, 36px);
   --text-page-title--line-height: 1.08;
   --text-page-title--letter-spacing: -0.04em;
-  --text-page-title--font-weight: 800;
+  --text-page-title--font-weight: 500;
   --text-h2: clamp(34px, 4.3vw, 54px);
   --text-h2--line-height: 1.05;
   --text-h2--letter-spacing: -0.045em;
-  --text-h2--font-weight: 800;
+  --text-h2--font-weight: 500;
   --text-h3: clamp(22px, 0.65vw + 19.5px, 28px);
   --text-h3--line-height: 1.15;
   --text-h3--letter-spacing: -0.035em;
@@ -204,6 +204,9 @@
   --font-heading:
     var(--font-manrope), var(--font-noto-sans-devanagari), system-ui,
     "Segoe UI", Arial, sans-serif;
+  /* UI v3: large page and section titles use a serif (client's v10 mockup). */
+  --font-display:
+    Georgia, "Times New Roman", var(--font-noto-serif-devanagari), serif;
   --font-sans: var(--font-body);
   --font-serif-hindi: var(--font-noto-serif-devanagari), serif;
 }
@@ -348,14 +351,28 @@
   }
 }
 
+/*
+ * UI v3 display titles: the four big title sizes use the serif display face.
+ * Unlayered on purpose, so it wins over `font-heading` on the same element.
+ */
+.text-display,
+.text-h1,
+.text-page-title,
+.text-h2 {
+  font-family: var(--font-display);
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
     /* Nothing should push the page sideways (BUG-008); clip keeps sticky working. */
     overflow-x: clip;
     /* Section links land below the sticky header (bar + nav rail). */
-    scroll-padding-top: 150px;
+    scroll-padding-top: 194px;
     @media (width < 820px) {
+      scroll-padding-top: 169px;
+    }
+    @media (width < 560px) {
       scroll-padding-top: 125px;
     }
   }

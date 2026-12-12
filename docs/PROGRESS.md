@@ -7435,3 +7435,32 @@ their own talks on their profile; admins pin a talk to the top of Dr. Talk.
 - Not run: the full e2e suite. A stray full run (stopped) showed failures in
   admin users tests (5 s transaction timeouts under load) and the /design axe
   check, outside this change.
+
+## UI v3 (client's v10 mockup): V3.1 tokens and V3.2 shell (2026-12-12)
+
+Plan: `docs/UI_V3_PLAN.md`. Reference: `docs/mockup-v3/` (read-only, untracked; its
+private server folders are git-ignored). Backup of the code before this work: branch
+`backup/staging-pre-ui-v3-2026-12-12`. UI only: no change to orders, payments, auth,
+admin, database or routes.
+
+- **V3.1:** `--font-display` (Georgia, Noto Serif Devanagari for Hindi) on `text-display`,
+  `text-h1`, `text-page-title`, `text-h2`, weight 500 (unlayered rule in `globals.css`
+  so it wins over `font-heading`). Card titles stay Manrope. DESIGN.md updated.
+- **V3.2:** main nav is now flat icon links with a solid green current page
+  (`nav-rail.tsx`). New **Practice desk** row (`practice-desk.tsx`, content in
+  `deskNav`): Coins, Patient Orders (Soon), Dr. Tool (Soon), Quiz & Win, My Orders, Track
+  Order; 560 px and up, phones keep the bottom dock. Quiz & Win, Saatvik Coins and Track
+  Order moved from the main row to this row (`desk: true` in `siteNav`); unread badges
+  work in both rows. Anchor scroll offset raised for the taller header.
+- ESLint ignores `docs/mockup-v2` and `docs/mockup-v3`.
+- Tests updated for the moved links: `shell.spec.ts`, `homepage-part2.spec.ts`,
+  `notifications.spec.ts`.
+- Defaults chosen without the owner's answer: unbuilt Dr. Tool and Patient Orders show
+  "Soon"; Track Order and Why Saatvik stay reachable.
+- Checks: typecheck, lint, test (1149), build pass; shell, homepage-part2 and
+  notifications e2e pass (58). Screens checked at 375 and 1280 px.
+- **Known gap (not from this change):** a full e2e run showed 8 failures in
+  `catalogue.spec.ts` (phone and desktop). The test DB has no products (the sample
+  "Punarnava Mandoor" is gone after `db:remove-top-brands`), so those specs need seeded
+  data. The full suite has not been run clean since.
+- Next: V3.3 home page, then V3.4/V3.5 screens.
