@@ -1,94 +1,114 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { GraduationCap } from "lucide-react";
-import { CoursesBrowser } from "@/components/site/courses/courses-browser";
+import { CoursesAcademy } from "@/components/site/courses/courses-academy";
 import { LiveList } from "@/components/site/courses/live-list";
-import {
-  PageHero,
-  PortalSectionTitle,
-  PortalShell,
-  pillClasses,
-} from "@/components/site/portal/page-hero";
-import { buttonClasses } from "@/components/ui/button";
 import { courses as coursesCopy } from "@/content/courses";
 import { portalPages } from "@/content/portal-pages";
 import { doctorCoursesPath } from "@/lib/courses";
 import { getLearningContent } from "@/server/content/pages";
 
 const copy = portalPages.courses;
+const text = coursesCopy.v3;
 
 export const metadata: Metadata = { title: copy.metaTitle };
 
+const book = <path d="M2.5 5c3.2-1.5 6.4-1.4 9.5.8 3.1-2.2 6.3-2.3 9.5-.8v14c-3.3-1.6-6.4-1.4-9.5.6-3.1-2-6.2-2.2-9.5-.6V5Zm9.5.8v13.6" />;
+
+function Icon({ children }: { children: React.ReactNode }) {
+  return (
+    <svg className="ac-icon" aria-hidden viewBox="0 0 24 24">
+      {children}
+    </svg>
+  );
+}
+
 /**
- * Courses & Saatvik Live (U.12): course cards from CourseTeaser and upcoming
- * sessions from LiveSession, both edited in the admin. Courses with a price
- * are bought from their own page (B1); approved doctors add their own (B2).
+ * Courses & Saatvik Live in the client's v10 Academy layout. Course tiles come
+ * from CourseTeaser and sessions from LiveSession, both edited in the admin.
+ * Courses with a price are bought from their own page (B1); approved doctors
+ * add their own (B2).
  */
 export default async function CoursesPage() {
   const { courses, live } = await getLearningContent();
 
   return (
-    <>
-      <PageHero copy={copy.hero} />
-      <PortalShell>
-        <nav
-          aria-label={copy.tabsLabel}
-          className="scrollbar-none mb-5 flex gap-1.5 overflow-x-auto"
-        >
-          <a
-            href="#courses"
-            aria-current="true"
-            className={pillClasses(true)}
-          >
-            {copy.tabs.courses}
+    <div lang="en" className="academy">
+      <div className="container">
+        <header className="ac-shelf-head">
+          <div className="ac-hero-copy">
+            <div className="ac-imprint">
+              <i />
+              {text.imprint}
+            </div>
+            <h1>{text.title}</h1>
+            <p>{text.intro}</p>
+          </div>
+          <div className="ac-hero-medal" aria-hidden>
+            <Icon>{book}</Icon>
+          </div>
+        </header>
+
+        <nav className="ac-jump" aria-label={text.jumpLabel}>
+          <a className="ac-jump-home" href="#programmes">
+            <Icon>{book}</Icon>
+            {text.jump.courses}
           </a>
-          <a href="#live" className={pillClasses(false)}>
-            {copy.tabs.live}
+          <a href="#live">
+            <Icon>
+              <rect x="2.5" y="5" width="19" height="14" rx="3" />
+              <path d="m10 9 5 3-5 3Z" />
+            </Icon>
+            {text.jump.live}
           </a>
-          <Link href="/ebooks" className={pillClasses(false)}>
-            {copy.tabs.ebooks}
+          <Link href="/ebooks">
+            <Icon>
+              <path d="M7 3h7l4 4v14H7zM14 3v5h4M10 12h5m-5 3h5" />
+            </Icon>
+            {text.jump.ebooks}
           </Link>
+          <Link href={doctorCoursesPath}>{text.jump.teach}</Link>
         </nav>
 
-        <section id="courses" aria-label={copy.tabs.courses} className="scroll-mt-40">
-          <CoursesBrowser courses={courses} />
-          <aside
-            aria-labelledby="teach-title"
-            className="mt-6 flex flex-col gap-3 rounded-lg border border-line bg-surface p-5 shadow-card sm:flex-row sm:items-center sm:justify-between"
-          >
-            <div className="flex gap-3">
-              <span aria-hidden className="grid size-11 shrink-0 place-items-center rounded-md bg-brand-soft text-brand">
-                <GraduationCap className="size-5" />
-              </span>
-              <div>
-                <h2 id="teach-title" className="font-heading text-base font-extrabold text-ink">
-                  {coursesCopy.teachCallout.title}
-                </h2>
-                <p className="text-small text-muted">{coursesCopy.teachCallout.text}</p>
-              </div>
+        {courses.length === 0 ? (
+          <section className="ac-shelf-note">
+            <div>
+              <h2>{copy.emptyCoursesTitle}</h2>
+              <p>{copy.emptyCoursesText}</p>
             </div>
-            <Link
-              href={doctorCoursesPath}
-              className={buttonClasses({ variant: "secondary", className: "shrink-0 max-sm:w-full" })}
-            >
-              {coursesCopy.teachCallout.action}
-            </Link>
-          </aside>
+          </section>
+        ) : (
+          <CoursesAcademy courses={courses} />
+        )}
+
+        <section className="ac-shelf-note">
+          <span className="ac-note-mark">
+            <Icon>{book}</Icon>
+          </span>
+          <div>
+            <h2>{text.noteTitle}</h2>
+            <p>{text.noteText}</p>
+          </div>
         </section>
 
-        <section
-          id="live"
-          aria-labelledby="live-title"
-          className="mt-11 scroll-mt-40"
-        >
-          <PortalSectionTitle
-            id="live-title"
-            title={copy.liveTitle}
-            text={copy.liveText}
-          />
+        <section id="live" aria-labelledby="live-title" className="ac-live">
+          <h2 id="live-title">{copy.liveTitle}</h2>
+          <p>{copy.liveText}</p>
           <LiveList sessions={live} />
         </section>
-      </PortalShell>
-    </>
+
+        <section className="ac-shelf-note" aria-labelledby="teach-title">
+          <span className="ac-note-mark">
+            <Icon>{book}</Icon>
+          </span>
+          <div>
+            <h2 id="teach-title">{coursesCopy.teachCallout.title}</h2>
+            <p>{coursesCopy.teachCallout.text}</p>
+            <Link className="ac-btn ac-secondary" href={doctorCoursesPath}>
+              {coursesCopy.teachCallout.action}
+            </Link>
+          </div>
+        </section>
+      </div>
+    </div>
   );
 }

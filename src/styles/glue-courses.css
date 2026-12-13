@@ -1,1 +1,11 @@
 /* Glue for the v10 courses pages: only what v10 CSS cannot express (our links, forms, live data). Keep each rule commented with why. */
+
+.academy .ac-live{margin:clamp(1.6rem,3vw,2.6rem) 0}
+.academy .ac-live h2{margin:0 0 .25rem;font-size:clamp(1.35rem,2.2vw,1.9rem);color:#1d3d2f;letter-spacing:-.03em}
+.academy .ac-live>p{margin:0 0 1rem;color:#576758}
+.academy .ac-shelf-note a.ac-btn{margin-top:.6rem}
+
+.academy .ac-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.75rem 1.2rem;margin:.6rem 0 0}
+.academy .ac-facts dt{font-size:.75rem;color:#576758}
+.academy .ac-facts dd{margin:0;font-weight:700;color:#1d3d2f;font-size:.95rem}
+.academy .ac-panel a:not(.ac-btn){color:#295542;font-weight:700;text-decoration:underline}

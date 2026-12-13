@@ -11,6 +11,33 @@ export const courses = {
     view: "View course",
   },
 
+
+  /** UI v3 (client's v10 Courses page). */
+  v3: {
+    imprint: "Saatvik Vaidya Academy",
+    title: "Courses for AYUSH practice",
+    intro: "Explore courses by Ayurveda doctors and proposed topics for your practice.",
+    jumpLabel: "Learning shortcuts",
+    jump: { courses: "Courses", classroom: "My classroom", live: "Saatvik Live", ebooks: "Ebooks & resources", teach: "Teach on Saatvik" },
+    topicsTitle: "Topics",
+    allCourses: "All courses",
+    filterLabel: "Filter and sort courses",
+    filters: {
+      price: { label: "Price", all: "All / default · Price", paid: "Paid courses", free: "Free or call to enrol" },
+      sort: { label: "Sort", all: "All / default · Sort", az: "Title A–Z", priceUp: "Price: low to high" },
+    },
+    clearFilters: "Clear filters",
+    library: "Course library",
+    count: (n: number) => `${n} ${n === 1 ? "course" : "courses"}`,
+    viewCourse: "View course",
+    callToEnrol: "Call to enrol",
+    noMatch: "No courses match these filters.",
+    noteTitle: "About these courses",
+    noteText: "Courses are listed once the Saatvik team has reviewed them. A price means you can enrol online; otherwise call us to register your interest.",
+    liveTitle: "Saatvik Live",
+    teachTitle: "Teach on Saatvik",
+  },
+
   categories: {
     title: "Browse by topic",
     open: (label: string) => `Show ${label} courses`,
