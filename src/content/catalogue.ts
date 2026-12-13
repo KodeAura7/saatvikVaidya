@@ -134,6 +134,8 @@ export const catalogue = {
     "These are sample products while the full catalogue is prepared. Names, prices and stock are examples only.",
 
   product: {
+    backToProducts: "Back to products",
+    deliveryNote: "Review your delivery details and confirmed invoice before paying.",
     breadcrumb: "Breadcrumb",
     products: "Products",
     sampleBadge: "Sample product",

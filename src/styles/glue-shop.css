@@ -42,3 +42,17 @@ a.svs-railbtn>span:nth-child(2){min-width:0;overflow-wrap:anywhere;text-wrap:bal
 :where(.svs) :where(p,ul,ol,dl,figure){margin:revert}
 :where(.svs) :where(ul,ol){list-style:revert;padding:revert}
 :where(.svs) :where(img,svg){display:revert}
+
+.svs-longtext{display:grid;grid-template-columns:1fr;gap:1.2rem}
+.svs-longtext h2{font-size:clamp(1.2rem,2vw,1.5rem);color:#1d3d2f;margin:0 0 .4rem}
+.svs-specs{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:.6rem 1.4rem;margin:0}
+.svs-specs dt{font-size:.78rem;color:#55624e}
+.svs-specs dd{margin:0;font-weight:700}
+.svs-detail .svs-slabs table{width:100%}
+.svs-detail .svs-badge{text-decoration:none}
+
+.svs-detail nav ul,.svs-detailcopy ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px;margin:.3rem 0 0}
+.svs-detail nav li{margin:0}
+.svs-detail nav a{display:inline-flex;min-height:44px;min-width:64px;align-items:center;justify-content:center;border:1px solid #d8ddcf;border-radius:8px;padding:0 .9rem;font-weight:700;text-decoration:none;color:#425440;background:#fff}
+.svs-detail nav a[aria-current]{border-color:#255d36;background:#eaf3e2;color:#24472b}
+.svs-verifynote a{font-weight:700;text-decoration:underline}
