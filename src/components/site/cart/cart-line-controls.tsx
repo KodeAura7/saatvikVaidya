@@ -1,12 +1,10 @@
 "use client";
 
 import { useTransition } from "react";
-import { Trash2 } from "lucide-react";
 import {
   removeFromCartAction,
   setCartQuantityAction,
 } from "@/app/(site)/cart/actions";
-import { Button } from "@/components/ui/button";
 import { useToast } from "@/components/ui/toast";
 import { cart as copy } from "@/content/cart";
 import { MAX_QUANTITY_INPUT } from "@/lib/orders";
@@ -67,16 +65,15 @@ export function CartLineControls({
           describedBy={describedBy}
         />
       )}
-      <Button
-        variant="link"
-        size="sm"
+      <button
+        type="button"
+        className="svs-remove"
         disabled={pending}
         aria-label={copy.line.removeLabel(name)}
-        icon={<Trash2 aria-hidden className="size-4" />}
         onClick={remove}
       >
         {copy.line.remove}
-      </Button>
+      </button>
     </div>
   );
 }

@@ -44,66 +44,57 @@ export function OrderSummary({
   className,
 }: OrderSummaryProps) {
   return (
-    <section
-      aria-labelledby="order-summary-title"
-      className={cn("rounded-lg border border-line bg-surface p-5 shadow-card sm:p-6 md:rounded-[21px]", className)}
-    >
-      <h2 id="order-summary-title" className="font-heading text-[22px] leading-[1.15] font-extrabold tracking-[-0.03em] text-ink">
-        {title}
-      </h2>
+    <section aria-labelledby="order-summary-title" className={cn("svs-summarybox", className)}>
+      <h2 id="order-summary-title">{title}</h2>
 
       {items && items.length > 0 && (
-        <ul aria-label={itemsLabel} className="mt-4 flex flex-col divide-y divide-line border-b border-line">
+        <ul aria-label={itemsLabel} className="svs-summaryitems">
           {items.map((item) => (
-            <li key={item.key} className="flex justify-between gap-4 py-3 text-sm">
-              <span className="min-w-0">
-                <span className="block font-semibold text-ink">{item.name}</span>
-                <span className="text-small text-muted">{item.detail}</span>
+            <li key={item.key}>
+              <span>
+                <b>{item.name}</b>
+                <small>{item.detail}</small>
               </span>
-              <span className="shrink-0 font-bold text-ink">{formatPaise(item.totalPaise)}</span>
+              <strong>{formatPaise(item.totalPaise)}</strong>
             </li>
           ))}
         </ul>
       )}
 
-      <dl className="mt-4 flex flex-col gap-2.5 text-sm">
-        <div className="flex justify-between gap-4">
-          <dt className="text-muted">{text.subtotal}</dt>
-          <dd className="font-semibold text-ink">{formatPaise(totals.subtotalPaise)}</dd>
+      <dl className="svs-batchquote">
+        <div>
+          <dt>{text.subtotal}</dt>
+          <dd>{formatPaise(totals.subtotalPaise)}</dd>
         </div>
         {totals.gst.map((group) => (
-          <div key={group.rate} className="flex justify-between gap-4 text-small text-muted">
-            <dt className="pl-3">{text.gstAt(group.rate)}</dt>
+          <div key={group.rate}>
+            <dt>{text.gstAt(group.rate)}</dt>
             <dd>{formatPaise(group.taxPaise)}</dd>
           </div>
         ))}
         {totals.coinDiscountPaise ? (
-          <div className="flex justify-between gap-4 text-success">
+          <div>
             <dt>{coinCopy.order.row}</dt>
-            <dd className="font-semibold">−{formatPaise(totals.coinDiscountPaise)}</dd>
+            <dd>−{formatPaise(totals.coinDiscountPaise)}</dd>
           </div>
         ) : null}
-        <div className="flex justify-between gap-4">
-          <dt className="text-muted">{text.shipping}</dt>
-          <dd className={cn("font-semibold", totals.shippingPaise === 0 ? "text-success" : "text-ink")}>
-            {totals.shippingPaise === 0 ? text.free : formatPaise(totals.shippingPaise)}
-          </dd>
+        <div>
+          <dt>{text.shipping}</dt>
+          <dd>{totals.shippingPaise === 0 ? text.free : formatPaise(totals.shippingPaise)}</dd>
         </div>
-        <div className="mt-1 flex items-baseline justify-between gap-4 border-t border-line pt-3.5">
-          <dt className="text-base font-extrabold text-ink">{text.total}</dt>
-          <dd className="text-2xl font-extrabold tracking-[-0.02em] text-ink">
-            {formatPaise(totals.totalPaise)}
-          </dd>
+        <div className="svs-total">
+          <dt>{text.total}</dt>
+          <dd>{formatPaise(totals.totalPaise)}</dd>
         </div>
       </dl>
 
       {totals.toFreeShippingPaise ? (
-        <p className="mt-3 text-small text-brand">{text.addForFree(formatPaise(totals.toFreeShippingPaise))}</p>
+        <p className="svs-verifynote">{text.addForFree(formatPaise(totals.toFreeShippingPaise))}</p>
       ) : null}
       {coinsNote}
-      {!hideNote && <p className="mt-3 text-small text-muted">{text.pricesNote}</p>}
+      {!hideNote && <p className="svs-note">{text.pricesNote}</p>}
 
-      {children && <div className="mt-5 flex flex-col gap-3">{children}</div>}
+      {children && <div className="svs-summaryactions">{children}</div>}
     </section>
   );
 }
