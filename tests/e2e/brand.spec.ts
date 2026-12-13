@@ -580,7 +580,7 @@ test("the brand catalogue filters by branded price and product type, like the st
   await panel.getByRole("button", { name: text.filters.apply }).click();
   await expect(page).toHaveURL(/minPrice=200/);
   await expect(choices.getByRole("listitem")).toHaveCount(1);
-  await expect(choices).toContainText(brand.launch.preview.yourBrand);
+  await expect(choices).toContainText(brand.product.priceNote);
   await checkPage(page, errors);
 
   // The active chip drops just the price filter.

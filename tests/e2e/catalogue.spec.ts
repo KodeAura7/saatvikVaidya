@@ -52,7 +52,7 @@ test.describe("catalogue listing", () => {
     isMobile,
   }) => {
     await page.goto("/products");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(copy.listing.title);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(copy.v3.title);
     await expect(card(page, "Punarnava Mandoor")).toBeVisible();
     await expect(page.getByText(copy.sampleNote)).toBeVisible();
 

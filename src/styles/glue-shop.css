@@ -80,3 +80,7 @@ dl.svs-batchquote .svs-total{border-top:1px solid #e3d3a2;padding-top:.5rem;font
 .co-hero h1{font-weight:800}
 .co-btn.quiet{background:#fff;color:#14402f;border-color:#c7d3c0;text-decoration:none;margin-top:1rem}
 .co-card h2{font-weight:800}
+
+/* Quick add inside the narrow v10 card: stepper above the button, full width. */
+.svs-cardbuy>div>div:first-child{grid-template-columns:1fr}
+.svs-cardbuy button,.svs-cardbuy input{min-height:44px}

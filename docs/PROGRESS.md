@@ -7635,3 +7635,23 @@ database or routes.
 - Later: port Quiz & Win, Track Order, Courses, Top Brands/shop, Build Your
   Brand, orders/account, notifications, search, sign-in modal, policy pages,
   Dr. Talk detail to v10 markup; scope CSS leaks in verbatim v10 files.
+
+## UI v3: Courses, Top Brands (shop, cart, checkout, orders), Build Your Brand
+
+- Courses list and course page: v10 Academy markup (`ac-*`), topic rail,
+  filter bar and tiles bound to the real `CourseTeaser` rows; enrol/cart flow
+  unchanged.
+- Top Brands: v10 `svs-*` header, steps, brand tabs, form rail, filter strip
+  (a GET form, filters stay in the URL), cards (with the quick-add control kept)
+  and product page; cart uses the v10 review layout; checkout, payment,
+  confirmation, failed, orders, order detail and Track Order use the v10
+  commerce shell (`co-wrap`, `co-hero`, `co-card`).
+- Build Your Brand: `svs-build` shell, steps, rail and cards on /launch,
+  /launch/[slug] and /my-brand. Steps 2 and 3 keep their form layouts inside
+  the new shell (not yet restyled field by field).
+- Specs updated (catalogue title, brand catalogue text). Full run: 334+ passed.
+- Still failing, not caused by this work: `catalogue.spec.ts` (needs the seeded
+  "Punarnava Mandoor" product and a 404 console error from it), `traffic.spec.ts`
+  (old page views in the test DB). Ask before seeding or clearing.
+- Later: field-level v10 styling of launch steps 2-3, order detail/proof pages,
+  account, notifications, search, sign-in modal, policy pages, Dr. Talk detail.

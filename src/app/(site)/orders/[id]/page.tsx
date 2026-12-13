@@ -72,8 +72,10 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
       <header className="co-hero ls-hero">
         <span>{text.eyebrow}</span>
         <h1>{order.number}</h1>
-        <OrderStatusBadge status={order.status} className="mt-2" />
       </header>
+      <p className="pt-4">
+        <OrderStatusBadge status={order.status} />
+      </p>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-8">
         <div className="flex min-w-0 flex-col gap-6">
