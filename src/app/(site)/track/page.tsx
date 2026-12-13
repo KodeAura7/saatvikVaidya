@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Phone } from "lucide-react";
-import { PageHero } from "@/components/site/page-hero";
 import { OrderStatusBadge } from "@/components/site/orders/order-status-badge";
 import { TrackOrderForm } from "@/components/site/orders/track-order-form";
 import { ButtonArrow, buttonClasses } from "@/components/ui/button";
@@ -27,14 +26,15 @@ export default async function TrackPage() {
 
   return (
     <>
-      <PageHero
-        eyebrow={text.eyebrow}
-        title={text.heroTitle}
-        description={text.heroDescription}
-        note={{ status: text.noteStatus, title: text.noteTitle, text: text.noteText }}
-      />
+      <section className="co-wrap ls-wrap">
+        <header className="co-hero ls-hero">
+          <span>{text.eyebrow}</span>
+          <h1>{text.heroTitle}</h1>
+          <p>{text.heroDescription}</p>
+        </header>
+      </section>
 
-      <div className="bg-cream pt-7 pb-19 sm:pt-9.5 md:pt-13.5 md:pb-24">
+      <div className="pt-4 pb-19 md:pb-24">
         <div className="shell">
           <TrackOrderForm headingLevel="h2" variant="page" />
 

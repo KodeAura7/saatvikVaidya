@@ -6,7 +6,6 @@ import { OrderItemsSummary } from "@/components/site/checkout/order-items-summar
 import { OrderDocuments } from "@/components/site/orders/order-documents";
 import { OrderStatusBadge } from "@/components/site/orders/order-status-badge";
 import { TrackingTimeline } from "@/components/site/orders/tracking-timeline";
-import { Eyebrow } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { checkout as checkoutCopy } from "@/content/checkout";
@@ -62,7 +61,7 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
   ]);
 
   return (
-    <div className="shell py-8 sm:py-12">
+    <section className="co-wrap ls-wrap">
       <Link
         href="/orders"
         className={buttonClasses({ variant: "link", className: "-ml-1 min-h-11 px-1" })}
@@ -70,13 +69,11 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
         <ChevronLeft aria-hidden className="size-4" />
         {text.back}
       </Link>
-      <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <Eyebrow>{text.eyebrow}</Eyebrow>
-          <h1 className="mt-2 font-mono text-h2 break-words text-ink">{order.number}</h1>
-        </div>
-        <OrderStatusBadge status={order.status} className="mb-1.5" />
-      </div>
+      <header className="co-hero ls-hero">
+        <span>{text.eyebrow}</span>
+        <h1>{order.number}</h1>
+        <OrderStatusBadge status={order.status} className="mt-2" />
+      </header>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-8">
         <div className="flex min-w-0 flex-col gap-6">
@@ -225,6 +222,6 @@ export default async function OrderPage({ params }: PageProps<"/orders/[id]">) {
 
         <OrderItemsSummary order={order} />
       </div>
-    </div>
+    </section>
   );
 }

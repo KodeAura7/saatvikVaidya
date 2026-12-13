@@ -12,7 +12,6 @@ import { SizePicker } from "@/components/site/catalogue/size-picker";
 import { catalogue as copy } from "@/content/catalogue";
 import { notFoundScreen } from "@/content/errors";
 import { catalogueHref, productHref } from "@/lib/catalogue";
-import { formatPaise } from "@/lib/format";
 import { readProductMeta, readProductPage } from "@/server/catalogue/products";
 import { getSetting } from "@/server/content/settings";
 import { getPricingViewer } from "@/server/pricing";

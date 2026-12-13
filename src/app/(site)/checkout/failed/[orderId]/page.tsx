@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { CircleAlert } from "lucide-react";
 import { retryPaymentAction } from "@/app/(site)/checkout/actions";
 import { OrderItemsSummary } from "@/components/site/checkout/order-items-summary";
 import { SubmitButton } from "@/components/site/checkout/submit-button";
-import { Eyebrow } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { brand as brandCopy } from "@/content/brand";
 import { checkout as copy } from "@/content/checkout";
@@ -36,21 +34,18 @@ export default async function PaymentFailedPage({
   const outOfStock = order.payment?.failureReason === "out_of_stock";
 
   return (
-    <div className="shell py-8 sm:py-12">
-      <div className="flex items-start gap-3">
-        <CircleAlert aria-hidden className="mt-1 size-8 shrink-0 text-danger" />
-        <div>
-          <Eyebrow>{text.eyebrow}</Eyebrow>
-          <h1 className="mt-2 text-h2 text-ink">
-            {text.title} <em className="block text-orange-title not-italic">{text.titleEmphasis}</em>
-          </h1>
-        </div>
-      </div>
+    <section className="co-wrap ls-wrap">
+      <header className="co-hero ls-hero">
+        <span>{text.eyebrow}</span>
+        <h1>
+          {text.title} {text.titleEmphasis}
+        </h1>
+      </header>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-8">
+      <div className="co-grid">
         <section
           aria-label={text.eyebrow}
-          className="rounded-xl border border-line bg-surface p-5 shadow-card sm:p-6"
+          className="co-card"
         >
           <p className="text-body-lg text-ink">
             {order.type === "brand" ? brandCopy.checkout.failedLine(order.number) : text.line(order.number)}
@@ -79,6 +74,6 @@ export default async function PaymentFailedPage({
 
         <OrderItemsSummary order={order} />
       </div>
-    </div>
+    </section>
   );
 }

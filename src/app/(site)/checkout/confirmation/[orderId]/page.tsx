@@ -1,9 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { CircleCheck, FlaskConical } from "lucide-react";
+import { FlaskConical } from "lucide-react";
 import { OrderItemsSummary } from "@/components/site/checkout/order-items-summary";
-import { Eyebrow } from "@/components/ui/badge";
 import { ButtonArrow, ButtonGroup, buttonClasses } from "@/components/ui/button";
 import { checkout as copy } from "@/content/checkout";
 import { addressLines, addressPhone } from "@/lib/address";
@@ -32,17 +31,14 @@ export default async function ConfirmationPage({
   if (!path.startsWith("/checkout/confirmation/")) redirect(path);
 
   return (
-    <div className="shell py-8 sm:py-12">
-      <div className="flex items-start gap-3">
-        <CircleCheck aria-hidden className="mt-1 size-8 shrink-0 text-success" />
-        <div>
-          <Eyebrow>{text.eyebrow}</Eyebrow>
-          <h1 className="mt-2 text-h2 text-ink">
-            {text.title} <em className="block text-orange-title not-italic">{text.titleEmphasis}</em>
-          </h1>
-        </div>
-      </div>
-      <p className="mt-4 max-w-2xl text-body-lg text-ink">{text.line(order.number)}</p>
+    <section className="co-wrap ls-wrap">
+      <header className="co-hero ls-hero">
+        <span>{text.eyebrow}</span>
+        <h1>
+          {text.title} {text.titleEmphasis}
+        </h1>
+        <p>{text.line(order.number)}</p>
+      </header>
       {order.payment?.provider === "test" && (
         <p className="mt-3 flex w-fit items-center gap-2 rounded-lg bg-orange-soft px-3.5 py-2.5 text-small font-semibold text-orange-ink">
           <FlaskConical aria-hidden className="size-4 shrink-0" />
@@ -50,10 +46,10 @@ export default async function ConfirmationPage({
         </p>
       )}
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-8">
+      <div className="co-grid">
         <section
           aria-label={text.orderNumber}
-          className="rounded-xl border border-line bg-surface p-5 shadow-card sm:p-6"
+          className="co-card"
         >
           <dl className="grid gap-4 text-sm sm:grid-cols-2">
             <div>
@@ -97,6 +93,6 @@ export default async function ConfirmationPage({
 
         <OrderItemsSummary order={order} />
       </div>
-    </div>
+    </section>
   );
 }

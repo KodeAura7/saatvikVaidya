@@ -71,3 +71,12 @@ dl.svs-batchquote .svs-total{border-top:1px solid #e3d3a2;padding-top:.5rem;font
 .svs-review li h3 a,.svs-review li a{color:inherit;text-decoration:none}
 .svs-review li s{opacity:.7}
 .svs-review>p{margin:.2rem 0 0;color:#576758}
+
+/* Checkout / order pages (v10 commerce-v8 shell) */
+.co-wrap{font-size:16px;line-height:normal}
+:where(.co-wrap) :where(h1,h2,h3,h4){font-size:revert;font-weight:revert;margin:revert}
+:where(.co-wrap) :where(p,ul,ol,dl,figure){margin:revert}
+.co-hero>span{text-transform:uppercase}
+.co-hero h1{font-weight:800}
+.co-btn.quiet{background:#fff;color:#14402f;border-color:#c7d3c0;text-decoration:none;margin-top:1rem}
+.co-card h2{font-weight:800}

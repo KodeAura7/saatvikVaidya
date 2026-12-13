@@ -94,10 +94,10 @@ export function CheckoutForm({
   }, [editing, addresses]);
 
   return (
-    <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-8">
+    <div className="co-grid">
       <section
         aria-labelledby="checkout-address"
-        className="rounded-xl border border-line bg-surface p-5 shadow-card sm:p-6"
+        className="co-card"
       >
         <h2 id="checkout-address" className="flex items-center gap-2.5 text-h3 text-ink">
           <MapPin aria-hidden className="size-5 text-brand" />
@@ -197,6 +197,7 @@ export function CheckoutForm({
       </section>
 
       <OrderSummary
+        className="co-card co-summary"
         totals={totals}
         items={items}
         itemsLabel={copy.summary.title}
@@ -209,7 +210,6 @@ export function CheckoutForm({
             />
           ) : null
         }
-        className="lg:sticky lg:top-40"
       >
         {paymentsOff ?? (
           <form action={placeAction} className="flex flex-col gap-3">
