@@ -64,6 +64,9 @@ export function Header({
             className={cn(actionClasses, "relative px-2")}
           >
             <ShoppingBag aria-hidden className="size-5.25" />
+            <span aria-hidden className="text-small font-bold max-lg:hidden">
+              {shell.header.cartShort}
+            </span>
             {bagCount > 0 && (
               <span
                 aria-hidden

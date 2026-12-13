@@ -7502,3 +7502,18 @@ database or routes.
   catalogue). The other 3 (`brand.spec` phone, `assisted-orders`, `brand-variant-photos`)
   failed only under full-suite load and pass when run alone. The 30 "did not run" are
   tests that depend on the failed ones; they have not been run clean.
+
+### UI v3 follow-up: header labels and brand tabs (2026-12-13)
+
+- Header shows short "Updates" and "Cart" labels beside the bell and bag from 1100 px
+  (screen readers keep the existing names).
+- Top Brands: brand tabs (All brands, then one per brand) above the filter bar
+  (`brand-tabs.tsx`). They set the existing `brand` filter and keep the other filters;
+  the dropdown still works.
+- Footer and mobile dock reviewed against v10 and left as they are: they already follow
+  the same dark-band / five-item pattern, and their links and labels are covered by tests.
+  The v10 category sidebar with counts and pack-size chips is still not built.
+- Checks: typecheck, lint, build pass; shell, notifications, homepage, search and
+  accessibility e2e pass (72). `catalogue.spec.ts` could not be re-run: the local
+  database has no sample Top Brands products (`pnpm db:seed:catalogue` would add them, but
+  that changes the owner's local data, so I did not run it).

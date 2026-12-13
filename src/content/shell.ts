@@ -131,6 +131,9 @@ export const shell = {
   },
   header: {
     trackOrder: "Track Order",
+    /** Short visible labels beside the header icons, from 1100 px (UI v3). */
+    updatesShort: "Updates",
+    cartShort: "Cart",
     bag: (count: number) => `Bag, ${count} ${count === 1 ? "item" : "items"}`,
     profileTitle: "My Profile",
     profileSubtitle: "Sign in / Register",

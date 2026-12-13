@@ -8,6 +8,7 @@ import {
   filterParams,
 } from "@/components/site/catalogue/active-filters";
 import { CataloguePagination } from "@/components/site/catalogue/catalogue-pagination";
+import { BrandTabs } from "@/components/site/catalogue/brand-tabs";
 import { FilterPanel } from "@/components/site/catalogue/filter-panel";
 import { FormChips } from "@/components/site/catalogue/form-chips";
 import { ProductGrid } from "@/components/site/catalogue/product-card";
@@ -82,6 +83,7 @@ export default async function ProductsPage({
             </li>
           ))}
         </ol>
+        <BrandTabs brands={facets.brands} filters={filters} />
         <FilterPanel
           facets={facets}
           filters={filters}

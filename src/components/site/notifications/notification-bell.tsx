@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
+import { shell } from "@/content/shell";
 import { Bell, BellOff, CheckCheck, X } from "lucide-react";
 import { EmptyState } from "@/components/ui/empty-state";
 import { IconButton } from "@/components/ui/icon-button";
@@ -158,6 +159,9 @@ export function NotificationBell({
         )}
       >
         <Bell aria-hidden className="size-5.25" />
+        <span aria-hidden className="ml-1.5 text-small font-bold max-lg:hidden">
+          {shell.header.updatesShort}
+        </span>
         {unread > 0 && (
           <span
             aria-hidden
