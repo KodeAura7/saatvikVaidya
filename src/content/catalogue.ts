@@ -6,6 +6,22 @@ import type { CatalogueSort } from "@/lib/catalogue";
 const count = (n: number) => n.toLocaleString("en-IN");
 
 export const catalogue = {
+  /** UI v3 (client's v10 Top Brands page). */
+  v3: {
+    kicker: "Clinic sourcing",
+    title: "Top Brands",
+    intro: "Stock your clinic from trusted brands. Choose packs, review your cart and follow each delivery.",
+    cart: "Cart",
+    browse: "Browse the catalogue",
+    allBrandsTitle: "All brands",
+    categories: "Categories",
+    allForms: "All",
+    photoPending: "Photo pending",
+    searchPlaceholder: "Search a product or pack",
+    apply: "Apply",
+    sortLabel: "Sort",
+  },
+
   listing: {
     metaTitle: "Products",
     metaDescription:
