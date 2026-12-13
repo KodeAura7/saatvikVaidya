@@ -1,51 +1,27 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import {
-  BookOpen,
-  Coins,
-  Heart,
-  Leaf,
-  MessagesSquare,
-  ShieldCheck,
-  ShoppingBag,
-  Sparkles,
-  Star,
-  Truck,
-  type LucideIcon,
-} from "lucide-react";
 import { useAuthSession } from "@/lib/auth-client";
 import { cn } from "@/lib/cn";
-import { useReducedMotion } from "@/lib/use-reduced-motion";
 import { notificationsChanged } from "./notifications/notification-item";
 import type { SectionCounts } from "@/lib/notifications";
-import { useScrollEdges } from "@/lib/use-scroll-edges";
-import {
-  navBadgeLabel,
-  shell,
-  siteNav,
-  type SiteNavLink,
-  type SiteNavTone,
-} from "@/content/shell";
+import { navBadgeLabel, shell, siteNav, type SiteNavLink } from "@/content/shell";
+import { V10Icon, type V10IconId } from "./v10-icons";
 
 export type NavRailProps = {
-  /** The rail links; defaults to the v2 site nav. */
+  /** The nav links; defaults to the site nav. */
   links?: readonly SiteNavLink[];
-  /**
-   * @deprecated The v2 rail links to pages, not homepage sections; kept so
-   * older callers still type-check. Ignored.
-   */
-  items?: readonly unknown[];
-  /** @deprecated The v2 rail has no phone number. Ignored. */
-  phone?: string;
   /** Unread notifications per link href, from the server (empty signed out). */
   badges?: SectionCounts;
   className?: string;
 };
 
 const pollMs = 60_000;
+
+/** A stable empty value, so a missing `badges` prop never re-renders in a loop. */
+export const noBadges: SectionCounts = {};
 
 /**
  * Per-section unread counts: the server's first answer, then refreshed every
@@ -97,163 +73,70 @@ export function useSectionBadges(
 }
 
 /** Is `href` the current page (or a page under it)? */
-function isCurrent(pathname: string, href: string) {
+export function isCurrent(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-// UI v3 (client's v10): flat links on the cream strip, Dr. Talk a solid
-// forest-green pill, and the current page a solid orange one (orange-strong
-// keeps white text AA, DESIGN.md differences 1).
-const currentTone = "border-orange-strong bg-orange-strong text-white shadow-sm";
-const toneClasses: Record<SiteNavTone, { idle: string; active: string }> = {
-  plain: {
-    idle: "border-transparent bg-transparent text-brand group-hover:bg-brand-soft",
-    active: currentTone,
-  },
-  brand: {
-    idle: "border-brand bg-brand text-white group-hover:bg-brand-mid",
-    active: currentTone,
-  },
-  orange: {
-    idle: "border-transparent bg-transparent text-brand group-hover:bg-brand-soft",
-    active: currentTone,
-  },
+const railIcons: Record<string, V10IconId> = {
+  "/doctor-talk": "talk",
+  "/courses": "book",
+  "/launch": "leaf",
+  "/products": "bag",
+  "/partner": "shield",
+  "/feedback": "heart",
 };
 
-const railIcons: Record<string, LucideIcon> = {
-  "/doctor-talk": MessagesSquare,
-  "/courses": BookOpen,
-  "/launch": Leaf,
-  "/products": ShoppingBag,
-  "/partner": ShieldCheck,
-  "/feedback": Heart,
-  "/why-saatvik": Sparkles,
-  "/quiz": Star,
-  "/coins": Coins,
-  "/track": Truck,
-};
+/** The unread-count badge on a link (shared with the Practice desk). */
+export function LinkBadge({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return (
+    <>
+      <span aria-hidden data-testid="nav-badge" className="sx-count">
+        {count > 99 ? "99+" : count}
+      </span>
+      <span className="sr-only">, {navBadgeLabel(count)}</span>
+    </>
+  );
+}
 
 /**
- * The v2 nav rail under the header bar (46 px, 43 under 820 px): pill links
- * to every main page (the logo is the way home), with Dr. Talk as a solid green pill and
- * Quiz & Win as a solid orange one. Under 560 px the `wideOnly` links
- * (Quiz & Win, Saatvik Coins, Track Order) are hidden, because the phone dock
- * has them. It scrolls sideways with an edge fade on narrow screens and
- * marks the current page.
+ * The main nav under the header bar, in the client's v10 markup
+ * (`.sx-mainbar` / `.sx-mainnav`): six links, Dr. Talk solid green, the
+ * current page solid orange. Its layout (one row, or three columns on
+ * phones) comes from the v10 stylesheet.
  */
 export function NavRail({
   links = siteNav,
-  badges = {},
+  badges = noBadges,
   className,
 }: NavRailProps) {
   const pathname = usePathname();
   const { data: session } = useAuthSession();
   const counts = useSectionBadges(badges, Boolean(session?.user));
-  const reducedMotion = useReducedMotion();
-  const { ref, onScroll, style } = useScrollEdges<HTMLDivElement>("38px");
-
-  // Bring the current page's link into view inside the rail (sideways only).
-  useEffect(() => {
-    const rail = ref.current;
-    if (!rail) return;
-    const link = rail.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!link) return;
-    const railBox = rail.getBoundingClientRect();
-    const linkBox = link.getBoundingClientRect();
-    if (linkBox.left < railBox.left || linkBox.right > railBox.right - 38) {
-      rail.scrollTo({
-        left: rail.scrollLeft + linkBox.left - railBox.left - 12,
-        behavior: reducedMotion ? "auto" : "smooth",
-      });
-    }
-  }, [pathname, reducedMotion, ref]);
-
   return (
-    <nav
-      aria-label={shell.nav.label}
-      className={cn("border-t border-ink/6 bg-cream", className)}
-    >
-      <div
-        ref={ref}
-        onScroll={onScroll}
-        style={style}
-        className="scrollbar-none overflow-x-auto md:shell"
-      >
-        <ul className="flex h-10.75 w-max min-w-full items-center gap-2 px-3.25 sm:px-3.75 md:h-11.5 md:px-0">
-          {links.map((link) => (
-            <li
+    <div className={cn("sx-mainbar", className)}>
+      <nav aria-label={shell.nav.label} className="sx-wrap sx-mainnav">
+        {links.map((link) => {
+          const current = isCurrent(pathname, link.href);
+          const icon = railIcons[link.href];
+          return (
+            <Link
               key={link.href}
+              href={link.href}
+              aria-current={current ? "page" : undefined}
               className={cn(
-                "md:flex-1",
-                // The phone dock covers these under 560 px (sm); from 560 px
-                // the Practice desk row shows them instead.
-                link.wideOnly && "max-sm:hidden",
-                link.desk && "hidden",
+                "sx-link",
+                link.tone === "brand" && "sx-green",
+                current && "is-selected",
               )}
             >
-              <RailLink
-                href={link.href}
-                current={isCurrent(pathname, link.href)}
-                tone={link.tone ?? "plain"}
-                badge={session?.user ? (counts[link.href] ?? 0) : 0}
-              >
-                {link.label}
-              </RailLink>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </nav>
-  );
-}
-
-function RailLink({
-  href,
-  current,
-  tone,
-  badge = 0,
-  children,
-}: {
-  href: string;
-  current: boolean;
-  tone: SiteNavTone;
-  /** Unread notifications for this section; the badge shows when above 0. */
-  badge?: number;
-  children: ReactNode;
-}) {
-  const classes = toneClasses[tone];
-  const Icon = railIcons[href];
-  return (
-    <Link
-      href={href}
-      aria-current={current ? "page" : undefined}
-      // The link is 44 px tall for touch; the visible pill inside is ~32 px.
-      className="group relative inline-flex h-11 w-full items-center justify-center focus-visible:outline-offset-[-2px]"
-    >
-      <span
-        className={cn(
-          "inline-flex items-center gap-1.25 rounded-sm border border-transparent px-3 py-1.75 text-[11px] leading-[1.35] font-bold whitespace-nowrap transition md:px-3.5 md:py-2 md:text-xs",
-          current ? classes.active : classes.idle,
-        )}
-      >
-        {Icon && <Icon aria-hidden className="size-4 shrink-0" />}
-        {children}
-        {badge > 0 && (
-          <>
-            <span
-              aria-hidden
-              data-testid="nav-badge"
-              className={cn(
-                "absolute -top-0.5 -right-1.5 grid h-4 min-w-4 place-items-center rounded-full px-1 text-[10px] leading-none font-extrabold text-white ring-2 ring-cream",
-                tone === "orange" ? "bg-brand" : "bg-orange-strong",
-              )}
-            >
-              {badge > 99 ? "99+" : badge}
-            </span>
-            <span className="sr-only">, {navBadgeLabel(badge)}</span>
-          </>
-        )}
-      </span>
-    </Link>
+              {icon && <V10Icon id={icon} />}
+              <span>{link.label}</span>
+              {session?.user && <LinkBadge count={counts[link.href] ?? 0} />}
+            </Link>
+          );
+        })}
+      </nav>
+    </div>
   );
 }

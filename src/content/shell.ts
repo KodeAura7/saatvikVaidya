@@ -27,48 +27,38 @@ export const navItems: readonly NavItem[] = (
   Object.keys(homeSections) as HomeSectionId[]
 ).map((id) => ({ id, label: homeSections[id], soon: id === "partner" }));
 
-/** Where a v2 nav pill sits: plain, or the solid green / orange priority pills. */
 /** Screen-reader text for a nav link's new-notification badge. */
 export const navBadgeLabel = (count: number) => `${count} new`;
 
-export type SiteNavTone = "plain" | "brand" | "orange";
+export type SiteNavTone = "plain" | "brand";
 
 export type SiteNavLink = {
   href: string;
   label: string;
+  /** `brand` is the solid forest-green Dr. Talk link (v10 `sx-green`). */
   tone?: SiteNavTone;
-  /** Hidden on phones, where the bottom dock already covers it. */
-  wideOnly?: boolean;
-  /** Shown in the Practice desk row (UI v3) instead of the main row. */
-  desk?: boolean;
 };
 
 /** A Practice desk link; `soon` items are not built yet and are not links. */
 export type DeskLink = { href: string; label: string; soon?: boolean };
 
 /**
- * The v2 nav rail (U.4), in the client's order (30 Oct 2026). Every link is
- * a real page; there is no Home link, the logo goes home (31 Oct 2026). On phones the `wideOnly`
- * links are left out, because the bottom dock has Coins, Quiz & Win and Order.
- * Courses sits in the rail on phones too (client, 31 Oct 2026).
+ * The main nav, in the client's v10 order (UI v3). The logo goes home. Quiz,
+ * Coins and orders live in the Practice desk row below.
  */
 export const siteNav: readonly SiteNavLink[] = [
   { href: "/doctor-talk", label: "Dr. Talk", tone: "brand" },
   { href: "/courses", label: "Courses" },
-  { href: "/quiz", label: "Quiz & Win", wideOnly: true, desk: true },
   { href: "/launch", label: "Build Your Brand" },
   { href: "/products", label: "Top Brands" },
-  { href: "/coins", label: "Saatvik Coins", wideOnly: true, desk: true },
-  { href: "/track", label: "Track Order", wideOnly: true, desk: true },
-  { href: "/feedback", label: "Real Feedback" },
   { href: "/partner", label: "Partner & Grow" },
-  { href: "/why-saatvik", label: "Why Saatvik" },
+  { href: "/feedback", label: "Real Feedback" },
 ];
 
 /**
- * The Practice desk row under the main nav (UI v3, client's v10 mockup),
- * from 560 px up. Patient Orders and Dr. Tool are not built yet and show a
- * "Soon" tag. Phones use the bottom dock instead.
+ * The Practice desk row under the main nav (desktop) and the phone dock
+ * (under 760 px), as in the client's v10 mockup. Patient Orders and Dr. Tool
+ * are not built yet and show a "Soon" tag.
  */
 export const deskNav: readonly DeskLink[] = [
   { href: "/coins", label: "Coins" },
@@ -76,7 +66,6 @@ export const deskNav: readonly DeskLink[] = [
   { href: "#dr-tool", label: "Dr. Tool", soon: true },
   { href: "/quiz", label: "Quiz & Win" },
   { href: "/orders", label: "My Orders" },
-  { href: "/track", label: "Track Order" },
 ];
 
 /** Footer link columns (U.4). `modal:` entries open a site modal. */
@@ -124,7 +113,7 @@ export const shell = {
   },
   search: {
     label: "Search the website",
-    placeholder: "Search products, brands, courses…",
+    placeholder: "Find a product, course or tool",
     shortcutHint: "⌘ K",
     openSearch: "Search",
     popularTitle: "Popular searches",
@@ -153,6 +142,8 @@ export const shell = {
     soon: "Soon",
     deskLabel: "Practice desk",
     deskTitle: "Practice desk",
+    hindi: "हिंदी",
+    hindiSoon: "Hindi is coming soon",
   },
   footer: {
     platformTitle: "Platform",
@@ -169,6 +160,8 @@ export const shell = {
     builtFor: "Built for Ayurveda professionals",
     hindiLine: "हमारा आयुर्वेद, हमारा गर्व",
     policiesLabel: "Policies",
+    mainLabel: "Footer",
+    about: "About Saatvik",
     partner: "Partner & Grow",
     why: "Why Saatvik",
   },
@@ -198,19 +191,3 @@ export const shell = {
     close: "Close",
   },
 } as const;
-
-/**
- * The phone dock's links, shown at the bottom of the screen under 560 px.
- * From 560 px up there is no dock: the nav rail shows Quiz & Win, Saatvik
- * Coins and Track Order instead, and the header's bell and profile menu cover
- * Updates, My Orders and My Account.
- */
-export const dockNav = [
-  { href: "/coins", label: shell.dock.coins },
-  { href: "/notifications", label: shell.dock.updates },
-  { href: "/quiz", label: shell.dock.quiz },
-  { href: "/orders", label: shell.dock.orders },
-  { href: "/account", label: shell.dock.you },
-] as const;
-
-export type DockHref = (typeof dockNav)[number]["href"];

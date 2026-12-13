@@ -9,10 +9,8 @@ import { PageViewTracker } from "@/components/site/page-view-tracker";
 import { StickyActions } from "@/components/site/sticky-actions";
 import { SiteModalsProvider } from "@/components/site/site-modals";
 import { VerifyBanner } from "@/components/site/verify-banner";
+import { V10Sprite } from "@/components/site/v10-icons";
 import { SkipLink } from "@/components/site/skip-link";
-import { shell } from "@/content/shell";
-import { coinsEarned, exampleOrderRupees } from "@/lib/coins";
-import { formatNumber } from "@/lib/format";
 import { getSetting } from "@/server/content/settings";
 import { getSignUpUserTypes } from "@/server/content/user-types";
 import { isComingSoon, isDevOtpVisible } from "@/server/env";
@@ -36,7 +34,6 @@ export default async function SiteLayout({
     userTypes,
     session,
     bagCount,
-    coinRules,
     maintenance,
     announcement,
   ] = await Promise.all([
@@ -46,7 +43,6 @@ export default async function SiteLayout({
     getSignUpUserTypes(),
     getSession(),
     currentCartOwner().then(cartCount),
-    getSetting("coins.rules"),
     getSetting("site.maintenance"),
     getSetting("site.announcement"),
   ]);
@@ -72,22 +68,12 @@ export default async function SiteLayout({
     session && session.user.role !== "admin"
       ? await readUnverifiedState(session.user.id)
       : null;
-  // The orange bar: the admin's announcement when it's on, otherwise the
-  // Saatvik Coins message built from the coin rules (U.4).
+  // The bar above the header: only the admin's announcement, when it's on.
+  // (UI v3: the client's v10 header has no default coins bar.)
   const bar =
     announcement.enabled && announcement.text
       ? { text: announcement.text, href: announcement.href }
-      : coinRules.enabled
-        ? {
-            text: shell.announcement.earn(
-              formatNumber(exampleOrderRupees(coinRules)),
-              formatNumber(coinsEarned(exampleOrderRupees(coinRules) * 100, coinRules)),
-            ),
-            detail: `${shell.announcement.rate(formatNumber(coinRules.coinsPerRupee))} · ${shell.announcement.validity(coinRules.expiryDays)}`,
-            href: "/coins",
-            linkLabel: shell.announcement.cta,
-          }
-        : null;
+      : null;
 
   return (
     <SiteModalsProvider
@@ -99,6 +85,7 @@ export default async function SiteLayout({
     >
       {/* UI v3: marks the normal site shell so globals.css can apply the v10 system fonts. */}
       <span data-site-shell hidden />
+      <V10Sprite />
       <SkipLink />
       {/* Traffic: counts page views (admins and the maintenance page aren't counted). */}
       <PageViewTracker />
@@ -114,11 +101,11 @@ export default async function SiteLayout({
         {children}
       </main>
       <Footer tagline={tagline} phone={phone} />
-      {/* Off where prices sit at the right edge of a phone screen. */}
-      <HideOnPaths paths={["/cart", "/checkout"]}>
+      {/* Off on the home page (the client's v10 has none) and where prices sit at the right edge of a phone screen. */}
+      <HideOnPaths paths={["/", "/cart", "/checkout"]}>
         <StickyActions phone={phone} />
       </HideOnPaths>
-      <MobileDock />
+      <MobileDock badges={sectionBadges} />
     </SiteModalsProvider>
   );
 }

@@ -18,11 +18,11 @@ export const metadata = {
 export default async function HomePage() {
   const session = await getSession();
   return (
-    <>
+    <div className="sx-wrap sx-home-wrap">
       <HeroSection isSignedIn={!!session} />
       <HomeTiles />
       <HomeDesk />
       <HomeFeatureCards />
-    </>
+    </div>
   );
 }

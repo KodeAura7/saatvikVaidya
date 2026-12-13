@@ -1,4 +1,6 @@
 @import "tailwindcss";
+/* UI v3: the client's v10 stylesheet, verbatim (see the file header). */
+@import "../styles/v10-shell.css";
 
 /*
  * Design tokens from docs/DESIGN.md (client UI v2, docs/mockup-v2/). This file
@@ -477,8 +479,8 @@ body:has([data-site-shell]) {
     -webkit-user-drag: auto;
   }
   body {
-    /* UI v3: cream page background, as in the client's v10 mockup. */
-    background: var(--color-cream);
+    /* UI v3: the v10 page colour (#f7f5e9). */
+    background: #f7f5e9;
     color: var(--color-ink);
     font-family: var(--font-body);
     font-size: var(--text-body);
@@ -526,4 +528,157 @@ body:has([data-site-shell]) {
   html:not(:has([data-admin-area])) {
     display: none !important;
   }
+}
+
+/*
+ * UI v3 glue around the verbatim v10 stylesheet (src/styles/v10-shell.css):
+ * page colours and text, and the few places where v10's static markup meets
+ * our live components (search field, buttons used as nav links).
+ */
+body:has([data-site-shell]) {
+  background: #f7f5e9;
+  color: var(--sx-ink);
+}
+.sx-search-wrap {
+  position: relative;
+  margin-right: auto;
+  width: 36%;
+  min-width: 225px;
+}
+.sx-search-wrap .sx-search-trigger {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.sx-search-trigger input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font: inherit;
+  color: inherit;
+}
+.sx-search-trigger input::-webkit-search-cancel-button {
+  display: none;
+}
+.sx-search-link {
+  display: none;
+}
+button.sx-link {
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+}
+.sx-link {
+  position: relative;
+}
+.sx-link .sx-count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #b34c10;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+}
+.sx-soon {
+  border-radius: 5px;
+  background: #fff2c5;
+  color: #5c4300;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 3px 5px;
+}
+span.sx-link[aria-disabled="true"] {
+  cursor: default;
+}
+span.sx-link[aria-disabled="true"]:not(.sx-green) {
+  color: #5b6646;
+}
+span.sx-link.sx-green[aria-disabled="true"] .sx-soon {
+  background: #ffe9a6;
+}
+@media (max-width: 760px) {
+  .sx-search-wrap {
+    margin: 0 0 0 auto;
+    width: auto;
+    min-width: 0;
+  }
+  .sx-search-form {
+    display: none;
+  }
+  .sx-search-link {
+    display: flex;
+    margin-left: auto;
+  }
+}
+.sx-foot-button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.sx-lang[aria-disabled="true"] {
+  cursor: default;
+}
+
+/*
+ * The v10 mockup was written against browser defaults, but Tailwind's reset
+ * (preflight) removes heading sizes and weights and paragraph and figure
+ * margins. Restore them inside the v10 regions only; :where() keeps this at
+ * zero specificity so every rule in v10-shell.css still wins.
+ */
+:where(.sx-home-wrap, .sx-header, .sx-footer, .sx-dock)
+  :where(h1, h2, h3, h4, h5, h6, p, figure) {
+  margin: revert;
+}
+:where(.sx-home-wrap, .sx-header, .sx-footer, .sx-dock)
+  :where(h1, h2, h3, h4, h5, h6) {
+  font-size: revert;
+  font-weight: revert;
+}
+:where(.sx-home-wrap, .sx-header, .sx-footer, .sx-dock) :where(img, svg) {
+  display: revert;
+  max-width: revert;
+}
+.sx-foot-legal {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #ffffff26;
+}
+.sx-foot-legal p,
+.sx-foot-legal nav a,
+.sx-foot-legal .sx-foot-button {
+  font-size: 12px;
+  margin: 0;
+}
+.sx-practice-block nav a[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.8;
+}
+.sx-button[aria-disabled="true"] {
+  cursor: default;
+}
+/* v10 sets its page text on `body` (16px, normal line height); our body is 15px. */
+.sx-home-wrap,
+.sx-header,
+.sx-footer,
+.sx-dock {
+  font-size: 16px;
+  line-height: normal;
 }

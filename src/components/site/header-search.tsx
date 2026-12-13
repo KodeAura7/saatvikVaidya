@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Search } from "lucide-react";
+import { V10Icon } from "./v10-icons";
 import { cn } from "@/lib/cn";
 import { shell } from "@/content/shell";
 
@@ -57,7 +57,7 @@ export function HeaderSearch({
 
   return (
     <div
-      className={cn("relative", className)}
+      className={cn("sx-search-wrap", className)}
       onFocus={() => {
         setFocused(true);
       }}
@@ -78,9 +78,9 @@ export function HeaderSearch({
       <Link
         href="/search"
         aria-label={shell.search.openSearch}
-        className="grid size-11 place-items-center rounded-md text-brand transition hover:bg-brand-soft md:hidden [&_svg]:max-sm:size-4.5"
+        className="sx-search-trigger sx-search-link"
       >
-        <Search aria-hidden className="size-5" />
+        <V10Icon id="search" />
       </Link>
 
       <form
@@ -88,9 +88,9 @@ export function HeaderSearch({
         action="/search"
         method="get"
         aria-label={shell.search.label}
-        className="flex h-11.5 items-center gap-3 rounded-[14px] border border-line bg-surface px-3.5 transition focus-within:border-brand max-md:hidden"
+        className="sx-search-trigger sx-search-form"
       >
-        <Search aria-hidden className="size-4.5 shrink-0 text-muted" />
+        <V10Icon id="search" />
         <input
           ref={inputRef}
           type="search"
@@ -112,14 +112,8 @@ export function HeaderSearch({
           autoComplete="off"
           enterKeyHint="search"
           maxLength={100}
-          className="h-full min-w-0 flex-1 bg-transparent text-sm text-ink outline-none placeholder:text-muted [&::-webkit-search-cancel-button]:hidden"
         />
-        <kbd
-          aria-hidden
-          className="rounded-[7px] border border-line bg-cream px-1.75 py-1 font-sans text-[11px] leading-none whitespace-nowrap text-muted"
-        >
-          {shell.search.shortcutHint}
-        </kbd>
+        <kbd aria-hidden>{shell.search.shortcutHint}</kbd>
       </form>
 
       {showPopover && (
@@ -128,7 +122,7 @@ export function HeaderSearch({
           // Keeps focus in the field while a suggestion is clicked, so the
           // popover doesn't close (and unmount the link) mid-click.
           onMouseDown={(event) => event.preventDefault()}
-          className="absolute inset-x-0 top-[calc(100%+9px)] z-10 rounded-[15px] border border-line bg-surface p-3 shadow-raised max-md:hidden"
+          className="absolute inset-x-0 top-[calc(100%+9px)] z-10 rounded-[15px] border border-line bg-surface p-3 shadow-raised max-[760px]:hidden"
         >
           <p
             id={headingId}

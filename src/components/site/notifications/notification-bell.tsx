@@ -4,7 +4,9 @@ import Link from "next/link";
 import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import * as Dialog from "@radix-ui/react-dialog";
 import { shell } from "@/content/shell";
-import { Bell, BellOff, CheckCheck, X } from "lucide-react";
+import { BellOff, CheckCheck, X } from "lucide-react";
+import { SiteModalButton } from "../site-modals";
+import { V10Icon } from "../v10-icons";
 import { EmptyState } from "@/components/ui/empty-state";
 import { IconButton } from "@/components/ui/icon-button";
 import { Spinner } from "@/components/ui/spinner";
@@ -131,7 +133,15 @@ export function NotificationBell({
     }
   }
 
-  if (!signedIn) return null;
+  // Signed out, "Updates" still shows (as in the client's v10 header) and
+  // opens sign-in.
+  if (!signedIn)
+    return (
+      <SiteModalButton modal="signUp" className={cn("sx-link", className)}>
+        <V10Icon id="alert" />
+        <span>{shell.header.updatesShort}</span>
+      </SiteModalButton>
+    );
 
   return (
     <Dialog.Root
@@ -153,21 +163,12 @@ export function NotificationBell({
         ref={trigger}
         aria-label={copy.bell.label(unread)}
         data-testid="notification-bell"
-        className={cn(
-          "relative inline-flex h-11 min-w-11 cursor-pointer items-center justify-center rounded-md px-2 text-brand transition hover:bg-brand-soft/60",
-          className,
-        )}
+        className={cn("sx-link", className)}
       >
-        <Bell aria-hidden className="size-5.25" />
-        <span aria-hidden className="ml-1.5 text-small font-bold max-lg:hidden">
-          {shell.header.updatesShort}
-        </span>
+        <V10Icon id="alert" />
+        <span aria-hidden>{shell.header.updatesShort}</span>
         {unread > 0 && (
-          <span
-            aria-hidden
-            data-testid="notification-count"
-            className="absolute top-0.5 right-0 grid h-4.5 min-w-4.5 place-items-center rounded-sm bg-orange-strong px-1 text-[11px] font-extrabold text-white"
-          >
+          <span aria-hidden data-testid="notification-count" className="sx-count">
             {copy.bell.badge(unread)}
           </span>
         )}

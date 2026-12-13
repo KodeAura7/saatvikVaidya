@@ -3,7 +3,6 @@ import {
   policyPages,
   type PolicyPageCopy,
 } from "../../src/content/pages";
-import { account } from "../../src/content/account";
 import { brand } from "../../src/content/brand";
 import { cart } from "../../src/content/cart";
 import { catalogue } from "../../src/content/catalogue";
@@ -68,20 +67,10 @@ test.describe("header", () => {
       (await rail(page).getByRole("link", { name: /Coins/ }).count()) +
         (await deskNav(page).getByRole("link", { name: /Coins/ }).count()),
     );
-    // Phones have no profile trigger in the bar: the dock's "You" tab
-    // (/account) signs in instead.
-    if (isMobile) {
-      await expect(
-        bar.getByRole("button", { name: shell.header.profileTitle }),
-      ).toBeHidden();
-      await expect(
-        dock(page).getByRole("link", { name: shell.dock.you }),
-      ).toHaveAttribute("href", "/account");
-    } else {
-      await expect(
-        bar.getByRole("button", { name: shell.header.profileTitle }),
-      ).toBeVisible();
-    }
+    // UI v3 (v10): the "You" button is in the header on phones too.
+    await expect(
+      bar.getByRole("button", { name: shell.header.profileTitle }),
+    ).toBeVisible();
 
     const searchbox = bar.getByRole("searchbox", { name: shell.search.label });
     const searchIcon = bar.getByRole("link", {
@@ -204,63 +193,33 @@ test.describe("nav rail", () => {
   }) => {
     await page.goto("/");
     const nav = rail(page);
-    const scroller = nav.locator("> div");
-    const last = siteNav[siteNav.length - 1];
-    const lastLink = nav.getByRole("link", { name: last.label });
 
     // No Home link: the logo is the way home (client, 31 Oct 2026).
     await expect(nav.getByRole("link", { name: /^home$/i })).toHaveCount(0);
     for (const link of siteNav) {
       const navLink = nav.getByRole("link", { name: link.label, exact: true });
-      // UI v3: these moved to the Practice desk row (checked below).
-      if (link.desk) {
-        await expect(navLink).toBeHidden();
-        continue;
-      }
-      // Quiz & Win, Saatvik Coins and Track Order are left off on phones,
-      // where the bottom dock has them.
-      if (isMobile && link.wideOnly) await expect(navLink).toBeHidden();
-      else {
-        await expect(navLink).toBeVisible();
-        await expect(navLink).toHaveAttribute("href", link.href);
-      }
+      await expect(navLink).toBeVisible();
+      await expect(navLink).toHaveAttribute("href", link.href);
     }
 
-    // The client's order (30 Oct 2026), phone and desktop.
+    // The client's v10 order, phone and desktop.
     const shown = await nav
       .getByRole("link")
-      .evaluateAll((links) =>
-        links
-          .filter((a) => (a as HTMLElement).offsetParent !== null)
-          .map((a) => a.textContent?.trim()),
-      );
-    expect(shown).toEqual(
-      isMobile
-        ? [
-            "Dr. Talk",
-            "Courses",
-            "Build Your Brand",
-            "Top Brands",
-            "Real Feedback",
-            "Partner & Grow",
-            "Why Saatvik",
-          ]
-        : [
-            "Dr. Talk",
-            "Courses",
-            "Build Your Brand",
-            "Top Brands",
-            "Real Feedback",
-            "Partner & Grow",
-            "Why Saatvik",
-          ],
-    );
+      .evaluateAll((links) => links.map((a) => a.textContent?.trim()));
+    expect(shown).toEqual([
+      "Dr. Talk",
+      "Courses",
+      "Build Your Brand",
+      "Top Brands",
+      "Partner & Grow",
+      "Real Feedback",
+    ]);
 
-    // UI v3: the Practice desk row (560 px and up; phones use the dock).
+    // The Practice desk row (desktop); phones use the dock instead.
     const desk = page.getByRole("navigation", { name: shell.nav.deskLabel });
     if (isMobile) await expect(desk).toBeHidden();
     else {
-      for (const name of ["Coins", "Quiz & Win", "My Orders", "Track Order"]) {
+      for (const name of ["Coins", "Quiz & Win", "My Orders"]) {
         await expect(
           desk.getByRole("link", { name, exact: true }),
         ).toBeVisible();
@@ -268,16 +227,6 @@ test.describe("nav rail", () => {
       // Not built yet: a "Soon" tag, not a link.
       await expect(desk.getByRole("link", { name: /Dr\. Tool/ })).toHaveCount(0);
       await expect(desk.getByText("Dr. Tool")).toBeVisible();
-    }
-
-    if (isMobile) {
-      // The links don't fit on a phone, so the rail scrolls sideways.
-      const { scrollWidth, clientWidth } = await scroller.evaluate((el) => ({
-        scrollWidth: el.scrollWidth,
-        clientWidth: el.clientWidth,
-      }));
-      expect(scrollWidth).toBeGreaterThan(clientWidth);
-      await expect(lastLink).not.toBeInViewport();
     }
 
     // A rail link opens its page and becomes the current one.
@@ -333,16 +282,15 @@ test.describe("mobile dock", () => {
     }
 
     await expect(bar).toBeVisible();
-    for (const label of [
-      shell.dock.coins,
-      shell.dock.updates,
-      shell.dock.quiz,
-      shell.dock.orders,
-      shell.dock.you,
-    ])
+    for (const label of ["Coins", "Quiz & Win", "My Orders"])
       await expect(bar.getByRole("link", { name: label })).toBeVisible();
+    // Not built yet: a "Soon" tag, not a link.
+    for (const label of ["Patient Orders", "Dr. Tool"]) {
+      await expect(bar.getByRole("link", { name: label })).toHaveCount(0);
+      await expect(bar.getByText(label)).toBeVisible();
+    }
     await expect(bar.getByRole("button")).toHaveCount(0);
-    await expect(bar.getByRole("link")).toHaveCount(5);
+    await expect(bar.getByRole("link")).toHaveCount(3);
 
     // Fixed to the bottom edge.
     const viewport = page.viewportSize();
@@ -369,46 +317,32 @@ test.describe("mobile dock", () => {
       })
       .toBeLessThanOrEqual(dockBox.y);
 
-    // Dock links go to their pages and mark themselves current. Orders,
-    // Updates and You need sign-in, so they are checked by link only.
-    const hrefs = {
-      [shell.dock.updates]: "/notifications",
-      [shell.dock.orders]: "/orders",
-      [shell.dock.you]: "/account",
-    };
-    for (const [label, href] of Object.entries(hrefs))
-      await expect(bar.getByRole("link", { name: label })).toHaveAttribute("href", href);
-    await bar.getByRole("link", { name: shell.dock.quiz }).click();
+    // Dock links go to their pages and mark themselves current.
+    await expect(bar.getByRole("link", { name: "My Orders" })).toHaveAttribute(
+      "href",
+      "/orders",
+    );
+    await bar.getByRole("link", { name: "Quiz & Win" }).click();
     await expect(page).toHaveURL("/quiz");
     await expect(
-      bar.getByRole("link", { name: shell.dock.quiz }),
+      bar.getByRole("link", { name: "Quiz & Win" }),
     ).toHaveAttribute("aria-current", "page");
   });
 });
 
-/**
- * The sign-in trigger for this width: the header's profile button, or on
- * phones the "Sign in / Register" button on the dock's "You" page.
- */
-async function signInTrigger(page: Page, isMobile: boolean) {
-  if (!isMobile) {
-    await page.goto("/");
-    return header(page).getByRole("button", { name: shell.header.profileTitle });
-  }
+/** The sign-in trigger: the header's "You" button (phones too, UI v3). */
+async function signInTrigger(page: Page) {
   await page.goto("/");
-  await dock(page).getByRole("link", { name: shell.dock.you }).click();
-  await expect(page).toHaveURL(/\/account$/);
-  return page.getByRole("main").getByRole("button", { name: account.guest.signIn });
+  return header(page).getByRole("button", { name: shell.header.profileTitle });
 }
 
 test.describe("modals", () => {
   test("sign-in opens from the profile trigger and closes with Escape", async ({
     page,
-    isMobile,
   }) => {
     const dialog = await openAndEscape(
       page,
-      await signInTrigger(page, isMobile),
+      await signInTrigger(page),
       signIn.title,
     );
     await expect(dialog).toHaveCount(0);
@@ -416,9 +350,8 @@ test.describe("modals", () => {
 
   test("sign-in starts in the email field and closes from its close button", async ({
     page,
-    isMobile,
   }) => {
-    const trigger = await signInTrigger(page, isMobile);
+    const trigger = await signInTrigger(page);
     await trigger.click();
     const dialog = page.getByRole("dialog", { name: signIn.title });
     await expect(dialog).toHaveAccessibleDescription(signIn.description);
@@ -462,9 +395,9 @@ test.describe("modals", () => {
     await expect(footerTrigger).toBeFocused();
   });
 
-  test("have no WCAG A/AA violations when open", async ({ page, isMobile }) => {
+  test("have no WCAG A/AA violations when open", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await (await signInTrigger(page, isMobile)).click();
+    await (await signInTrigger(page)).click();
     await expect(
       page.getByRole("dialog", { name: signIn.title }),
     ).toBeVisible();
@@ -492,9 +425,12 @@ test.describe("pages", () => {
     await expect(page.locator("#main")).toBeFocused();
   });
 
-  test("the side Feedback and WhatsApp buttons stay off the cart and checkout", async ({ page }) => {
+  test("the side Feedback and WhatsApp buttons stay off the home page, cart and checkout", async ({ page }) => {
     const quickContact = page.getByRole("complementary", { name: shell.sticky.label });
+    // The client's v10 home has no floating buttons.
     await page.goto("/");
+    await expect(quickContact).toHaveCount(0);
+    await page.goto("/products");
     await expect(quickContact.getByRole("link", { name: shell.sticky.feedback })).toBeVisible();
     // Prices sit at the right edge there, where the buttons would cover them.
     await page.goto("/cart");

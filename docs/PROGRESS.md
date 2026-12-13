@@ -7564,3 +7564,29 @@ database or routes.
 - Checks: typecheck, lint pass; 98 e2e (shell, home, accessibility, layout widths,
   coming-soon, design, notifications) pass.
 - Known: the `/design` page labels still say "Manrope / DM Sans".
+
+### UI v3: home and shell use v10's own CSS and markup (2026-12-14)
+
+- The client said the home still differed (gradients, colours). Cause: I had re-created
+  v10 with design tokens. Now `src/styles/v10-shell.css` is v10's `experience.css`
+  (minus the global `body` / `*` rules and one invalid `font:` shorthand, see its header),
+  imported by `globals.css`, with v10's icon sprite (`v10-icons.tsx`).
+- Rewritten to v10's `sx-*` markup: Header (logo, search, Hindi / Updates / Cart / You,
+  main nav, Practice desk row), footer, phone dock, and the home page (cover, topic cards,
+  practice desk, Live / League, brand story). Behaviour kept: search + popular popover,
+  notification bell and nav badges, cart count, sign-in / profile menu, track-order and
+  report-a-problem modals, admin announcement bar.
+- Measured against the live v10 page at 1280 and 375 px: layout, gradients and computed
+  type match; the remaining differences are ours on purpose: "Soon" tags on Patient Orders
+  and Dr. Tool, an inactive "Open Dr. Tool" button, an inactive Hindi toggle, a second
+  footer row with policy links, Track Order and Report a problem.
+- Changes that follow: the default coins bar above the header is gone (admin announcement
+  stays); the floating Feedback / WhatsApp buttons are off the home page only; main nav is
+  v10's six links (Quiz, Coins, orders moved to the Practice desk and dock); the phone dock
+  is the five Practice desk links, and "You" / Updates are in the header on phones.
+- Not verified: e2e. Port 3100 is held by another project's server
+  (`lawaccounting-site`), so Playwright reused it and every test hit the wrong site. Typecheck
+  and lint pass. Tests rewritten for the new shell: `shell.spec.ts`; still to update after
+  a clean run: `homepage.spec.ts`, `homepage-part2.spec.ts`, `notifications.spec.ts`
+  (signed-out "Updates" now shows and opens sign-in).
+- Later: port the other pages' headings and cards to v10 markup the same way.

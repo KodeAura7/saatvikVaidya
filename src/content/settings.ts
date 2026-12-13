@@ -113,7 +113,7 @@ export const settingDefaults: SettingValues = {
     "Build Your Brand",
   ],
   "footer.tagline":
-    "A B2B Ayurveda platform for products, professional learning and practice growth.",
+    "The professional home for AYUSH practice.",
   // Placeholder amounts until the client confirms them (₹80, free from ₹999).
   "checkout.shipping": { feePaise: 8_000, freeFromPaise: 99_900 },
   // Placeholders until the client sends the firm's registered details
