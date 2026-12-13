@@ -20,7 +20,7 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
             <p className="text-label text-brand-mid uppercase">{text.eyebrow}</p>
             <h1
               id="hero-title"
-              className="mt-3 text-h1 text-brand-dark text-balance"
+              className="mt-3 text-serif-hero text-brand-dark text-balance"
             >
               {text.title}{" "}
               <em className="text-orange-ink">{text.emphasis}</em>

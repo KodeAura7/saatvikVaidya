@@ -7550,3 +7550,17 @@ database or routes.
   an archive of seven programmes, past batches and a classroom), Quiz (v10 is a 20:20
   League with rounds), Dr. Tool, Patient Orders, Live room, Hindi toggle, v10's slimmer
   footer, and the catalogue category sidebar.
+
+### UI v3: fonts and page width match v10 (2026-12-14)
+
+- Found from v10's live CSS: it names DM Sans and Manrope but loads no web font, so it
+  renders in the system sans (Segoe UI / Arial). The public site now does the same
+  (`body:has([data-site-shell])`, marker rendered in the normal `(site)` layout), so the
+  coming-soon / maintenance page and the admin keep Manrope and DM Sans
+  (`coming-soon.spec.ts` still passes).
+- Serif sizes now match v10 (new tokens `text-serif-hero`, `text-serif-xl`,
+  `text-serif-title`, weight 500, tracking -0.045em); home titles use them.
+- `shell` width is 1232 px with 24 px gutters (was 1180 px / 20 px).
+- Checks: typecheck, lint pass; 98 e2e (shell, home, accessibility, layout widths,
+  coming-soon, design, notifications) pass.
+- Known: the `/design` page labels still say "Manrope / DM Sans".

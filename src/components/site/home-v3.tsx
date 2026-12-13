@@ -43,7 +43,7 @@ export function HomeTiles() {
     <section id="explore-saatvik" aria-labelledby="tiles-title" className="section-y">
       <div className="shell">
         <p className="text-label text-muted uppercase">{text.eyebrow}</p>
-        <h2 id="tiles-title" className="title-serif mt-2 mb-6 text-h2 text-brand-dark">
+        <h2 id="tiles-title" className="mt-2 mb-6 text-serif-title text-brand-dark">
           {text.title}
         </h2>
         <ul className="grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-6">
@@ -96,7 +96,7 @@ export function HomeDesk() {
         <div className="grid gap-6 rounded-2xl bg-forest p-6 text-white sm:p-8 md:grid-cols-[1fr_1.3fr] md:items-center">
           <div>
             <p className="text-label text-gold-light uppercase">{text.eyebrow}</p>
-            <h2 id="desk-title" className="title-serif mt-2 text-page-title">
+            <h2 id="desk-title" className="mt-2 text-serif-xl">
               {text.title}
             </h2>
             <p className="mt-3 max-w-sm text-body-lg text-forest-ink">{text.body}</p>
@@ -152,7 +152,7 @@ function FeatureCard({
       )}
     >
       <p className="text-label text-muted uppercase">{card.eyebrow}</p>
-      <h2 className="title-serif text-h3 text-brand-dark">{card.title}</h2>
+      <h2 className="text-serif-title text-brand-dark">{card.title}</h2>
       <p className="text-body-lg text-ink/80">{card.body}</p>
       <span className="mt-2 w-fit border-b border-brand pb-0.5 text-small font-bold text-brand">
         {card.cta}
@@ -185,7 +185,7 @@ export function HomeFeatureCards() {
           />
           <div>
             <p className="text-label text-muted uppercase">{story.eyebrow}</p>
-            <h2 className="title-serif mt-2 text-h3 text-brand-dark">{story.title}</h2>
+            <h2 className="mt-2 text-serif-title text-brand-dark">{story.title}</h2>
             <p className="mt-2 max-w-xl text-body-lg text-ink/80">{story.body}</p>
             <span className="mt-3 inline-block border-b border-brand pb-0.5 text-small font-bold text-brand">
               {story.cta}

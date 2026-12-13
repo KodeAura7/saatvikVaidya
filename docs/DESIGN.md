@@ -126,6 +126,7 @@ Fonts load with `next/font` (self-hosted, no external origin) in
   `font-heading` on non-heading elements styled as titles, labels and big
   numbers).
 - **DM Sans** for body text (the default `font-sans`/`font-body`).
+- **UI v3 sans:** v10 asks for DM Sans and Manrope but loads no web font, so the client sees the system sans (Segoe UI on Windows, Arial on Mac). The public site matches that: `body:has([data-site-shell])` in `globals.css` points both font variables at `"Segoe UI", Arial`. The coming-soon / maintenance page and the admin still use Manrope and DM Sans. Serif sizes: `text-serif-hero` (42 to 70 px), `text-serif-xl` (40 to 68 px), `text-serif-title` (30 to 40 px). The page width (`shell`) is 1232 px.
 - **Georgia** (serif, `--font-display`) for the home and editorial pages (UI v3, client's v10 mockup): `text-display` and `text-h1` always, and any title that opts in with the `.title-serif` class (weight 500). Commerce and learning page titles (Courses, Top Brands, Quiz, Partner) stay bold Manrope. Hindi falls back to Noto Serif Devanagari.
 - **Noto Sans Devanagari** as the fallback for both, so Hindi works.
 - Hindi quotations use `Noto Serif Devanagari` (`font-serif-hindi`).

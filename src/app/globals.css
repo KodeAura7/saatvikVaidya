@@ -110,6 +110,17 @@
   --text-label--letter-spacing: 0.14em;
   --text-label--font-weight: 800;
 
+  /* UI v3 serif sizes (client's v10 mockup): home hero, section titles, desk. */
+  --text-serif-hero: clamp(42px, 4.2vw, 70px);
+  --text-serif-hero--line-height: 1.02;
+  --text-serif-hero--letter-spacing: -0.045em;
+  --text-serif-xl: clamp(40px, 4vw, 68px);
+  --text-serif-xl--line-height: 1.05;
+  --text-serif-xl--letter-spacing: -0.045em;
+  --text-serif-title: clamp(30px, 3vw, 40px);
+  --text-serif-title--line-height: 1.12;
+  --text-serif-title--letter-spacing: -0.045em;
+
   /* Radius */
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -354,7 +365,7 @@
  * at most 720 px wide; under 560 px 26 px of gutter.
  */
 @utility shell {
-  width: min(1180px, calc(100% - 40px));
+  width: min(1232px, calc(100% - 48px));
   margin-inline: auto;
   @media (width < 820px) {
     width: min(calc(100% - 30px), 720px);
@@ -390,11 +401,37 @@
  */
 .text-display,
 .text-h1,
-.title-serif {
+.title-serif,
+.text-serif-hero,
+.text-serif-xl,
+.text-serif-title {
   font-family: var(--font-display);
 }
-.title-serif {
+.title-serif,
+.text-serif-hero,
+.text-serif-xl,
+.text-serif-title {
   font-weight: 500;
+}
+
+/*
+ * UI v3 sans (client's v10 mockup): v10 asks for DM Sans / Manrope but loads
+ * no web font, so what the client sees is the system sans (Segoe UI on
+ * Windows, Arial on Mac). The public site matches that. The marker element
+ * `data-site-shell` is only rendered by the normal (site) layout, so the
+ * coming-soon / maintenance page and the admin keep their own fonts.
+ */
+body:has([data-site-shell]) {
+  --font-manrope: "Segoe UI", Arial, "Helvetica Neue", sans-serif;
+  --font-dm-sans: "Segoe UI", Arial, "Helvetica Neue", sans-serif;
+  font-family:
+    var(--font-dm-sans), var(--font-noto-sans-devanagari), system-ui,
+    sans-serif;
+}
+:where(body:has([data-site-shell])) :is(h1, h2, h3, h4, h5, h6) {
+  font-family:
+    var(--font-manrope), var(--font-noto-sans-devanagari), system-ui,
+    sans-serif;
 }
 
 @layer base {

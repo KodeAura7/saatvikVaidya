@@ -97,6 +97,8 @@ export default async function SiteLayout({
       // NODE_ENV=production); on `pnpm dev` it follows DEV_SHOW_OTP.
       devShowOtp={isDevOtpVisible()}
     >
+      {/* UI v3: marks the normal site shell so globals.css can apply the v10 system fonts. */}
+      <span data-site-shell hidden />
       <SkipLink />
       {/* Traffic: counts page views (admins and the maintenance page aren't counted). */}
       <PageViewTracker />
