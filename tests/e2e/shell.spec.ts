@@ -263,11 +263,6 @@ test.describe("nav rail", () => {
     await launch.click();
     await onLaunchPage();
     await expect(launch).toHaveAttribute("aria-current", "page");
-
-    // The footer link.
-    await page.goto("/");
-    await footer(page).getByRole("link", { name: "Build Your Brand" }).click();
-    await onLaunchPage();
   });
 });
 
@@ -438,10 +433,9 @@ test.describe("pages", () => {
     const errors = collectErrors(page);
     await page.goto("/coins");
     await expect(page).toHaveTitle(new RegExp(`^${coinsCopy.metaTitle} · `));
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(coinsCopy.title);
-    await expect(page.getByText(coinsCopy.signedOutLine)).toBeVisible();
-    await expect(page.getByRole("heading", { name: coinsCopy.earn.title })).toBeVisible();
-    await expect(page.getByRole("heading", { name: coinsCopy.use.title })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(coinsCopy.title2);
+    await expect(page.getByText(coinsCopy.v3.wallet.signedOut)).toBeVisible();
+    await expect(page.getByRole("heading", { name: coinsCopy.v3.rulesTitle })).toBeVisible();
     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);
   });

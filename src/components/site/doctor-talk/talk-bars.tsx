@@ -26,7 +26,6 @@ export function TalkFilters({
         <Link
           href="/doctor-talk"
           className="ds-chip"
-          aria-pressed={current === null && !following}
           aria-current={current === null && !following ? "page" : undefined}
         >
           {copy.latest}
@@ -34,7 +33,6 @@ export function TalkFilters({
         <Link
           href="/doctor-talk?feed=following"
           className="ds-chip"
-          aria-pressed={following}
           aria-current={following ? "page" : undefined}
         >
           {copy.following}

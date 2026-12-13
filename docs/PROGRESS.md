@@ -7610,3 +7610,28 @@ database or routes.
 - Not verified: e2e (port 3100 is held by another project's server) and a populated feed
   (the local database has no threads). Checked the signed-out page at 1280 and 375 px
   against the live v10 page; typecheck and lint pass.
+
+## UI v3: Feedback, Coins, Partner & Grow, About Saatvik (v10 markup/CSS)
+
+- Pages now use the client's v10 CSS verbatim (`src/styles/v10-*.css`, imported
+  from `globals.css` in v10's own order) and v10 markup, bound to real data:
+  Real Feedback (`svf-`), Coins (`sx-desk`, estimator + wallet + real ledger),
+  Partner & Grow (`pg9-`), About Saatvik (`ss-`, static copy in
+  `portalPages.why.v3`; the DB-driven steps/stats no longer render there).
+- Floating buttons removed; header search hint contrast fixed for axe.
+- Dr. Talk filter chips: `aria-pressed` removed from links (axe).
+- e2e specs updated for the new shell (homepage, nav, coins, sign-in, threads).
+- e2e run (both projects): 333 passed, remaining failures are environmental or
+  open:
+  - `catalogue.spec.ts` (5) and parts of `brand`: need seeded products; not
+    seeded without the owner's OK.
+  - `traffic.spec.ts`: the e2e DB holds thousands of accumulated page views so
+    the test's 400-view row is outside the top 25. Clear `PageView` rows in the
+    test DB to pass.
+  - `brand.spec.ts:438` axe `target-size` on a `.px-1` node on the brand
+    checkout page: not yet traced.
+  - `bug-reports.spec.ts:175`, `inventory.spec.ts:99` (phone) failed in the full
+    run but pass alone (load-related flakes).
+- Later: port Quiz & Win, Track Order, Courses, Top Brands/shop, Build Your
+  Brand, orders/account, notifications, search, sign-in modal, policy pages,
+  Dr. Talk detail to v10 markup; scope CSS leaks in verbatim v10 files.

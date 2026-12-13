@@ -26,14 +26,13 @@ test.describe("Homepage part 2 (bottom half)", () => {
       "Courses",
       "Real Feedback",
       "Partner & Grow",
-      "Why Saatvik",
     ]) {
       await expect(nav.getByRole("link", { name, exact: true })).toBeVisible();
     }
     const desk = page.getByRole("navigation", { name: "Practice desk" });
     if (isMobile) await expect(desk).toBeHidden();
     else {
-      for (const name of ["Coins", "Quiz & Win", "Track Order"]) {
+      for (const name of ["Coins", "Quiz & Win", "My Orders"]) {
         await expect(desk.getByRole("link", { name, exact: true })).toBeVisible();
       }
     }

@@ -22,3 +22,6 @@
   display: revert;
   max-width: revert;
 }
+
+/* a11y: v10's search-hint colour (#6c776e on #f4f3e8) is below 4.5:1 */
+.sx-search-trigger kbd{color:#4d5a50}

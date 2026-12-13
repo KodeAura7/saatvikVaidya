@@ -23,17 +23,16 @@ test.describe("Homepage sections (A7)", () => {
       "href",
       "/doctor-talk",
     );
-    await expect(hero.getByRole("link", { name: /Explore courses/ })).toHaveAttribute(
-      "href",
-      "/courses",
-    );
-    await expect(hero.getByRole("img")).toBeVisible();
+    // Dr. Tool is not built yet: an inactive button, not a link.
+    await expect(hero.getByRole("link", { name: /Dr\. Tool/ })).toHaveCount(0);
+    await expect(hero.getByText("Open Dr. Tool")).toBeVisible();
+    await expect(hero.getByRole("img").first()).toBeVisible();
   });
 
   test("the tiles, practice desk and cards link to the main areas", async ({
     page,
   }) => {
-    const tiles = page.locator("#explore-saatvik");
+    const tiles = page.locator("section.sx-directory");
     for (const [name, href] of [
       ["Dr. Talk", "/doctor-talk"],
       ["Courses", "/courses"],
@@ -46,7 +45,7 @@ test.describe("Homepage sections (A7)", () => {
         tiles.getByRole("link", { name: new RegExp(`^${name}`) }),
       ).toHaveAttribute("href", href);
     }
-    const desk = page.locator("section[aria-labelledby=desk-title]");
+    const desk = page.locator("section.sx-practice-block");
     await expect(desk.getByRole("link", { name: "My Orders" })).toHaveAttribute(
       "href",
       "/orders",

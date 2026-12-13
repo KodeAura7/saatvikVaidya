@@ -56,7 +56,8 @@ const youTab = (page: Page) =>
  * Under 560 px the header has no profile button or account menu: sign-in,
  * the account and signing out live on the dock's "You" tab (/account).
  */
-const onPhone = (page: Page) => (page.viewportSize()?.width ?? 1280) < 560;
+// UI v3: the header "You" button is shown at every width, so phones sign in the same way.
+const onPhone = (page: Page) => (void page, false);
 
 async function openSignIn(page: Page) {
   if (onPhone(page)) {
@@ -483,7 +484,7 @@ test("signing in from the header updates the page underneath, no reload needed",
   // thread above a sign-in gate once other tests have posted some.
   const signedOut = main
     .getByRole("heading", { name: threads.signedOutTitle })
-    .or(main.getByText(threads.gate.title));
+    .or(main.getByText(threads.v3.gateTitle));
   await expect(signedOut).toBeVisible();
 
   await openSignIn(page);
@@ -500,7 +501,7 @@ test("signing in from the header updates the page underneath, no reload needed",
   await expect(page).toHaveURL(/\/doctor-talk$/);
   await expect(signedOut).toHaveCount(0);
   await expect(
-    main.getByRole("navigation", { name: threads.filtersLabel }),
+    main.getByRole("combobox", { name: threads.v3.topic }),
   ).toBeVisible();
 });
 
