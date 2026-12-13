@@ -2,7 +2,6 @@ import { randomBytes } from "node:crypto";
 import { test, expect, type Browser, type BrowserContextOptions, type Page } from "@playwright/test";
 import { admin } from "../../src/content/admin";
 import { coins } from "../../src/content/coins";
-import { home } from "../../src/content/home";
 import { quiz } from "../../src/content/quiz";
 import { E2E_EMAIL_DOMAIN, E2E_QUIZ_PREFIX, e2eDb, signInAs } from "./auth-helpers";
 import { axeViolations, collectErrors, horizontalOverflow } from "./helpers";
@@ -78,11 +77,9 @@ test("play through: answers, score, coins once, explanations, leaderboard", asyn
   const open = await openQuiz();
   const user = await signInAs(page, baseURL!, { role: "user", name: "Meera Kulkarni" });
 
-  // The homepage shows the live quiz.
+  // UI v3: the homepage no longer has a quiz card; the League card leads to the quiz boxes.
   await page.goto("/");
-  const section = page.locator("#quiz");
-  await expect(section.getByText(home.community.quiz.leadOpen(open.title))).toBeVisible();
-  await section.getByRole("link", { name: home.community.quiz.start }).click();
+  await page.locator("section[aria-label='More from Saatvik']").getByRole("link", { name: /Saatvik 20:20 League/ }).click();
 
   // It lands on the boxes; the quiz's box opens its page.
   await expect(page).toHaveURL(/\/quiz$/);
@@ -224,9 +221,6 @@ test("signed out: the quiz can be read but needs sign-in; a coming quiz shows wh
 
   await e2eDb().quiz.deleteMany({ where: { title: { startsWith: E2E_QUIZ_PREFIX } } });
   const coming = await openQuiz({ startsInDays: 3 });
-  await page.goto("/");
-  await expect(page.locator("#quiz").getByText(/^Opens /)).toBeVisible();
-  await expect(page.locator("#quiz").getByRole("link", { name: home.community.quiz.start })).toHaveCount(0);
   await page.goto("/quiz");
   await expect(box(page, coming.title)).toContainText(/Opens /);
   await box(page, coming.title).click();

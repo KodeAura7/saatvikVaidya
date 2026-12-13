@@ -283,22 +283,6 @@ test.describe("product page", () => {
   });
 });
 
-test("homepage catalogue links lead to the listing", async ({ page }) => {
-  // v2 dropped the homepage's #launch-catalogue form links and the "Explore
-  // range" brand links; the Top Brands section now shows top products with a
-  // link to each, plus a link to the full listing.
-  await page.goto("/");
-  const brands = page.locator("#brands");
-  await brands.scrollIntoViewIfNeeded();
-  await brands.getByRole("heading", { level: 3 }).first().getByRole("link").click();
-  await expect(page).toHaveURL(/\/products\/[a-z0-9-]+$/);
-
-  await page.goto("/");
-  await brands.scrollIntoViewIfNeeded();
-  await brands.locator('a[href="/products"]').click();
-  await expect(page).toHaveURL("/products");
-});
-
 test("catalogue pages: no axe issues, no sideways scroll, no console errors", async ({
   page,
 }) => {

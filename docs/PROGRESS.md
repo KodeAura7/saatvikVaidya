@@ -7517,3 +7517,17 @@ database or routes.
   accessibility e2e pass (72). `catalogue.spec.ts` could not be re-run: the local
   database has no sample Top Brands products (`pnpm db:seed:catalogue` would add them, but
   that changes the owner's local data, so I did not run it).
+
+### UI v3: home page is v10 only (2026-12-13)
+
+- The homepage now renders only the v10 sections (hero, tiles, practice desk, Live and
+  League cards, brand story). The v2 sections below them (community, reels, launch,
+  brands, courses, coins, feedback, track, why, final CTA) are no longer shown; their
+  components and pages are still in the repo and linked from the nav.
+- **Admin impact:** the admin's homepage section editor still saves, but no longer changes
+  what the homepage shows. Say so if the client wants it wired to the new sections.
+- Tests: removed the homepage checks for the old sections (reels, launch preview, coins
+  equation, "homepage catalogue links"); the quiz tests now start from the League card and
+  the /quiz page.
+- Full e2e: 344 passed, 9 failed (8 catalogue, empty test catalogue; 1
+  `sign-in` forgot-password, passes alone), 30 not run.
