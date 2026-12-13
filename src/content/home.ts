@@ -160,3 +160,67 @@ export const home = {
     signedIn: "Go to My Profile",
   },
 } as const;
+
+/** UI v3 home (client's v10 mockup): hero, tiles, practice desk and cards. */
+export const homeV3 = {
+  hero: {
+    eyebrow: "Saatvik Vaidya / Practice network",
+    title: "A professional home for",
+    emphasis: "AYUSH doctors.",
+    body: "Discuss cases with peers, learn from clinicians and manage your practice in one place.",
+    primary: "Enter Dr. Talk",
+    secondary: "Explore courses",
+    photoAlt:
+      "Four smiling AYUSH doctors and practitioners among green leaves, with icons for learning, community, medicines and growth.",
+    captionLabel: "The Saatvik community",
+    captionLine: "Learn. Connect. Practise.",
+  },
+  tiles: {
+    eyebrow: "Explore Saatvik",
+    title: "What brings you here?",
+    items: [
+      { key: "talk", title: "Dr. Talk", body: "Discuss cases and ask a colleague.", href: "/doctor-talk", tone: "dark" },
+      { key: "courses", title: "Courses", body: "Find clinical courses and replays.", href: "/courses", tone: "gold" },
+      { key: "launch", title: "Build Your Brand", body: "Choose Classical or Patent formulations.", href: "/launch", tone: "orange" },
+      { key: "brands", title: "Top Brands", body: "Browse medicines by brand and pack.", href: "/products", tone: "dark" },
+      { key: "partner", title: "Partner & Grow", body: "Open a centre, distribute or teach.", href: "/partner", tone: "green" },
+      { key: "feedback", title: "Real Feedback", body: "Read original letters from peers.", href: "/feedback", tone: "blue" },
+    ],
+  },
+  desk: {
+    eyebrow: "Your workspace",
+    title: "Your practice desk",
+    body: "Manage clinic work, patient fulfilment and your own orders separately.",
+    soon: "Soon",
+    items: [
+      { key: "coins", label: "Coins", href: "/coins" },
+      { key: "patient", label: "Patient Orders", soon: true },
+      { key: "tool", label: "Dr. Tool", soon: true },
+      { key: "quiz", label: "Quiz & Win", href: "/quiz" },
+      { key: "orders", label: "My Orders", href: "/orders" },
+    ],
+  },
+  live: {
+    eyebrow: "On air",
+    title: "Saatvik Live",
+    body: "Discover upcoming conversations and browse sessions by speaker.",
+    cta: "Visit the live room",
+    href: "/courses",
+  },
+  league: {
+    eyebrow: "Knowledge league",
+    title: "Saatvik 20:20 League",
+    body: "Twenty questions. Twenty minutes. Open to doctors and students.",
+    cta: "Choose a quiz",
+    href: "/quiz",
+  },
+  story: {
+    eyebrow: "My brand story",
+    title: "A name on the pack. A practice behind it.",
+    body: "See the Triphala Tablets created for Gayatri Herbal Pharmacy, then browse formulations for your own brand.",
+    cta: "Explore Build Your Brand",
+    href: "/launch",
+    photoAlt:
+      "Poster of Triphala Tablets made for Gayatri Herbal Pharmacy: \"Your brand is ready. Now it is your turn.\"",
+  },
+} as const;

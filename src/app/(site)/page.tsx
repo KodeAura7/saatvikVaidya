@@ -1,4 +1,5 @@
 import { HeroSection } from "@/components/site/hero-section";
+import { HomeDesk, HomeFeatureCards, HomeTiles } from "@/components/site/home-v3";
 import { CommunitySection } from "@/components/site/community-section";
 import { ReelsSection } from "@/components/site/reels-section";
 import { LaunchSection } from "@/components/site/launch-section";
@@ -55,6 +56,9 @@ export default async function HomePage() {
   return (
     <>
       <HeroSection isSignedIn={signedIn} />
+      <HomeTiles />
+      <HomeDesk />
+      <HomeFeatureCards />
       <CommunitySection quiz={quiz} />
       {reels && reels.reels.length > 0 && (
         <ReelsSection heading={reels.heading} filters={reels.filters} reels={reels.reels} />

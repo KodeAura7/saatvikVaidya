@@ -219,6 +219,28 @@
 @utility bg-hero {
   background: linear-gradient(135deg, #04392f 0%, #075246 68%, #0a6656 100%);
 }
+/* UI v3 light home hero and warm cards: soft gold wash into cream. */
+@utility bg-hero-light {
+  background: linear-gradient(
+    135deg,
+    var(--color-gold-soft) 0%,
+    var(--color-cream) 55%,
+    var(--color-gold-soft) 100%
+  );
+}
+/* UI v3 tinted tiles. */
+@utility bg-wash-gold {
+  background: linear-gradient(150deg, var(--color-paper), var(--color-gold-soft));
+}
+@utility bg-wash-orange {
+  background: linear-gradient(150deg, var(--color-paper), var(--color-orange-soft));
+}
+@utility bg-wash-green {
+  background: linear-gradient(150deg, var(--color-paper), var(--color-brand-soft));
+}
+@utility bg-wash-blue {
+  background: linear-gradient(150deg, var(--color-paper), var(--color-blue-soft));
+}
 /* Inner-page hero (PageHero). */
 @utility bg-page-hero {
   background: linear-gradient(135deg, var(--color-brand), #08715c);

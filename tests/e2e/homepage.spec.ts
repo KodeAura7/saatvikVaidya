@@ -1,5 +1,4 @@
 import { test, expect } from "@playwright/test";
-import { ui } from "../../src/content/ui";
 import { collectErrors, horizontalOverflow } from "./helpers";
 
 // Top half of the homepage (A7). Runs in both projects (375 and 1280 px).
@@ -9,49 +8,52 @@ test.describe("Homepage sections (A7)", () => {
     await page.goto("/");
   });
 
-  test("hero shows its first slide heading", async ({ page }) => {
+  test("hero shows the UI v3 headline, two actions and the photo", async ({
+    page,
+  }) => {
     const hero = page.locator("#top");
     await expect(hero).toBeVisible();
     await expect(
-      hero.getByRole("heading", { level: 1, name: /Learn\.\s*Connect\.\s*Build\.\s*Grow\./ }),
+      hero.getByRole("heading", {
+        level: 1,
+        name: /A professional home for\s*AYUSH doctors\./,
+      }),
     ).toBeVisible();
+    await expect(hero.getByRole("link", { name: "Enter Dr. Talk" })).toHaveAttribute(
+      "href",
+      "/doctor-talk",
+    );
+    await expect(hero.getByRole("link", { name: /Explore courses/ })).toHaveAttribute(
+      "href",
+      "/courses",
+    );
+    await expect(hero.getByRole("img")).toBeVisible();
   });
 
-  test("hero carousel has slide dots and no arrow buttons", async ({
+  test("the tiles, practice desk and cards link to the main areas", async ({
     page,
   }) => {
-    const hero = page.locator("#top");
-    await expect(
-      hero.getByRole("button", { name: ui.carousel.goTo(2) }),
-    ).toBeVisible();
-    await expect(
-      hero.getByRole("button", { name: /^(Previous|Next) slide$/ }),
-    ).toHaveCount(0);
-  });
-
-  test("dragging the hero left and right changes the slide", async ({
-    page,
-  }) => {
-    const hero = page.locator("#top");
-    await hero.getByRole("button", { name: ui.carousel.pause }).click();
-    const box = await hero.getByRole("heading", { level: 1 }).boundingBox();
-    if (!box) throw new Error("hero heading has no box");
-    const y = box.y + box.height / 2;
-    const drag = async (from: number, to: number) => {
-      await page.mouse.move(from, y);
-      await page.mouse.down();
-      await page.mouse.move(to, y, { steps: 5 });
-      await page.mouse.up();
-    };
-    const dot = (n: number) =>
-      hero.getByRole("button", { name: ui.carousel.goTo(n) });
-
-    await drag(box.x + 200, box.x + 20);
-    await expect(dot(2)).toHaveAttribute("aria-current", "true");
-    await expect(page).toHaveURL("/");
-
-    await drag(box.x + 20, box.x + 200);
-    await expect(dot(1)).toHaveAttribute("aria-current", "true");
+    const tiles = page.locator("#explore-saatvik");
+    for (const [name, href] of [
+      ["Dr. Talk", "/doctor-talk"],
+      ["Courses", "/courses"],
+      ["Build Your Brand", "/launch"],
+      ["Top Brands", "/products"],
+      ["Partner & Grow", "/partner"],
+      ["Real Feedback", "/feedback"],
+    ]) {
+      await expect(
+        tiles.getByRole("link", { name: new RegExp(`^${name}`) }),
+      ).toHaveAttribute("href", href);
+    }
+    const desk = page.locator("section[aria-labelledby=desk-title]");
+    await expect(desk.getByRole("link", { name: "My Orders" })).toHaveAttribute(
+      "href",
+      "/orders",
+    );
+    // Not built yet: a "Soon" tag, not a link.
+    await expect(desk.getByRole("link", { name: /Dr\. Tool/ })).toHaveCount(0);
+    await expect(desk.getByText("Dr. Tool")).toBeVisible();
   });
 
   test("hero no longer shows the stat strip", async ({ page }) => {

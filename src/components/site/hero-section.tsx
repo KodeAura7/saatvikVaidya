@@ -1,65 +1,68 @@
+import Image from "next/image";
 import Link from "next/link";
-import { ButtonArrow } from "@/components/ui/button";
-import { home as copy } from "@/content/home";
-import {
-  HeroCarousel,
-  HeroSlide,
-  heroSlideLinkClasses as slideLinkClasses,
-  heroTitleClasses as titleClasses,
-} from "./hero-carousel";
-import { SiteModalButton } from "./site-modals";
+import { buttonClasses, ButtonArrow } from "@/components/ui/button";
+import { homeV3 } from "@/content/home";
 
-const text = copy.hero;
+const text = homeV3.hero;
 
 /**
- * v2 hero (`.hero`): dark green, "Learn. Connect. / Build. Grow." and the
- * slide carousel. The client asked for the stat strip (StatItem rows) to be
- * taken off the hero; those figures still show on Why Saatvik. Each slide has
- * an illustration on the right and no big button, and the hero is only as
- * tall as its tallest slide.
+ * UI v3 home hero (client's v10 mockup): a light gold-wash card with the
+ * doctor-first headline, two actions and the community photo. It keeps the
+ * `#top` anchor the logo and skip links use.
  */
 export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
+  void isSignedIn;
   return (
-    <HeroCarousel
-      id="top"
-      labelledBy="hero-title"
-      label={text.carouselLabel}
-      slides={[
-        <HeroSlide key="intro" kicker={text.eyebrow} art="intro">
-          <h1 id="hero-title" className={titleClasses}>
-            {text.title}
-            <br />
-            <em className="text-gold-light not-italic">{text.emphasis}</em>
-          </h1>
-          {isSignedIn ? (
-            <Link href="/account" className={slideLinkClasses}>
-              {text.join}
-              <ButtonArrow />
-            </Link>
-          ) : (
-            <SiteModalButton
-              modal="signIn"
-              className={`${slideLinkClasses} cursor-pointer`}
+    <section id="top" aria-labelledby="hero-title" className="pt-4 pb-2 sm:pt-6 md:pt-8">
+      <div className="shell">
+        <div className="grid overflow-hidden rounded-2xl border border-gold/30 bg-hero-light md:grid-cols-[1fr_1.15fr] md:items-center md:gap-6">
+          <div className="p-5 sm:p-8 md:py-10 md:pr-0 md:pl-9">
+            <p className="text-label text-brand-mid uppercase">{text.eyebrow}</p>
+            <h1
+              id="hero-title"
+              className="mt-3 text-h1 text-brand-dark text-balance"
             >
-              {text.join}
-              <ButtonArrow />
-            </SiteModalButton>
-          )}
-        </HeroSlide>,
-        ...text.slides.map((slide) => (
-          <HeroSlide key={slide.key} kicker={slide.kicker} art={slide.key}>
-            <h2 className={titleClasses}>
-              {slide.title}
-              <br />
-              <em className="text-gold-light not-italic">{slide.emphasis}</em>
-            </h2>
-            <Link href={slide.href} className={slideLinkClasses}>
-              {slide.cta}
-              <ButtonArrow />
-            </Link>
-          </HeroSlide>
-        )),
-      ]}
-    />
+              {text.title}{" "}
+              <em className="text-orange-ink">{text.emphasis}</em>
+            </h1>
+            <p className="mt-4 max-w-md text-body-lg text-ink/80">{text.body}</p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <Link
+                href="/doctor-talk"
+                className={buttonClasses({ variant: "dark" })}
+              >
+                {text.primary}
+              </Link>
+              <Link
+                href="/courses"
+                className={buttonClasses({ variant: "secondary" })}
+              >
+                {text.secondary}
+                <ButtonArrow />
+              </Link>
+            </div>
+          </div>
+          <figure className="relative m-3 overflow-hidden rounded-xl bg-brand md:m-4">
+            <Image
+              src="/media/home/community-campaign.webp"
+              alt={text.photoAlt}
+              width={1254}
+              height={1254}
+              priority
+              sizes="(min-width: 820px) 55vw, 100vw"
+              className="aspect-2/1 w-full object-cover object-[50%_72%] md:aspect-47/20 md:object-[50%_75%]"
+            />
+            <figcaption className="flex items-center justify-between gap-3 bg-brand px-4 py-3 text-white">
+              <span className="text-label text-gold-light uppercase">
+                {text.captionLabel}
+              </span>
+              <span className="font-display text-base sm:text-xl">
+                {text.captionLine}
+              </span>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
   );
 }
