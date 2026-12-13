@@ -29,6 +29,7 @@ import {
   type ThreadCategoryView,
 } from "@/lib/threads";
 import { threads as copy } from "@/content/threads";
+import { DsPeople, DsPhoto, DsPoll, DsVideo } from "./ds-icons";
 import { replyAction } from "@/app/(site)/doctor-talk/actions";
 
 const textareaClasses = `${inputClasses} h-auto min-h-28 resize-y py-3`;
@@ -236,37 +237,61 @@ export function ThreadComposer({
   );
 
   if (!open) {
+    const photoOff = linkOpen || images.length >= threadImageUpload.maxCount;
     return (
-      <section
-        aria-label={copy.ask}
-        className="mb-5 flex min-w-0 items-center gap-2 rounded-xl border border-line bg-surface p-3 shadow-card sm:gap-2.5 sm:p-4"
-      >
-        <Avatar
-          name={authorName}
-          size="md"
-          decorative
-          className="sm:size-12 sm:rounded-[14px] sm:text-base"
-        />
-        <button
-          ref={promptButton}
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-expanded={false}
-          className="min-h-11 min-w-0 flex-1 cursor-pointer truncate rounded-full border border-line bg-surface-alt px-3.5 text-left text-sm font-semibold text-muted transition hover:bg-brand-soft hover:text-brand sm:px-4"
-        >
-          {copy.composer.prompt}
-        </button>
+      <section aria-label={copy.ask} className="ds-compose ds-panel">
+        <div className="ds-compose-main">
+          <span className="ds-avatar" title={authorName}>
+            <DsPeople />
+          </span>
+          <div className="ds-compose-inner">
+            <div className="ds-mini">
+              <b>{copy.composer.label}</b>
+            </div>
+            <button
+              ref={promptButton}
+              type="button"
+              className="ds-prompt"
+              onClick={() => setOpen(true)}
+              aria-expanded={false}
+            >
+              {copy.composer.prompt}
+            </button>
+          </div>
+        </div>
         {imagesInput}
-        {photoAction}
-        {linkAction}
-        <IconButton
-          label={copy.poll.add}
-          shape="round"
-          onClick={openPoll}
-          className="[&_svg]:text-orange"
-        >
-          <ListChecks aria-hidden />
-        </IconButton>
+        <div className="ds-compose-actions">
+          <button
+            ref={photoButton}
+            type="button"
+            className="ds-mode ds-mode-image"
+            aria-label={copy.composer.photo}
+            onClick={pickPhotos}
+            disabled={photoOff}
+          >
+            <DsPhoto />
+            {copy.composer.photoShort}
+          </button>
+          <button
+            type="button"
+            className="ds-mode ds-mode-video"
+            aria-label={copy.composer.addLink}
+            onClick={openLink}
+            disabled={linkOpen || images.length > 0}
+          >
+            <DsVideo />
+            {copy.composer.linkShort}
+          </button>
+          <button
+            type="button"
+            className="ds-mode ds-mode-poll"
+            aria-label={copy.poll.add}
+            onClick={openPoll}
+          >
+            <DsPoll />
+            {copy.composer.pollShort}
+          </button>
+        </div>
       </section>
     );
   }

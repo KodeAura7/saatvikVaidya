@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Link2, Mail, MessageCircle, Send, Share2, ThumbsUp } from "lucide-react";
 import { useToast } from "@/components/ui/toast";
 import { cn } from "@/lib/cn";
+import { DsShare } from "@/components/site/doctor-talk/ds-icons";
 import { share as copy } from "@/content/share";
 
 /**
@@ -16,12 +17,15 @@ export function ShareButton({
   title,
   text,
   className,
+  ds = false,
 }: {
   /** Site path of the page to share, for example "/products/ashwagandha". */
   path: string;
   title: string;
   text: string;
   className?: string;
+  /** Dr. Talk feed look (the client's v10 `.ds-tools` button) instead of the default. */
+  ds?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const toast = useToast();
@@ -63,10 +67,15 @@ export function ShareButton({
         onClick={onShare}
         aria-expanded={open}
         aria-label={copy.shareLabel(title)}
-        className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md px-2 text-small font-bold text-muted hover:text-brand"
+        data-ds={ds ? "share" : undefined}
+        className={
+          ds
+            ? undefined
+            : "inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md px-2 text-small font-bold text-muted hover:text-brand"
+        }
       >
-        <Share2 aria-hidden className="size-4" />
-        {copy.button}
+        {ds ? <DsShare /> : <Share2 aria-hidden className="size-4" />}
+        {ds ? <span>{copy.button}</span> : copy.button}
       </button>
       {open && (
         <div

@@ -50,8 +50,10 @@ export default async function ThreadPage({
           >
             ← {threads.back}
           </Link>
-          <ThreadCard thread={preview} canLike={false} />
-          <SignInGate next={`/doctor-talk/${id}`} rows={2} />
+          <div className="dt-desk ds-desk dt-embed ds-feedlist">
+            <ThreadCard thread={preview} canLike={false} />
+            <SignInGate next={`/doctor-talk/${id}`} />
+          </div>
         </div>
       </PortalShell>
     );

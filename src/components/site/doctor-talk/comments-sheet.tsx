@@ -10,6 +10,7 @@ import { Button } from "@/components/ui/button";
 import type { ReplyView } from "@/lib/threads";
 import { threads as copy } from "@/content/threads";
 import { ui } from "@/content/ui";
+import { DsComment } from "./ds-icons";
 import { ReadOnlyNotice } from "./read-only-notice";
 import { ReplyList } from "./reply-list";
 import { ReplyForm } from "./thread-forms";
@@ -29,10 +30,13 @@ export function CommentsButton({
   threadId,
   title,
   replyCount,
+  ds = false,
 }: {
   threadId: number;
   title: string;
   replyCount: number;
+  /** Dr. Talk feed look (the client's v10 `.ds-tools` button). */
+  ds?: boolean;
 }) {
   const [open, setOpen] = useState(false);
   const [status, setStatus] = useState<"loading" | "error" | "ready">(
@@ -102,10 +106,15 @@ export function CommentsButton({
         onClick={show}
         aria-haspopup="dialog"
         aria-describedby={`thread-${threadId}`}
-        className="inline-flex min-h-11 items-center gap-1.5 text-small font-bold text-muted hover:text-brand"
+        data-ds={ds ? "comments" : undefined}
+        className={
+          ds
+            ? "ds-tool-link"
+            : "inline-flex min-h-11 items-center gap-1.5 text-small font-bold text-muted hover:text-brand"
+        }
       >
-        <MessageCircle aria-hidden className="size-4" />
-        {copy.reply.count(replyCount)}
+        {ds ? <DsComment /> : <MessageCircle aria-hidden className="size-4" />}
+        {ds ? <span>{copy.reply.count(replyCount)}</span> : copy.reply.count(replyCount)}
       </a>
       <Dialog.Portal>
         <Dialog.Overlay className="fixed inset-0 z-300 bg-backdrop data-[state=closed]:animate-fade-out data-[state=open]:animate-fade-in" />

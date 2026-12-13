@@ -21,7 +21,7 @@ test("signed-out visitors are asked to sign in", async ({ page }) => {
   await expect(
     page
       .getByRole("heading", { name: copy.signedOutTitle })
-      .or(page.getByText(copy.gate.title)),
+      .or(page.getByText(copy.v3.gateTitle)),
   ).toBeVisible();
   await expect(
     page.getByRole("link", { name: copy.signIn }).first(),
@@ -416,8 +416,11 @@ test("admins manage Dr. Talk categories; doctors file and filter threads by them
   });
   const title = `E2E category thread ${token}`;
   await page.goto("/doctor-talk");
-  const filters = page.getByRole("navigation", { name: copy.filtersLabel });
-  await expect(filters.getByRole("link", { name })).toBeVisible();
+  // UI v3 (v10): categories are the "All topics" drop-down in the filter panel.
+  const topics = page
+    .getByRole("region", { name: copy.filtersLabel })
+    .getByRole("combobox", { name: copy.v3.topic });
+  await expect(topics.getByRole("option", { name })).toHaveCount(1);
   await page.getByRole("button", { name: copy.composer.prompt }).click();
   const select = page.getByLabel(copy.form.category, { exact: true });
   await expect(
@@ -434,14 +437,11 @@ test("admins manage Dr. Talk categories; doctors file and filter threads by them
   await expect(page.getByRole("main").getByText(name)).toBeVisible();
 
   await page.goto("/doctor-talk");
-  await filters.getByRole("link", { name }).click();
+  await topics.selectOption({ label: name });
   await expect(page).toHaveURL(/\?category=/);
-  await expect(filters.getByRole("link", { name })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
+  await expect(topics.locator("option:checked")).toHaveText(name);
   await expect(page.getByRole("link", { name: title })).toBeVisible();
-  await filters.getByRole("link", { name: "Kidney care" }).click();
+  await topics.selectOption({ label: "Kidney care" });
   await expect(page.getByRole("link", { name: title })).toHaveCount(0);
   expect(await horizontalOverflow(page)).toBe(0);
   expect(await axeViolations(page)).toEqual([]);
@@ -452,7 +452,7 @@ test("admins manage Dr. Talk categories; doctors file and filter threads by them
     data: { active: false },
   });
   await page.goto("/doctor-talk");
-  await expect(filters.getByRole("link", { name })).toHaveCount(0);
+  await expect(topics.getByRole("option", { name })).toHaveCount(0);
   await expect(page.getByRole("link", { name: title })).toBeVisible();
   expect(errors).toEqual([]);
 });

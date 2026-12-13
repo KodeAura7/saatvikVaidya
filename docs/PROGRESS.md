@@ -7590,3 +7590,23 @@ database or routes.
   a clean run: `homepage.spec.ts`, `homepage-part2.spec.ts`, `notifications.spec.ts`
   (signed-out "Updates" now shows and opens sign-in).
 - Later: port the other pages' headings and cards to v10 markup the same way.
+
+### UI v3: Dr. Talk page matches v10 (2026-12-14)
+
+- `src/styles/v10-doctor-talk.css` is v10's `discussion.css`, verbatim, imported before
+  `v10-shell.css` (v10 loads them in that order and `experience.css` overrides the hero).
+- `/doctor-talk` now uses v10's markup: gold hero with emblem and Saatvik Live button, the
+  "New post" panel (Photo / Video link / Poll), the filter panel, `ds-card` posts with
+  author, poll and Like / Comment / Share tools, the sign-in gate, and the side column
+  (Saatvik Live, Keep it professional). New: `ds-icons.tsx`, `talk-bars.tsx`; rewritten:
+  `thread-card.tsx` (feed card), `sidebar.tsx`, `sign-in-gate.tsx`, the composer's closed
+  state. Real behaviour is kept: posting, likes, voting, comments sheet, share menu, pins.
+- Categories are now v10's "All topics" drop-down (were pill links); `threads.spec.ts` updated.
+- Left out because there is no backend for them: search discussions, Saved tab, Format
+  filter, "+ Follow" on each card (follow stays on the doctor's profile), the Verified Doctors
+  and Dr. Talks placeholder cards. The "Saatvik Live" buttons go to /courses.
+- Thread detail page and replies still use the older look (profile and signed-out preview
+  cards use the new card inside a `.dt-embed` wrapper).
+- Not verified: e2e (port 3100 is held by another project's server) and a populated feed
+  (the local database has no threads). Checked the signed-out page at 1280 and 375 px
+  against the live v10 page; typecheck and lint pass.
