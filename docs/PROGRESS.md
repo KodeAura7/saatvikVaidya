@@ -7464,3 +7464,41 @@ admin, database or routes.
   "Punarnava Mandoor" is gone after `db:remove-top-brands`), so those specs need seeded
   data. The full suite has not been run clean since.
 - Next: V3.3 home page, then V3.4/V3.5 screens.
+
+## UI v3: V3.3 home, V3.4 shop and V3.5 community screens (2026-12-13)
+
+Continues the entry above. UI only; no change to orders, payments, auth, admin, the
+database or routes.
+
+- **V3.3 home:** new light hero (`hero-section.tsx`, `homeV3` in `src/content/home.ts`;
+  photo `public/media/home/community-campaign.webp`, cropped so the poster's baked-in
+  text and "coming soon" band are not shown), six "What brings you here?" tiles, the dark
+  practice desk panel, Saatvik Live and 20:20 League cards, and the brand story card
+  (`home-v3.tsx`). Everything below them is unchanged (community, reels, launch, brands,
+  courses, coins, feedback, track, why, final CTA), so admin-edited home content still
+  works. The old hero carousel component is still used by Quiz & Win. Live links to
+  `/courses` and League to `/quiz` (we have no separate live room or league yet).
+- **Nav:** matched v10: Dr. Talk is a solid green pill, the current page a solid orange
+  one, in the main row and the Practice desk row.
+- **V3.4 shop:** Top Brands gets the three-step strip (Choose a brand, Build your cart,
+  Pay & track). Build Your Brand gets the gold hero.
+- **V3.5 community:** Dr. Talk and Real Feedback get the gold hero (`tone="gold"` on
+  both `PageHero` components and `LaunchHero`). Courses, Partner, Quiz keep the dark hero,
+  as in v10.
+- **Tests:** `homepage.spec.ts` hero tests rewritten for the new hero (carousel and drag
+  tests removed with the carousel hero); new test for tiles, desk and cards.
+- **Not done (needs the owner or a later ticket):**
+  - v10 features that do not exist here: Dr. Tool, Patient Orders, Saatvik Live room,
+    20:20 League rounds and leaderboard, classroom, Hindi toggle in the header, "Updates"
+    label. They show "Soon" or link to the nearest existing page.
+  - v10's catalogue layout (brand tabs, category sidebar with counts, pack-size chips) is
+    not rebuilt; it would change the catalogue filters and their tests.
+  - Footer is still the v2 footer (policy links and settings text are tested); v10's slim
+    footer is not applied. The orange announcement bar stays (v10 has none).
+  - Mobile dock unchanged.
+  - V3.6 admin: v10 shows no admin screens, so the admin is untouched.
+- **Checks (13 Dec):** typecheck, lint, test (1149) and build pass. Full e2e: 350 passed,
+  11 failed, 30 did not run. 8 failures are the known `catalogue.spec.ts` ones (empty test
+  catalogue). The other 3 (`brand.spec` phone, `assisted-orders`, `brand-variant-photos`)
+  failed only under full-suite load and pass when run alone. The 30 "did not run" are
+  tests that depend on the failed ones; they have not been run clean.

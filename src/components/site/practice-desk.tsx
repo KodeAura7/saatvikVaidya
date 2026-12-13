@@ -93,7 +93,7 @@ export function PracticeDesk({
                   className={cn(
                     pill,
                     current
-                      ? "bg-brand text-white"
+                      ? "bg-orange-strong text-white"
                       : "text-brand hover:bg-brand-soft",
                   )}
                 >

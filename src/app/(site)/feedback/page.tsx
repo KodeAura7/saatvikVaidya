@@ -13,7 +13,7 @@ export default async function FeedbackPage() {
   const items = await getFeedbackContent();
   return (
     <>
-      <PageHero copy={copy.hero} />
+      <PageHero copy={copy.hero} tone="gold" />
       <PortalShell>
         <FeedbackGallery items={items} />
       </PortalShell>

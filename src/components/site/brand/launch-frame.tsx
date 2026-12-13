@@ -11,6 +11,7 @@ export function LaunchFrame({ step, children }: { step: number; children: ReactN
   return (
     <>
       <LaunchHero
+        tone="gold"
         kicker={hero.kicker}
         title={hero.title}
         line={hero.line}

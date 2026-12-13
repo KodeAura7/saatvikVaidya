@@ -10,6 +10,12 @@ export const catalogue = {
     metaTitle: "Products",
     metaDescription:
       "Classical Ayurveda formulations from Saatvik Vaidya's selected brands, with clear retail and professional prices.",
+    stepsLabel: "How ordering works",
+    steps: [
+      { title: "Choose a brand", detail: "Explore original packs" },
+      { title: "Build your cart", detail: "Choose pack and quantity" },
+      { title: "Pay & track", detail: "Review your confirmed invoice" },
+    ],
     eyebrow: "Top Brands",
     title: "Professional ordering, made simple.",
     titleEmphasis: "Clear, fair prices.",

@@ -54,7 +54,7 @@ export default async function DoctorTalkPage({
 
   return (
     <>
-      <PageHero copy={copy.hero} />
+      <PageHero copy={copy.hero} tone="gold" />
       <PortalShell>
         <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_290px]">
           <section aria-labelledby="talk-title" className="min-w-0">

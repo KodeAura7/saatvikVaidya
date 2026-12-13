@@ -101,16 +101,23 @@ function isCurrent(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
 }
 
-// UI v3 (client's v10): flat links on the cream strip; the current page is a
-// solid forest-green pill. Tones no longer change the colour.
-const flatTone = {
-  idle: "border-transparent bg-transparent text-brand group-hover:bg-brand-soft",
-  active: "border-brand bg-brand text-white shadow-sm",
-};
+// UI v3 (client's v10): flat links on the cream strip, Dr. Talk a solid
+// forest-green pill, and the current page a solid orange one (orange-strong
+// keeps white text AA, DESIGN.md differences 1).
+const currentTone = "border-orange-strong bg-orange-strong text-white shadow-sm";
 const toneClasses: Record<SiteNavTone, { idle: string; active: string }> = {
-  plain: flatTone,
-  brand: flatTone,
-  orange: flatTone,
+  plain: {
+    idle: "border-transparent bg-transparent text-brand group-hover:bg-brand-soft",
+    active: currentTone,
+  },
+  brand: {
+    idle: "border-brand bg-brand text-white group-hover:bg-brand-mid",
+    active: currentTone,
+  },
+  orange: {
+    idle: "border-transparent bg-transparent text-brand group-hover:bg-brand-soft",
+    active: currentTone,
+  },
 };
 
 const railIcons: Record<string, LucideIcon> = {

@@ -228,6 +228,15 @@
     var(--color-gold-soft) 100%
   );
 }
+/* UI v3 gold inner-page hero (Dr. Talk, Real Feedback, Build Your Brand). */
+@utility bg-page-hero-gold {
+  background: linear-gradient(
+    120deg,
+    var(--color-gold-soft) 0%,
+    #ffe3a0 60%,
+    var(--color-gold) 120%
+  );
+}
 /* UI v3 tinted tiles. */
 @utility bg-wash-gold {
   background: linear-gradient(150deg, var(--color-paper), var(--color-gold-soft));

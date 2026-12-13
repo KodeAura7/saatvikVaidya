@@ -58,6 +58,30 @@ export default async function ProductsPage({
         note={text.note}
       />
       <div className="shell pt-7 pb-24 md:pt-13.5 md:pb-24">
+        <ol
+          aria-label={text.stepsLabel}
+          className="mb-7 grid gap-3 md:grid-cols-3"
+        >
+          {text.steps.map((step, index) => (
+            <li
+              key={step.title}
+              className="flex items-center gap-3 rounded-lg border border-gold/40 bg-wash-gold px-4 py-3"
+            >
+              <span
+                aria-hidden
+                className="grid size-9 shrink-0 place-items-center rounded-full bg-gold-soft font-heading text-small font-extrabold text-gold-ink"
+              >
+                {String(index + 1).padStart(2, "0")}
+              </span>
+              <span>
+                <span className="block font-heading text-body font-extrabold text-brand-dark">
+                  {step.title}
+                </span>
+                <span className="block text-small text-muted">{step.detail}</span>
+              </span>
+            </li>
+          ))}
+        </ol>
         <FilterPanel
           facets={facets}
           filters={filters}
