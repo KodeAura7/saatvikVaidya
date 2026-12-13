@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Sparkles } from "lucide-react";
 import { OrderStatusBadge } from "@/components/site/orders/order-status-badge";
-import { LaunchHero } from "@/components/site/brand/launch-hero";
 import { ButtonArrow, buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { brand as copy } from "@/content/brand";
@@ -37,20 +36,21 @@ export default async function MyBrandPage() {
   );
 
   return (
-    <>
-      <LaunchHero
-        kicker={text.eyebrow}
-        title={
-          <>
-            {text.title}{" "}
-            <span className="block text-gold-light">{text.titleEmphasis}</span>
-          </>
-        }
-        line={text.heroLine}
-        note={text.note}
-      />
-      <div className="bg-cream pt-7 pb-19 sm:pt-9.5 md:pt-13.5 md:pb-24">
-        <div className="shell">
+    <div className="svs svs-build" lang="en">
+      <div className="svs-wrap">
+        <header className="svs-head">
+          <div className="svs-intro">
+            <span className="svs-kicker">
+              <i />
+              {text.eyebrow}
+            </span>
+            <h1>
+              {text.title} {text.titleEmphasis}
+            </h1>
+            <p>{text.heroLine}</p>
+          </div>
+        </header>
+        <div>
           <div className="max-w-3xl">
             {orders.length === 0 ? (
               <EmptyState
@@ -129,6 +129,6 @@ export default async function MyBrandPage() {
           </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }

@@ -1,49 +1,50 @@
 import type { ReactNode } from "react";
-import { BadgePercent } from "lucide-react";
 import { brand as copy } from "@/content/brand";
 import { cn } from "@/lib/cn";
-import { LaunchHero } from "./launch-hero";
-import { LaunchSteps } from "./launch-steps";
 
 /** The v2 page: hero, then the steps bar and the step on the cream body. */
 export function LaunchFrame({ step, children }: { step: number; children: ReactNode }) {
   const hero = copy.launch.hero;
   return (
-    <>
-      <LaunchHero
-        tone="gold"
-        kicker={hero.kicker}
-        title={hero.title}
-        line={hero.line}
-        note={{
-          status: hero.noteStatus,
-          title: hero.noteTitle,
-          line: hero.noteLine,
-        }}
-      />
-      <div className="bg-cream pt-7 pb-19 sm:pt-9.5 md:pt-13.5 md:pb-24">
-        <div className="shell">
-          <LaunchSteps
-            label={copy.launch.stepsLabel}
-            steps={copy.launch.steps.map((label, index) => ({
-              label,
-              detail: copy.launch.stepDetails[index],
-            }))}
-            current={step - 1}
-          />
-          <p className="mt-4 flex items-start gap-2.5 rounded-lg bg-brand-soft px-4 py-3 text-small font-bold text-brand-dark">
-            <BadgePercent aria-hidden className="mt-0.5 size-4 shrink-0 text-brand" />
-            {copy.launch.discountNote}
-          </p>
-          <section aria-labelledby="launch-step-title" className="mt-6.25">
-            <p className="sr-only">
-              {copy.launch.stepOf(step, copy.launch.steps.length)}
-            </p>
-            {children}
-          </section>
-        </div>
+    <div className="svs svs-build" lang="en">
+      <div className="svs-wrap">
+        <header className="svs-head">
+          <svg className="svs-flower" viewBox="0 0 140 140" aria-hidden>
+            <g fill="none" stroke="currentColor" strokeWidth="1.25">
+              {Array.from({ length: 16 }, (_, n) => (
+                <path key={n} transform={`rotate(${n * 22.5} 70 70)`} d="M70 16Q86 36 70 54Q54 36 70 16ZM70 3Q81 20 78 30" />
+              ))}
+              <circle cx="70" cy="70" r="16" />
+              <circle cx="70" cy="70" r="12" />
+            </g>
+          </svg>
+          <div className="svs-intro">
+            <span className="svs-kicker">
+              <i />
+              {hero.kicker}
+            </span>
+            <h1>{hero.title}</h1>
+            <p>{hero.line}</p>
+          </div>
+        </header>
+        <ol className="co-steps" aria-label={copy.launch.stepsLabel}>
+          {copy.launch.steps.map((label, index) => (
+            <li key={label} aria-current={index === step - 1 ? "step" : undefined}>
+              <b>{String(index + 1).padStart(2, "0")}</b>
+              <div>
+                <strong>{label}</strong>
+                <small>{copy.launch.stepDetails[index]}</small>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <p className="svs-verifynote">{copy.launch.discountNote}</p>
+        <section aria-labelledby="launch-step-title">
+          <p className="sr-only">{copy.launch.stepOf(step, copy.launch.steps.length)}</p>
+          {children}
+        </section>
       </div>
-    </>
+    </div>
   );
 }
 

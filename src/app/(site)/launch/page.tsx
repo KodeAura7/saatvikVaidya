@@ -397,12 +397,9 @@ async function ProductStep({
         </Button>
       </form>
 
-      <div className="grid gap-4.5 lg:grid-cols-[190px_minmax(0,1fr)]">
-        <aside className="flex flex-col gap-4.5 lg:sticky lg:top-40 lg:self-start">
-          <nav
-            aria-label={filterText.label}
-            className="rounded-xl border border-line bg-surface p-4.5 shadow-card max-lg:hidden"
-          >
+      <div className="svs-workbench">
+        <aside className="svs-rail">
+          <nav aria-label={filterText.label}>
             <SideList
               title={copy.launch.sideForm}
               allLabel={copy.launch.allFormulations}
@@ -530,7 +527,7 @@ async function ProductStep({
             <>
               <ul
                 aria-label={text.listLabel}
-                className="grid grid-cols-1 gap-3 min-[560px]:grid-cols-2 md:grid-cols-3"
+                className="svs-grid"
               >
                 {products.map((product, index) => (
                   <ProductChoice
@@ -587,26 +584,25 @@ function SideList({
   const link = (href: string, label: string, current: boolean) => (
     <Link
       href={href}
+      className="svs-railbtn sv-side-item"
       aria-current={current ? "page" : undefined}
-      className={cn(
-        "block py-1.25 text-[13px] transition hover:text-brand",
-        current ? "font-extrabold text-brand" : "text-muted",
-      )}
     >
-      {label}
+      <span className="sv-side-icon" data-side-tone="all" aria-hidden>
+        <svg className="ac-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M19.5 4.5a5.2 5.2 0 0 1 0 7.4l-7.6 7.6a5.25 5.25 0 1 1-7.4-7.4l7.6-7.6a5.2 5.2 0 0 1 7.4 0Z" />
+          <path d="m8.3 8.3 7.4 7.4" />
+        </svg>
+      </span>
+      <span className="sv-side-label">{label}</span>
     </Link>
   );
   return (
     <div className={className}>
-      <p className="mb-2.25 font-heading text-[13px] font-extrabold text-ink">{title}</p>
-      <ul className="flex flex-col gap-0.5">
-        <li>{link(allHref, allLabel, !active)}</li>
-        {options.map((option) => (
-          <li key={option.key}>
-            {link(hrefFor(option.key), option.name, option.key === active)}
-          </li>
-        ))}
-      </ul>
+      <h3>{title}</h3>
+      <div>
+        {link(allHref, allLabel, !active)}
+        {options.map((option) => link(hrefFor(option.key), option.name, option.key === active))}
+      </div>
     </div>
   );
 }
@@ -620,7 +616,6 @@ function SideList({
 function ProductChoice({
   product,
   inCart,
-  pack,
   bare = false,
 }: {
   product: BrandProduct;
@@ -639,47 +634,27 @@ function ProductChoice({
   return (
     // The whole card opens the product: "View & customise" is stretched over
     // it (one link for keyboards and screen readers). Sold-out cards have no link.
-    <Tag
-      className={cn(
-        "group relative flex min-w-0 flex-col overflow-hidden rounded-xl border bg-surface shadow-card transition",
-        "has-[a]:hover:border-brand/60 has-[a:focus-visible]:ring-3 has-[a:focus-visible]:ring-brand/20",
-        chosen ? "border-brand" : "border-line",
-      )}
-    >
-      {/* The label photo (label 1) when the product has one, else a drawn pack. */}
-      <div
-        className={cn(
-          "relative flex h-35.5 flex-col items-center justify-center text-center",
-          product.image ? "border-b border-line bg-surface p-2" : cn("p-3.75 text-white", pack),
-        )}
-      >
+    <Tag className={cn("svs-card", chosen && "svs-card-chosen")} style={{ position: "relative" }}>
+      <div className="svs-art svs-tone-tabs">
         {product.image ? (
           <ProductVisual image={product.image} glyph={product.glyph} />
         ) : (
-          <div aria-hidden className="flex flex-col items-center">
-            <span className="font-heading text-[10px] font-bold tracking-[0.09em] uppercase">
-              {copy.launch.yourBrand(product.formName)}
+          <>
+            <span className="svs-glyph" aria-hidden>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M19.5 4.5a5.2 5.2 0 0 1 0 7.4l-7.6 7.6a5.25 5.25 0 1 1-7.4-7.4l7.6-7.6a5.2 5.2 0 0 1 7.4 0Z" />
+                <path d="m8.3 8.3 7.4 7.4" />
+              </svg>
             </span>
-            <b className="mt-3.5 mb-2 line-clamp-2 font-heading text-[19px] leading-[1.1] font-extrabold">
-              {product.name}
-            </b>
-            <small className="text-[11px] opacity-80">{product.packSize}</small>
-          </div>
+            <span className="svs-pending">{catalogueCopy.v3.photoPending}</span>
+          </>
         )}
-        {chosen && (
-          <Badge variant="orange" className="absolute top-2.5 left-2.5">
-            {text.inCart}
-          </Badge>
-        )}
+        {chosen && <span className="svs-rep">{text.inCart}</span>}
       </div>
-      <div className="flex flex-1 flex-col p-3.5 sm:p-4">
-        <p className="truncate text-[11px] font-extrabold tracking-wide text-orange-ink uppercase">
-          {product.formName}
-        </p>
-        <h4 className="mt-1.25 font-heading text-base leading-snug font-extrabold text-ink">
-          {product.name}
-        </h4>
-        <p className="mt-0.5 mb-2.25 text-xs text-muted">
+      <div className="svs-cardcopy">
+        <span className="svs-badge">{product.formName}</span>
+        <h3>{product.name}</h3>
+        <p>
           {product.sizes.length > 1
             ? catalogueCopy.card.alsoIn(
                 product.packSize,
@@ -687,60 +662,33 @@ function ProductChoice({
               )
             : product.packSize}
         </p>
-        <div className="flex justify-between gap-3 border-t border-line pt-2.25">
-          <p className="flex min-w-0 flex-col">
-            <small className="text-[11px] text-muted">{text.priceNote}</small>
-            <b className="mt-0.5 text-[15px] font-extrabold text-ink">
-              {text.price(formatPaise(terms.unitPricePaise))}
-            </b>
-          </p>
-          <p className="flex min-w-0 flex-col text-right">
-            <small className="text-[11px] text-muted">
-              {terms.minQty > 1 ? text.steps(terms.minQty) : " "}
-            </small>
-            <b className="mt-0.5 text-[13px] font-extrabold text-ink">
-              {text.minimum(terms.minQty, terms.unitLabel)}
-            </b>
-          </p>
+        <div className="svs-cardprice">
+          <small>{text.priceNote}</small>
+          <strong>{text.price(formatPaise(terms.unitPricePaise))}</strong>
+          <small>{text.minimum(terms.minQty, terms.unitLabel)}</small>
         </div>
         {best && (
-          <p className="mt-2.25 rounded-sm bg-brand-soft px-2.5 py-1.5 text-xs font-bold text-brand">
-            {text.bulkFrom(
-              best.minQty,
-              terms.unitLabel,
-              formatPaise(best.unitPricePaise),
-            )}
+          <p className="svs-verifynote">
+            {text.bulkFrom(best.minQty, terms.unitLabel, formatPaise(best.unitPricePaise))}
           </p>
         )}
         {product.makeable !== null && (
-          <p
-            className={cn(
-              "mt-2 text-xs font-bold",
-              soldOut ? "text-danger" : "text-success",
-            )}
-          >
-            {soldOut
-              ? text.outOfStock
-              : text.available(product.makeable, terms.unitLabel)}
+          <p className="svs-verifynote" style={{ fontWeight: 700 }}>
+            {soldOut ? text.outOfStock : text.available(product.makeable, terms.unitLabel)}
           </p>
         )}
-        <div className="mt-auto pt-2.75">
-          {soldOut && inCart === null ? (
-            <p className="text-small font-medium text-muted">
-              {text.outOfStockLine}
-            </p>
-          ) : (
-            <Link
-              href={`/launch/${product.slug}`}
-              aria-label={copy.customise.viewLabel(product.name)}
-              className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-sm bg-brand px-3 text-xs font-extrabold text-white transition outline-none after:absolute after:inset-0 after:content-[''] group-hover:bg-brand-mid"
-            >
-              {copy.customise.view}
-              <ButtonArrow className="size-3.5" />
-            </Link>
-          )}
-        </div>
       </div>
+      {soldOut && inCart === null ? (
+        <span className="svs-cardaction">{text.outOfStockLine}</span>
+      ) : (
+        <Link
+          href={`/launch/${product.slug}`}
+          aria-label={copy.customise.viewLabel(product.name)}
+          className="svs-cardaction after:absolute after:inset-0 after:content-['']"
+        >
+          {copy.customise.view}
+        </Link>
+      )}
     </Tag>
   );
 }

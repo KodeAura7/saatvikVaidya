@@ -35,7 +35,7 @@ export default async function TrackPage() {
       </section>
 
       <div className="pt-4 pb-19 md:pb-24">
-        <div className="shell">
+        <div className="co-wrap ls-wrap">
           <TrackOrderForm headingLevel="h2" variant="page" />
 
           <section aria-labelledby="previous-orders" className="mt-8.75">
