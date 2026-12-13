@@ -7531,3 +7531,22 @@ database or routes.
   the /quiz page.
 - Full e2e: 344 passed, 9 failed (8 catalogue, empty test catalogue; 1
   `sign-in` forgot-password, passes alone), 30 not run.
+
+### UI v3: v10 typography, hero cards and cream background (2026-12-13)
+
+- Corrected my earlier typography: in v10 only the home, Dr. Talk and Real Feedback use
+  the serif. Commerce and learning pages (Courses, Top Brands, Quiz, Partner, Build Your
+  Brand) keep the bold Manrope titles. Serif is now `text-display`, `text-h1` and the
+  opt-in `.title-serif` class; `text-page-title` and `text-h2` are Manrope 800 again.
+- All three page heroes (`site/page-hero.tsx`, `portal/page-hero.tsx`,
+  `brand/launch-hero.tsx`) are now a rounded card inside the page width with a gold
+  underline, as in v10 (was a full-width band).
+- Page background is `cream` (was `paper`), as in v10.
+- Full e2e: 340 passed, 13 failed, 30 not run. 8 are the catalogue specs (empty local
+  catalogue); the other 5 (`admin.spec` x2 and `brand.spec` on phone, `threads.spec` x2 on
+  desktop) pass when run alone, so they are load flakes. The 30 "not run" depend on the
+  failed ones.
+- Still different from v10 by design (would replace working features): Courses (v10 shows
+  an archive of seven programmes, past batches and a classroom), Quiz (v10 is a 20:20
+  League with rounds), Dr. Tool, Patient Orders, Live room, Hindi toggle, v10's slimmer
+  footer, and the catalogue category sidebar.

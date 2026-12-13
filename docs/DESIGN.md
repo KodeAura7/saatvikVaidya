@@ -83,7 +83,7 @@ Support and neutrals:
 | `line-strong` | `rgb(20 35 31 / 0.22)` | Stronger borders (outline buttons, kbd hints) |
 | `surface` | `#ffffff` | Cards |
 | `surface-alt` | `#fafaf7` | Input fill, quiet panels |
-| `paper` | `#fffdf8` | Page background, header and dock |
+| `paper` | `#fffdf8` | Header, dock and light cards (UI v3: the page background is `cream`) |
 | `cream` | `#f8f5ed` | Warm sections (community, learning, why, inner-page body) |
 | `track` | `#e5e9e6` | Empty progress and step lines |
 | `backdrop` | `rgb(4 24 20 / 0.72)` | Modal and drawer backdrop (with 8 px blur) |
@@ -126,7 +126,7 @@ Fonts load with `next/font` (self-hosted, no external origin) in
   `font-heading` on non-heading elements styled as titles, labels and big
   numbers).
 - **DM Sans** for body text (the default `font-sans`/`font-body`).
-- **Georgia** (serif, `--font-display`) for the four big title tokens (UI v3, client's v10 mockup): `text-display`, `text-h1`, `text-page-title`, `text-h2`, at weight 500. Hindi falls back to Noto Serif Devanagari. Card titles (`text-h3`, `text-h4`) stay Manrope.
+- **Georgia** (serif, `--font-display`) for the home and editorial pages (UI v3, client's v10 mockup): `text-display` and `text-h1` always, and any title that opts in with the `.title-serif` class (weight 500). Commerce and learning page titles (Courses, Top Brands, Quiz, Partner) stay bold Manrope. Hindi falls back to Noto Serif Devanagari.
 - **Noto Sans Devanagari** as the fallback for both, so Hindi works.
 - Hindi quotations use `Noto Serif Devanagari` (`font-serif-hindi`).
 
@@ -134,8 +134,8 @@ Fonts load with `next/font` (self-hosted, no external origin) in
 |---|---|---|---|---|---|
 | `text-display` | 44 → 82 px (`clamp(44px, 6vw, 82px)`) | 500 | 1 | −0.045em | Home hero h1 |
 | `text-h1` | 36 → 64 px (`clamp(36px, 5vw, 64px)`) | 500 | 1.02 | −0.045em | Large standalone page titles (maintenance) |
-| `text-page-title` | 24 → 36 px (`clamp(24px, 1.6vw + 18px, 36px)`) | 500 | 1.08 | −0.04em | Inner-page hero h1 (kept below the home hero title) |
-| `text-h2` | 34 → 54 px (`clamp(34px, 4.3vw, 54px)`) | 500 | 1.05 | −0.045em | Section titles |
+| `text-page-title` | 24 → 36 px (`clamp(24px, 1.6vw + 18px, 36px)`) | 800 | 1.08 | −0.04em | Inner-page hero h1 (kept below the home hero title) |
+| `text-h2` | 34 → 54 px (`clamp(34px, 4.3vw, 54px)`) | 800 | 1.05 | −0.045em | Section titles |
 | `text-h3` | 22 → 28 px | 800 | 1.15 | −0.035em | Panel and portal section titles |
 | `text-h4` | 16 → 18 px | 800 | 1.3 | −0.02em | Card titles |
 | `text-body-lg` | 16 → 18 px | 400 | 1.65 | 0 | Hero and section intros |
