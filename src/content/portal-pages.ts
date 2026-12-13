@@ -89,6 +89,24 @@ export const portalPages = {
   },
 
   feedback: {
+    /** The client's v10 Real Feedback page (UI v3). */
+    v3: {
+      eyebrow: "Community · Field notes",
+      title: "Real Feedback",
+      intro: "Read letters from the people who wrote them, in their original language.",
+      galleryLabel: "Feedback gallery",
+      languageLabel: "Filter by language",
+      all: "All",
+      english: "English",
+      hindi: "हिन्दी",
+      previous: "Previous letter",
+      next: "Next letter",
+      railLabel: "Letters, scroll horizontally",
+      readFull: "Read full letter",
+      enlarge: (language: string) => `Enlarge letter · ${language}`,
+      kicker: (language: string) => `${language} · Original letter`,
+      count: (n: number) => `${n} original ${n === 1 ? "letter" : "letters"}`,
+    },
     metaTitle: "Saatvik Reels",
     hero: {
       kicker: "Saatvik Reels",
@@ -135,6 +153,85 @@ export const portalPages = {
   },
 
   partner: {
+    /** The client's v10 Partner & Grow page (UI v3); text from partner-v9.js. */
+    v3: {
+      kicker: "SAATVIK VAIDYA · PARTNERSHIPS",
+      title: "Partner & Grow",
+      intro: "Choose how you want to work with Saatvik: run a care centre, distribute products or teach.",
+      navLabel: "Partnership navigation",
+      explore: "Explore partnerships",
+      mine: "My enquiries",
+      chooseLabel: "Choose a partnership",
+      support: "Support you can discuss",
+      fees: "Fees & terms",
+      nextLabel: "What happens next: ",
+      next: "Submit your enquiry. The partnerships team can review your details and discuss a written proposal. No fee is collected here.",
+      soonTitle: "Online enquiries open soon",
+      soonText: (phone: string) =>
+        `You can't send an enquiry from this page yet. To talk to the partnerships team today, call ${phone}.`,
+      call: (phone: string) => `Call ${phone}`,
+      mineTitle: "My enquiries",
+      mineEmpty: "Enquiries sent from this page will be listed here once online enquiries open.",
+      tracks: [
+        {
+          key: "centre",
+          tag: "CARE NETWORK",
+          title: "Partner Centre",
+          desc: "Bring your pharmacy, clinic or hospital into the Sabka Vaidya network.",
+          question: "Choose your centre type",
+          options: [
+            { key: "pharmacy", label: "Multibrand pharmacy", text: "Discuss a pharmacy listing, brand selection, product availability and order support for your location." },
+            { key: "clinic", label: "Clinic / day care", text: "Plan your clinic listing, booking hours, follow-up workflow and training for the clinical and front-desk teams." },
+            { key: "hospital", label: "Hospital", text: "Map departments, doctors and service hours, then agree a site-specific training and onboarding plan." },
+          ],
+          benefits: [
+            "Centre branding and a patient-facing web listing.",
+            "Clinical or operational training suited to your facility.",
+            "Digital visibility and support for local discovery; no guaranteed patient numbers.",
+          ],
+          term: "Paid partnership. Ask for a written fee sheet covering setup, ongoing service and optional costs before you commit.",
+          cta: "Enquire about a centre",
+        },
+        {
+          key: "distribution",
+          tag: "TRADE NETWORK",
+          title: "Product distribution",
+          desc: "Supply Sabka Vaidya products to practitioners and retailers in your region.",
+          question: "Choose your territory level",
+          options: [
+            { key: "district", label: "District", text: "Start with a named district, local buyers and a stock replenishment plan." },
+            { key: "zone", label: "Zone", text: "List the districts in your proposed zone and how your team will cover them." },
+            { key: "state", label: "State", text: "Outline your state-wide stock network, logistics and district-level support." },
+          ],
+          benefits: [
+            "Product and sales-team training.",
+            "Samples and digital sales material under agreed terms.",
+            "A written opening-stock proposal and distributor trade discounts.",
+          ],
+          term: "A fixed opening-stock purchase applies by territory. Request quantities, discounts, freight and returns in writing. A territory is not reserved by sending an enquiry.",
+          cta: "Check territory availability",
+        },
+        {
+          key: "educator",
+          tag: "FACULTY NETWORK",
+          title: "Launch a course",
+          desc: "Turn an area of expertise into a course for AYUSH doctors or students.",
+          question: "Choose a teaching format",
+          options: [
+            { key: "live", label: "Live cohort", text: "Plan a session schedule, live questions and learner follow-up." },
+            { key: "recorded", label: "Recorded course", text: "Plan short lessons, shoot requirements, notes and an assessment." },
+            { key: "hybrid", label: "Blended course", text: "Combine recorded modules with live teaching or practical sessions." },
+          ],
+          benefits: [
+            "Course planning, recording assistance and launch support.",
+            "A learner classroom for sessions, resources and assessments.",
+            "Explore Skill India or university collaboration where suitable; approval is separate and not guaranteed.",
+          ],
+          term: "Indicative platform fee: 25% of that course’s collected tuition. The fee basis, refunds, taxes, production costs and payout schedule are agreed in writing before launch.",
+          cta: "Propose a course",
+        },
+      ],
+    },
     metaTitle: "Partner & Grow",
     hero: {
       kicker: "Partner & grow",

@@ -1,0 +1,24 @@
+/* Glue for the v10 pages pages: only what v10 CSS cannot express (our links, forms, live data). Keep each rule commented with why. */
+
+/*
+ * v10 pages are written against browser defaults; Tailwind's reset removes
+ * heading sizes and weights and paragraph margins, and our body is 15px with
+ * a taller line height. Restore v10's defaults inside the v10 "desk" regions
+ * only. :where() keeps this at zero specificity so v10's own rules still win.
+ */
+:where(.sx-desk-intro, .sx-desk) {
+  font-size: 16px;
+  line-height: normal;
+}
+:where(.sx-desk-intro, .sx-desk)
+  :where(h1, h2, h3, h4, h5, h6, p, figure, ul, ol) {
+  margin: revert;
+}
+:where(.sx-desk-intro, .sx-desk) :where(h1, h2, h3, h4, h5, h6) {
+  font-size: revert;
+  font-weight: revert;
+}
+:where(.sx-desk-intro, .sx-desk) :where(img, svg) {
+  display: revert;
+  max-width: revert;
+}

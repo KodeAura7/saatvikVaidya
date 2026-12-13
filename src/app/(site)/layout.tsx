@@ -2,11 +2,9 @@ import type { ReactNode } from "react";
 import { AnnouncementBar } from "@/components/site/announcement-bar";
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
-import { HideOnPaths } from "@/components/site/hide-on-paths";
 import { MaintenancePage } from "@/components/site/maintenance-page";
 import { MobileDock } from "@/components/site/mobile-dock";
 import { PageViewTracker } from "@/components/site/page-view-tracker";
-import { StickyActions } from "@/components/site/sticky-actions";
 import { SiteModalsProvider } from "@/components/site/site-modals";
 import { VerifyBanner } from "@/components/site/verify-banner";
 import { V10Sprite } from "@/components/site/v10-icons";
@@ -101,10 +99,6 @@ export default async function SiteLayout({
         {children}
       </main>
       <Footer tagline={tagline} phone={phone} />
-      {/* Off on the home page (the client's v10 has none) and where prices sit at the right edge of a phone screen. */}
-      <HideOnPaths paths={["/", "/cart", "/checkout"]}>
-        <StickyActions phone={phone} />
-      </HideOnPaths>
       <MobileDock badges={sectionBadges} />
     </SiteModalsProvider>
   );

@@ -1,0 +1,83 @@
+/* Glue for the v10 partner-feedback pages: only what v10 CSS cannot express (our links, forms, live data). Keep each rule commented with why. */
+
+/* Real Feedback: the cover and "Read full letter" open a modal, so they are buttons, not links. */
+button.svf-cover {
+  border: 0;
+  width: 100%;
+  cursor: zoom-in;
+}
+button.sx-inline {
+  cursor: pointer;
+  font-family: inherit;
+}
+
+/* Coins: the ledger rows are our real data; v10 has no ledger, so they use v10's rules look (accent rule, panel type). */
+.sx-coin-list {
+  list-style: none;
+  padding: 0;
+  margin: 14px 0 0;
+  display: grid;
+}
+.sx-coin-list li {
+  display: grid;
+  grid-template-columns: 1fr auto minmax(0, 160px);
+  gap: 12px;
+  align-items: center;
+  padding: 11px 0;
+  border-top: 1px solid #e3dfc6;
+}
+.sx-coin-list span {
+  display: grid;
+  gap: 2px;
+}
+.sx-coin-list small,
+.sx-coin-list em {
+  font-size: 12px;
+  font-style: normal;
+  color: #526252;
+}
+.sx-coin-list strong {
+  color: #163f2d;
+}
+.sx-coin-list strong[data-negative] {
+  color: #b34c10;
+}
+.sx-coin-pager {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 14px;
+  font-size: 13px;
+}
+@media (max-width: 650px) {
+  .sx-coin-list li {
+    grid-template-columns: 1fr auto;
+  }
+  .sx-coin-list em {
+    display: none;
+  }
+}
+
+/* Partner & Grow: the call button is a link; v10's .pg9-primary is styled for a button. */
+a.pg9-primary {
+  display: inline-block;
+  text-decoration: none;
+}
+
+/* v10 relies on browser defaults (bold headings, bulleted lists, 16px text); see glue-pages.css. */
+:where(.pg9) {
+  font-size: 16px;
+  line-height: normal;
+}
+:where(.pg9) :where(h1, h2, h3, h4, h5, h6) {
+  font-weight: revert;
+  font-size: revert;
+  margin: revert;
+}
+:where(.pg9) :where(p, ul, ol) {
+  margin: revert;
+}
+:where(.pg9) :where(ul, ol) {
+  list-style: revert;
+  padding: revert;
+}

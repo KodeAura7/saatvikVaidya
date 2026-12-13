@@ -1,14 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ArrowRight, ChevronLeft, ChevronRight } from "lucide-react";
-import { PageHero } from "@/components/site/page-hero";
-import { CoinIcon } from "@/components/ui/coin-pill";
-import { ButtonArrow, buttonClasses } from "@/components/ui/button";
+import { CoinEstimator } from "@/components/site/coins/coin-estimator";
+import { DeskIntro } from "@/components/site/v10/desk-intro";
 import { coins as copy } from "@/content/coins";
 import { coinReasonText } from "@/lib/coin-reason";
 import { signInPath } from "@/lib/auth-routes";
-import { cn } from "@/lib/cn";
-import { coinsEarned, coinValuePaise, exampleOrderRupees } from "@/lib/coins";
+import { coinValuePaise } from "@/lib/coins";
 import { formatDate, formatINR, formatNumber, formatPaise } from "@/lib/format";
 import { getSession } from "@/server/auth/session";
 import { COIN_PAGE_SIZE, coinSummary, readCoinHistory } from "@/server/coins/ledger";
@@ -36,258 +33,145 @@ export default async function CoinsPage({ searchParams }: PageProps<"/coins">) {
   const pageCount = history ? Math.max(1, Math.ceil(history.total / COIN_PAGE_SIZE)) : 1;
   const pageHref = (target: number) => (target > 1 ? `/coins?page=${target}` : "/coins");
 
-  const formulaOrder = exampleOrderRupees(rules);
-  const formulaCoins = coinsEarned(formulaOrder * 100, rules);
-  const ruleCards = [
+  const v3 = copy.v3;
+  const rupeesOf = (coins: number) => formatPaise(coinValuePaise(coins, rules));
+  const rulesGlance = [
     {
-      id: "coin-earn",
-      icon: copy.rules.earnIcon,
-      title: copy.earn.title,
-      body: (
-        <>
-          <p>
-            {copy.earn.order(
-              rules.earnPerThousandRupees,
-              formatINR(1_000),
-              rules.minOrderRupees > 0 ? formatINR(rules.minOrderRupees) : null,
-              rules.earnAfterDelivery,
-            )}
-          </p>
-          <p className="mt-1">{copy.earn.extras(rules.quizReward, rules.interestsReward, rules.detailsReward)}</p>
-        </>
+      title: v3.rules.earn,
+      text: copy.earn.order(
+        rules.earnPerThousandRupees,
+        formatINR(1_000),
+        rules.minOrderRupees > 0 ? formatINR(rules.minOrderRupees) : null,
+        rules.earnAfterDelivery,
       ),
     },
     {
-      id: "coin-use",
-      icon: copy.rules.useIcon,
-      title: copy.use.title,
-      body: (
-        <>
-          <p>{copy.use.line(rules.coinsPerRupee, rules.maxRedeemPercent)}</p>
-          <p className="mt-1">{copy.use.limits(rules.maxRedeemCoins, rules.redeemCooldownDays)}</p>
-          <Link href="/products" className="mt-2 inline-flex min-h-11 items-center gap-1 font-extrabold text-brand hover:underline">
-            {copy.use.shop}
-            <ButtonArrow />
-          </Link>
-        </>
-      ),
+      title: v3.rules.activities,
+      text: copy.earn.extras(rules.quizReward, rules.interestsReward, rules.detailsReward) ?? "",
     },
     {
-      id: "coin-validity",
-      icon: rules.expiryDays > 0 ? String(rules.expiryDays) : "∞",
-      title: copy.rules.validityTitle,
-      body: <p>{copy.rules.validity(rules.expiryDays)}</p>,
+      title: v3.rules.use,
+      text: `${copy.use.line(rules.coinsPerRupee, rules.maxRedeemPercent)} ${copy.use.limits(rules.maxRedeemCoins, rules.redeemCooldownDays)}`,
     },
-    {
-      id: "coin-clear",
-      icon: copy.rules.historyIcon,
-      title: copy.rules.historyTitle,
-      body: <p>{summary ? copy.rules.historyTextSignedIn : copy.rules.historyText}</p>,
-    },
+    { title: v3.rules.courses, text: v3.coursesLine(rules.expiryDays) },
   ];
 
   return (
     <>
-      <PageHero
-        eyebrow={copy.eyebrow}
-        title={copy.title}
-        description={copy.hero.description}
-        note={{
-          status: copy.hero.status,
-          title: copy.hero.noteTitle,
-          text: copy.hero.noteText(rules.coinsPerRupee, rules.expiryDays),
-        }}
-      />
-
-      <div className="bg-cream pt-7 pb-19 sm:pt-9.5 md:pt-13.5 md:pb-24">
-        <div className="shell">
-          {!rules.enabled && (
-            <p role="status" className="mb-5 rounded-md bg-gold-soft p-4 text-sm font-semibold text-gold-ink">
-              {copy.paused}
-            </p>
-          )}
-
-          <div className="grid gap-5.5 lg:grid-cols-[1fr_1.4fr]">
-            <section
-              aria-labelledby="coin-balance"
-              className="flex flex-col rounded-xl bg-forest p-5.75 text-white shadow-forest max-sm:rounded-lg sm:p-7.5"
-            >
-              <p className="font-heading text-label text-gold-light uppercase">{copy.wallet.eyebrow}</p>
-              {summary ? (
-                <>
-                  <h2 id="coin-balance" className="sr-only">
-                    {copy.balance.label}
-                  </h2>
-                  <div className="mt-3 flex items-center gap-3">
-                    <CoinIcon className="size-11 text-lg" />
-                    <p className="font-heading text-[32px] leading-tight font-extrabold tracking-[-0.03em]">
-                      {copy.balance.coins(summary.balance)}
-                    </p>
-                  </div>
-                  <p className="mt-1.5 text-small text-forest-ink">
-                    {copy.balance.worth(formatPaise(coinValuePaise(summary.balance, rules)))}
-                    {summary.nextExpiry && (
-                      <>
-                        {" · "}
-                        {copy.balance.expiry(summary.nextExpiry.coins, formatDate(summary.nextExpiry.at))}
-                      </>
-                    )}
-                  </p>
-                </>
-              ) : (
-                <>
-                  <h2 id="coin-balance" className="mt-3 font-heading text-[28px] leading-tight font-extrabold tracking-[-0.03em] sm:text-[32px]">
-                    {copy.wallet.signedOutTitle}
-                  </h2>
-                  <p className="mt-1.5 text-small text-forest-ink">{copy.signedOutLine}</p>
-                </>
-              )}
-
-              {rules.earnPerThousandRupees > 0 && (
-                <div className="my-7 flex items-center gap-3.5">
-                  <div className="flex flex-col">
-                    <b className="font-heading text-[21px] font-extrabold">{formatINR(formulaOrder)}</b>
-                    <small className="text-small text-forest-ink">{copy.wallet.formulaOrder}</small>
-                  </div>
-                  <ArrowRight aria-hidden className="size-4 shrink-0 text-forest-ink" />
-                  <div className="flex flex-col">
-                    <b className="font-heading text-[21px] font-extrabold">{copy.wallet.formulaCoins(formulaCoins)}</b>
-                    <small className="text-small text-forest-ink">
-                      {copy.wallet.formulaWorth(formatPaise(coinValuePaise(formulaCoins, rules)))}
-                    </small>
-                  </div>
-                </div>
-              )}
-
-              <div className="mt-auto">
-                {summary ? (
-                  <Link href="/products" className={buttonClasses({ variant: "light", className: "w-full" })}>
-                    {copy.use.shop}
-                    <ButtonArrow />
-                  </Link>
-                ) : (
-                  <Link href={signInPath("/coins")} className={buttonClasses({ variant: "light", className: "w-full" })}>
-                    {copy.wallet.signIn}
-                  </Link>
-                )}
-              </div>
-            </section>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              {ruleCards.map((card) => (
-                <section
-                  key={card.id}
-                  aria-labelledby={card.id}
-                  className="rounded-xl border border-line bg-surface p-5.25 shadow-card max-sm:rounded-lg"
-                >
-                  <div
-                    aria-hidden
-                    className="grid size-9.5 place-items-center rounded-[11px] bg-gold-soft font-heading text-sm font-extrabold text-gold-ink"
-                  >
-                    {card.icon}
-                  </div>
-                  <h2 id={card.id} className="mt-3.5 mb-1.25 font-heading text-h4 text-ink">
-                    {card.title}
-                  </h2>
-                  <div className="text-small text-muted">{card.body}</div>
-                </section>
-              ))}
-            </div>
-          </div>
-
-          <section
-            aria-labelledby="coin-history"
-            className="mt-5.5 overflow-hidden rounded-xl border border-line bg-surface shadow-card max-sm:rounded-lg"
-          >
-            <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-4.5 sm:px-6 sm:py-5.25">
-              <h2 id="coin-history" className="font-heading text-[17px] font-extrabold text-ink sm:text-h4">
-                {copy.history.title}
-              </h2>
-              {history ? (
-                <span className="rounded-sm bg-brand-soft px-2.5 py-1.5 text-label text-brand uppercase">
-                  {copy.history.entries(history.total)}
-                </span>
-              ) : (
-                <span className="rounded-sm bg-gold-soft px-2.5 py-1.5 text-label text-gold-ink uppercase">
-                  {copy.history.signInRequired}
-                </span>
-              )}
-            </div>
-
-            {!history ? (
-              <ul>
-                {copy.history.kinds.map((kind, index) => (
-                  <li
-                    key={kind.title}
-                    className="grid grid-cols-[1fr_auto] items-center gap-2.5 border-b border-line px-4 py-3.5 last:border-0 sm:grid-cols-[1fr_110px_120px] sm:px-6"
-                  >
-                    <span className="flex min-w-0 flex-col">
-                      <b className="text-sm text-ink">{kind.title}</b>
-                      <small className="mt-0.5 text-small text-muted">{kind.text}</small>
-                    </span>
-                    <strong className={cn("text-sm font-extrabold", index === 2 ? "text-orange-ink" : "text-brand")}>
-                      {kind.amount}
-                    </strong>
-                    <em className="text-small text-muted not-italic max-sm:hidden">{kind.note}</em>
-                  </li>
-                ))}
-              </ul>
-            ) : history.items.length === 0 ? (
-              <p className="px-4 py-6 text-body text-muted sm:px-6">{copy.history.empty}</p>
+      <DeskIntro eyebrow={v3.eyebrow} title={copy.title2}>
+        {v3.intro}
+      </DeskIntro>
+      <div className="sx-wrap sx-desk">
+        {!rules.enabled && (
+          <p role="status" className="sx-desk-panel">
+            {copy.paused}
+          </p>
+        )}
+        <div className="sx-desk-grid">
+          <CoinEstimator rules={rules} />
+          <section className="sx-desk-panel sx-wallet" aria-labelledby="coin-balance">
+            <span className="sx-eyebrow">{v3.wallet.eyebrow}</span>
+            <h2 id="coin-balance">{v3.wallet.title}</h2>
+            {summary ? (
+              <>
+                <p>
+                  <b>{copy.balance.coins(summary.balance)}</b> · {copy.balance.worth(rupeesOf(summary.balance))}
+                  {summary.nextExpiry && (
+                    <>
+                      {" · "}
+                      {copy.balance.expiry(summary.nextExpiry.coins, formatDate(summary.nextExpiry.at))}
+                    </>
+                  )}
+                </p>
+                <Link className="sx-button" href="/products">
+                  {copy.use.shop}
+                </Link>
+                <p className="sx-small">{v3.wallet.signedIn}</p>
+              </>
             ) : (
-              <ul aria-label={copy.history.title}>
-                {history.items.map((entry) => (
-                  <li
-                    key={entry.id}
-                    className="grid grid-cols-[1fr_auto] items-center gap-2.5 border-b border-line px-4 py-3.5 last:border-0 sm:grid-cols-[1fr_110px_160px] sm:px-6"
-                  >
-                    <span className="flex min-w-0 flex-col">
-                      <b className="text-sm break-words text-ink">{coinReasonText(entry)}</b>
-                      <small className="mt-0.5 text-small text-muted">{formatDate(entry.createdAt)}</small>
-                    </span>
-                    <strong
-                      className={cn(
-                        "text-sm font-extrabold tabular-nums sm:text-base",
-                        entry.amount < 0 ? "text-orange-ink" : "text-brand",
-                      )}
-                    >
-                      <span className="sr-only">{entry.amount < 0 ? "−" : "+"}</span>
-                      <span aria-hidden>{entry.amount < 0 ? "− " : "+ "}</span>
-                      {formatNumber(Math.abs(entry.amount))}
-                    </strong>
-                    <em className="text-small text-muted not-italic max-sm:hidden">
-                      {entry.expiresAt && entry.amount > 0
-                        ? copy.history.expiresOn(formatDate(entry.expiresAt))
-                        : "—"}
-                    </em>
-                  </li>
-                ))}
-              </ul>
+              <>
+                <p>{v3.wallet.signedOut}</p>
+                <Link className="sx-button" href={signInPath("/coins")}>
+                  {copy.signIn}
+                </Link>
+                <p className="sx-small">{v3.wallet.note}</p>
+              </>
             )}
           </section>
+        </div>
 
+        <section className="sx-desk-panel">
+          <h2>{v3.rulesTitle}</h2>
+          <div className="sx-rules">
+            {rulesGlance.map((rule) => (
+              <div key={rule.title}>
+                <b>{rule.title}</b>
+                <p>{rule.text}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="sx-desk-panel sx-coin-history" aria-labelledby="coin-history">
+          <span className="sx-eyebrow">
+            {history ? copy.history.entries(history.total) : copy.history.signInRequired}
+          </span>
+          <h2 id="coin-history">{copy.history.title}</h2>
+          {!history ? (
+            <ul className="sx-coin-list">
+              {copy.history.kinds.map((kind) => (
+                <li key={kind.title}>
+                  <span>
+                    <b>{kind.title}</b>
+                    <small>{kind.text}</small>
+                  </span>
+                  <strong>{kind.amount}</strong>
+                  <em>{kind.note}</em>
+                </li>
+              ))}
+            </ul>
+          ) : history.items.length === 0 ? (
+            <p>{copy.history.empty}</p>
+          ) : (
+            <ul className="sx-coin-list" aria-label={copy.history.title}>
+              {history.items.map((entry) => (
+                <li key={entry.id}>
+                  <span>
+                    <b>{coinReasonText(entry)}</b>
+                    <small>{formatDate(entry.createdAt)}</small>
+                  </span>
+                  <strong data-negative={entry.amount < 0 ? "" : undefined}>
+                    <span className="sr-only">{entry.amount < 0 ? "−" : "+"}</span>
+                    <span aria-hidden>{entry.amount < 0 ? "− " : "+ "}</span>
+                    {formatNumber(Math.abs(entry.amount))}
+                  </strong>
+                  <em>
+                    {entry.expiresAt && entry.amount > 0 ? copy.history.expiresOn(formatDate(entry.expiresAt)) : "—"}
+                  </em>
+                </li>
+              ))}
+            </ul>
+          )}
           {history && pageCount > 1 && (
-            <nav aria-label={copy.history.pageOf(page, pageCount)} className="mt-6 flex items-center justify-between gap-3">
+            <nav aria-label={copy.history.pageOf(page, pageCount)} className="sx-coin-pager">
               {page > 1 ? (
-                <Link href={pageHref(page - 1)} className={buttonClasses({ variant: "secondary", size: "sm" })}>
-                  <ChevronLeft aria-hidden className="size-4" />
+                <Link className="sx-inline" href={pageHref(page - 1)}>
                   {copy.history.prev}
                 </Link>
               ) : (
                 <span />
               )}
-              <span className="text-small text-muted">{copy.history.pageOf(page, pageCount)}</span>
+              <span>{copy.history.pageOf(page, pageCount)}</span>
               {page < pageCount ? (
-                <Link href={pageHref(page + 1)} className={buttonClasses({ variant: "secondary", size: "sm" })}>
+                <Link className="sx-inline" href={pageHref(page + 1)}>
                   {copy.history.next}
-                  <ChevronRight aria-hidden className="size-4" />
                 </Link>
               ) : (
                 <span />
               )}
             </nav>
           )}
-        </div>
+        </section>
       </div>
     </>
   );

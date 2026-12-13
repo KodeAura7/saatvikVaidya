@@ -1,8 +1,26 @@
 @import "tailwindcss";
 /* UI v3: the client's v10 stylesheet, verbatim (see the file header). */
-/* Order matters: v10 loads discussion.css before experience.css, and the latter overrides it. */
+/* Order matters: this is v10's own stylesheet order (portal.html); experience.css (shell) overrides most of the others. */
 @import "../styles/v10-doctor-talk.css";
+@import "../styles/v10-member-v8.css";
+@import "../styles/v10-commerce.css";
+@import "../styles/v10-classroom.css";
+@import "../styles/v10-courses.css";
+@import "../styles/v10-media.css";
+@import "../styles/v10-shop-flow.css";
+@import "../styles/v10-platform-sections.css";
+@import "../styles/v10-partner.css";
+@import "../styles/v10-live-room.css";
+@import "../styles/v10-league.css";
+@import "../styles/v10-tool-access.css";
+@import "../styles/v10-desk-refresh.css";
 @import "../styles/v10-shell.css";
+@import "../styles/v10-sidebar.css";
+@import "../styles/glue-courses.css";
+@import "../styles/glue-shop.css";
+@import "../styles/glue-partner-feedback.css";
+@import "../styles/glue-quiz.css";
+@import "../styles/glue-pages.css";
 
 /*
  * Design tokens from docs/DESIGN.md (client UI v2, docs/mockup-v2/). This file
