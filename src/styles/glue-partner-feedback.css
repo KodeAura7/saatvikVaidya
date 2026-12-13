@@ -81,3 +81,7 @@ a.pg9-primary {
   list-style: revert;
   padding: revert;
 }
+
+/* v10 portal page container: 1180px wide (portal.css .container) */
+.ss-wrap.container{width:min(1180px,calc(100% - 40px));max-width:none}
+@media(max-width:820px){.ss-wrap.container{width:calc(100% - 30px)}}

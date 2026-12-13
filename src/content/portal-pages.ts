@@ -143,6 +143,31 @@ export const portalPages = {
   },
 
   why: {
+    /** The client's v10 About Saatvik page (UI v3); text from platform-sections.js. */
+    v3: {
+      kicker: "About / Member guide",
+      title: "About Saatvik",
+      intro:
+        "A professional space for AYUSH clinicians to learn together, exchange perspectives and source products for their practice.",
+      hindi: "हिन्दी",
+      hindiSoon: "Hindi is coming soon",
+      sectionOver: "Around the platform",
+      sectionTitle: "Three ways to use Saatvik",
+      cards: [
+        { key: "community", over: "01 / Community", title: "Discuss practice", text: "Exchange experiences in Dr. Talk. Read posts in the context of their author and professional role.", cta: "Visit Dr. Talk", href: "/doctor-talk" },
+        { key: "education", over: "02 / Education", title: "Learn with peers", text: "Browse programme outlines, course previews and live learning opportunities.", cta: "Explore Courses", href: "/courses" },
+        { key: "supply", over: "03 / Clinic supply", title: "Source for your clinic", text: "Compare ready-made packs or explore formulations for your own brand.", cta: "Browse Top Brands", href: "/products" },
+      ],
+      guideOver: "Member guide",
+      guideTitle: "Common questions",
+      faqs: [
+        { q: "Does a verification badge confirm advice?", a: "No. A badge identifies its holder; it does not independently validate their clinical advice." },
+        { q: "Does an enquiry confirm my purchase?", a: "No. Review the seller’s written terms, prices, quantities, artwork if relevant, and delivery details before confirming." },
+      ],
+      helpOver: "Help desk",
+      helpTitle: "Contact Saatvik",
+      helpText: "For product, course or partnership questions. Please do not include private patient records.",
+    },
     metaTitle: "Why Saatvik",
     purposeKicker: "Our purpose",
     purposeTitle: "Empowering Ayurveda professionals",
