@@ -63,7 +63,7 @@ function Icon({ children }: { children: React.ReactNode }) {
 export function CoursesAcademy({ courses }: { courses: CourseCardItem[] }) {
   const [topic, setTopic] = useState<CourseCategoryKey | null>(null);
   const [price, setPrice] = useState<"all" | "paid" | "free">("all");
-  const [sort, setSort] = useState<"all" | "az" | "priceUp">("all");
+  const [sort, setSort] = useState<"all" | "az" | "priceUp" | "priceDown">("all");
 
   const inTopic = (c: CourseCardItem) => !topic || c.category === topic;
   let shown = courses
@@ -74,6 +74,8 @@ export function CoursesAcademy({ courses }: { courses: CourseCardItem[] }) {
   if (sort === "az") shown = [...shown].sort((a, b) => a.title.localeCompare(b.title));
   if (sort === "priceUp")
     shown = [...shown].sort((a, b) => (a.pricePaise ?? 0) - (b.pricePaise ?? 0));
+  if (sort === "priceDown")
+    shown = [...shown].sort((a, b) => (b.pricePaise ?? 0) - (a.pricePaise ?? 0));
   const filtered = price !== "all" || sort !== "all";
   const cat = copy.categories.items;
 
@@ -122,16 +124,34 @@ export function CoursesAcademy({ courses }: { courses: CourseCardItem[] }) {
               <path d="M6 4h12v3l-4.5 5v7l-3 1.5V12L6 7Z" />
             </Icon>
             <span className="ac-filter-value" aria-hidden>
-              {text.filters.price.label}
+              {text.filters.status.label}
             </span>
             <select
-              aria-label={text.filters.price.label}
+              aria-label={text.filters.status.label}
               value={price}
               onChange={(e) => setPrice(e.target.value as typeof price)}
             >
-              <option value="all">{text.filters.price.all}</option>
-              <option value="paid">{text.filters.price.paid}</option>
-              <option value="free">{text.filters.price.free}</option>
+              <option value="all">{text.filters.status.all}</option>
+              <option value="paid">{text.filters.status.paid}</option>
+              <option value="free">{text.filters.status.free}</option>
+            </select>
+          </label>
+          <label className="ac-filter">
+            <Icon>{icons.all}</Icon>
+            <span className="ac-filter-value" aria-hidden>
+              {text.filters.type.label}
+            </span>
+            <select
+              aria-label={text.filters.type.label}
+              value={topic ?? "all"}
+              onChange={(e) => setTopic(e.target.value === "all" ? null : (e.target.value as CourseCategoryKey))}
+            >
+              <option value="all">{text.filters.type.all}</option>
+              {courseCategoryKeys.map((key) => (
+                <option key={key} value={key}>
+                  {cat[key].label}
+                </option>
+              ))}
             </select>
           </label>
           <label className="ac-filter">
@@ -149,6 +169,7 @@ export function CoursesAcademy({ courses }: { courses: CourseCardItem[] }) {
               <option value="all">{text.filters.sort.all}</option>
               <option value="az">{text.filters.sort.az}</option>
               <option value="priceUp">{text.filters.sort.priceUp}</option>
+              <option value="priceDown">{text.filters.sort.priceDown}</option>
             </select>
           </label>
           <button

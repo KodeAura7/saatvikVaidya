@@ -53,6 +53,13 @@ export default async function CoursesPage() {
             <Icon>{book}</Icon>
             {text.jump.courses}
           </a>
+          <Link href="/account#account-courses">
+            <Icon>
+              <rect x="3" y="4" width="18" height="13" rx="2" />
+              <path d="M8 21h8m-4-4v4" />
+            </Icon>
+            {text.jump.classroom}
+          </Link>
           <a href="#live">
             <Icon>
               <rect x="2.5" y="5" width="19" height="14" rx="3" />
