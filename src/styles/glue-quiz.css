@@ -1,1 +1,22 @@
 /* Glue for the v10 quiz pages: only what v10 CSS cannot express (our links, forms, live data). Keep each rule commented with why. */
+
+/* Tailwind preflight resets heading size, margins and list styles; v10 relied on browser defaults. */
+:where(.lg-wrap) :where(h1, h2, h3, h4, p) { margin-block: revert; }
+:where(.lg-wrap) :where(h1, h2, h3) { font-size: revert; font-weight: revert; }
+:where(.lg-wrap) :where(table) { border-collapse: collapse; }
+:where(.lg-wrap) svg { display: inline; }
+.lg-wrap .lg-art svg, .lg-wrap .lg-bonus-art svg { display: block; }
+
+/* v10 filter chips are buttons; ours are links (aria-current instead of aria-pressed). */
+.lg-filter a { display: inline-flex; align-items: center; border: 1px solid var(--line); background: #fff; border-radius: 100px; padding: 6px 9px; min-height: 36px; font-size: 12px; font-weight: 750; color: var(--ink); text-decoration: none; }
+.lg-filter a[aria-current="page"] { background: var(--forest); color: #fff; border-color: var(--forest); }
+@media (min-width: 541px) { .lg-filter a { padding: 8px 12px; min-height: 38px; font-size: 13px; } }
+.lg-wrap a.lg-link { display: inline-flex; align-items: center; min-height: 44px; }
+.lg-wrap a.lg-btn { text-decoration: none; }
+.lg-card .lg-state { font-size: 12px; font-weight: 750; color: #164632; }
+.lg-standing-results .lg-boardtable a { color: inherit; text-decoration: none; display: inline-flex; min-height: 44px; align-items: center; }
+.lg-standing-results .lg-boardtable tr.you td { background: #fff1c4; }
+.lg-standing-empty { margin: .4rem 0 0; }
+/* Make the whole round card the click target, as a tap on a phone expects; the link stays the one real control. */
+.lg-wrap .lg-card { position: relative; }
+.lg-wrap .lg-card .lg-link::after { content: ""; position: absolute; inset: 0; border-radius: 16px; }

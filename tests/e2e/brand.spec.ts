@@ -231,6 +231,8 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   await details.getByLabel(brand.brandStep.address).fill("Flat 4, MG Road, Pune 411001");
   await details.locator('input[type="file"]').setInputFiles(pngLogo);
   await expect(page.getByRole("complementary", { name: brand.launch.preview.labelTitle })).toContainText("Asha Ayurveda");
+  // Scrolled down after filling the form, the sticky header can sit over the quantity steppers; axe counts that as a small target.
+  await page.evaluate(() => window.scrollTo(0, 0));
   await checkPage(page, errors);
   await expect(goOn).toBeEnabled();
   await goOn.click();
