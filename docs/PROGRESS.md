@@ -7728,3 +7728,12 @@ database or routes.
 - Letter-spacing is reset in Hindi (it breaks Devanagari conjuncts).
 - Later: translate the remaining pages; the About page still has its own
   inactive "हिन्दी" button.
+
+## UI v3: Patient Orders and Dr. Tool pages (UI only)
+
+- Built `/patient-orders` and `/dr-tool` from the v10 markup and CSS (`ss-/po-` and `dtool-/dt-` classes). Text is in `src/content/patient-orders.ts` and `src/content/dr-tool.ts`; shared line icons in `src/components/site/line-icon.tsx`.
+- Patient Orders uses real catalogue products (search, brand and care-area filters as a GET form; selects auto-submit). Tabs, "Add to Rx" and "Edit prescription" are inert placeholders; functionality comes later.
+- Dr. Tool is static: plans (Previous/Next scroll the shelf), preview and module cards; every action button is inert.
+- Practice desk, phone dock, home desk and hero "Open Dr. Tool" now link to the pages (no more "Soon"); Dr. Tool keeps v10's green pill, current page is orange. Updated `homepage.spec` and `shell.spec`; added `practice-tools.spec.ts`.
+- Checks: typecheck, lint, 1149 unit tests pass. Full e2e: only the known unrelated failures (catalogue needs seeded products, traffic old PageView rows, threads image flake); ebooks passed on rerun.
+- Later: prescription builder, quotes, order status, plan checkout and the practice-desk preview/login; Hindi strings for these two pages; v10's in-hero Hindi button and botanical art are simplified.

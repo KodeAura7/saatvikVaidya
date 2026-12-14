@@ -23,9 +23,10 @@ test.describe("Homepage sections (A7)", () => {
       "href",
       "/doctor-talk",
     );
-    // Dr. Tool is not built yet: an inactive button, not a link.
-    await expect(hero.getByRole("link", { name: /Dr\. Tool/ })).toHaveCount(0);
-    await expect(hero.getByText("Open Dr. Tool")).toBeVisible();
+    await expect(hero.getByRole("link", { name: "Open Dr. Tool" })).toHaveAttribute(
+      "href",
+      "/dr-tool",
+    );
     await expect(hero.getByRole("img").first()).toBeVisible();
   });
 
@@ -50,9 +51,10 @@ test.describe("Homepage sections (A7)", () => {
       "href",
       "/orders",
     );
-    // Not built yet: a "Soon" tag, not a link.
-    await expect(desk.getByRole("link", { name: /Dr\. Tool/ })).toHaveCount(0);
-    await expect(desk.getByText("Dr. Tool")).toBeVisible();
+    await expect(desk.getByRole("link", { name: /Dr\. Tool/ })).toHaveAttribute(
+      "href",
+      "/dr-tool",
+    );
   });
 
   test("hero no longer shows the stat strip", async ({ page }) => {

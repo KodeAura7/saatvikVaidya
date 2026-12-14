@@ -11,8 +11,8 @@ import { V10Icon, type V10IconId } from "./v10-icons";
 
 const icons: Record<string, V10IconId> = {
   "/coins": "coins",
-  "#patient-orders": "patient",
-  "#dr-tool": "clinic",
+  "/patient-orders": "patient",
+  "/dr-tool": "clinic",
   "/quiz": "star",
   "/orders": "truck",
 };
@@ -55,7 +55,11 @@ export function DeskLinks({ badges = noBadges }: { badges?: SectionCounts }) {
             key={link.href}
             href={link.href}
             aria-current={current ? "page" : undefined}
-            className={cn("sx-link", current && "is-selected")}
+            className={cn(
+              "sx-link",
+              link.href === "/dr-tool" && !current && "sx-green",
+              current && "is-selected",
+            )}
           >
             {inner}
             {session?.user && <LinkBadge count={counts[link.href] ?? 0} />}

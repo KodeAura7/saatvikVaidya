@@ -65,3 +65,11 @@ button.sx-lang { font: inherit; cursor: pointer; }
 
 /* Hindi mode: letter-spacing (tight headings, spaced eyebrows) pulls Devanagari conjuncts apart, so use normal spacing. */
 html[lang="hi"] *, html[lang="hi"] *::before, html[lang="hi"] *::after { letter-spacing: normal !important; }
+
+/* Patient Orders: the right-hand note in the context row is plain text in v10. */
+.ss-context{justify-content:space-between}
+.ss-context .ss-sample{color:#4d6457;font-size:.9rem}
+
+/* Dr. Tool: headings are bold in v10 (the reset flattens them). */
+.dtool-page h1,.dtool-page h2,.dtool-page h3{font-weight:800}
+.dt-library-grid button>span:last-child{display:flex;flex-direction:column;align-items:flex-start;text-align:left}

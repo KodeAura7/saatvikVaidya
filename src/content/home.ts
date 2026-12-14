@@ -171,7 +171,6 @@ export const homeV3 = {
     body: "Discuss cases with peers, learn from clinicians and manage your practice in one place.",
     primary: "Enter Dr. Talk",
     secondary: "Open Dr. Tool",
-    secondarySoon: "Dr. Tool is coming soon",
     photoAlt:
       "Four doctors beneath learning, community, product and practice-growth icons",
     captionLabel: "THE SAATVIK COMMUNITY",
@@ -197,8 +196,8 @@ export const homeV3 = {
     soon: "Soon",
     items: [
       { key: "coins", label: "Coins", href: "/coins" },
-      { key: "patient", label: "Patient Orders", soon: true },
-      { key: "tool", label: "Dr. Tool", soon: true },
+      { key: "patient", label: "Patient Orders", href: "/patient-orders" },
+      { key: "tool", label: "Dr. Tool", href: "/dr-tool" },
       { key: "quiz", label: "Quiz & Win", href: "/quiz" },
       { key: "orders", label: "My Orders", href: "/orders" },
     ],

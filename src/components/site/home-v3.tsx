@@ -61,20 +61,12 @@ export function HomeDesk() {
         <p>{text.body}</p>
       </div>
       <nav aria-label={text.navLabel}>
-        {text.items.map((item) =>
-          "href" in item ? (
-            <Link key={item.key} href={item.href}>
-              <V10Icon id={deskIcons[item.key]} />
-              <b>{item.label}</b>
-            </Link>
-          ) : (
-            <a key={item.key} aria-disabled="true">
-              <V10Icon id={deskIcons[item.key]} />
-              <b>{item.label}</b>
-              <span className="sx-soon">{text.soon}</span>
-            </a>
-          ),
-        )}
+        {text.items.map((item) => (
+          <Link key={item.key} href={item.href}>
+            <V10Icon id={deskIcons[item.key]} />
+            <b>{item.label}</b>
+          </Link>
+        ))}
       </nav>
     </section>
   );

@@ -24,13 +24,9 @@ export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
           <Link className="sx-button" href="/doctor-talk">
             {text.primary}
           </Link>
-          <span
-            className="sx-button sx-outline"
-            aria-disabled="true"
-            title={text.secondarySoon}
-          >
+          <Link className="sx-button sx-outline" href="/dr-tool">
             {text.secondary}
-          </span>
+          </Link>
         </div>
       </div>
       <figure className="sx-cover-photo">

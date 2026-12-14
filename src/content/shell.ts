@@ -57,13 +57,12 @@ export const siteNav: readonly SiteNavLink[] = [
 
 /**
  * The Practice desk row under the main nav (desktop) and the phone dock
- * (under 760 px), as in the client's v10 mockup. Patient Orders and Dr. Tool
- * are not built yet and show a "Soon" tag.
+ * (under 760 px), as in the client's v10 mockup.
  */
 export const deskNav: readonly DeskLink[] = [
   { href: "/coins", label: "Coins" },
-  { href: "#patient-orders", label: "Patient Orders", soon: true },
-  { href: "#dr-tool", label: "Dr. Tool", soon: true },
+  { href: "/patient-orders", label: "Patient Orders" },
+  { href: "/dr-tool", label: "Dr. Tool" },
   { href: "/quiz", label: "Quiz & Win" },
   { href: "/orders", label: "My Orders" },
 ];

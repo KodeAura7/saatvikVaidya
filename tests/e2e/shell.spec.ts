@@ -201,9 +201,10 @@ test.describe("nav rail", () => {
           desk.getByRole("link", { name, exact: true }),
         ).toBeVisible();
       }
-      // Not built yet: a "Soon" tag, not a link.
-      await expect(desk.getByRole("link", { name: /Dr\. Tool/ })).toHaveCount(0);
-      await expect(desk.getByText("Dr. Tool")).toBeVisible();
+      await expect(desk.getByRole("link", { name: /Dr\. Tool/ })).toHaveAttribute(
+        "href",
+        "/dr-tool",
+      );
     }
 
     // A rail link opens its page and becomes the current one.
@@ -256,13 +257,10 @@ test.describe("mobile dock", () => {
     await expect(bar).toBeVisible();
     for (const label of ["Coins", "Quiz & Win", "My Orders"])
       await expect(bar.getByRole("link", { name: label })).toBeVisible();
-    // Not built yet: a "Soon" tag, not a link.
-    for (const label of ["Patient Orders", "Dr. Tool"]) {
-      await expect(bar.getByRole("link", { name: label })).toHaveCount(0);
-      await expect(bar.getByText(label)).toBeVisible();
-    }
+    for (const label of ["Patient Orders", "Dr. Tool"])
+      await expect(bar.getByRole("link", { name: label })).toBeVisible();
     await expect(bar.getByRole("button")).toHaveCount(0);
-    await expect(bar.getByRole("link")).toHaveCount(3);
+    await expect(bar.getByRole("link")).toHaveCount(5);
 
     // Fixed to the bottom edge.
     const viewport = page.viewportSize();
