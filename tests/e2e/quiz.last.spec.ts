@@ -79,7 +79,7 @@ test("play through: answers, score, coins once, explanations, leaderboard", asyn
 
   // UI v3: the homepage no longer has a quiz card; the League card leads to the quiz boxes.
   await page.goto("/");
-  await page.locator("section[aria-label='More from Saatvik']").getByRole("link", { name: /Saatvik 20:20 League/ }).click();
+  await page.locator(".sx-note-grid article").filter({ hasText: "Saatvik 20:20 League" }).getByRole("link", { name: "Choose a quiz" }).click();
 
   // It lands on the boxes; the quiz's box opens its page.
   await expect(page).toHaveURL(/\/quiz$/);
@@ -326,11 +326,9 @@ test("leaderboards: ranked by score then time, short names, own rank", async ({ 
   await expect(page.locator("main")).not.toContainText("Deshpande");
   // The column headings show; the attempt time has its own column on wide screens.
   const columns = quiz.leaderboard.columns;
-  for (const heading of [columns.rank, columns.photo, columns.name, columns.score, columns.time]) {
+  for (const heading of [columns.rank, columns.name, columns.score, columns.time, columns.attempted]) {
     await expect(page.getByRole("columnheader", { name: heading, exact: true })).toBeVisible();
   }
-  const wide = (page.viewportSize()?.width ?? 0) >= 640;
-  await expect(page.getByRole("columnheader", { name: columns.attempted, exact: true })).toBeVisible({ visible: wide });
   await expect(rows.nth(0)).toContainText("AD"); // the initials photo
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
   expect(await axeViolations(page)).toEqual([]);

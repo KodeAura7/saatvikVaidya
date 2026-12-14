@@ -20,3 +20,27 @@
 /* Make the whole round card the click target, as a tap on a phone expects; the link stays the one real control. */
 .lg-wrap .lg-card { position: relative; }
 .lg-wrap .lg-card .lg-link::after { content: ""; position: absolute; inset: 0; border-radius: 16px; }
+
+/* Leaderboard panel (v10 .lg-panel/.lg-board) beside the quiz and on its own page: links inside the table keep the table's colours. */
+.lg-board .lg-boardtable a { color: inherit; text-decoration: none; display: inline-flex; min-height: 44px; align-items: center; }
+.lg-board .lg-boardtable tr.you td { background: #fff1c4; }
+.lg-board .lg-boardtable td.lg-attempted { color: var(--muted); font-size: 12px; white-space: nowrap; }
+.lg-board .lg-filter { margin: 12px 0; }
+.lg-board .lg-standing-scroll { overflow-x: auto; }
+.lg-board .lg-link { margin-top: 10px; }
+.lg-board .lg-small { margin: 8px 0 0; }
+@media (min-width: 981px) { .lg-board.lg-side { position: sticky; top: 7rem; } }
+
+/* Single-column quiz sub-pages (leaderboard, player): v10 has no such page, so centre the panels at the reading width its quiz room uses. */
+.lg-leaderboard-page { max-width: 760px; margin: 18px auto 0; display: grid; gap: 14px; }
+.lg-leaderboard-page .lg-actions { margin-top: 0; }
+.lg-player { display: flex; align-items: center; gap: 14px; }
+.lg-avatar-lg { width: 64px; height: 64px; font-size: 26px; border-radius: 18px; }
+.lg-player-name { display: flex; align-items: center; gap: 8px; font-size: 24px; letter-spacing: -.02em; margin: 0; }
+.lg-badge { width: 20px; height: 20px; flex-shrink: 0; fill: #c88a20; color: #c88a20; }
+.lg-player-stats { margin: 16px 0 0; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); }
+.lg-player-stats dd { margin: 0; }
+.lg-player-stats > div { display: block; }
+.lg-player-stats > div + div { border-left: 1px solid var(--line); }
+.lg-wrap .lg-panel h2 { margin: 0 0 6px; }
+@media (max-width: 740px) { .lg-twocol > .min-w-0 { min-width: 0; } }

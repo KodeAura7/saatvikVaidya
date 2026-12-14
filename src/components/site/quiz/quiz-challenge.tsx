@@ -32,7 +32,7 @@ function ChallengeHead({ time, progress }: { time?: string; progress: number }) 
   );
 }
 
-export const quizCardClass = "rounded-xl border border-line bg-surface p-5 shadow-card max-sm:rounded-lg sm:p-7.5";
+export const quizCardClass = "lg-panel";
 const cardClass = quizCardClass;
 
 type QuizChallengeProps = {

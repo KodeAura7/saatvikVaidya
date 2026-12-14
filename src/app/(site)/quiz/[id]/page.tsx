@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
 import { QuizChallenge } from "@/components/site/quiz/quiz-challenge";
 import { SideLeaderboard } from "@/components/site/quiz/side-leaderboard";
 import { quiz as copy } from "@/content/quiz";
@@ -31,22 +30,18 @@ export default async function QuizDetailPage({ params, searchParams }: PageProps
   if (!view) notFound();
 
   return (
-    <div className="bg-cream pt-5 pb-19 sm:pt-7 md:pt-9 md:pb-24">
-      <div className="shell">
-        <Link
-          href="/quiz"
-          className="-ml-1 inline-flex min-h-11 items-center gap-1 text-sm font-extrabold text-brand hover:underline"
-        >
-          <ChevronLeft aria-hidden className="size-4.5" />
-          {copy.back}
+    <section className="lg-wrap" lang="en">
+      <div className="lg-top">
+        <Link href="/quiz" className="lg-link">
+          ← {copy.back}
         </Link>
-        <div className="mt-2 grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <div className="min-w-0">
-            <QuizChallenge view={view} signedIn={session !== null} rules={rules} />
-          </div>
-          <SideLeaderboard board={board} path={`/quiz/${quizId}`} />
-        </div>
       </div>
-    </div>
+      <div className="lg-twocol">
+        <div className="min-w-0">
+          <QuizChallenge view={view} signedIn={session !== null} rules={rules} />
+        </div>
+        <SideLeaderboard board={board} path={`/quiz/${quizId}`} />
+      </div>
+    </section>
   );
 }
