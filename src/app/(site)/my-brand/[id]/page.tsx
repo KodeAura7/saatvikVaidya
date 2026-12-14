@@ -12,7 +12,6 @@ import { SubmitButton } from "@/components/site/checkout/submit-button";
 import { OrderDocuments } from "@/components/site/orders/order-documents";
 import { OrderStatusBadge } from "@/components/site/orders/order-status-badge";
 import { Badge } from "@/components/ui/badge";
-import { LaunchHero } from "@/components/site/brand/launch-hero";
 import { buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Stepper } from "@/components/ui/stepper";
@@ -87,25 +86,24 @@ export default async function BrandOrderPage({ params }: PageProps<"/my-brand/[i
   };
 
   return (
-    <>
-    <LaunchHero
-      kicker={text.eyebrow}
-      title={<span className="break-words">{order.brandName}</span>}
-      line={
-        <>
-          <span className="font-mono font-bold text-white">{order.number}</span> ·{" "}
-          {copy.myBrand.placedOn(formatDate(order.createdAt))}
-        </>
-      }
-      aside={
-        <div className="flex flex-col items-start gap-2">
-          {paid ? <Badge variant={stage === "cancelled" ? "live" : "brand"}>{text.stageLabels[stage]}</Badge> : <OrderStatusBadge status={order.status} />}
-          <p className="text-xs leading-normal text-forest-ink">{copy.myBrand.note.line}</p>
+    <div className="svs svs-build" lang="en">
+    <div className="svs-wrap">
+      <header className="svs-head">
+        <div className="svs-intro">
+          <span className="svs-kicker">
+            <i />
+            {text.eyebrow}
+          </span>
+          <h1 className="break-words">{order.brandName}</h1>
+          <p>
+            <span className="font-mono font-bold">{order.number}</span> · {copy.myBrand.placedOn(formatDate(order.createdAt))}
+          </p>
         </div>
-      }
-    />
-    <div className="bg-cream pt-4 pb-19 sm:pt-6 md:pb-24">
-    <div className="shell">
+      </header>
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        {paid ? <Badge variant={stage === "cancelled" ? "live" : "brand"}>{text.stageLabels[stage]}</Badge> : <OrderStatusBadge status={order.status} />}
+        <p className="text-small text-muted">{copy.myBrand.note.line}</p>
+      </div>
       <Link
         href="/my-brand"
         className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-brand hover:underline"
@@ -287,6 +285,5 @@ export default async function BrandOrderPage({ params }: PageProps<"/my-brand/[i
       </div>
     </div>
     </div>
-    </>
   );
 }

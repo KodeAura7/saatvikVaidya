@@ -7655,3 +7655,29 @@ database or routes.
   (old page views in the test DB). Ask before seeding or clearing.
 - Later: field-level v10 styling of launch steps 2-3, order detail/proof pages,
   account, notifications, search, sign-in modal, policy pages, Dr. Talk detail.
+
+## UI v3: Quiz & Win, Ebooks, Dr. Talk thread page, brand order page
+
+- `/quiz`: v10 league page (`lg-*`): hero, stats strip, standings (real weekly or
+  monthly board, top five), category filter links and round cards that open
+  `/quiz/[id]` (whole card is the link). v10's scratch/spin "daily play" and
+  the subject select are not built (no feature behind them).
+- `/quiz/[id]`, `/quiz/leaderboard`, `/quiz/players/[id]`: `lg-wrap` shell with
+  `lg-panel` cards; `LeaderboardCard` now renders `lg-boardtable` (initials
+  avatar, all columns shown at every width, test ids kept).
+- `/ebooks` and `/ebooks/[slug]`: v10 has no ebook screen, so they use the
+  Academy (`ac-*`) hero, tiles and panel with the real cover and buy/download
+  control (`EbookShelfCard`; `EbookCard` still serves account and orders).
+- `/doctor-talk/[id]` (signed in and preview): the feed's `ds-card` with a
+  `detail` flag (h1, full body), replies in a `ds-panel`.
+- `/my-brand/[id]`: `svs-build` header replaces the old hero; inner cards
+  unchanged. Proof list/decision components keep their existing look.
+- Specs updated: quiz (cards, filter chips, leaderboard columns, home League
+  link), brand (scroll to top before axe: sticky header over the steppers),
+  threads (like count in the button name).
+- Run: all quiz specs pass; the full run had the same failures as before
+  (`catalogue`, `traffic`) plus `site-settings.exclusive` (settings-save timeout;
+  discount test needs the unseeded "Punarnava Mandoor"). The quiz "a refresh
+  keeps the answers" test fails after a long run but passes alone (timing).
+- Later: field-level styling of launch steps 2-3 and the proof components,
+  account, notifications, search, sign-in modal, policy pages.

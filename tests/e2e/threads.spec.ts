@@ -194,7 +194,8 @@ test("a customer can read and like threads but not post or reply", async ({
   await expect(
     page.getByRole("button", { name: new RegExp(copy.unlikeAction) }),
   ).toBeVisible();
-  await expect(page.getByText(copy.like(1))).toBeVisible();
+  // UI v3: the count is in the like button's accessible name.
+  await expect(page.getByRole("button", { name: new RegExp(copy.like(1)) })).toBeVisible();
   await page.goto("/doctor-talk");
   await expect(page.getByText(copy.readOnlyNote)).toBeVisible();
   await expect(

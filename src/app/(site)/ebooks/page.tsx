@@ -1,11 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { BookOpen } from "lucide-react";
-import { EbookCard } from "@/components/site/ebooks/ebook-card";
+import { EbookShelfCard } from "@/components/site/ebooks/ebook-shelf-card";
 import { PausedNote } from "@/components/site/ebooks/paused-note";
-import { PageHero } from "@/components/site/page-hero";
-import { buttonClasses } from "@/components/ui/button";
-import { EmptyState } from "@/components/ui/empty-state";
 import { ebooks as copy } from "@/content/ebooks";
 import { effectiveRole, getSession } from "@/server/auth/session";
 import { getSetting } from "@/server/content/settings";
@@ -32,50 +28,46 @@ export default async function EbooksPage() {
   ]);
 
   return (
-    <>
-      <PageHero
-        eyebrow={copy.eyebrow}
-        title={
-          <>
-            {copy.title}{" "}
-            <em className="block text-gold-light not-italic">
-              {copy.titleEmphasis}
-            </em>
-          </>
-        }
-        description={copy.intro}
-      />
-      <div className="shell section-y">
-        {!downloads.enabled && (
-          <PausedNote className="mt-6 max-w-2xl">{copy.pausedSite}</PausedNote>
-        )}
+    <div lang="en" className="academy">
+      <div className="container">
+        <header className="ac-shelf-head">
+          <div className="ac-hero-copy">
+            <div className="ac-imprint">
+              <i />
+              {copy.eyebrow}
+            </div>
+            <h1>
+              {copy.title} {copy.titleEmphasis}
+            </h1>
+            <p>{copy.intro}</p>
+          </div>
+          <div className="ac-hero-medal" aria-hidden>
+            <svg className="ac-icon" aria-hidden viewBox="0 0 24 24">
+              <path d="M7 3h7l4 4v14H7zM14 3v5h4M10 12h5m-5 3h5" />
+            </svg>
+          </div>
+        </header>
+
+        {!downloads.enabled && <PausedNote className="mt-6 max-w-2xl">{copy.pausedSite}</PausedNote>}
 
         {books.length === 0 ? (
-          <EmptyState
-            icon={<BookOpen aria-hidden />}
-            title={copy.empty.title}
-            description={copy.empty.line}
-            className="mt-8"
-            action={
-              <Link
-                href="/products"
-                className={buttonClasses({ variant: "secondary" })}
-              >
+          <section className="ac-shelf-note">
+            <div>
+              <h2>{copy.empty.title}</h2>
+              <p>{copy.empty.line}</p>
+              <Link href="/products" className="ac-btn ac-secondary">
                 {copy.empty.action}
               </Link>
-            }
-          />
+            </div>
+          </section>
         ) : (
-          <ul
-            aria-label={copy.listLabel}
-            className="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-5 md:grid-cols-3 lg:grid-cols-4"
-          >
+          <ul aria-label={copy.listLabel} className="ac-grid ac-tile-grid ac-ebook-grid">
             {books.map((book) => (
-              <EbookCard key={book.id} ebook={book} />
+              <EbookShelfCard key={book.id} ebook={book} />
             ))}
           </ul>
         )}
       </div>
-    </>
+    </div>
   );
 }

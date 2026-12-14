@@ -1,12 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft } from "lucide-react";
 import { EbookAction } from "@/components/site/ebooks/ebook-action";
 import { EbookCover } from "@/components/site/ebooks/ebook-cover";
 import { PausedNote } from "@/components/site/ebooks/paused-note";
-import { Badge, Eyebrow } from "@/components/ui/badge";
-import { buttonClasses } from "@/components/ui/button";
 import { ebooks as copy } from "@/content/ebooks";
 import { formatPaise } from "@/lib/format";
 import { formatFileSize } from "@/lib/verification";
@@ -33,61 +30,58 @@ export default async function EbookPage({ params }: PageProps<"/ebooks/[slug]">)
   if (!book) notFound();
 
   return (
-    <div className="shell py-8 sm:py-12">
-      <Link href="/ebooks" className={buttonClasses({ variant: "link", className: "-ml-1 min-h-11 px-1" })}>
-        <ChevronLeft aria-hidden className="size-4" />
-        {copy.back}
-      </Link>
-      <div className="mt-4 grid gap-8 md:grid-cols-[minmax(0,280px)_minmax(0,1fr)] md:gap-12">
-        <EbookCover src={book.cover} className="mx-auto w-full max-w-60 md:max-w-none" />
-        <div className="flex min-w-0 flex-col gap-4">
-          <div>
-            <Eyebrow>{copy.eyebrow}</Eyebrow>
-            <h1 className="mt-2 text-h2 break-words text-ink">{book.title}</h1>
-            {book.author && <p className="mt-2 text-body text-muted">{copy.by(book.author)}</p>}
-          </div>
-          <p className="flex flex-wrap items-center gap-2">
-            {book.isFree ? (
-              <Badge variant="brand">{copy.free}</Badge>
-            ) : (
-              <>
-                <span className="text-h3 font-extrabold text-ink">{formatPaise(book.pricePaise)}</span>
-                <span className="text-small text-muted">{copy.priceNote}</span>
-              </>
-            )}
-            {book.owned && <Badge variant="gold">{copy.owned}</Badge>}
-            {book.fileSizeBytes !== null && (
-              <span className="text-small text-muted">{copy.pdf(formatFileSize(book.fileSizeBytes))}</span>
-            )}
-          </p>
-          {book.paused && book.access !== "paused" && book.access !== "buy" && (
-            <PausedNote>
-              {copy.actions.pausedLine}
-            </PausedNote>
-          )}
-          {book.awaitingPaymentOrderId ? (
-            <div className="rounded-lg bg-brand-soft px-4 py-3">
-              <p className="font-heading font-extrabold text-ink">{copy.actions.awaitingTitle}</p>
-              <p className="mt-1 text-sm text-muted">{copy.actions.awaitingText}</p>
-              <Link
-                href={`/checkout/pay/${book.awaitingPaymentOrderId}`}
-                className={buttonClasses({ className: "mt-3 max-sm:w-full" })}
-              >
-                {copy.actions.awaitingPay}
-              </Link>
+    <div lang="en" className="academy">
+      <div className="container ac-ebook-detail">
+        <Link href="/ebooks" className="ac-back">
+          ← {copy.back}
+        </Link>
+        <div className="ac-ebook-layout">
+          <EbookCover src={book.cover} className="ac-ebook-cover" />
+          <div className="ac-panel ac-ebook-info">
+            <div className="ac-imprint">
+              <i />
+              {copy.eyebrow}
             </div>
-          ) : (
-            <EbookAction
-              ebookId={book.id}
-              slug={book.slug}
-              title={book.title}
-              access={book.access}
-              paused={book.paused}
-              className="sm:w-fit"
-            />
-          )}
-          <div className="border-t border-line pt-4 text-body whitespace-pre-line text-ink">
-            {book.description}
+            <h1>{book.title}</h1>
+            {book.author && <p className="ac-tile-meta">{copy.by(book.author)}</p>}
+            <p className="ac-ebook-price">
+              {book.isFree ? (
+                <span className="ac-tile-status">{copy.free}</span>
+              ) : (
+                <>
+                  <strong>{formatPaise(book.pricePaise)}</strong>
+                  <span className="ac-tile-meta">{copy.priceNote}</span>
+                </>
+              )}
+              {book.owned && <span className="ac-tile-status">{copy.owned}</span>}
+              {book.fileSizeBytes !== null && (
+                <span className="ac-tile-meta">{copy.pdf(formatFileSize(book.fileSizeBytes))}</span>
+              )}
+            </p>
+            {book.paused && book.access !== "paused" && book.access !== "buy" && (
+              <PausedNote>{copy.actions.pausedLine}</PausedNote>
+            )}
+            {book.awaitingPaymentOrderId ? (
+              <div className="ac-shelf-note">
+                <div>
+                  <h2>{copy.actions.awaitingTitle}</h2>
+                  <p>{copy.actions.awaitingText}</p>
+                  <Link href={`/checkout/pay/${book.awaitingPaymentOrderId}`} className="ac-btn">
+                    {copy.actions.awaitingPay}
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <EbookAction
+                ebookId={book.id}
+                slug={book.slug}
+                title={book.title}
+                access={book.access}
+                paused={book.paused}
+                className="sm:w-fit"
+              />
+            )}
+            <div className="ac-ebook-description">{book.description}</div>
           </div>
         </div>
       </div>

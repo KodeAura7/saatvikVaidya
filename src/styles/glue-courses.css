@@ -9,3 +9,24 @@
 .academy .ac-facts dt{font-size:.75rem;color:#576758}
 .academy .ac-facts dd{margin:0;font-weight:700;color:#1d3d2f;font-size:.95rem}
 .academy .ac-panel a:not(.ac-btn){color:#295542;font-weight:700;text-decoration:underline}
+
+/* Ebooks (v10 has no ebook screen): the Academy tile and panel styles, with a cover instead of the topic drawing and our real buy/download control. */
+.academy .ac-ebook-grid { list-style: none; padding: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 980px) { .academy .ac-ebook-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .academy .ac-ebook-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.academy .ac-ebook { display: flex; flex-direction: column; }
+.academy .ac-ebook-art { padding: .8rem .8rem 0; background: transparent; }
+.academy .ac-ebook-title { margin: 0; font-size: 1.02rem; line-height: 1.3; }
+.academy .ac-ebook-title a { color: var(--ac-ink); text-decoration: none; }
+.academy .ac-ebook-title a:hover { text-decoration: underline; }
+.academy .ac-ebook-action { align-self: stretch; }
+.academy .ac-back { display: inline-flex; align-items: center; min-height: 44px; color: #295542; font-weight: 700; text-decoration: underline; margin-top: 1rem; }
+.academy .ac-ebook-layout { display: grid; grid-template-columns: minmax(0, 280px) minmax(0, 1fr); gap: clamp(1rem, 3vw, 2rem); align-items: start; margin: .6rem 0 2rem; }
+@media (max-width: 700px) { .academy .ac-ebook-layout { grid-template-columns: minmax(0, 1fr); } .academy .ac-ebook-cover { max-width: 15rem; margin: 0 auto; } }
+.academy .ac-ebook-info { display: flex; flex-direction: column; gap: .8rem; align-items: flex-start; }
+.academy .ac-ebook-info h1 { margin: 0; font-size: clamp(1.6rem, 3.2vw, 2.4rem); letter-spacing: -.03em; color: #1d3d2f; }
+.academy .ac-ebook-price { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin: 0; }
+.academy .ac-ebook-price strong { font-size: 1.5rem; color: #1d3d2f; }
+.academy .ac-ebook-description { border-top: 1px solid #e4e5db; padding-top: 1rem; white-space: pre-line; color: #26382f; align-self: stretch; }
+/* The imprint is pale text for the dark hero; on the white ebook panel it needs the forest colour. */
+.academy .ac-ebook-info .ac-imprint { color: #295542; }

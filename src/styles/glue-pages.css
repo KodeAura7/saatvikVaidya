@@ -25,3 +25,11 @@
 
 /* a11y: v10's search-hint colour (#6c776e on #f4f3e8) is below 4.5:1 */
 .sx-search-trigger kbd{color:#4d5a50}
+
+/* Dr. Talk thread page (v10 has only the feed): the feed's card and panel, one column, with replies in a panel beneath. */
+.ds-thread-page { max-width: 820px; margin: 0 auto; padding: 18px clamp(12px, 3vw, 24px) 64px; display: grid; gap: 14px; }
+.ds-thread-page .ds-back { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: #295542; text-decoration: underline; }
+.ds-thread-page .ds-card h1 { font-size: clamp(1.25rem, 2.6vw, 1.7rem); margin: .5rem 0; letter-spacing: -.02em; }
+.ds-thread-page .ds-replies { padding: clamp(14px, 3vw, 22px); }
+.ds-thread-page .ds-replies > h2 { font-size: 1.15rem; margin: 0 0 .8rem; }
+.ds-thread-page .ds-reply-form { margin-top: 1rem; }

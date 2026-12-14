@@ -383,8 +383,11 @@ export function ThreadCard({
   isAdmin = false,
   canProfilePin = false,
   profilePinFull = false,
+  detail = false,
 }: {
   thread: ThreadView;
+  /** The thread's own page: h1 title, the whole body, and the reply count as plain text. */
+  detail?: boolean;
   canLike: boolean;
   /** Where the card is shown: the Dr. Talk feed or an author's profile (which pins differently). */
   context?: "feed" | "profile";
@@ -422,14 +425,18 @@ export function ThreadCard({
           </span>
         )}
       </header>
-      <h2 id={`thread-${thread.id}`}>
-        <Link href={`/doctor-talk/${thread.id}`}>{thread.title}</Link>
-      </h2>
+      {detail ? (
+        <h1 id={`thread-${thread.id}`}>{thread.title}</h1>
+      ) : (
+        <h2 id={`thread-${thread.id}`}>
+          <Link href={`/doctor-talk/${thread.id}`}>{thread.title}</Link>
+        </h2>
+      )}
       <div className="ds-excerpt">
-        <p className="ds-body ds-clamp">
+        <p className={detail ? "ds-body" : "ds-body ds-clamp"}>
           <LinkedText text={thread.body} />
         </p>
-        {bodySize(thread.body) !== "short" && (
+        {!detail && bodySize(thread.body) !== "short" && (
           <Link href={`/doctor-talk/${thread.id}`} className="ds-read">
             {copy.viewMore}
             <span className="sr-only">: {thread.title}</span>
@@ -440,7 +447,12 @@ export function ThreadCard({
       {thread.poll && <DsThreadPoll threadId={thread.id} poll={thread.poll} />}
       <footer className="ds-tools">
         <DsLikeButton thread={thread} canLike={canLike} />
-        {canLike ? (
+        {detail ? (
+          <span className="ds-tool-link">
+            <DsComment />
+            <span>{copy.reply.count(thread.replyCount)}</span>
+          </span>
+        ) : canLike ? (
           <CommentsButton
             ds
             threadId={thread.id}
