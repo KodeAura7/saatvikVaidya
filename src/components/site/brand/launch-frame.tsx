@@ -1,9 +1,10 @@
 import type { ReactNode } from "react";
+import Link from "next/link";
 import { brand as copy } from "@/content/brand";
 import { cn } from "@/lib/cn";
 
 /** The v2 page: hero, then the steps bar and the step on the cream body. */
-export function LaunchFrame({ step, children }: { step: number; children: ReactNode }) {
+export function LaunchFrame({ step, cartCount = 0, children }: { step: number; cartCount?: number; children: ReactNode }) {
   const hero = copy.launch.hero;
   return (
     <div className="svs svs-build" lang="en">
@@ -26,6 +27,11 @@ export function LaunchFrame({ step, children }: { step: number; children: ReactN
             <h1>{hero.title}</h1>
             <p>{hero.line}</p>
           </div>
+          <div className="svs-herotools">
+            <Link href="/launch?step=2" className="svs-btn svs-cart svs-hero-cart" aria-label={copy.launch.cartLabel(cartCount)}>
+              {copy.launch.cartWord} <span className="svs-num">{cartCount}</span>
+            </Link>
+          </div>
         </header>
         <ol className="co-steps" aria-label={copy.launch.stepsLabel}>
           {copy.launch.steps.map((label, index) => (
@@ -38,7 +44,7 @@ export function LaunchFrame({ step, children }: { step: number; children: ReactN
             </li>
           ))}
         </ol>
-        <p className="svs-verifynote">{copy.launch.discountNote}</p>
+        {step > 1 && <p className="svs-verifynote">{copy.launch.discountNote}</p>}
         <section aria-labelledby="launch-step-title">
           <p className="sr-only">{copy.launch.stepOf(step, copy.launch.steps.length)}</p>
           {children}

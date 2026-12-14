@@ -7681,3 +7681,16 @@ database or routes.
   keeps the answers" test fails after a long run but passes alone (timing).
 - Later: field-level styling of launch steps 2-3 and the proof components,
   account, notifications, search, sign-in modal, policy pages.
+
+## UI v3: Build Your Brand step 1 matches v10 (follow-up)
+
+- The client asked for the exact v10 layout, not the earlier rows layout. `/launch`
+  step 1 now has v10's Classical / Patent tabs, directory head with search,
+  Categories rail, sort strip (care area, sort, Apply), count bar and a plain
+  card grid ("View & customise" kept as the card link). The "Patent / Ayurvedic
+  rows with View all", price panel, form chips, cart bar and guest hero are gone.
+- Header copy, step labels and the hero Cart button (with count) follow v10.
+  The bulk-discount note shows on steps 2 and 3 only.
+- Not in v10 data: the System (Ayurveda/Unani) row and pack-size chips are
+  not shown. A search with no family chosen looks across both families.
+- brand.spec updated for the new layout (all 10 pass).

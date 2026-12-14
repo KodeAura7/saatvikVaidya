@@ -7,9 +7,7 @@ import {
   CreditCard,
   PackageSearch,
   Phone,
-  Search,
   ShoppingBag,
-  X,
 } from "lucide-react";
 import {
   saveBrandAddressAction,
@@ -18,27 +16,22 @@ import {
 import { BrandStep } from "@/components/site/brand/brand-step";
 import { LaunchFrame, StepHeading } from "@/components/site/brand/launch-frame";
 import { LaunchCartLineControls } from "@/components/site/brand/launch-cart-line-controls";
-import { LaunchFilterPanel } from "@/components/site/brand/launch-filters";
 import { LogoPreview } from "@/components/site/brand/logo-preview";
-import { AutoSubmitSelect } from "@/components/site/brand/auto-submit-select";
-import { LaunchStudio } from "@/components/site/brand/launch-studio";
 import { CoinsEarnNote } from "@/components/site/cart/coins-earn-note";
 import { OrderSummary } from "@/components/site/cart/order-summary";
 import { CataloguePagination } from "@/components/site/catalogue/catalogue-pagination";
-import { HScroller } from "@/components/ui/hscroller";
-import { FormChips } from "@/components/site/catalogue/form-chips";
 import { ProductVisual } from "@/components/site/catalogue/product-visual";
 import { CheckoutForm } from "@/components/site/checkout/checkout-form";
 import { Badge } from "@/components/ui/badge";
-import { Button, ButtonArrow, buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button";
 import { FormAlert } from "@/components/site/auth/form-alert";
 import { ComingSoon, EmptyState } from "@/components/ui/empty-state";
-import { medicineTypes } from "@/lib/catalogue";
 import { brand as copy } from "@/content/brand";
 import { catalogue as catalogueCopy } from "@/content/catalogue";
 import { checkout as checkoutCopy } from "@/content/checkout";
 import { checkoutOff as paused } from "@/content/maintenance";
 import {
+  brandSorts,
   launchHref,
   launchStepNumber,
   nextBrandTier,
@@ -118,7 +111,7 @@ export default async function LaunchPage({
   const step = requested;
 
   return (
-    <LaunchFrame step={step}>
+    <LaunchFrame step={step} cartCount={cart.lines.length}>
         {step === 1 && <ProductStep cart={cart} params={params} />}
         {step === 2 && <BrandDetailsStep cart={cart} profile={profile} />}
         {step === 3 && draft && profile && (
@@ -135,12 +128,6 @@ export default async function LaunchPage({
 
 // ─── Step 1 ─────────────────────────────────────────────────────────────────
 
-/** Pack header colours, in turn: green, saffron, blue (as in v2). */
-const packColours = ["bg-pack-green", "bg-pack-saffron", "bg-pack-blue"] as const;
-
-/** Cards shown per section on the Build Your Brand landing. */
-const SECTION_ITEMS = 5;
-
 async function ProductStep({
   cart,
   params,
@@ -150,39 +137,33 @@ async function ProductStep({
   params: Record<string, string | string[] | undefined>;
 }) {
   const parsed = brandFiltersSchema.parse(params);
-  const [listing, shipping] = await Promise.all([
-    listBrandProducts(parsed),
-    getSetting("checkout.shipping"),
-  ]);
+  // v10 opens on the Classical (Ayurvedic) family; Patent is the other tab.
+  // A search with no family chosen looks across both.
+  const type = parsed.type ?? (parsed.q ? undefined : "AYURVEDIC");
+  const [listing] = await Promise.all([listBrandProducts({ ...parsed, type })]);
   const { filters, products } = listing;
-  // No section chosen and nothing searched or filtered: two rows of five
-  // (Patent, Ayurvedic), each with a View all link to the full section.
-  const showSections =
-    !filters.type &&
-    !filters.q &&
-    !filters.form &&
-    !filters.area &&
-    !filters.maker &&
-    filters.minPrice === undefined &&
-    filters.maxPrice === undefined;
-  const sections = showSections
-    ? await Promise.all(
-        medicineTypes.map(async (type) => ({
-          type,
-          listing: await listBrandProducts({ ...parsed, type, page: 1 }, { pageSize: SECTION_ITEMS }),
-        })),
-      )
-    : [];
-  const inCart = new Map(
-    (cart?.lines ?? []).map((line) => [line.productId, line.quantity]),
-  );
-  const guest = cart === null;
-  const signIn = signInPath("/launch");
+  const inCart = new Map((cart?.lines ?? []).map((line) => [line.productId, line.quantity]));
   const text = copy.product;
-  const filterText = text.filters;
-  const hrefFor = (
-    next: Partial<Record<keyof typeof filters, string | number | undefined>>,
-  ) => launchHref({ ...filters, ...next, page: undefined });
+  const v3 = copy.launch.v3;
+  const hrefFor = (next: Partial<Record<keyof typeof filters, string | number | undefined>>) =>
+    launchHref({ ...filters, type, ...next, page: undefined });
+  const resultsLabel = filters.q ? text.resultsFor(listing.total, filters.q) : text.results(listing.total);
+  const key = [type, filters.form, filters.area, filters.sort, filters.q].join("|");
+  const familyIcon = {
+    AYURVEDIC: (
+      <>
+        <path d="M20 3C9 3 4 6 4 13a7 7 0 0 0 7 7c7 0 9-7 9-17Z" />
+        <path d="m5 19 10-10" />
+      </>
+    ),
+    PATENT: (
+      <>
+        <rect x="8" y="2" width="8" height="4" rx="1" />
+        <path d="M9 6v3l-3 4v6a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2v-6l-3-4V6" />
+        <path d="M7 15h10" />
+      </>
+    ),
+  } as const;
 
   if (listing.totalEligible === 0) {
     return (
@@ -199,411 +180,179 @@ async function ProductStep({
     );
   }
 
-  const nameOf = (options: { key: string; name: string }[], key?: string) =>
-    options.find((option) => option.key === key)?.name;
-  const rupees = (n: number) => formatPaise(n * 100);
-  const priceChip =
-    filters.minPrice !== undefined && filters.maxPrice !== undefined
-      ? filterText.priceRange(
-          rupees(filters.minPrice),
-          rupees(filters.maxPrice),
-        )
-      : filters.minPrice !== undefined
-        ? filterText.priceFrom(rupees(filters.minPrice))
-        : filters.maxPrice !== undefined
-          ? filterText.priceUpTo(rupees(filters.maxPrice))
-          : undefined;
-  const chips = (
-    [
-      [["q"], filters.q && filterText.search(filters.q)],
-      [["type"], filters.type && copy.launch.types[filters.type]],
-      [["form"], nameOf(listing.forms, filters.form)],
-      [["area"], nameOf(listing.areas, filters.area)],
-      [["minPrice", "maxPrice"], priceChip],
-    ] as [(keyof typeof filters)[], string | undefined][]
-  ).filter((chip): chip is [(keyof typeof filters)[], string] =>
-    Boolean(chip[1]),
-  );
-  const resultsLabel = filters.q
-    ? text.resultsFor(listing.total, filters.q)
-    : text.results(listing.total);
-  const control =
-    "h-11 w-full min-w-0 rounded-md border border-line bg-surface text-sm text-ink transition outline-none focus-visible:border-brand focus-visible:ring-3 focus-visible:ring-brand/15";
-  const featured = products.find(
-    (product) => product.makeable === null || product.makeable >= product.terms.minQty,
-  );
-
   return (
     <>
       <StepHeading title={text.title} line={text.line} hidden />
-      {guest && (
-        <div className="mb-6.25 grid grid-cols-1 gap-6 lg:grid-cols-[0.84fr_1.16fr] lg:items-center lg:gap-12">
-          <section
-            aria-labelledby="launch-guest-title"
-            className="flex min-w-0 flex-col items-start"
-          >
-            <h2 id="launch-guest-title" className="text-h3 text-ink">
-              {copy.launch.guest.title}
-            </h2>
-            <p className="mt-3 mb-5 max-w-xl text-body text-muted lg:mb-0">
-              {copy.launch.guest.line}
-            </p>
-            <ol className="my-6 flex flex-col gap-4.25 max-lg:hidden">
-              {copy.launch.steps.map((label, index) => (
-                <li key={label} className="flex items-center gap-3.5">
-                  <span
-                    aria-hidden
-                    className="grid size-9 shrink-0 place-items-center rounded-[11px] border border-line bg-surface font-heading text-xs font-extrabold text-orange-ink"
-                  >
-                    {index + 1}
-                  </span>
-                  <span className="flex flex-col">
-                    <b className="text-sm font-bold text-ink">{label}</b>
-                    <small className="mt-0.75 text-xs text-muted">
-                      {copy.launch.stepDetails[index]}
-                    </small>
-                  </span>
-                </li>
-              ))}
-            </ol>
-            <Link href={signIn} className={buttonClasses({ className: "max-sm:w-full" })}>
-              {copy.launch.guest.signIn}
-              <ButtonArrow />
+      {cart === null && (
+        <p className="svs-verifynote">
+          <Link href={signInPath("/launch")}>{copy.launch.guest.signIn}</Link> · {copy.launch.guest.line}
+        </p>
+      )}
+      <section className="svs-picker">
+        <nav className="svs-tablist" aria-label={v3.familyLabel}>
+          {(["AYURVEDIC", "PATENT"] as const).map((item) => (
+            <Link
+              key={item}
+              href={launchHref({ type: item })}
+              aria-current={type === item ? "true" : undefined}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                {familyIcon[item]}
+              </svg>
+              {v3.family[item]}
             </Link>
-          </section>
-          {featured && (
-            <LaunchStudio
-              product={{
-                name: featured.name,
-                formName: featured.formName,
-                packSize: featured.packSize,
-                terms: featured.terms,
-              }}
-              action={
-                <Link href={signIn} className={buttonClasses({ size: "sm" })}>
-                  {copy.launch.guest.cardAction}
-                </Link>
-              }
-            />
-          )}
-        </div>
-      )}
-      {cart && cart.lines.length > 0 && (
-        <section
-          aria-label={text.cartBar.label}
-          className="mb-4.25 flex flex-wrap items-center gap-3 rounded-lg border border-brand/30 bg-surface p-3.5 shadow-card"
-        >
-          <span className="grid size-10 shrink-0 place-items-center rounded-md bg-brand-soft text-brand">
-            <ShoppingBag aria-hidden className="size-5" />
-          </span>
-          <p className="min-w-0 flex-1 text-sm text-muted">
-            <span className="block font-heading font-extrabold text-ink">
-              {text.cartBar.label}
-            </span>
-            {text.cartBar.summary(
-              cart.lines.length,
-              cart.units,
-              formatPaise(brandCartTotals(cart, shipping).totalPaise),
-            )}
-          </p>
-          <Link
-            href="/launch?step=2"
-            className={buttonClasses({
-              size: "sm",
-              className: "max-sm:w-full",
-            })}
-          >
-            {text.cartBar.view}
-            <ButtonArrow />
-          </Link>
-        </section>
-      )}
+          ))}
+        </nav>
+      </section>
 
-      <form
-        method="get"
-        action="/launch"
-        role="search"
-        aria-label={text.searchLabel}
-        className="mb-4.25 grid grid-cols-[minmax(0,1fr)_auto] gap-2.25 md:grid-cols-[minmax(0,1fr)_auto_auto_auto]"
-      >
-        {(["minPrice", "maxPrice", "sort"] as const).map(
-          (name) =>
-            filters[name] !== undefined &&
-            !(name === "sort" && filters.sort === "featured") && (
+      <section id="svs-catalogue" aria-labelledby="launch-results">
+        <form key={key} action="/launch" method="get" role="search" aria-label={text.searchLabel} className="svs-filterform">
+          {type && <input type="hidden" name="type" value={type} />}
+          <div className="svs-directoryhead">
+            <div>
+              <small>{v3.browse}</small>
+              <h2 id="launch-results">{v3.title(type ?? "AYURVEDIC")}</h2>
+            </div>
+            <label className="svs-search">
+              <svg className="ac-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
+                <circle cx="11" cy="11" r="6.5" />
+                <path d="m16 16 4 4" />
+              </svg>
               <input
-                key={name}
-                type="hidden"
-                name={name}
-                value={filters[name]}
+                type="search"
+                name="q"
+                maxLength={100}
+                aria-label={text.searchLabel}
+                placeholder={v3.searchPlaceholder}
+                defaultValue={filters.q ?? ""}
               />
-            ),
-        )}
-        <label htmlFor="launch-q" className="sr-only">
-          {text.searchLabel}
-        </label>
-        <span className="relative block min-w-0">
-          <Search
-            aria-hidden
-            className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted"
-          />
-          <input
-            id="launch-q"
-            type="search"
-            name="q"
-            defaultValue={filters.q ?? ""}
-            placeholder={text.searchPlaceholder}
-            maxLength={100}
-            className={cn(control, "pr-3 pl-10")}
-          />
-        </span>
-        <div className="order-last col-span-2 grid grid-cols-2 gap-2.25 md:contents">
-          <label className="min-w-0">
-            <span className="sr-only">{filterText.form}</span>
-            <AutoSubmitSelect
-              name="form"
-              defaultValue={filters.form ?? ""}
-              className={cn(control, "cursor-pointer px-3 font-bold text-muted md:w-auto")}
-            >
-              <option value="">{copy.launch.allFormsOption}</option>
-              {listing.forms.map((option) => (
-                <option key={option.key} value={option.key}>
-                  {option.name}
-                </option>
-              ))}
-            </AutoSubmitSelect>
-          </label>
-          <label className="min-w-0">
-            <span className="sr-only">{filterText.area}</span>
-            <AutoSubmitSelect
-              name="area"
-              defaultValue={filters.area ?? ""}
-              className={cn(control, "cursor-pointer px-3 font-bold text-muted md:w-auto")}
-            >
-              <option value="">{copy.launch.allAreas}</option>
-              {listing.areas.map((option) => (
-                <option key={option.key} value={option.key}>
-                  {option.name}
-                </option>
-              ))}
-            </AutoSubmitSelect>
-          </label>
-        </div>
-        <Button
-          type="submit"
-          variant="dark"
-          className="h-11 min-h-11 rounded-md px-4 text-sm md:order-2"
-        >
-          {text.search}
-        </Button>
-      </form>
-
-      <div className="svs-workbench">
-        <aside className="svs-rail">
-          <nav aria-label={filterText.label}>
-            <SideList
-              title={copy.launch.sideForm}
-              allLabel={copy.launch.allFormulations}
-              allHref={hrefFor({ form: undefined })}
-              options={listing.forms}
-              active={filters.form}
-              hrefFor={(form) => hrefFor({ form })}
-            />
-            {listing.areas.length > 0 && (
-              <SideList
-                title={copy.launch.sideArea}
-                allLabel={copy.launch.allAreas}
-                allHref={hrefFor({ area: undefined })}
-                options={listing.areas}
-                active={filters.area}
-                hrefFor={(area) => hrefFor({ area })}
-                className="mt-4.5"
-              />
-            )}
-          </nav>
-          <LaunchFilterPanel
-            filters={filters}
-            priceRange={listing.priceRange}
-            activeCount={chips.length}
-          />
-        </aside>
-
-        <section aria-labelledby="launch-results" className="min-w-0">
-          <div className="mb-3.25 flex flex-col gap-3">
-            <div className="flex items-center justify-between gap-3">
-              <h3 id="launch-results" className="font-heading text-sm font-extrabold text-ink">
-                {copy.launch.catalogueTitle}
-              </h3>
-              <p aria-live="polite" className="text-xs text-muted">
-                {resultsLabel}
-              </p>
-            </div>
-            <FormChips
-              forms={listing.forms}
-              filters={filters}
-              hrefFor={(form) => hrefFor({ form })}
-              allLabel={text.allForms}
-              label={text.formsLabel}
-              pills
-            />
-            {chips.length > 0 && (
-              <ul
-                aria-label={filterText.active}
-                className="flex flex-wrap gap-2"
-              >
-                {chips.map(([names, label]) => (
-                  <li key={names.join("-")}>
-                    <Link
-                      href={hrefFor(
-                        Object.fromEntries(
-                          names.map((name) => [name, undefined]),
-                        ),
-                      )}
-                      aria-label={filterText.remove(label)}
-                      className="inline-flex min-h-11 items-center gap-1.5 rounded-md border border-brand/30 bg-surface px-3.5 text-sm font-bold text-brand transition hover:bg-brand-soft"
-                    >
-                      {label}
-                      <X aria-hidden className="size-4" />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
+            </label>
           </div>
-
-          {showSections ? (
-            <div className="flex flex-col gap-8">
-              {sections.map(({ type, listing: section }) =>
-                section.total === 0 ? null : (
-                  <section key={type} aria-labelledby={`launch-type-${type}`}>
-                    <div className="mb-3 flex items-center justify-between gap-3">
-                      <h3 id={`launch-type-${type}`} className="text-h4 text-ink">
-                        {copy.launch.types[type]}
-                      </h3>
-                      <Link
-                        href={hrefFor({ type })}
-                        className="inline-flex min-h-11 items-center text-sm font-bold text-brand hover:underline"
-                      >
-                        {copy.launch.viewAll}
-                        <span className="sr-only"> {copy.launch.types[type]}</span>
-                      </Link>
-                    </div>
-                    <HScroller
-                      label={copy.launch.types[type]}
-                      itemClassName="w-[74vw] sm:w-[240px]"
-                    >
-                      {section.products.map((product, index) => (
-                        <ProductChoice
-                          key={product.id}
-                          bare
-                          product={product}
-                          inCart={
-                            [product.id, ...product.sizes.map((size) => size.id)]
-                              .map((id) => inCart.get(id))
-                              .find((quantity) => quantity !== undefined) ?? null
-                          }
-                          pack={packColours[index % packColours.length]}
-                        />
-                      ))}
-                    </HScroller>
-                  </section>
-                ),
-              )}
-            </div>
-          ) : products.length === 0 ? (
-            <EmptyState
-              as="h3"
-              icon={<PackageSearch aria-hidden />}
-              title={text.empty}
-              action={
-                <Link
-                  href="/launch"
-                  className={buttonClasses({ variant: "secondary" })}
-                >
-                  {text.clearAll}
-                </Link>
-              }
-            />
-          ) : (
-            <>
-              <ul
-                aria-label={text.listLabel}
-                className="svs-grid"
-              >
-                {products.map((product, index) => (
-                  <ProductChoice
-                    key={product.id}
-                    product={product}
-                    // Any size of the product in the cart marks the card.
-                    inCart={
-                      [product.id, ...product.sizes.map((size) => size.id)]
-                        .map((id) => inCart.get(id))
-                        .find((quantity) => quantity !== undefined) ?? null
-                    }
-                    pack={packColours[index % packColours.length]}
-                  />
+          <div className="svs-strip" role="group" aria-label={text.filters.label}>
+            {listing.areas.length > 0 && (
+              <label className="svs-sort svs-select">
+                <span className="sr-only">{text.filters.area}</span>
+                <select name="area" aria-label={text.filters.area} defaultValue={filters.area ?? ""}>
+                  <option value="">{copy.launch.allAreas}</option>
+                  {listing.areas.map((option) => (
+                    <option key={option.key} value={option.key}>
+                      {option.name}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            )}
+            <label className="svs-sort">
+              <span>{v3.sortLabel}</span>
+              <select name="sort" aria-label={text.filters.sort} defaultValue={filters.sort}>
+                {brandSorts.map((sort) => (
+                  <option key={sort} value={sort}>
+                    {text.filters.sorts[sort]}
+                  </option>
                 ))}
-              </ul>
-              <CataloguePagination
-                basePath="/launch"
-                params={{
-                  ...filters,
-                  page: undefined,
-                  sort: filters.sort === "featured" ? undefined : filters.sort,
-                  minPrice: filters.minPrice?.toString(),
-                  maxPrice: filters.maxPrice?.toString(),
-                }}
-                page={listing.page}
-                pageCount={listing.pageCount}
+              </select>
+            </label>
+            <button type="submit" className="svs-apply">
+              {v3.apply}
+            </button>
+          </div>
+        </form>
+
+        <div className="svs-workbench">
+          <aside className="svs-rail" aria-label={text.formsLabel}>
+            <h3>{v3.categories}</h3>
+            <div>
+              <SideLink href={hrefFor({ form: undefined })} label={v3.all} current={!filters.form} tone="all" />
+              {listing.forms.map((option) => (
+                <SideLink
+                  key={option.key}
+                  href={hrefFor({ form: option.key })}
+                  label={option.name}
+                  current={filters.form === option.key}
+                  tone="tabs"
+                />
+              ))}
+            </div>
+          </aside>
+
+          <section className="svs-results" aria-label={copy.launch.catalogueTitle}>
+            <div className="svs-resultbar">
+              <h3 role="status" aria-live="polite" aria-atomic>
+                {resultsLabel}
+              </h3>
+            </div>
+            {products.length === 0 ? (
+              <EmptyState
+                as="h3"
+                icon={<PackageSearch aria-hidden />}
+                title={text.empty}
+                action={
+                  <Link href={launchHref({})} className={buttonClasses({ variant: "secondary" })}>
+                    {text.clearAll}
+                  </Link>
+                }
               />
-            </>
-          )}
-        </section>
-      </div>
+            ) : (
+              <>
+                <ul aria-label={text.listLabel} className="svs-grid">
+                  {products.map((product) => (
+                    <ProductChoice
+                      key={product.id}
+                      product={product}
+                      // Any size of the product in the cart marks the card.
+                      inCart={
+                        [product.id, ...product.sizes.map((size) => size.id)]
+                          .map((id) => inCart.get(id))
+                          .find((quantity) => quantity !== undefined) ?? null
+                      }
+                    />
+                  ))}
+                </ul>
+                <CataloguePagination
+                  basePath="/launch"
+                  params={{
+                    ...filters,
+                    type,
+                    page: undefined,
+                    sort: filters.sort === "featured" ? undefined : filters.sort,
+                    minPrice: filters.minPrice?.toString(),
+                    maxPrice: filters.maxPrice?.toString(),
+                  }}
+                  page={listing.page}
+                  pageCount={listing.pageCount}
+                />
+              </>
+            )}
+          </section>
+        </div>
+      </section>
     </>
   );
 }
 
-/** One group of the v2 side filter list: plain links, the active one bold green. */
-function SideList({
-  title,
-  allLabel,
-  allHref,
-  options,
-  active,
-  hrefFor,
-  className,
-}: {
-  title: string;
-  allLabel: string;
-  allHref: string;
-  options: { key: string; name: string }[];
-  active?: string;
-  hrefFor: (key: string) => string;
-  className?: string;
-}) {
-  const link = (href: string, label: string, current: boolean) => (
-    <Link
-      href={href}
-      className="svs-railbtn sv-side-item"
-      aria-current={current ? "page" : undefined}
-    >
-      <span className="sv-side-icon" data-side-tone="all" aria-hidden>
+/** One category in the form rail (`.svs-railbtn`): a link that sets the form filter. */
+function SideLink({ href, label, current, tone }: { href: string; label: string; current: boolean; tone: string }) {
+  return (
+    <Link href={href} className="svs-railbtn sv-side-item" aria-current={current ? "true" : undefined}>
+      <span className="sv-side-icon" data-side-tone={tone} aria-hidden>
         <svg className="ac-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M19.5 4.5a5.2 5.2 0 0 1 0 7.4l-7.6 7.6a5.25 5.25 0 1 1-7.4-7.4l7.6-7.6a5.2 5.2 0 0 1 7.4 0Z" />
-          <path d="m8.3 8.3 7.4 7.4" />
+          {tone === "all" ? (
+            <>
+              <rect x="3" y="3" width="7" height="7" rx="1.8" />
+              <rect x="14" y="3" width="7" height="7" rx="1.8" />
+              <rect x="3" y="14" width="7" height="7" rx="1.8" />
+              <rect x="14" y="14" width="7" height="7" rx="1.8" />
+            </>
+          ) : (
+            <>
+              <path d="M19.5 4.5a5.2 5.2 0 0 1 0 7.4l-7.6 7.6a5.25 5.25 0 1 1-7.4-7.4l7.6-7.6a5.2 5.2 0 0 1 7.4 0Z" />
+              <path d="m8.3 8.3 7.4 7.4" />
+            </>
+          )}
         </svg>
       </span>
       <span className="sv-side-label">{label}</span>
     </Link>
-  );
-  return (
-    <div className={className}>
-      <h3>{title}</h3>
-      <div>
-        {link(allHref, allLabel, !active)}
-        {options.map((option) => link(hrefFor(option.key), option.name, option.key === active))}
-      </div>
-    </div>
   );
 }
 
@@ -616,15 +365,11 @@ function SideList({
 function ProductChoice({
   product,
   inCart,
-  bare = false,
 }: {
   product: BrandProduct;
   inCart: number | null;
-  pack: (typeof packColours)[number];
-  /** A div, for rows whose scroller already wraps each card in a list item. */
-  bare?: boolean;
 }) {
-  const Tag = bare ? "div" : "li";
+  const Tag = "li";
   const text = copy.product;
   const { terms } = product;
   const best = terms.tiers.at(-1);

@@ -49,6 +49,7 @@ export default async function LaunchProductPage({ params }: PageProps<"/launch/[
         select: { labelTheme: true },
       })
     : null;
+  const cartCount = session ? await db.brandCartItem.count({ where: { userId: session.user.id } }) : 0;
   const { terms } = product;
   const facts: [string, string][] = [
     [text.details.form, product.formName],
@@ -57,7 +58,7 @@ export default async function LaunchProductPage({ params }: PageProps<"/launch/[
     [text.details.rate, text.rate(formatPaise(terms.unitPricePaise))],
   ];
   return (
-    <LaunchFrame step={1}>
+    <LaunchFrame step={1} cartCount={cartCount}>
       <Link
         href="/launch"
         className="mb-4 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-brand hover:underline"

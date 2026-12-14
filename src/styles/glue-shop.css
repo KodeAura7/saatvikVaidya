@@ -84,3 +84,7 @@ dl.svs-batchquote .svs-total{border-top:1px solid #e3d3a2;padding-top:.5rem;font
 /* Quick add inside the narrow v10 card: stepper above the button, full width. */
 .svs-cardbuy>div>div:first-child{grid-template-columns:1fr}
 .svs-cardbuy button,.svs-cardbuy input{min-height:44px}
+
+/* Tailwind preflight leaves the catalogue <ul> with browser spacing in some contexts; v10 used a div grid with none. */
+.svs-grid { list-style: none; padding: 0; margin: 0; }
+.svs-grid > li { list-style: none; }

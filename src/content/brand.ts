@@ -15,18 +15,18 @@ export const brand = {
     stepsLabel: "Build Your Brand steps",
     /** Shown under the steps bar on every Build Your Brand step. */
     discountNote: "Order more pieces and your discount gets bigger.",
-    steps: ["Choose product", "Quantity & brand", "Delivery & payment"] as const,
+    steps: ["Choose a product", "Design your label", "Checkout & track"] as const,
     /** Second line under each step in the steps bar. */
     stepDetails: [
-      "Pick a formulation and a label colour",
-      "How many, and your brand details",
-      "Address and payment",
+      "Pick the formulation and batch",
+      "Add brand and marketer details",
+      "Approve the proof, then pay",
     ] as const,
     /** The v2 page hero: kicker, title, line and the side note. */
     hero: {
-      kicker: "Build Your Brand",
-      title: "Your product. Your label.",
-      line: "Choose your formulations, set the quantities and add your label details once for the whole order. Review everything before you pay.",
+      kicker: "Formulation studio",
+      title: "Build Your Brand",
+      line: "Choose a formulation, personalise your label and track your batch from review to dispatch.",
       noteStatus: "Built for professionals",
       noteTitle: "Every order is reviewed",
       noteLine:
@@ -66,6 +66,20 @@ export const brand = {
         "A guide to how your details sit on the pack. Our team checks the final label text before production.",
     },
     catalogueTitle: "Featured formulations",
+    cartWord: "Cart",
+    cartLabel: (n: number) => `Brand cart, ${n} ${n === 1 ? "product" : "products"}`,
+    /** UI v3: the client's v10 Build Your Brand catalogue. */
+    v3: {
+      familyLabel: "Formulation family",
+      family: { AYURVEDIC: "Classical", PATENT: "Patent" } as Record<"PATENT" | "AYURVEDIC", string>,
+      browse: "Browse the catalogue",
+      title: (type: "PATENT" | "AYURVEDIC") => (type === "PATENT" ? "Patent" : "Classical / Ayurveda"),
+      searchPlaceholder: "Search a product or pack",
+      sortLabel: "Sort",
+      apply: "Apply",
+      categories: "Categories",
+      all: "All",
+    },
     types: { PATENT: "Patent medicines", AYURVEDIC: "Ayurvedic medicines" } as Record<"PATENT" | "AYURVEDIC", string>,
     viewAll: "View all",
     yourBrand: (form: string) => `Your brand · ${form}`,

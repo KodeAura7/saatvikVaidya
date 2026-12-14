@@ -99,14 +99,13 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   // page asks to sign in before it can be customised, and any later step
   // asks to sign in first.
   await page.goto("/launch");
-  await expect(page.getByRole("heading", { name: brand.launch.guest.title })).toBeVisible();
-  // The bulk discount note shows under the steps bar on every step.
-  await expect(page.getByText(brand.launch.discountNote)).toBeVisible();
+  // UI v3: the catalogue matches v10 (no guest hero); the sign-in prompt is a line above it.
+  await expect(page.getByRole("heading", { level: 1, name: brand.launch.hero.title })).toBeVisible();
+  // The bulk discount note shows under the steps bar on steps 2 and 3 (v10's catalogue step has none).
   await expect(
     page.getByRole("link", { name: brand.launch.guest.signIn }),
   ).toHaveAttribute("href", /next=%2Flaunch/);
   await page.goto(`/launch/${product.slug}`);
-  await expect(page.getByText(brand.launch.discountNote)).toBeVisible();
   await expect(page.getByRole("link", { name: brand.customise.signIn })).toHaveAttribute(
     "href",
     new RegExp(`next=%2Flaunch%2F${product.slug}`),
@@ -127,7 +126,7 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   await expect(steps.getByRole("listitem")).toHaveCount(3);
   await expect(steps.getByRole("listitem").first()).toHaveAttribute("aria-current", "step");
   await page.getByRole("searchbox", { name: brand.product.searchLabel }).fill(product.name);
-  await page.getByRole("button", { name: brand.product.search }).click();
+  await page.getByRole("searchbox", { name: brand.product.searchLabel }).press("Enter");
   const choices = page.getByRole("list", { name: brand.product.listLabel });
   await expect(choices.getByRole("listitem")).toHaveCount(1);
   await expect(choices).toContainText(brand.product.minimum(4, "jars"));
@@ -163,13 +162,14 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   }
   await page.goto(`/launch?q=${encodeURIComponent(product.name)}`);
   await expect(choices).toContainText(brand.product.inCart);
-  const cartBar = page.getByRole("region", { name: brand.product.cartBar.label });
+  // UI v3: v10's hero Cart button carries the count and opens step 2.
+  const heroCart = page.getByRole("link", { name: brand.launch.cartLabel(3) });
   // 4 × ₹260 + 10 × ₹100 + 4 × ₹260
-  await expect(cartBar).toContainText(brand.product.cartBar.summary(3, 18, "₹3,080"));
+  await expect(heroCart).toBeVisible();
   await page.goto(`/launch?q=${encodeURIComponent(bulk.name)}`);
   await expect(choices).toContainText(brand.product.bulkFrom(50, "packs", "₹90"));
   await checkPage(page, errors);
-  await page.getByRole("link", { name: brand.product.cartBar.view }).click();
+  await page.getByRole("link", { name: brand.launch.cartLabel(3) }).click();
   await expect(page).toHaveURL("/launch?step=2");
 
   // Step 2: the cart is saved to the account, so it is still there after leaving.
@@ -554,7 +554,6 @@ test("a catalogue admin imports brand terms from a CSV after a preview", async (
 test("the brand catalogue filters by branded price and product type, like the store listing", async ({
   page,
   baseURL,
-  isMobile,
 }) => {
   await useFreshIp(page);
   const errors = collectErrors(page);
@@ -565,38 +564,24 @@ test("the brand catalogue filters by branded price and product type, like the st
   const choices = page.getByRole("list", { name: text.listLabel });
   const q = encodeURIComponent(product.name);
 
-  // A price range that leaves the ₹260 product out shows the empty state.
-  await page.goto(`/launch?q=${q}&maxPrice=100`);
+  // A search that matches nothing shows the empty state; Clear all goes back.
+  await page.goto("/launch?q=zzzz-no-such-product");
   await expect(page.getByText(text.empty)).toBeVisible();
   await page.getByRole("link", { name: text.clearAll }).click();
   await expect(page).toHaveURL("/launch");
 
-  // The panel: open it on a phone, raise the lowest price and apply.
+  // UI v3: search by name finds the product across both families.
   await page.goto(`/launch?q=${q}`);
-  if (isMobile) {
-    await page.getByRole("button", { name: text.filters.toggle }).click();
-  }
-  const panel = page.getByRole("form", { name: text.filters.label });
-  await expect(panel.getByRole("slider", { name: text.filters.priceMin })).toBeVisible();
-  await panel.getByRole("slider", { name: text.filters.priceMin }).fill("200");
-  await panel.getByRole("button", { name: text.filters.apply }).click();
-  await expect(page).toHaveURL(/minPrice=200/);
   await expect(choices.getByRole("listitem")).toHaveCount(1);
   await expect(choices).toContainText(brand.product.priceNote);
   await checkPage(page, errors);
 
-  // The active chip drops just the price filter.
-  await page.getByRole("link", { name: text.filters.remove(text.filters.priceFrom("₹200")) }).click();
-  await expect(page).not.toHaveURL(/minPrice/);
-  await expect(page).toHaveURL(/q=/);
-  await expect(choices.getByRole("listitem")).toHaveCount(1);
-
-  // The product-type chips above the list, as on the store listing.
-  const types = page.getByRole("navigation", { name: text.formsLabel });
-  await expect(types.getByRole("link", { name: text.allForms })).toHaveAttribute("aria-current", "true");
-  await types.getByRole("link").nth(1).click();
+  // The form rail (v10 "Categories"): All is current, a form narrows the list.
+  const rail = page.getByRole("complementary", { name: text.formsLabel });
+  await expect(rail.getByRole("link", { name: brand.launch.v3.all, exact: true })).toHaveAttribute("aria-current", "true");
+  await rail.getByRole("link").nth(1).click();
   await expect(page).toHaveURL(/form=/);
-  await expect(types.getByRole("link", { name: text.allForms })).not.toHaveAttribute("aria-current", "true");
+  await expect(rail.getByRole("link", { name: brand.launch.v3.all, exact: true })).not.toHaveAttribute("aria-current", "true");
 
   await e2eDb().product.delete({ where: { id: product.id } });
 });
