@@ -1,9 +1,9 @@
 "use client";
 
 import { Mail, Smartphone } from "lucide-react";
-import { ModalContent } from "@/components/ui/modal";
+import * as Dialog from "@radix-ui/react-dialog";
+import { ui } from "@/content/ui";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Logo } from "../logo";
 import { signIn as copy } from "@/content/sign-in";
 import type { SignUpUserType } from "@/server/content/user-types";
 import { phoneSignInEnabled } from "@/lib/auth-methods";
@@ -38,29 +38,34 @@ export function SignInModal({
   onCloseAutoFocus,
 }: SignInModalProps) {
   return (
-    <ModalContent
-      eyebrow={copy.eyebrow}
-      title={copy.title}
-      description={copy.description}
-      centered
-      logo={
-        <Logo
-          asLink={false}
-          imageClassName="h-12 sm:h-12 md:h-12"
-        />
-      }
-      onOpenAutoFocus={(event) => {
-        // Start in the first field rather than on the close button.
-        const field = document.getElementById(
-          phoneSignInEnabled ? phoneInputId : emailInputId,
-        );
-        if (field) {
-          event.preventDefault();
-          field.focus();
-        }
-      }}
-      onCloseAutoFocus={onCloseAutoFocus}
-    >
+    <Dialog.Portal>
+      <Dialog.Overlay className="sv8-overlay" />
+      <Dialog.Content
+        className="sv8-member sv8-radix"
+        onOpenAutoFocus={(event) => {
+          // Start in the first field rather than on the close button.
+          const field = document.getElementById(
+            phoneSignInEnabled ? phoneInputId : emailInputId,
+          );
+          if (field) {
+            event.preventDefault();
+            field.focus();
+          }
+        }}
+        onCloseAutoFocus={onCloseAutoFocus}
+      >
+        <div className="sv8-member-inner">
+          <Dialog.Close className="sv8-member-x" aria-label={ui.close}>
+            ×
+          </Dialog.Close>
+          <p className="sv8-member-kicker">{copy.eyebrow}</p>
+          <Dialog.Title asChild>
+            <h2>{copy.title}</h2>
+          </Dialog.Title>
+          <Dialog.Description className="sv8-member-sub">
+            {copy.description}
+          </Dialog.Description>
+          <div className="sv8-member-body">
       {phoneSignInEnabled ? (
         <Tabs defaultValue="mobile">
           <TabsList
@@ -107,9 +112,10 @@ export function SignInModal({
           onSignedIn={onSignedIn}
         />
       )}
-      <p className="mt-4 text-center text-[11px] text-muted">
-        {copy.privacyNote}
-      </p>
-    </ModalContent>
+          <p className="sv8-member-help">{copy.privacyNote}</p>
+          </div>
+        </div>
+      </Dialog.Content>
+    </Dialog.Portal>
   );
 }

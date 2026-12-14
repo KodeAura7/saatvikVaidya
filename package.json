@@ -28,6 +28,7 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "prisma db seed",
     "db:seed:demo": "tsx scripts/seed-demo.ts",
+    "db:seed:quizzes": "tsx scripts/seed-sample-quizzes.ts",
     "db:remove-samples": "tsx scripts/remove-samples.ts",
     "db:remove-top-brands": "tsx scripts/remove-top-brands.ts",
     "db:seed:catalogue": "tsx scripts/seed-catalogue.ts",

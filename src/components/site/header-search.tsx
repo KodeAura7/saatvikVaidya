@@ -1,156 +1,180 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { V10Icon } from "./v10-icons";
+import * as Dialog from "@radix-ui/react-dialog";
+import { V10Icon, type V10IconId } from "./v10-icons";
 import { cn } from "@/lib/cn";
-import { shell } from "@/content/shell";
+import { deskNav, shell, siteNav } from "@/content/shell";
 
 export type HeaderSearchProps = {
-  popularSearches: readonly string[];
+  /** The admin's popular searches, shown under the sections while the field is empty. */
+  popularSearches?: readonly string[];
   className?: string;
 };
 
-const searchHref = (q: string) => `/search?q=${encodeURIComponent(q)}`;
+const icons: Record<string, V10IconId> = {
+  "/doctor-talk": "talk",
+  "/courses": "book",
+  "/launch": "leaf",
+  "/products": "bag",
+  "/partner": "shield",
+  "/feedback": "heart",
+  "/coins": "coins",
+  "/quiz": "star",
+  "/orders": "truck",
+  "/notifications": "alert",
+  "/account": "user",
+};
+
+/** The sections the finder lists, in v10's order (Dr. Talk and Dr. Tool-style links solid green). */
+const sections = [
+  ...siteNav.map((link) => ({ href: link.href, label: link.label, green: link.tone === "brand" })),
+  ...deskNav.filter((link) => !link.soon).map((link) => ({ href: link.href, label: link.label, green: false })),
+  { href: "/notifications", label: shell.header.updatesShort, green: false },
+  { href: "/account", label: "You", green: false },
+];
 
 /**
- * Header search. From 820 px up: a search field with a ⌘K hint and a
- * popular-searches popover while it's focused and (nearly) empty. On phones:
- * an icon linking to /search. Submitting goes to /search.
+ * Header search in the client's v10 style: a field-looking button
+ * (`.sx-search-trigger`, with the ⌘K hint) that opens the "Search Saatvik"
+ * finder dialog (`.sx-finder`). The dialog's field filters the section list;
+ * Enter searches the whole site at /search.
  */
-export function HeaderSearch({
-  popularSearches,
-  className,
-}: HeaderSearchProps) {
+export function HeaderSearch({ popularSearches = [], className }: HeaderSearchProps) {
   const router = useRouter();
-  const inputRef = useRef<HTMLInputElement>(null);
-  const popoverRef = useRef<HTMLDivElement>(null);
-  const [focused, setFocused] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
+  const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const headingId = useId();
+  const fieldRef = useRef<HTMLInputElement>(null);
+  const term = query.trim();
+  const shown = term
+    ? sections.filter((section) => section.label.toLowerCase().includes(term.toLowerCase()))
+    : sections;
 
-  const showPopover =
-    focused &&
-    !dismissed &&
-    query.trim().length < 2 &&
-    popularSearches.length > 0;
-
-  // ⌘K / Ctrl+K: focus the field, or open /search where the field is hidden.
+  // ⌘K / Ctrl+K opens the finder.
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k")
-        return;
+      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k") return;
       event.preventDefault();
-      const input = inputRef.current;
-      if (input && input.offsetParent !== null) {
-        input.focus();
-        input.select();
-      } else {
-        router.push("/search");
-      }
+      setOpen(true);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [router]);
+  }, []);
+
+  const close = () => {
+    setOpen(false);
+    setQuery("");
+  };
 
   return (
-    <div
-      className={cn("sx-search-wrap", className)}
-      onFocus={() => {
-        setFocused(true);
-      }}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
-          setFocused(false);
-          setDismissed(false);
-        }
-      }}
-      onKeyDown={(event) => {
-        if (event.key === "Escape" && showPopover) {
-          event.stopPropagation();
-          setDismissed(true);
-          inputRef.current?.focus();
-        }
+    <Dialog.Root
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        if (!next) setQuery("");
       }}
     >
-      <Link
-        href="/search"
-        aria-label={shell.search.openSearch}
-        className="sx-search-trigger sx-search-link"
-      >
-        <V10Icon id="search" />
-      </Link>
-
-      <form
-        role="search"
-        action="/search"
-        method="get"
-        aria-label={shell.search.label}
-        className="sx-search-trigger sx-search-form"
-      >
-        <V10Icon id="search" />
-        <input
-          ref={inputRef}
-          type="search"
-          name="q"
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value);
-            setDismissed(false);
-          }}
-          onKeyDown={(event) => {
-            if (event.key === "ArrowDown" && showPopover) {
-              event.preventDefault();
-              popoverRef.current?.querySelector("a")?.focus();
-            }
-          }}
-          aria-label={shell.search.label}
+      <Dialog.Trigger asChild>
+        <button
+          type="button"
+          className={cn("sx-search-trigger", className)}
+          aria-label={shell.search.openSearch}
           aria-keyshortcuts="Meta+K Control+K"
-          placeholder={shell.search.placeholder}
-          autoComplete="off"
-          enterKeyHint="search"
-          maxLength={100}
-        />
-        <kbd aria-hidden>{shell.search.shortcutHint}</kbd>
-      </form>
-
-      {showPopover && (
-        <div
-          ref={popoverRef}
-          // Keeps focus in the field while a suggestion is clicked, so the
-          // popover doesn't close (and unmount the link) mid-click.
-          onMouseDown={(event) => event.preventDefault()}
-          className="absolute inset-x-0 top-[calc(100%+9px)] z-10 rounded-[15px] border border-line bg-surface p-3 shadow-raised max-[760px]:hidden"
         >
-          <p
-            id={headingId}
-            className="text-xs font-bold tracking-[0.08em] text-muted uppercase"
+          <V10Icon id="search" />
+          <span>{shell.search.placeholder}</span>
+          <kbd aria-hidden>{shell.search.shortcutHint}</kbd>
+        </button>
+      </Dialog.Trigger>
+      <Dialog.Portal>
+        <Dialog.Overlay className="sx-finder-overlay" />
+        <Dialog.Content
+          className="sx-finder sx-finder-radix"
+          aria-describedby={undefined}
+          onOpenAutoFocus={(event) => {
+            // Start in the field, as v10 does, not on the close button.
+            event.preventDefault();
+            fieldRef.current?.focus();
+          }}
+        >
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+            }}
           >
-            {shell.search.popularTitle}
-          </p>
-          <ul
-            aria-labelledby={headingId}
-            className="mt-2 flex flex-wrap gap-1.75"
-          >
-            {popularSearches.map((term) => (
-              <li key={term}>
-                <Link
-                  href={searchHref(term)}
-                  onClick={() => {
-                    setQuery(term);
-                    inputRef.current?.blur();
-                  }}
-                  className="inline-flex min-h-11 items-center rounded-sm border border-line bg-surface-alt px-3 text-small text-ink transition hover:border-brand hover:text-brand"
-                >
-                  {term}
-                </Link>
-              </li>
+            <Dialog.Title asChild>
+              <strong>{shell.search.dialogTitle}</strong>
+            </Dialog.Title>
+            <Dialog.Close asChild>
+              <button type="button" aria-label={shell.search.close}>
+                ×
+              </button>
+            </Dialog.Close>
+          </form>
+          <label>
+            <span>{shell.search.fieldLabel}</span>
+            <input
+              ref={fieldRef}
+              type="search"
+              name="q"
+              role="searchbox"
+              value={query}
+              maxLength={100}
+              autoComplete="off"
+              enterKeyHint="search"
+              placeholder={shell.search.dialogPlaceholder}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" && term) {
+                  event.preventDefault();
+                  router.push(`/search?q=${encodeURIComponent(term)}`);
+                  close();
+                }
+              }}
+            />
+          </label>
+          <div className="sx-results">
+            {term && (
+              <Link
+                href={`/search?q=${encodeURIComponent(term)}`}
+                className="sx-link sx-green"
+                onClick={close}
+              >
+                <V10Icon id="search" />
+                <span>{shell.search.searchSite(term)}</span>
+              </Link>
+            )}
+            {shown.map((section) => (
+              <Link
+                key={section.href}
+                href={section.href}
+                onClick={close}
+                className={cn("sx-link", section.green && !term && "sx-green")}
+              >
+                {icons[section.href] && <V10Icon id={icons[section.href]!} />}
+                <span>{section.label}</span>
+              </Link>
             ))}
-          </ul>
-        </div>
-      )}
-    </div>
+            {term && shown.length === 0 && <p className="sx-finder-empty">{shell.search.noSection}</p>}
+          </div>
+          {!term && popularSearches.length > 0 && (
+            <div className="sx-popular">
+              <p id="sx-popular-title">{shell.search.popularTitle}</p>
+              <ul aria-labelledby="sx-popular-title">
+                {popularSearches.map((popular) => (
+                  <li key={popular}>
+                    <Link href={`/search?q=${encodeURIComponent(popular)}`} onClick={close}>
+                      {popular}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }

@@ -1,0 +1,1525 @@
+hex or dynamic expression	source tokens	roles	sources	uses
+#000000	#000 | black	Gradient stop | Hover / Text / inherited ink | Selection / Text / inherited ink | Text / inherited ink	R0046 | R0589 | R1409 | R2327 | R3055 | R3058 | R3060 | R3062 | R3063 | R3064	10
+#00000000	transparent	-webkit-tap-highlight-color | Border | Gradient stop | Surface / background | scrollbar-color	R0023 | R0026 | R0033 | R0046 | R0048 | R0049 | R0137 | R0154 | R0192 | R0232 | R0335 | R0350 | R0371 | R0453 | R0562 | R0589 | R0608 | R0615 | R0638 | R0670 | R0692 | R0700 | R0738 | R0913 | R0920 | R0938 | R1088 | R1113 | R1155 | R1337 | R1409 | R1421 | R1422 | R1426 | R1429 | R1440 | R1447 | R1460 | R1605 | R1636 | R1642 | R1650 | R1652 | R1655 | R1670 | R1674 | R1869 | R1892 | R2221 | R2224 | R2231 | R2235 | R2236 | R2327 | R2355 | R2391 | R2423 | R2426 | R2446 | R2513 | R2522 | R2526 | R2534 | R2621 | R2640 | R2653 | R2703 | R2849 | R2861 | R2964 | R3001 | R3013 | R3060 | R3087	90
+#00000011	#0001	Border	R2254	1
+#00000014	rgba(0,0,0,.08)	Shadow	R0184	1
+#00000022	#0002	Shadow	R3022	1
+#0000002E	rgba(0,0,0,.18)	Shadow	R0798	1
+#00000040	rgba(0,0,0,.25)	Shadow	R0376	1
+#00000047	rgba(0,0,0,.28)	Shadow	R0073 | R0953	2
+#0000004D	rgba(0,0,0,.3)	Shadow	R0341	1
+#000000C7	rgba(0,0,0,.78)	Gradient stop	R0154	1
+#005741	#005741	Scoped variable --sx-forest-ribbon	R3000	1
+#00584C	#00584c	Scoped variable --card-base	R3016	1
+#00816F	#00816f	Scoped variable --card-top	R3016	1
+#041814B8	rgba(4,24,20,.72)	Surface / background	R0340	1
+#041915AD	rgba(4,25,21,.68)	Surface / background	R0952	1
+#042A2050	#042a2050	Shadow	R1046	1
+#04392F	#04392f	Gradient stop	R0045	1
+#051B1794	rgba(5,27,23,.58)	Surface / background	R0800	1
+#05211A94	rgb(5 33 26 / .58)	Surface / background	R1047	1
+#052D27	#052d27	Gradient stop	R0371	1
+#054A3E24	rgba(5,74,62,.14)	Border	R0176	1
+#06352E	#06352e	Gradient stop	R0157	1
+#063D34	#063d34	Gradient stop	R0779	1
+#063E35	#063e35	Gradient stop	R0293 | R0707	2
+#063F36	#063f36	Gradient stop | Scoped variable --green	R0001 | R0237 | R0322 | R0588 | R0824 | R0931	6
+#063F3633	rgba(6,63,54,.2)	Shadow	R0293	1
+#063F36EB	rgba(6,63,54,.92)	Surface / background	R0907	1
+#064338	#064338	Gradient stop	R0807	1
+#06463B	#06463b	Gradient stop	R0215	1
+#064838	#064838	Scoped variable --card-base	R3012	1
+#073346	#073346	Gradient stop	R0159	1
+#073D31	#073d31	Gradient stop	R2640	1
+#073F35	#073f35	Gradient stop | Scoped variable --sx-forest-ribbon	R0850 | R3000	2
+#075246	#075246	Gradient stop	R0045	1
+#07614F	#07614f	Gradient stop	R0824	1
+#07664D	#07664d	Scoped variable --card-top	R3012	1
+#08150E	#08150e	Surface / background	R1245	1
+#082D27	#082d27	Surface / background	R0328	1
+#082F28	#082f28	Surface / background	R0369	1
+#08604E	#08604e	Text / inherited ink	R0084	1
+#087052	#087052	Success / Text / inherited ink	R0769	1
+#08705C	#08705c	Gradient stop	R0850	1
+#08715C	#08715c	Gradient stop	R0588	1
+#09312A1F	rgba(9,49,42,.12)	Scoped variable --shadow	R0001	1
+#094735	#094735	Scoped variable --dtool-green	R2630	1
+#095F4E	#095f4e	Gradient stop	R0322	1
+#0A271ABA	#0a271aba	Surface / background	R2840	1
+#0A302824	rgba(10,48,40,.14)	Shadow	R0749	1
+#0A3E52	#0a3e52	Gradient stop	R0709	1
+#0A5849	#0a5849	Gradient stop | Surface / background	R0293 | R0304	2
+#0A5A49	#0a5a49	Scoped variable --green-2	R0001	1
+#0A6656	#0a6656	Gradient stop	R0045	1
+#0A6A4D	#0a6a4d	Text / inherited ink	R0618	1
+#0A6A57	#0a6a57	Gradient stop	R0157	1
+#0A6B58	#0a6b58	Gradient stop	R0371	1
+#0A6D59	#0a6d59	Gradient stop	R0779	1
+#0A725D	#0a725d	Gradient stop	R0707	1
+#0A7862	#0a7862	Gradient stop	R0034	1
+#0A7962	#0a7962	Gradient stop	R0237	1
+#0B2D24AB	#0b2d24ab	Surface / background	R2697	1
+#0B4052	#0b4052	Gradient stop	R0826	1
+#0B4837	#0b4837	Surface / background	R1206	1
+#0B5770	#0b5770	Text / inherited ink	R0085	1
+#0B5B4B	#0b5b4b	Gradient stop	R0626	1
+#0B5F79	#0b5f79	Scoped variable --blue	R0001	1
+#0B725D	#0b725d	Gradient stop	R0740 | R0807	2
+#0B8067	#0b8067	Gradient stop	R0931	1
+#0C352C66	#0c352c66	Shadow	R2239	1
+#0C3931	#0c3931	Gradient stop	R2474	1
+#0C485C	#0c485c	Gradient stop	R0781	1
+#0C4860	#0c4860	Gradient stop	R0216	1
+#0C4B39	#0c4b39	Surface / background	R3004	1
+#0C5E76	#0c5e76	Text / inherited ink	R0621	1
+#0D372D	#0d372d	Surface / background	R2700	1
+#0D503D	#0d503d	Surface / background	R2050	1
+#0D8B6E	#0d8b6e	Gradient stop	R0626	1
+#0E342C59	#0e342c59	Shadow	R1173	1
+#0F3829	#0f3829	Hover / Surface / background	R2393	1
+#101711	#101711	Scoped variable --ds-ink | Text / inherited ink	R2493 | R2542	2
+#101F2640	#101f2640	Shadow	R2696	1
+#10251D80	#10251d80	Surface / background	R2590	1
+#102A22	#102a22	Text / inherited ink	R1046	1
+#103829	#103829	Hover / Border | Hover / Surface / background	R1345	2
+#10472D	#10472d	Selection / Text / inherited ink	R3110	1
+#104B3B	#104b3b	Scoped variable --ac-green	R1406	1
+#104B3C	#104b3c	Surface / background	R1076	1
+#104C38	#104c38	Scoped variable --forest	R1203	1
+#104E3B	#104e3b	Theme metadata	dist/index.html:2:165 | dist/portal.html:2:165	2
+#105541	#105541	Scoped variable --pg-green	R2047	1
+#111111	#111	Text / inherited ink	R1194 | R2544 | R2557 | R2576	4
+#11211A	#11211a	Text / inherited ink	R1060	1
+#11291E	#11291e	Surface / background	R2480	1
+#112E2612	rgba(17,46,38,.07)	Shadow	R0212	1
+#113C32	#113c32	Surface / background	R2174	1
+#113E34	#113e34	Scoped variable --ac-ink	R1406	1
+#11553B	#11553b	Surface / background	R1054	1
+#122D2514	rgba(18,45,37,.08)	Shadow	R0561	1
+#12312912	rgba(18,49,41,.07)	Shadow	R0603	1
+#12322914	rgba(18,50,41,.08)	Hover / Shadow	R0316	1
+#12352C	#12352c	Scoped variable --dtool-ink	R2630	1
+#123E31	#123e31	Text / inherited ink	R1051	1
+#123E33	#123e33	Gradient stop | Scoped variable --pg-dark	R1408 | R2047	2
+#123F3009	#123f3009	Shadow	R1365	1
+#123F36	#123f36	Surface / background	R2142	1
+#124C39	#124c39	Focus / Outline | Hover / Surface / background | Scoped variable --sx-pine	R2796 | R3010 | R3065	3
+#12503D	#12503d	Scoped variable --ds-green | Surface / background	R2493 | R2577	2
+#12513B	#12513b	Selection / Surface / background	R2524	1
+#125440	#125440	Scoped variable --ac-link	R1277	1
+#125B41	#125b41	Text / inherited ink	R1099	1
+#126044	#126044	Gradient stop	R2640	1
+#126151	#126151	Scoped variable --tile-ink	R1814	1
+#126443	#126443	Selection / Text / inherited ink	R2565	1
+#12845F	#12845f	Surface / background	R0630	1
+#132C2426	rgba(19,44,36,.15)	Shadow	R0183	1
+#132F2BCC	#132f2bcc	Surface / background	R1174	1
+#133E29	#133e29	Gradient stop	R1610	1
+#134931	#134931	Text / inherited ink	R2694	1
+#135B4C	#135b4c	Scoped variable --ink	R3067	1
+#139275	#139275	Gradient stop	R0129	1
+#14231F	#14231f	Scoped variable --ink | Surface / background	R0001 | R0065 | R0376	3
+#14231F0F	rgba(20,35,31,.06)	Border	R0037	1
+#14231F1F	rgba(20,35,31,.12)	Scoped variable --line | Shadow	R0001 | R0153	2
+#14231F21	rgba(20,35,31,.13)	Shadow	R0777	1
+#142E23	#142e23	Scoped variable --ink	R1203	1
+#142F231C	#142f231c	Shadow	R3092	1
+#143B291B	#143b291b	Selection / Shadow	R1848	1
+#143B2B25	#143b2b25	Selection / Shadow	R1638	1
+#143E30	#143e30	Text / inherited ink	R2073	1
+#144E3F	#144e3f	Surface / background	R2223	1
+#145236	#145236	Text / inherited ink	R2753	1
+#14533D	#14533d	Selection / Surface / background	R1438	1
+#14573D	#14573d	accent-color	R2097	1
+#152C242B	#152c242b	Shadow	R1373	1
+#153125AF	#153125af	Surface / background	R1247	1
+#15321B42	#15321b42	Shadow	R2589	1
+#153B2E	#153b2e	Surface / background	R1244	1
+#153C2D	#153c2d	Text / inherited ink	R1073	1
+#153C2F	#153c2f	Text / inherited ink	R1084	1
+#153F29	#153f29	Selection / Text / inherited ink	R2063	1
+#154334	#154334	Gradient stop	R2397	1
+#15492E	#15492e	Text / inherited ink	R2103	1
+#15513C	#15513c	Selection / Surface / background	R1091	1
+#155440	#155440	Surface / background	R3111	1
+#155542	#155542	Text / inherited ink	R0584	1
+#155547	#155547	Scoped variable --green	R2121	1
+#15563D	#15563d	Surface / background	R2089	1
+#157255	#157255	Text / inherited ink	R0818	1
+#161C16	#161c16	Text / inherited ink	R2589	1
+#16251F	#16251f	Surface / background	R0118	1
+#16251F1F	rgba(22,37,31,.12)	Border | Surface / background	R0140 | R0143	2
+#162B1C	#162b1c	Text / inherited ink	R2592	1
+#1635296B	#1635296b	Shadow	R1461	1
+#16372D26	#16372d26	Shadow	R2442	1
+#163B2C	#163b2c	Surface / background	R2550	1
+#163C32	#163c32	Text / inherited ink	R1551 | R1552	2
+#163D32ED	#163d32ed	Surface / background	R1574	1
+#163F2D	#163f2d	Text / inherited ink	R2980	1
+#164333	#164333	Text / inherited ink	R2343	1
+#16452C	#16452c	Scoped variable --icon-ink	R3012	1
+#164632	#164632	Text / inherited ink	R2361	1
+#164A3A	#164a3a	Border | Shadow | Surface / background	R1289 | R1290	5
+#164B35	#164b35	Surface / background	R2864	1
+#164B3C	#164b3c	Scoped variable --forest | Text / inherited ink	R2210 | R2221 | R2233	3
+#164C36	#164c36	Gradient stop	R2896	1
+#164C38	#164c38	Scoped variable --deep	R2325	1
+#164C3E	#164c3e	Selection / Surface / background	R3097	1
+#164D39	#164d39	Text / inherited ink	R2779	1
+#164E33	#164e33	Text / inherited ink	R1836	1
+#164E3C	#164e3c	Surface / background	R2232	1
+#164E40	#164e40	Text / inherited ink	R0576	1
+#16724F	#16724f	Text / inherited ink	R0221	1
+#168052	#168052	Text / inherited ink	R2515	1
+#16825F	#16825f	Surface / background	R0132	1
+#17281B48	#17281b48	Shadow	R2839	1
+#172820	#172820	Surface / background	R0116	1
+#172A21	#172a21	Text / inherited ink	R1059	1
+#172B2433	#172b2433	Shadow	R2787	1
+#17382D	#17382d	Text / inherited ink	R2047	1
+#173A2B	#173a2b	Text / inherited ink	R1988	1
+#173A2C	#173a2c	Text / inherited ink	R2328	1
+#173A33	#173a33	Scoped variable --ink	R2121	1
+#173B2A	#173b2a	Text / inherited ink	R2764	1
+#173B2C	#173b2c	Text / inherited ink	R1102	1
+#173B2D	#173b2d	Text / inherited ink	R2372	1
+#173B32	#173b32	Surface / background	R0267	1
+#173C32	#173c32	Text / inherited ink	R3087	1
+#173D2E	#173d2e	Surface / background	R2833	1
+#173E32	#173e32	Scoped variable --ls-ink	R1129	1
+#173E33	#173e33	Scoped variable --ac-ink | Text / inherited ink	R1277 | R1360	2
+#173F32	#173f32	Text / inherited ink	R1067	1
+#174633	#174633	Text / inherited ink	R2226	1
+#174637	#174637	Focus / Outline	R3021	1
+#174737E8	#174737e8	Surface / background	R1415	1
+#174B38	#174b38	Surface / background	R1134	1
+#174B39	#174b39	Gradient stop	R2437	1
+#174C38	#174c38	Surface / background	R2886	1
+#174C3C	#174c3c	Scoped variable --ac-green	R1277	1
+#174F3D	#174f3d	Gradient stop	R1408	1
+#17664F	#17664f	Text / inherited ink	R0764	1
+#176784	#176784	Gradient stop	R0159	1
+#176A84	#176a84	Gradient stop	R0742	1
+#182D24	#182d24	Scoped variable --sx-ink	R2796	1
+#183329	#183329	Text / inherited ink	R1075	1
+#183831	#183831	Scoped variable --ink	R2210	1
+#183B2D12	#183b2d12	Shadow	R1387	1
+#183C32	#183c32	Text / inherited ink	R3092	1
+#183E30	#183e30	Text / inherited ink	R1071	1
+#183E31	#183e31	Text / inherited ink	R1049	1
+#183F30	#183f30	Text / inherited ink	R2380	1
+#183F31	#183f31	Scoped variable --ss-forest	R1863	1
+#18412C07	#18412c07	Shadow	R1453	1
+#184735	#184735	Text / inherited ink	R1090	1
+#184933	#184933	Scoped variable --ss-green	R1863	1
+#184B34	#184b34	SVG stroke	dist/league.js:73:254	1
+#184C31	#184c31	Text / inherited ink	R1830	1
+#184D38	#184d38	Surface / background	R2981	1
+#184D3E	#184d3e	Text / inherited ink	R2160	1
+#18513A	#18513a	Selection / Border | Selection / Surface / background	R1848	2
+#18513D	#18513d	Text / inherited ink	R2469	1
+#185342	#185342	Surface / background	R0577	1
+#185B43	#185b43	Text / inherited ink	R2276	1
+#192E25	#192e25	Text / inherited ink	R2093	1
+#19362D	#19362d	Surface / background	R1566	1
+#19372E	#19372e	Text / inherited ink	R1553 | R1554	2
+#193D2410	#193d2410	Shadow	R3107	1
+#193D2A	#193d2a	Text / inherited ink	R2965	1
+#193D2C	#193d2c	Text / inherited ink	R2883	1
+#193D32	#193d32	Scoped variable --card-ink	R3014 | R3015 | R3017 | R3018	4
+#193E2714	#193e2714	Focus / Shadow	R1454	1
+#193E2D	#193e2d	Text / inherited ink	R1164 | R2854	2
+#19472C	#19472c	Hover / Surface / background	R1633	1
+#194A38	#194a38	Scoped variable --dt-green	R2377	1
+#194C38	#194c38	Selection / Border | Selection / Surface / background	R2407	2
+#19553D	#19553d	Surface / background	R2338	1
+#19573D	#19573d	Scoped variable --icon-ink	R3016	1
+#197A58	#197a58	Gradient stop	R2336	1
+#198468	#198468	Gradient stop	R0215	1
+#1A664B	#1a664b	Text / inherited ink	R2067	1
+#1A7951	#1a7951	Hover / Border	R2650	1
+#1B251F	#1b251f	Text / inherited ink	R0110	1
+#1B553A	#1b553a	Text / inherited ink	R2560	1
+#1B6546	#1b6546	Text / inherited ink	R2540	1
+#1C4839	#1c4839	Surface / background	R2442	1
+#1D3D302E	#1d3d302e	Shadow	R1574	1
+#1D4836	#1d4836	Selection / Text / inherited ink	R1437	1
+#1D513B	#1d513b	Text / inherited ink	R1106	1
+#1E4B3A	#1e4b3a	Text / inherited ink	R1585	1
+#1F4A332F	#1f4a332f	Shadow	R2334	1
+#20382D	#20382d	Scoped variable --ss-ink	R1863	1
+#204331	#204331	Text / inherited ink	R2987	1
+#204439	#204439	Scoped variable --icon-ink	R3017	1
+#204C31	#204c31	Text / inherited ink	R1135	1
+#205239	#205239	Text / inherited ink	R2421	1
+#205332	#205332	Text / inherited ink	R1839	1
+#205637	#205637	Surface / background	R2334	1
+#20774D	#20774d	Scoped variable --sx-forest-ribbon	R3000	1
+#213A2C	#213a2c	Text / inherited ink	R2470	1
+#213C29	#213c29	Scoped variable --svs-ink	R1594	1
+#213D27	#213d27	Text / inherited ink	R1854	1
+#213E2E	#213e2e	Text / inherited ink	R2869	1
+#214537	#214537	Text / inherited ink	R1329	1
+#214B38	#214b38	SVG stroke	dist/league.js:8:120	1
+#21553E	#21553e	Text / inherited ink	R2522	1
+#21563E	#21563e	Text / inherited ink	R2754	1
+#216143	#216143	Text / inherited ink	R1834	1
+#216544	#216544	Text / inherited ink	R2669	1
+#216B4F	#216b4f	Scoped variable --leaf	R1203	1
+#223B2E	#223b2e	Text / inherited ink	R2368	1
+#22483308	#22483308	Shadow	R1319	1
+#22553E	#22553e	Text / inherited ink	R2505	1
+#22553F	#22553f	Border	R2437	1
+#225B36	#225b36	Scoped variable --svs-leaf	R1594	1
+#22694A	#22694a	Gradient stop	R2640	1
+#2331240E	#2331240e	Shadow	R2919	1
+#233E31	#233e31	Scoped variable --dt-text	R2377	1
+#23492B	#23492b	Selection / Text / inherited ink	R1658	1
+#234A32	#234a32	Text / inherited ink	R1810	1
+#234B3410	#234b3410	Shadow	R1083	1
+#234C33	#234c33	Text / inherited ink	R1112	1
+#23573E	#23573e	Shadow	R1418	1
+#235841	#235841	Text / inherited ink	R2621	1
+#236849	#236849	accent-color	R2485	1
+#243C34	#243c34	Scoped variable --ac-text	R1277	1
+#244434	#244434	Text / inherited ink	R2983	1
+#24472B	#24472b	Selection / Text / inherited ink	R1665	1
+#24472F	#24472f	Text / inherited ink	R1845	1
+#244A38	#244a38	Surface / background	R1881	1
+#244A38D9	#244a38d9	Surface / background	R1879	1
+#244C36	#244c36	Text / inherited ink	R2593	1
+#244F37	#244f37	Selection / Text / inherited ink	R2424	1
+#24576B	#24576b	Scoped variable --ink	R3073	1
+#245A43	#245a43	Text / inherited ink	R1579	1
+#245A44	#245a44	accent-color	R1560	1
+#245D42	#245d42	Shadow	R2334	1
+#253C250E	#253c250e	Shadow	R2659	1
+#253F25	#253f25	Hover / Surface / background	R2860	1
+#25422320	#25422320	Shadow	R1729	1
+#25442D	#25442d	Text / inherited ink	R1629	1
+#254434	#254434	Text / inherited ink	R2484	1
+#255325	#255325	Text / inherited ink	R3040	1
+#255331	#255331	Gradient stop	R1610	1
+#255C43	#255c43	Border	R1164	1
+#255D36	#255d36	Selection / Surface / background	R1638	1
+#25633E	#25633e	Text / inherited ink	R2768	1
+#257D95	#257d95	Gradient stop	R0826	1
+#26331517	#26331517	Hover / Shadow	R2873	1
+#26352F	#26352f	Text / inherited ink	R0342	1
+#26382E	#26382e	Text / inherited ink	R1052	1
+#26391E	#26391e	Text / inherited ink	R2652	1
+#264534	#264534	Border	R1869	1
+#264831	#264831	Text / inherited ink	R2295	1
+#264836	#264836	Text / inherited ink	R2463	1
+#264E1910	#264e1910	Shadow	R2501	1
+#265A401B	#265a401b	Shadow	R1418	1
+#265A4038	#265a4038	Shadow	R1418	1
+#265B42	#265b42	Selection / Border	R2292	1
+#26613E	#26613e	Text / inherited ink	R1856	1
+#267C95	#267c95	Gradient stop	R0709	1
+#273E2B	#273e2b	Text / inherited ink	R2596	1
+#274638	#274638	Text / inherited ink	R2443 | R2446	2
+#274736	#274736	Text / inherited ink	R1930	1
+#274A38	#274a38	Text / inherited ink	R2265	1
+#275838	#275838	Disabled / Surface / background	R1896	1
+#275962	#275962	SVG stroke	dist/course-art.svg:31:143 | dist/course-art.svg:32:143	2
+#275C3B	#275c3b	Gradient stop	R2896	1
+#276C49	#276c49	Surface / background	R2227	1
+#277C51	#277c51	Text / inherited ink	R1995	1
+#28331A18	#28331a18	Shadow	R2803	1
+#284137	#284137	Text / inherited ink	R2254	1
+#284533	#284533	Text / inherited ink	R2396	1
+#284536	#284536	Text / inherited ink	R2815	1
+#28513D	#28513d	Text / inherited ink	R1333	1
+#285244	#285244	Border	R1408	1
+#285336	#285336	Text / inherited ink	R1699	1
+#28543A	#28543a	Text / inherited ink	R1857	1
+#28544A	#28544a	SVG fill | SVG stroke	dist/course-art.svg:17:79 | dist/course-art.svg:17:96 | dist/course-art.svg:18:95	3
+#285A44	#285a44	Hover / Surface / background	R1416	1
+#286245	#286245	Gradient stop	R2437	1
+#286347	#286347	Gradient stop	R2474	1
+#286D41	#286d41	Selection / Border	R1808	1
+#288057	#288057	Surface / background	R1111	1
+#293027	#293027	Text / inherited ink	R0264	1
+#294130	#294130	Disabled / Text / inherited ink	R1895	1
+#294A31	#294a31	Text / inherited ink	R2283	1
+#294A32	#294a32	Text / inherited ink	R2554	1
+#295542	#295542	Text / inherited ink	R1469	1
+#2A220D1B	#2a220d1b	Notice / Shadow	R2171	1
+#2A493B	#2a493b	Text / inherited ink	R2272	1
+#2A4D37	#2a4d37	Text / inherited ink	R1890	1
+#2B493D	#2b493d	Text / inherited ink	R3096	1
+#2C493A	#2c493a	Text / inherited ink	R1441	1
+#2D361B	#2d361b	Text / inherited ink	R1611	1
+#2E654D	#2e654d	SVG foreground	dist/course-art.svg:25:42	1
+#2F4C2914	#2f4c2914	Hover / Shadow	R1677	1
+#2F5C4A	#2f5c4a	Gradient stop	R1458	1
+#306548	#306548	Gradient stop	R1408	1
+#308BA6	#308ba6	Gradient stop	R0216	1
+#314A3D	#314a3d	Text / inherited ink	R1169	1
+#314D3D21	#314d3d21	Border	R1321	1
+#325433	#325433	Text / inherited ink	R1887	1
+#32666C	#32666c	Text / inherited ink	R1431	1
+#33533D	#33533d	Text / inherited ink	R1465	1
+#338DA4	#338da4	Gradient stop	R0781	1
+#343F35	#343f35	Text / inherited ink	R2530	1
+#344735	#344735	Text / inherited ink	R3034	1
+#346A4C	#346a4c	Gradient stop	R2397	1
+#347052	#347052	Text / inherited ink	R2644	1
+#352910	#352910	Text / inherited ink	R2234	1
+#35360D0C	#35360d0c	Shadow	R3012	1
+#354E41	#354e41	Text / inherited ink	R2362	1
+#35512E	#35512e	Text / inherited ink	R1941	1
+#35513B	#35513b	Text / inherited ink	R1835	1
+#35572A	#35572a	Scoped variable --ink	R3072	1
+#357856	#357856	Text / inherited ink	R2086	1
+#365446	#365446	Text / inherited ink	R1583	1
+#365644	#365644	Text / inherited ink	R2406 | R2426	2
+#36765A	#36765a	Selection / Border | Selection / Shadow	R2066	2
+#367847	#367847	Border	R2486	1
+#37364A	#37364a	Scoped variable --icon-ink	R3018	1
+#37432315	#37432315	Shadow	R1869	1
+#37582C25	#37582c25	Shadow	R2360	1
+#376472	#376472	SVG foreground	dist/course-art.svg:36:42	1
+#37815E	#37815e	accent-color	R2287	1
+#384639	#384639	Text / inherited ink	R2563	1
+#384B38	#384b38	Text / inherited ink	R2555	1
+#384E45	#384e45	Text / inherited ink	R1578	1
+#385145	#385145	Text / inherited ink	R3108	1
+#38533D	#38533d	Text / inherited ink	R2291	1
+#385447	#385447	Text / inherited ink	R1422	1
+#395839	#395839	Text / inherited ink	R2413	1
+#395847	#395847	Text / inherited ink	R2680	1
+#39594B	#39594b	Text / inherited ink	R1559 | R1577	2
+#39694B	#39694b	SVG foreground	dist/course-art.svg:22:38	1
+#39A481	#39a481	Gradient stop	R2336	1
+#3A6233	#3a6233	Gradient stop	R1610	1
+#3B52200B	#3b52200b	Shadow	R1662	1
+#3B663C	#3b663c	Text / inherited ink	R1659	1
+#3C381D	#3c381d	Scoped variable --icon-ink	R3014	1
+#3C46131C	#3c46131c	Shadow	R3004	1
+#3C6C53	#3c6c53	SVG stroke	dist/course-art.svg:20:56	1
+#3D6659	#3d6659	Text / inherited ink	R0688	1
+#3D672A	#3d672a	Scoped variable --tile-ink	R1819	1
+#3E3E21	#3e3e21	Text / inherited ink	R1631	1
+#3E5440	#3e5440	Text / inherited ink	R1944	1
+#3E5548	#3e5548	Text / inherited ink	R1429	1
+#405442	#405442	Text / inherited ink	R1837	1
+#405646	#405646	Text / inherited ink	R2013	1
+#406043	#406043	Gradient stop	R1869	1
+#414B44	#414b44	Text / inherited ink	R2511	1
+#415F50	#415f50	Text / inherited ink	R2729	1
+#416355	#416355	Text / inherited ink	R1435	1
+#42534E	#42534e	Text / inherited ink	R0040	1
+#425440	#425440	Text / inherited ink	R1664	1
+#425640	#425640	URL-encoded SVG stroke	R1671	1
+#425747	#425747	Text / inherited ink	R1074	1
+#42594A	#42594a	Text / inherited ink	R2000	1
+#425B51	#425b51	Scoped variable --pg-muted | Text / inherited ink	R2047 | R2102	2
+#426356	#426356	SVG fill	dist/course-art.svg:45:142	1
+#426457	#426457	SVG stroke	dist/course-art.svg:83:14	1
+#428256	#428256	Border	R2106	1
+#43533F	#43533f	Text / inherited ink	R1655	1
+#44492508	#44492508	Shadow	R1906	1
+#444E45	#444e45	Text / inherited ink	R1070	1
+#446E58	#446e58	Shadow	R1290	1
+#45534F	#45534f	Text / inherited ink	R0198	1
+#455944	#455944	Text / inherited ink	R2388	1
+#455C4E	#455c4e	Text / inherited ink	R1990	1
+#46360E	#46360e	Border	R3012	1
+#465947	#465947	Text / inherited ink	R2375	1
+#465B43	#465b43	Text / inherited ink	R2790	1
+#46634A	#46634a	Border	R2359 | R3019	2
+#466E4C	#466e4c	SVG foreground	dist/course-art.svg:65:196	1
+#473A1412	#473a1412	Shadow	R2783	1
+#47554F	#47554f	Text / inherited ink	R0363	1
+#475B47	#475b47	Text / inherited ink	R2979	1
+#476047	#476047	SVG stroke	dist/course-art.svg:52:14	1
+#47714B	#47714b	Text / inherited ink	R1919	1
+#484320	#484320	Text / inherited ink	R1617	1
+#485C50	#485c50	Text / inherited ink	R2040	1
+#48875A	#48875a	Border	R1112	1
+#493609	#493609	Selection / Text / inherited ink	R1644	1
+#49614A	#49614a	Text / inherited ink	R1430	1
+#4A5A49	#4a5a49	Text / inherited ink	R2856	1
+#4A6258	#4a6258	Scoped variable --muted	R2210	1
+#4C472D	#4c472d	Text / inherited ink	R1852	1
+#4C5B55	#4c5b55	Text / inherited ink	R0660	1
+#4C614E	#4c614e	Text / inherited ink	R2599	1
+#4C6155	#4c6155	Scoped variable --ls-muted	R1129	1
+#4D6457	#4d6457	Text / inherited ink	R2681	1
+#4E330B	#4e330b	Text / inherited ink	R1068	1
+#4E665B	#4e665b	Text / inherited ink	R2340	1
+#4F594D	#4f594d	Selection / Text / inherited ink	R2541	1
+#4F5B49	#4f5b49	Text / inherited ink	R1636	1
+#4F6148	#4f6148	Text / inherited ink	R1672	1
+#4F7250	#4f7250	Text / inherited ink	R1678	1
+#503727	#503727	Scoped variable --icon-ink	R3015	1
+#50665D	#50665d	Scoped variable --quiet	R2121	1
+#50675C	#50675c	Text / inherited ink	R2255	1
+#50685A	#50685a	Text / inherited ink	R2071	1
+#506F60	#506f60	SVG foreground	dist/course-art.svg:90:42	1
+#507247	#507247	Text / inherited ink	R1939	1
+#50844A	#50844a	Text / inherited ink	R2690	1
+#50D68D	#50d68d	Surface / background	R0077	1
+#50D68D1F	rgba(80,214,141,.12)	Shadow	R0077	1
+#51665A	#51665a	Scoped variable --ac-quiet	R1406	1
+#523D1F	#523d1f	Text / inherited ink	R2010	1
+#526252	#526252	Text / inherited ink	R2966	1
+#526355	#526355	Text / inherited ink	R2468	1
+#526359	#526359	Disabled / Text / inherited ink	R1346	1
+#526454	#526454	Scoped variable --svs-muted	R1594	1
+#526457	#526457	Text / inherited ink	R1228	1
+#526558	#526558	Scoped variable --dt-muted	R2377	1
+#52665C	#52665c	Scoped variable --ac-quiet	R1277	1
+#527140	#527140	Text / inherited ink	R1681	1
+#536054	#536054	Text / inherited ink	R2767	1
+#536057	#536057	Scoped variable --ds-light	R2493	1
+#53605C	#53605c	Text / inherited ink	R0352	1
+#53615C	#53615c	Text / inherited ink	R0693	1
+#53624A	#53624a	Text / inherited ink	R1668	1
+#536253	#536253	Scoped variable --ss-muted	R1863	1
+#536344	#536344	SVG stroke	dist/course-art.svg:62:14	1
+#536351	#536351	Text / inherited ink	R2811	1
+#536453	#536453	Text / inherited ink	R1804 | R1805	2
+#537660	#537660	SVG fill	dist/course-art.svg:88:74	1
+#545F44	#545f44	SVG foreground	dist/course-art.svg:57:42	1
+#546456	#546456	Text / inherited ink	R1474	1
+#546952	#546952	Text / inherited ink	R2751	1
+#547263	#547263	Gradient stop	R1458	1
+#547448	#547448	Text / inherited ink	R1687	1
+#553B78	#553b78	Scoped variable --ink	R3074	1
+#55614B	#55614b	Text / inherited ink	R2958	1
+#55624E	#55624e	Text / inherited ink	R1831	1
+#557168	#557168	Text / inherited ink	R0912	1
+#562E10	#562e10	Surface / background	R2339	1
+#563510	#563510	Text / inherited ink	R1898	1
+#565D4D	#565d4d	Text / inherited ink	R1478	1
+#566251	#566251	Text / inherited ink	R1698	1
+#56634E	#56634e	Text / inherited ink	R2880	1
+#566459	#566459	Text / inherited ink	R2537	1
+#573B07	#573b07	Text / inherited ink	R0185 | R0259	2
+#573D0A	#573d0a	Text / inherited ink	R0751	1
+#576758	#576758	Text / inherited ink	R1468	1
+#577144	#577144	Text / inherited ink	R1686	1
+#57775988	#57775988	Gradient stop	R2236	1
+#578E91	#578e91	SVG fill	dist/course-art.svg:31:126	1
+#583816	#583816	Text / inherited ink	R1107	1
+#586452	#586452	Text / inherited ink	R1922	1
+#586660	#586660	Text / inherited ink	R0893	1
+#587F65	#587f65	Shadow	R1290	2
+#59470F	#59470f	Text / inherited ink	R0124	1
+#596650	#596650	Text / inherited ink	R1885	1
+#596761	#596761	Text / inherited ink	R0610	1
+#596C43	#596c43	SVG foreground	dist/course-art.svg:67:42	1
+#596E42	#596e42	Text / inherited ink	R1695	1
+#59853C	#59853c	Selection / Shadow	R1658 | R1777	2
+#5A3F02	#5a3f02	Text / inherited ink	R0122	1
+#5B6646	#5b6646	Text / inherited ink	R2851	1
+#5B8758	#5b8758	Disabled / Border	R2558	1
+#5BD59B	#5bd59b	Surface / background	R0600	1
+#5BD59B1F	rgba(91,213,155,.12)	Shadow	R0600	1
+#5C451F	#5c451f	Text / inherited ink	R1234	1
+#5C6B5F	#5c6b5f	Text / inherited ink	R1451	1
+#5C6E3D	#5c6e3d	Text / inherited ink	R1434	1
+#5C705A	#5c705a	Text / inherited ink	R1443	1
+#5D3B13	#5d3b13	Text / inherited ink	R2286	1
+#5D4306	#5d4306	Selection / Text / inherited ink	R0890	1
+#5D8760	#5d8760	SVG foreground	dist/course-art.svg:21:38	1
+#5E6A66	#5e6a66	Text / inherited ink	R0634	1
+#5E6C67	#5e6c67	Text / inherited ink	R0938	1
+#5F533C	#5f533c	Gradient stop	R0743	1
+#5F562D	#5f562d	Text / inherited ink	R1171	1
+#5F5D71	#5f5d71	SVG stroke	dist/course-art.svg:76:112	1
+#5F685A	#5f685a	Text / inherited ink	R1486	1
+#604418	#604418	Text / inherited ink	R1087	1
+#604500	#604500	Text / inherited ink	R0301	1
+#60706A	#60706a	Text / inherited ink	R0638	1
+#61360E	#61360e	Text / inherited ink	R1061	1
+#61481C	#61481c	Text / inherited ink	R3003	1
+#616A55	#616a55	Text / inherited ink	R1925	1
+#61A563	#61a563	Border	R2673	1
+#624211	#624211	Text / inherited ink	R2008	1
+#624311	#624311	Text / inherited ink	R1424	1
+#62824C	#62824c	Border	R1941	1
+#633814	#633814	Text / inherited ink	R1105	1
+#634C36	#634c36	Text / inherited ink	R1334	1
+#637064	#637064	Text / inherited ink	R1109	1
+#63715D	#63715d	Text / inherited ink	R1656	1
+#638372	#638372	SVG fill	dist/course-art.svg:45:93	1
+#63D7B3	#63d7b3	Scoped variable --glow | Scoped variable --tile-glow	R1814 | R3067	2
+#644A20	#644a20	Text / inherited ink	R1448	1
+#645018	#645018	Text / inherited ink	R3033	1
+#64715E	#64715e	Text / inherited ink	R1648	1
+#648A80	#648a80	Border	R0304	1
+#65420C	#65420c	Notice / Text / inherited ink	R2169	1
+#657264	#657264	Text / inherited ink	R2527	1
+#65D49E	#65d49e	Text / inherited ink	R0378	1
+#663815	#663815	Text / inherited ink	R3041	1
+#664E40	#664e40	SVG stroke	dist/course-art.svg:41:14	1
+#66562C	#66562c	Text / inherited ink	R1691	1
+#665B64	#665b64	SVG stroke	dist/course-art.svg:73:74	1
+#666666	#666	Border	R3055	1
+#66716D	#66716d	Text / inherited ink	R0636	1
+#66746F	#66746f	Scoped variable --muted | Text / inherited ink	R0001 | R0126	2
+#674E13	#674e13	Text / inherited ink	R0272	1
+#675227	#675227	Text / inherited ink	R1998	1
+#67967B	#67967b	Selection / Border	R2063	1
+#686B62	#686b62	Disabled / Text / inherited ink	R1849	1
+#686C53	#686c53	Text / inherited ink	R1653	1
+#687365	#687365	Text / inherited ink	R2419	1
+#68736E	#68736e	Text / inherited ink	R0024	1
+#68939A	#68939a	SVG stroke	dist/course-art.svg:35:72	1
+#69430C	#69430c	Text / inherited ink	R3039	1
+#69440D	#69440d	Text / inherited ink	R2687	1
+#694800	#694800	Text / inherited ink	R2675	1
+#6A733D	#6a733d	Gradient stop	R2896	1
+#6B472D	#6b472d	Text / inherited ink	R1576	1
+#6B6075	#6b6075	SVG foreground	dist/course-art.svg:78:42	1
+#6C520E	#6c520e	Text / inherited ink	R0648	1
+#6C5214	#6c5214	Text / inherited ink	R0278	1
+#6C521F	#6c521f	Text / inherited ink	R2414	1
+#6C583B	#6c583b	Text / inherited ink	R1427	1
+#6C776E	#6c776e	Text / inherited ink	R2812	1
+#6C7773	#6c7773	Text / inherited ink	R0700	1
+#6C8A54	#6c8a54	SVG foreground	dist/course-art.svg:65:99	1
+#6CA54A	#6ca54a	SVG fill	dist/league.js:73:237	1
+#6D776C	#6d776c	Text / inherited ink	R2519	1
+#6D7874	#6d7874	Text / inherited ink	R0136	1
+#70530B	#70530b	Text / inherited ink	R0147	1
+#70572B	#70572b	Text / inherited ink	R2385	1
+#713B221A	#713b221a	Shadow	R2498	1
+#715817	#715817	Text / inherited ink	R0276	1
+#71623B	#71623b	Text / inherited ink	R1647	1
+#73530A	#73530a	Text / inherited ink	R0654	1
+#73714F	#73714f	Text / inherited ink	R2829	1
+#73817C	#73817c	Text / inherited ink	R0691	1
+#739563	#739563	Hover / Border	R1701	1
+#745021	#745021	Text / inherited ink	R1447	1
+#745113	#745113	Scoped variable --ink	R3069	1
+#747F64	#747f64	Text / inherited ink	R1470	1
+#75430B	#75430b	Scoped variable --ink	R3066	1
+#75500E	#75500e	Text / inherited ink	R1620	1
+#755018	#755018	Text / inherited ink	R1466	1
+#75530A	#75530a	Text / inherited ink	R0357	1
+#759771	#759771	Border	R2560	1
+#76300E	#76300e	Selection / Text / inherited ink	R2953	1
+#76501F	#76501f	Text / inherited ink	R1889	1
+#765216	#765216	Text / inherited ink	R2658	1
+#765A16	#765a16	Notice / Text / inherited ink	R0961	1
+#766024	#766024	Text / inherited ink	R1085	1
+#77500E	#77500e	Scoped variable --ink	R3070	1
+#7768A4	#7768a4	Text / inherited ink	R2517	1
+#777283	#777283	SVG stroke	dist/course-art.svg:77:34	1
+#78847F	#78847f	Text / inherited ink	R0134 | R0562	2
+#788E4D	#788e4d	Text / inherited ink	R1704	1
+#789087	#789087	Text / inherited ink	R0021	1
+#78916C	#78916c	Gradient stop	R1458	1
+#789178	#789178	SVG fill	dist/course-art.svg:55:59	1
+#78977A	#78977a	SVG stroke	dist/course-art.svg:15:26	1
+#789A91	#789a91	Text / inherited ink	R0336	1
+#789D72	#789d72	scrollbar-color	R2781	1
+#78A8A6	#78a8a6	SVG fill	dist/course-art.svg:32:126	1
+#78C686	#78c686	Gradient stop	R2336	1
+#79420D	#79420d	Scoped variable --deep	R2324	1
+#795023	#795023	Text / inherited ink	R1892	1
+#79570B	#79570b	Gradient stop	R0160	1
+#795C2C	#795c2c	Text / inherited ink	R1476	1
+#79805D	#79805d	Border	R2872	1
+#7A4405	#7a4405	Text / inherited ink	R2769	1
+#7B8581	#7b8581	Text / inherited ink	R0209 | R0680	2
+#7C875A	#7c875a	Selection / Border	R1949	1
+#7D642D	#7d642d	Text / inherited ink	R1433	1
+#7D6A33	#7d6a33	Text / inherited ink	R0649	1
+#7D8984	#7d8984	Text / inherited ink	R0873	1
+#7E612B	#7e612b	Text / inherited ink	R1683	1
+#7F344C	#7f344c	Scoped variable --ink	R3071	1
+#805016	#805016	Scoped variable --tile-ink	R1816	1
+#80600B	#80600b	Text / inherited ink	R0083	1
+#80601F	#80601f	Success / Text / inherited ink	R1151	1
+#81320B	#81320b	Gradient stop	R0158	1
+#813707	#813707	Text / inherited ink	R2677	1
+#81520C	#81520c	Text / inherited ink	R2069	1
+#825718	#825718	Text / inherited ink	R1696	1
+#82620B	#82620b	Text / inherited ink	R0028	1
+#839976	#839976	SVG stroke	dist/course-art.svg:19:112	1
+#83A64B	#83a64b	Gradient stop	R2640	1
+#83AE85	#83ae85	Border	R1231	1
+#844218	#844218	Error / Text / inherited ink	R2273	1
+#845411	#845411	Text / inherited ink	R1214	1
+#84620B	#84620b	Text / inherited ink	R0620	1
+#84A271	#84a271	Hover / Border	R1666	1
+#853910	#853910	Scoped variable --ink	R3068	1
+#86610A	#86610a	Text / inherited ink	R0861	1
+#869B8C	#869b8c	SVG stroke	dist/course-art.svg:82:26	1
+#87451F	#87451f	Scoped variable --ss-copper	R1863	1
+#875D42	#875d42	SVG foreground	dist/course-art.svg:47:42	1
+#876D34	#876d34	Text / inherited ink	R2434	1
+#87908D	#87908d	Text / inherited ink	R0616	1
+#879F83	#879f83	Border	R1290	1
+#889C85	#889c85	SVG stroke	dist/course-art.svg:87:65	1
+#896535	#896535	Gradient stop	R1459	1
+#896812	#896812	Surface / background	R0279	1
+#89918E	#89918e	Text / inherited ink	R0354	1
+#89938F	#89938f	Text / inherited ink	R0673	1
+#89A66D	#89a66d	SVG foreground	dist/course-art.svg:23:38	1
+#8A5941	#8a5941	Text / inherited ink	R1685	1
+#8AA491	#8aa491	Focus / Border	R1320	1
+#8AAB99	#8aab99	Border	R1585	1
+#8B2312	#8b2312	Error / Text / inherited ink	R2098	1
+#8B4717	#8b4717	Text / inherited ink	R2660	1
+#8B552D	#8b552d	Text / inherited ink	R1916	1
+#8B641A	#8b641a	Text / inherited ink	R1684	1
+#8B7080	#8b7080	SVG stroke	dist/course-art.svg:74:46	1
+#8BA78C	#8ba78c	Border	R1139	1
+#8C350A	#8c350a	Gradient stop	R0825	1
+#8C491A	#8c491a	Text / inherited ink	R1050	1
+#8C5011	#8c5011	Text / inherited ink	R1613	1
+#8CA99A	#8ca99a	SVG fill	dist/course-art.svg:84:55	1
+#8CCCDF	#8cccdf	Scoped variable --glow	R3073	1
+#8D354E	#8d354e	Scoped variable --tile-ink	R1817	1
+#8D5B36	#8d5b36	Text / inherited ink	R1688	1
+#8DA78E	#8da78e	scrollbar-color	R2733	1
+#8DA8AE	#8da8ae	SVG stroke	dist/course-art.svg:29:14	1
+#8DE4B7	#8de4b7	League subject / --lg-color | Scoped variable --icon-surface	R3017 | dist/league.js:7:56	2
+#8E7548	#8e7548	Text / inherited ink	R1472	1
+#8EAA88	#8eaa88	Border	R2487	1
+#8ED4A3	#8ed4a3	Scoped variable --tone	R2325	1
+#912F18	#912f18	Text / inherited ink	R1144	1
+#91A075	#91a075	SVG fill	dist/course-art.svg:63:75	1
+#925117	#925117	Scoped variable --tile-ink	R1812	1
+#926125	#926125	Text / inherited ink	R1682	1
+#926637	#926637	Disabled / Border	R1895	1
+#927338	#927338	Selection / Shadow	R1949	1
+#936A0A	#936a0a	Text / inherited ink	R0277	1
+#93899B	#93899b	SVG stroke	dist/course-art.svg:71:26	1
+#94400E	#94400e	Text / inherited ink	R2531	1
+#946015	#946015	Scoped variable --tile-ink	R1818	1
+#94A09B	#94a09b	Text / inherited ink	R0888	1
+#954923	#954923	Text / inherited ink	R2770	1
+#95C9A5	#95c9a5	Scoped variable --edge	R2325	1
+#965D22	#965d22	Text / inherited ink	R1432	1
+#97541B	#97541b	Scoped variable --ac-clay	R1406	1
+#984322	#984322	Focus / Outline	R1286	1
+#984C27	#984c27	Scoped variable --ac-clay	R1277	1
+#986F78	#986f78	SVG stroke	dist/course-art.svg:75:108	1
+#9A4219	#9a4219	Scoped variable --tile-ink	R1815	1
+#9A9C7B	#9a9c7b	SVG stroke	dist/course-art.svg:51:14	1
+#9B461B	#9b461b	Text / inherited ink	R2070	1
+#9B634D	#9b634d	SVG fill	dist/course-art.svg:44:142	1
+#9B9D77	#9b9d77	SVG stroke	dist/course-art.svg:61:14	1
+#9BB8B0	#9bb8b0	Text / inherited ink	R0331	1
+#9C3C0A	#9c3c0a	Gradient stop	R0214	1
+#9D3F12	#9d3f12	Text / inherited ink	R0082	1
+#9D4414	#9d4414	Text / inherited ink	R2668	1
+#9E3E0A	#9e3e0a	Gradient stop	R0708	1
+#9EB1A3	#9eb1a3	Border	R1342	1
+#9EB78C	#9eb78c	Selection / Border	R1665	1
+#9F3E0D	#9f3e0d	Text / inherited ink	R0842	1
+#A0B78E	#a0b78e	Hover / Border	R1677	1
+#A13019	#a13019	Error / Text / inherited ink	R2601	1
+#A15B27	#a15b27	Text / inherited ink	R1920	1
+#A1D8B2	#a1d8b2	Text / inherited ink	R2146	1
+#A2B598	#a2b598	Border	R2779	1
+#A33B09	#a33b09	Hover / Surface / background	R2499	1
+#A33F0B	#a33f0b	Gradient stop	R0780	1
+#A34413	#a34413	Scoped variable --clay	R1203	1
+#A4440F	#a4440f	Selection / Border	R2952	1
+#A44714	#a44714	Focus / Outline	R1607	1
+#A4AA7F	#a4aa7f	Border	R1415	1
+#A4B6A9	#a4b6a9	Border	R2188	1
+#A54816	#a54816	Text / inherited ink	R2855	1
+#A5B9AB	#a5b9ab	Border	R2271	1
+#A5D85D	#a5d85d	Scoped variable --glow | Scoped variable --tile-glow	R1819 | R3072	2
+#A5EACA	#a5eaca	Scoped variable --card-top	R3017	1
+#A66E22	#a66e22	Surface / background	R2386	1
+#A6B19E	#a6b19e	Border	R2975	1
+#A6BBAC	#a6bbac	Border	R1073	1
+#A74710	#a74710	Selection / Surface / background	R2954	1
+#A74B1B	#a74b1b	Focus / Outline	R1989	1
+#A75230	#a75230	SVG stroke	dist/course-art.svg:46:87	1
+#A76808	#a76808	Border	R2351	1
+#A76A54	#a76a54	SVG fill	dist/course-art.svg:43:143	1
+#A7B29570	#a7b29570	Border	R2879	1
+#A7BFAC	#a7bfac	Border	R2649	1
+#A7D9EE	#a7d9ee	League subject / --lg-color	dist/league.js:6:48	1
+#A83E0C	#a83e0c	Focus / Outline	R2060	1
+#A83F09	#a83f09	Focus / Outline	R2735	1
+#A8B4A6	#a8b4a6	Border	R1254	1
+#A94313	#a94313	Selection / Border | Selection / Surface / background	R2062	2
+#A94717	#a94717	Surface / background	R1088	1
+#A95316	#a95316	Surface / background	R1622	1
+#A9B5A2	#a9b5a2	Border	R2844	1
+#A9C1BA	#a9c1ba	Text / inherited ink	R0335	1
+#A9C399	#a9c399	Border	R1729	1
+#A9D9B8	#a9d9b8	Gradient stop	R2786	1
+#AA4D22	#aa4d22	Focus / Outline	R0585	1
+#AA5B1A	#aa5b1a	Focus / Outline	R1445	1
+#AA7359	#aa7359	SVG fill	dist/course-art.svg:42:145	1
+#AB914F	#ab914f	Surface / background	R2420	1
+#AC5020	#ac5020	Focus / Outline	R1868	1
+#AC580A	#ac580a	Focus / Outline	R2782	1
+#ACBEAF	#acbeaf	Border	R1102	1
+#ACCBBC	#accbbc	Border	R0576	1
+#AD541F	#ad541f	Focus / Outline	R1561	1
+#AD710C33	#ad710c33	Shadow	R2333	1
+#AD8973	#ad8973	SVG stroke	dist/course-art.svg:40:14	1
+#AD925F	#ad925f	Shadow	R2397	1
+#AD9362	#ad9362	SVG stroke	dist/course-art.svg:56:64	1
+#ADA88E	#ada88e	Border	R2372	1
+#ADB6B2	#adb6b2	Text / inherited ink	R0923	1
+#ADBFAF	#adbfaf	Border	R2093	1
+#AE3B20	#ae3b20	Selection / Text / inherited ink	R2567	1
+#AE521E	#ae521e	Focus / Outline	R3098	1
+#B077082E	rgba(176,119,8,.18)	Shadow	R0110	1
+#B0B59E	#b0b59e	Border	R2989	1
+#B0B8B4	#b0b8b4	Text / inherited ink	R0317	1
+#B0BC9D	#b0bc9d	Border	R1881	1
+#B24B12	#b24b12	Selection / Surface / background	R2990	1
+#B24D14	#b24d14	Selection / Surface / background	R2901	1
+#B2D08B56	#b2d08b56	Border	R2237	1
+#B34C10	#b34c10	Selection / Surface / background	R2824	1
+#B35D16	#b35d16	Surface / background	R2852	1
+#B36622	#b36622	Focus / Outline	R2383	1
+#B44B12	#b44b12	Selection / Shadow	R3064	1
+#B46523	#b46523	Focus / Outline	R1118	1
+#B46D16	#b46d16	SVG stroke	dist/league.js:73:131	1
+#B54D12	#b54d12	Selection / Surface / background	R2952	1
+#B59742	#b59742	Border	R1262	1
+#B5CCB9	#b5ccb9	Border	R2235	1
+#B5E77B	#b5e77b	League subject / --lg-color	dist/league.js:5:40	1
+#B64B10	#b64b10	Selection / Shadow	R2953	1
+#B64D12	#b64d12	Scoped variable --sx-saffron	R2796	1
+#B7480D	#b7480d	Text / inherited ink	R0619	1
+#B78943	#b78943	Gradient stop	R1459	1
+#B87732	#b87732	Border	R1061	1
+#B8B185	#b8b185	Border	R1879	1
+#B8C5AD	#b8c5ad	Border	R1170	1
+#B8CEC7	#b8cec7	Text / inherited ink	R0308	1
+#B8D0C9	#b8d0c9	Text / inherited ink	R0857	1
+#B8D7CA	#b8d7ca	Selection / Border	R0949	1
+#B94912	#b94912	Gradient stop	R0741	1
+#B97845	#b97845	SVG stroke	dist/course-art.svg:34:70	1
+#B9832042	#b9832042	Border	R2354	1
+#B9D2CB	#b9d2cb	Text / inherited ink	R0375 | R0928	2
+#B9D3CC	#b9d3cc	Text / inherited ink	R0254 | R0262	2
+#BA531D	#ba531d	Focus / Outline	R2129	1
+#BAD4CC	#bad4cc	Text / inherited ink	R0070	1
+#BB591E	#bb591e	Border	R1145	1
+#BBD1CA	#bbd1ca	Text / inherited ink	R0300	1
+#BBF2DA	#bbf2da	Scoped variable --tile-wash | Scoped variable --wash	R1814 | R3067	2
+#BC5416	#bc5416	Focus / Outline	R2215	1
+#BC6D3E	#bc6d3e	Border	R1580	1
+#BC743E	#bc743e	SVG fill	dist/course-art.svg:54:46	1
+#BCC38D91	#bcc38d91	Border	R2399	1
+#BCD4CD	#bcd4cd	Text / inherited ink	R0598	1
+#BCE987	#bce987	Surface / background	R3040	1
+#BD470C	#bd470c	Surface / background	R2498	1
+#BD8A31	#bd8a31	Scoped variable --ls-gold	R1129	1
+#BDA369	#bda369	Focus / Border	R1454	1
+#BDAA73	#bdaa73	SVG fill	dist/course-art.svg:53:131	1
+#BDC9B6	#bdc9b6	Border	R1988	1
+#BDCFBF	#bdcfbf	Border	R1090	1
+#BDCFC0	#bdcfc0	Border	R2233	1
+#BDD4CD	#bdd4cd	Text / inherited ink	R0853	1
+#BECBBF	#becbbf	Border	R2576	1
+#BF632E	#bf632e	SVG fill	dist/course-art.svg:24:48	1
+#BF6912	#bf6912	Focus / Outline	R2800	1
+#BFA976	#bfa976	Shadow	R2397	1
+#BFC8BF	#bfc8bf	Border	R1060	1
+#BFCEC1	#bfcec1	Border	R2290	1
+#BFF4CD	#bff4cd	Scoped variable --icon-surface	R3016	1
+#C2CEB6	#c2ceb6	scrollbar-color	R1652	1
+#C34B0E	#c34b0e	Surface / background	R2538	1
+#C3D8D2	#c3d8d2	Text / inherited ink	R0327	1
+#C48C2A	#c48c2a	Border	R2472	1
+#C49171	#c49171	SVG fill	dist/course-art.svg:42:95	1
+#C49846	#c49846	Shadow	R2411	1
+#C49B45	#c49b45	Border	R2896	1
+#C4DBD4	#c4dbd4	Text / inherited ink	R0093	1
+#C4DF9E80	#c4df9e80	Border	R2645	1
+#C5CBB7	#c5cbb7	Border	R1930	1
+#C5CFBC	#c5cfbc	Border	R2589	1
+#C5D4BD	#c5d4bd	Border	R2557	1
+#C5D9D3	#c5d9d3	Text / inherited ink	R0295	1
+#C6B895	#c6b895	scrollbar-color	R1440	1
+#C6D7BB	#c6d7bb	Border	R1699	1
+#C6DDD6	#c6ddd6	Text / inherited ink	R0099	1
+#C6DFB2	#c6dfb2	Border	R2693	1
+#C75B1A	#c75b1a	Scoped variable --svs-saffron	R1594	1
+#C76A37	#c76a37	Border	R1365	1
+#C7D3C0	#c7d3c0	Border	R1627	1
+#C7D8A8	#c7d8a8	Border	R3030	1
+#C88A20	#c88a20	Border	R2368	1
+#C8B086	#c8b086	SVG fill	dist/course-art.svg:85:53	1
+#C8BA96	#c8ba96	scrollbar-color	R1421	1
+#C8C6A8	#c8c6a8	Border	R2394	1
+#C8D5C1	#c8d5c1	Border	R1845	1
+#C94E13	#c94e13	Gradient stop	R0184	1
+#C98760	#c98760	SVG fill	dist/course-art.svg:44:93	1
+#C99E71	#c99e71	SVG fill	dist/course-art.svg:66:57	1
+#C9CDB8	#c9cdb8	Border	R1471	1
+#C9DDD7	#c9ddd7	Text / inherited ink	R0256 | R0595 | R0670	3
+#CA791D	#ca791d	Focus / Outline	R1241	1
+#CAA252	#caa252	Shadow	R1408	1
+#CACBB5	#cacbb5	Border	R2919	1
+#CAD1A0	#cad1a0	SVG stroke	dist/course-art.svg:63:192	1
+#CBA969	#cba969	Hover / Border	R1446	1
+#CBBD9E	#cbbd9e	scrollbar-color	R1426	1
+#CBC1F3	#cbc1f3	League subject / --lg-color | Scoped variable --icon-surface	R3018 | dist/league.js:6:87	2
+#CBD0B7	#cbd0b7	Border	R1456	1
+#CBD0BA	#cbd0ba	Border	R2443	1
+#CBD2B8	#cbd2b8	scrollbar-color	R1662	1
+#CBD3BF	#cbd3bf	Border	R1717	1
+#CBD6C6	#cbd6c6	Border	R2598	1
+#CBD7CD	#cbd7cd	Border | Scoped variable --ac-line	R1109 | R1277	2
+#CBD8C5	#cbd8c5	Border	R2587	1
+#CBD9B9	#cbd9b9	Selection / Border	R1658	1
+#CC501D	#cc501d	Text / inherited ink	R2516	1
+#CCCFBB	#cccfbb	Border	R1890	1
+#CCD6CB	#ccd6cb	Surface / background	R1110	1
+#CCD7C7	#ccd7c7	Border	R1807	1
+#CCD9CF	#ccd9cf	Border	R1580	1
+#CCDACF	#ccdacf	Border	R3107	1
+#CCDAD2	#ccdad2	Border	R3091	1
+#CD6819	#cd6819	Focus / Outline	R2639	1
+#CDB1E5	#cdb1e5	Scoped variable --glow	R3074	1
+#CDD8C5	#cdd8c5	Surface / background	R2581	1
+#CDDBD0	#cddbd0	Scoped variable --line	R2210	1
+#CE8A54	#ce8a54	SVG fill	dist/course-art.svg:64:50	1
+#CED5CF	#ced5cf	Disabled / Border	R1346	1
+#CED8B9	#ced8b9	Border	R2484	1
+#CF803B	#cf803b	Gradient stop	R1870	1
+#CFE4DE	#cfe4de	Text / inherited ink	R0076	1
+#D1D6B8	#d1d6b8	Border	R1703	1
+#D1E7D1	#d1e7d1	Selection / Vector fill	R2566	1
+#D2BDAF	#d2bdaf	SVG fill	dist/course-art.svg:73:57	1
+#D3CBAA	#d3cbaa	Shadow	R1461	1
+#D4972F	#d4972f	Gradient stop	R2351	1
+#D4A878	#d4a878	Selection / Border	R3064	1
+#D4B161	#d4b161	Border	R2986	1
+#D4DFD7	#d4dfd7	Border	R3092	1
+#D4EAC9	#d4eac9	Surface / background	R2561	1
+#D5DFD3	#d5dfd3	Border	R1083	1
+#D5DFD4	#d5dfd4	Border	R1141	1
+#D5E0D7	#d5e0d7	Border	R1563 | R1564	2
+#D5E6E1	#d5e6e1	Text / inherited ink	R0057	1
+#D5EEF8	#d5eef8	Scoped variable --wash	R3073	1
+#D6CEF6	#d6cef6	Scoped variable --card-top	R3018	1
+#D6D9DB	#d6d9db	SVG fill	dist/course-art.svg:76:95	1
+#D6E1DA	#d6e1da	Border	R1553	1
+#D79523	#d79523	Border	R2010	1
+#D79A62	#d79a62	Border	R1298	1
+#D79B37	#d79b37	Border	R1206	1
+#D7D8C7	#d7d8c7	Border	R1635	1
+#D7D8C9	#d7d8c9	Border	R1441	1
+#D7DFCE	#d7dfce	Border	R1992 | R2505	2
+#D7E1D8	#d7e1d8	Scoped variable --ls-line	R1129	1
+#D7E4D9	#d7e4d9	Scoped variable --pg-line	R2047	1
+#D8621F	#d8621f	Gradient stop	R0184	1
+#D8C389	#d8c389	Border	R2398	1
+#D8C58C8A	#d8c58c8a	Border	R1419	1
+#D8C99C	#d8c99c	Border	R2955	1
+#D8CA9E	#d8ca9e	Border	R2783	1
+#D8CE92	#d8ce92	Border	R2368	1
+#D8DBC9	#d8dbc9	Border	R2811	1
+#D8DCBF	#d8dcbf	Border	R2764	1
+#D8DDCF	#d8ddcf	Border	R1664	1
+#D8DECF	#d8decf	Border	R2579	1
+#D8E4DC	#d8e4dc	Scoped variable --line	R2121	1
+#D8E8DD	#d8e8dd	SVG stroke	dist/course-art.svg:33:71	1
+#D8EDE7	#d8ede7	Text / inherited ink	R0053	1
+#D99F76	#d99f76	SVG fill	dist/course-art.svg:43:93	1
+#D9AC5D	#d9ac5d	Outline	R1164	1
+#D9AD42	#d9ad42	Selection / Border	R1644	1
+#D9C58B	#d9c58b	Border	R1221	1
+#D9D7BD	#d9d7bd	Border	R2969	1
+#D9D9C4	#d9d9c4	Border	R2818	1
+#D9DDCF	#d9ddcf	Border	R2406	1
+#D9DECE	#d9dece	Border	R2012	1
+#D9E3CA	#d9e3ca	Border	R1835	1
+#D9E5DA	#d9e5da	Scoped variable --dtool-border	R2630	1
+#D9F1D8	#d9f1d8	Surface / background	R2768	1
+#DAC88433	#dac88433	Shadow	R1418	1
+#DAC88444	#dac88444	Shadow	R1418	1
+#DAC88459	#dac88459	Shadow	R1418	1
+#DAC899	#dac899	Selection / Border	R1437	1
+#DACA9E	#daca9e	Border	R2384	1
+#DACC9E	#dacc9e	Border	R2411	1
+#DACEAB	#daceab	Border	R2964	1
+#DADAC5	#dadac5	Border	R2826	1
+#DAE2D5	#dae2d5	Border	R2569	1
+#DBAF88	#dbaf88	Selection / Border	R2953	1
+#DBBA78	#dbba78	Text / inherited ink	R1877	1
+#DBDCCD	#dbdccd	Scoped variable --sx-border	R2796	1
+#DBECCC	#dbeccc	Surface / background	R2489	1
+#DCA846	#dca846	Border	R2803	1
+#DCD9C8	#dcd9c8	Border	R1921	1
+#DCDCC9	#dcdcc9	Border	R2900	1
+#DCDFD2	#dcdfd2	Border	R1453	1
+#DCE0D2	#dce0d2	Scoped variable --svs-line	R1594	1
+#DCE2D6	#dce2d6	Border	R2623 | R2624	2
+#DCE2D8	#dce2d8	Scoped variable --ds-line	R2493	1
+#DCE7DD	#dce7dd	Border	R2279	1
+#DDD0A5	#ddd0a5	Border	R2462	1
+#DDDFD0	#dddfd0	Scoped variable --dt-line	R2377	1
+#DDE5DA	#dde5da	Border	R1094	1
+#DDF2C7	#ddf2c7	Surface / background	R2670	1
+#DE7536	#de7536	Border	R2676	1
+#DECEAD	#decead	Border	R1046	1
+#DED7BE	#ded7be	Border	R2819	1
+#DED8B5	#ded8b5	Border	R2373	1
+#DEDAC9	#dedac9	Scoped variable --ss-border	R1863	1
+#DEDED0	#deded0	Scoped variable --line	R1203	1
+#DEEFA7	#deefa7	Surface / background	R2226	1
+#DEF0E3	#def0e3	Surface / background	R2067	1
+#DFB36D	#dfb36d	Gradient stop	R1459	1
+#DFCDAC	#dfcdac	Border	R1476	1
+#DFD4AE	#dfd4ae	Border	R2849	1
+#DFDDCE	#dfddce	Surface / background	R1056	1
+#DFE3D9	#dfe3d9	Border	R2525	1
+#DFE5E1	#dfe5e1	Gradient stop	R0936	1
+#DFE7D3	#dfe7d3	Border	R2553	1
+#DFEBE7	#dfebe7	Scoped variable --tile	R2877	1
+#DFEDE4	#dfede4	Text / inherited ink	R1296	1
+#DFEEE7	#dfeee7	Gradient stop	R0740	1
+#DFEF9A	#dfef9a	SVG fill	dist/league.js:8:99	1
+#DFF1DF	#dff1df	Selection / Surface / background	R2063	1
+#DFF6BE	#dff6be	Scoped variable --tile-wash | Scoped variable --wash	R1819 | R3072	2
+#E0C87B	#e0c87b	Text / inherited ink	R2888	1
+#E0E0D2	#e0e0d2	Scoped variable --ac-rule	R1406	1
+#E0E2D5	#e0e2d5	Border	R1483	1
+#E0E3DA	#e0e3da	Border	R2511	1
+#E0E9D9	#e0e9d9	Text / inherited ink	R1414	1
+#E0EDF1	#e0edf1	SVG fill | Scoped variable --ac-art-bg	R1322 | dist/course-art.svg:28:40	2
+#E0EEF3	#e0eef3	Gradient stop	R0742	1
+#E0F2CF	#e0f2cf	Scoped variable --sx-mint-wash	R3000	1
+#E1DFC6	#e1dfc6	Border	R2655	1
+#E1DFD1	#e1dfd1	Border	R1421	1
+#E1E1DC	#e1e1dc	Gradient stop	R0777	1
+#E1EEE8	#e1eee8	Text / inherited ink	R2145 | R2177	2
+#E26D2C	#e26d2c	Surface / background	R0778	1
+#E2C88375	#e2c88375	Border	R1418	1
+#E2E9D2	#e2e9d2	Surface / background	R2894	1
+#E2EADC	#e2eadc	Text / inherited ink	R2440	1
+#E2EAE4	#e2eae4	SVG fill | Scoped variable --ac-art-bg	R1327 | dist/course-art.svg:81:40	2
+#E2ECDC	#e2ecdc	Scoped variable --tile	R2874	1
+#E2EFD9	#e2efd9	Surface / background	R2505	1
+#E39632	#e39632	Border	R1164	1
+#E3D3A2	#e3d3a2	Border	R1852	1
+#E3DFCB	#e3dfcb	Border	R1932	1
+#E3EFE6	#e3efe6	Surface / background	R2103	1
+#E3F0DF	#e3f0df	Surface / background	R1106	1
+#E3F0E9	#e3f0e9	Surface / background	R2160	1
+#E3F4EA	#e3f4ea	Success / Surface / background	R0769	1
+#E4AE2E	#e4ae2e	Gradient stop	R0160	1
+#E4B94E	#e4b94e	Border	R2050	1
+#E4BD8A	#e4bd8a	SVG fill	dist/course-art.svg:45:44	1
+#E4D9C5	#e4d9c5	Border	R3057 | R3084	2
+#E4E5DB	#e4e5db	Border	R1469	1
+#E4EAE0	#e4eae0	Border	R2345	1
+#E4ECE8	#e4ece8	Surface / background	R1435	1
+#E4EDDF	#e4eddf	Surface / background	R1919	1
+#E4EEE6	#e4eee6	Surface / background	R1564	1
+#E4EEE7	#e4eee7	Text / inherited ink	R2229	1
+#E4EEF0	#e4eef0	Surface / background	R1431	1
+#E4EFE3	#e4efe3	SVG fill | Surface / background	R1321 | dist/course-art.svg:14:40	2
+#E4F7DE	#e4f7de	Scoped variable --wash	R2325	1
+#E5B446	#e5b446	Text / inherited ink	R0332	1
+#E5D8B0	#e5d8b0	Border	R1067	1
+#E5E0D5	#e5e0d5	Border	R0024	1
+#E5E5DF	#e5e5df	Gradient stop	R0749	1
+#E5E6DB	#e5e6db	Border	R2422	1
+#E5E9DC	#e5e9dc	Text / inherited ink	R1876	1
+#E5E9E6	#e5e9e6	Surface / background	R0885	1
+#E5ECE5	#e5ece5	Border	R1160	1
+#E5EDE4	#e5ede4	Focus / Surface / background	R1586	1
+#E5F2EB	#e5f2eb	Scoped variable --mint	R2121	1
+#E5F2EE	#e5f2ee	Text / inherited ink	R0075	1
+#E6AE38	#e6ae38	Shadow	R3035	1
+#E6C892	#e6c892	Border	R1424	1
+#E6DBC1	#e6dbc1	Border	R1475	1
+#E6DFCD	#e6dfcd	Scoped variable --svs-line	R1595	1
+#E6E6CC	#e6e6cc	Text / inherited ink	R2837	1
+#E6E8C9	#e6e8c9	Text / inherited ink	R2982	1
+#E6EDE6	#e6ede6	Text / inherited ink	R1213	1
+#E6EFCE	#e6efce	Surface / background	R2283	1
+#E6F0CD	#e6f0cd	Surface / background	R2254	1
+#E7712F	#e7712f	Surface / background	R0750	1
+#E7B640	#e7b640	Scoped variable --svs-gold	R1594	1
+#E7C681	#e7c681	Notice / Border	R2169	1
+#E7C878	#e7c878	Surface / background	R2862	1
+#E7EDE8	#e7ede8	Border	R0128	1
+#E7EEE8	#e7eee8	Surface / background	R1570	1
+#E7EFE8	#e7efe8	Scoped variable --ac-tint	R1277	1
+#E7F0DF	#e7f0df	Surface / background	R1687	1
+#E7F0E9	#e7f0e9	Surface / background	R2161	1
+#E7F1EA	#e7f1ea	Hover / Surface / background	R3089	1
+#E7F1F5	#e7f1f5	Surface / background	R0621	1
+#E88F55	#e88f55	Shadow	R1289	1
+#E8A82D	#e8a82d	Border	R2674	1
+#E8B13E	#e8b13e	Border	R1720	1
+#E8D49A73	#e8d49a73	Text / inherited ink	R1418	1
+#E8ECE9	#e8ece9	Surface / background	R0358	1
+#E8F0DF	#e8f0df	Surface / background	R1659	1
+#E8F1DE	#e8f1de	Surface / background	R1941	1
+#E8F2DC	#e8f2dc	Selection / Surface / background	R1658	1
+#E8F2EC	#e8f2ec	Scoped variable --green-3	R0001	1
+#E8F3ED	#e8f3ed	Surface / background	R0181	1
+#E8F4DF	#e8f4df	Surface / background	R1810	1
+#E8F4ED	#e8f4ed	Surface / background	R0618 | R0955	2
+#E8F4EE	#e8f4ee	Border	R0366	1
+#E9BE68	#e9be68	Border	R3032	1
+#E9D99216	#e9d99216	Gradient stop	R1409	1
+#E9E1D3	#e9e1d3	Border	R0282	1
+#E9E6ED	#e9e6ed	SVG fill | Scoped variable --ac-art-bg	R1326 | dist/course-art.svg:70:40	2
+#E9ECDF	#e9ecdf	Border	R1830	1
+#E9ECE9	#e9ece9	Surface / background	R0888	1
+#E9EED7	#e9eed7	Surface / background	R1434	1
+#E9EEE0	#e9eee0	Surface / background	R2413	1
+#E9EFDD	#e9efdd	Selection / Surface / background	R1949	1
+#E9EFE6	#e9efe6	Surface / background	R1261	1
+#E9F0DF	#e9f0df	Surface / background	R1887	1
+#E9F2DF	#e9f2df	Selection / Surface / background	R2292	1
+#E9F5EF	#e9f5ef	Surface / background	R0114	1
+#E9F7EF	#e9f7ef	Surface / background	R0221	1
+#EAC778	#eac778	Scoped variable --edge	R2324	1
+#EACE8E	#eace8e	Border	R3029	1
+#EAD8A0	#ead8a0	Scoped variable --sx-wheat	R2796	1
+#EADBB5	#eadbb5	Border	R2006	1
+#EAEADA	#eaeada	SVG fill | Scoped variable --ac-art-bg	R1324 | dist/course-art.svg:50:40	2
+#EAF1E5	#eaf1e5	Surface / background	R1465	1
+#EAF2EB	#eaf2eb	Surface / background	R1333	1
+#EAF3DF	#eaf3df	Hover / Surface / background | Surface / background	R1135 | R1701	2
+#EAF3E2	#eaf3e2	Selection / Surface / background	R1665	1
+#EAF3EB	#eaf3eb	Selection / Surface / background	R3110	1
+#EBAF57	#ebaf57	Surface / background	R1412	1
+#EBBD96	#ebbd96	SVG fill	dist/course-art.svg:42:45	1
+#EBEEE8	#ebeee8	Border	R2562	1
+#EBF0DD	#ebf0dd	Surface / background	R1686	1
+#EBF6DF	#ebf6df	Gradient stop	R3043	1
+#ECEAE3	#eceae3	Surface / background	R0905	1
+#ECEBD2	#ecebd2	Gradient stop	R2964	1
+#ECEBE4	#ecebe4	Gradient stop	R0183	1
+#ECECD8	#ececd8	SVG fill | Scoped variable --ac-art-bg	R1325 | dist/course-art.svg:60:40	2
+#ECEDDA	#ecedda	scrollbar-color	R2781	1
+#ECEECF	#eceecf	Surface / background	R2872	1
+#ECEEE8	#eceee8	Selection / Surface / background	R2541	1
+#ECF3D5	#ecf3d5	Surface / background	R2295	1
+#ECF3E9	#ecf3e9	Surface / background	R2265	1
+#ECF4F0	#ecf4f0	Surface / background	R0899	1
+#ECF5DF	#ecf5df	Surface / background	R2486	1
+#ECF5F1	#ecf5f1	Selection / Surface / background	R0949	1
+#EDAA37	#edaa37	Gradient stop	R2354	1
+#EDBE5E	#edbe5e	Border	R1076	1
+#EDE4BC	#ede4bc	SVG fill	dist/course-art.svg:53:188	1
+#EDEACB	#edeacb	Hover / Surface / background	R2817	1
+#EDF0C8	#edf0c8	Gradient stop	R2786	1
+#EDF0E9	#edf0e9	Border	R2512 | R2528	2
+#EDF0EC	#edf0ec	Border | Surface / background	R0637 | R0655	2
+#EDF1DE	#edf1de	Surface / background	R1681	1
+#EDF1E2	#edf1e2	Selection / Surface / background	R2424	1
+#EDF3E4	#edf3e4	Text / inherited ink	R2478	1
+#EDF3E8	#edf3e8	Scoped variable --svs-wash	R1594	1
+#EDF4ED	#edf4ed	Surface / background	R0576	1
+#EDF5E7	#edf5e7	Disabled / Surface / background	R2558	1
+#EDF5F0	#edf5f0	Gradient stop	R0166	1
+#EDF5F1	#edf5f1	Surface / background	R0646 | R0916	2
+#EDF6EA	#edf6ea	Surface / background	R2106	1
+#EDF8EA	#edf8ea	Gradient stop	R1994	1
+#EE8A3E	#ee8a3e	Gradient stop	R0780	1
+#EEA824	#eea824	Gradient stop	R0264	1
+#EEDEB7	#eedeb7	Surface / background	R1898	1
+#EEE6BE	#eee6be	SVG fill	dist/course-art.svg:63:132	1
+#EEE6CC	#eee6cc	Shadow	R1461	1
+#EEE9DB	#eee9db	Border	R1711	1
+#EEEEEE	#eee	Gradient stop	R0749 | R0777	2
+#EEF0ED	#eef0ed	Border	R0672 | R0716 | R0806 | R0868	4
+#EEF1E6	#eef1e6	Surface / background	R1430	1
+#EEF3DF	#eef3df	Surface / background	R1938	1
+#EEF3E9	#eef3e9	Hover / Surface / background	R2564	1
+#EEF5E7	#eef5e7	Text / inherited ink	R1616	1
+#EEF5F1	#eef5f1	Hover / Surface / background	R0042	1
+#EEF6EF	#eef6ef	Focus / Surface / background | Text / inherited ink	R1313 | R2054	2
+#EEF6F2	#eef6f2	Selection / Surface / background | Surface / background	R0117 | R0353	2
+#EF4D38	#ef4d38	Surface / background	R0253	1
+#EF4D381F	rgba(239,77,56,.12)	Shadow	R0253	1
+#EF852B	#ef852b	Gradient stop	R0014	1
+#EF8739	#ef8739	Gradient stop	R0825	1
+#EF8A3D	#ef8a3d	Gradient stop	R0708	1
+#EF8B3E	#ef8b3e	Border	R0836	1
+#EFA42D	#efa42d	Gradient stop	R1611	1
+#EFB150	#efb150	Scoped variable --ss-gold	R1863	1
+#EFB94E	#efb94e	Selection / Shadow	R2825	1
+#EFCBA4	#efcba4	SVG fill	dist/course-art.svg:43:44	1
+#EFDFB2	#efdfb2	Border	R1629	1
+#EFE0B3	#efe0b3	Surface / background	R2462	1
+#EFE0FA	#efe0fa	Scoped variable --wash	R3074	1
+#EFE7CE	#efe7ce	Surface / background	R1433	1
+#EFEADF	#efeadf	Gradient stop	R0743	1
+#EFF2E8	#eff2e8	Surface / background	R2291	1
+#EFF2EF	#eff2ef	Disabled / Surface / background	R1346	1
+#EFF4ED	#eff4ed	Hover / Surface / background	R1375	1
+#EFF5E5	#eff5e5	Surface / background	R2293	1
+#EFF7F3	#eff7f3	Surface / background	R0764	1
+#F0BB40	#f0bb40	Border	R3006	1
+#F0D66B	#f0d66b	Gradient stop	R2336	1
+#F0E0AE	#f0e0ae	Gradient stop	R2384	1
+#F0E5C6	#f0e5c6	Surface / background	R2893	1
+#F0EDDB	#f0eddb	Surface / background	R2842	1
+#F0EDE1	#f0ede1	Surface / background	R2992	1
+#F0EEE5	#f0eee5	Surface / background	R1049	1
+#F0F1ED	#f0f1ed	Surface / background	R0954	1
+#F0F2E4	#f0f2e4	Surface / background	R1678	1
+#F0F3EB	#f0f3eb	Surface / background	R2593	1
+#F0F4EF	#f0f4ef	Surface / background	R1367	1
+#F0F5ED	#f0f5ed	Surface / background	R1179	1
+#F0F6EB	#f0f6eb	Hover / Surface / background	R1628	1
+#F0F7E9	#f0f7e9	Gradient stop	R2655	1
+#F0F7EA	#f0f7ea	Surface / background	R1172	1
+#F0F7EE	#f0f7ee	Surface / background	R1071	1
+#F0F8E8	#f0f8e8	Text / inherited ink	R2643	1
+#F0FAE7	#f0fae7	Gradient stop	R2673	1
+#F18638	#f18638	Gradient stop	R0214	1
+#F1A92C	#f1a92c	Gradient stop	R0739 | R0751	2
+#F1B948	#f1b948	Gradient stop	R2354	1
+#F1CE7A	#f1ce7a	Text / inherited ink	R2865	1
+#F1DAA0	#f1daa0	Border	R0028	1
+#F1DFAC	#f1dfac	Gradient stop	R2849	1
+#F1E7C9	#f1e7c9	Hover / Surface / background	R2395	1
+#F1F0E9	#f1f0e9	Gradient stop	R0183	1
+#F1F3EF	#f1f3ef	Surface / background	R0126 | R0661	2
+#F1F4E9	#f1f4e9	Hover / Surface / background	R1637	1
+#F1F5E8	#f1f5e8	Surface / background	R2701	1
+#F1F5E9	#f1f5e9	Surface / background	R2272	1
+#F1F5ED	#f1f5ed	Hover / Surface / background	R1343	1
+#F1F6E6	#f1f6e6	Surface / background	R2481	1
+#F1F6EC	#f1f6ec	Surface / background	R1143	1
+#F1F7EB	#f1f7eb	Text / inherited ink	R1080	1
+#F1F7ED	#f1f7ed	Surface / background	R2540	1
+#F1F8F5	#f1f8f5	Hover / Surface / background	R0662	1
+#F2833B	#f2833b	Gradient stop	R0158	1
+#F2B43B	#f2b43b	Selection / Surface / background	R0887	1
+#F2B95A	#f2b95a	Surface / background	R1874	1
+#F2BC61	#f2bc61	Gradient stop	R1870	1
+#F2C898	#f2c898	SVG fill	dist/course-art.svg:44:44	1
+#F2CC76	#f2cc76	Text / inherited ink	R2475	1
+#F2E5C7	#f2e5c7	Surface / background	R1916	1
+#F2EFDF	#f2efdf	Hover / Surface / background	R2408 | R2427	2
+#F2F0E8	#f2f0e8	Surface / background	R0738	1
+#F2F2EE	#f2f2ee	Surface / background	R0342	1
+#F2F3ED	#f2f3ed	Surface / background	R0776	1
+#F2F3EF	#f2f3ef	Surface / background	R0682	1
+#F2F6EF	#f2f6ef	Hover / Surface / background	R2514	1
+#F2F8F5	#f2f8f5	Hover / Surface / background	R0364	1
+#F2F9F2	#f2f9f2	Selection / Surface / background	R2066	1
+#F36C21	#f36c21	Gradient stop | Scoped variable --orange | Surface / background	R0001 | R0014 | R0593	3
+#F36C2129	rgba(243,108,33,.16)	Gradient stop	R0049	1
+#F36C212E	rgba(243,108,33,.18)	Text / inherited ink	R0283	1
+#F36C2133	rgba(243,108,33,.2)	Shadow	R0614	1
+#F36C2145	rgba(243,108,33,.27)	Shadow	R0062	1
+#F36C214D	rgba(243,108,33,.3)	Shadow	R0796	1
+#F3B63C	#f3b63c	Selection / Surface / background	R0890	1
+#F3BA37	#f3ba37	Scoped variable --gold	R0001	1
+#F3BA373B	rgba(243,186,55,.23)	Gradient stop	R0048	1
+#F3BA3740	rgba(243,186,55,.25)	Gradient stop	R0371	1
+#F3D68C	#f3d68c	Text / inherited ink	R1612	1
+#F3DBA1	#f3dba1	Text / inherited ink	R2438	1
+#F3DFAA	#f3dfaa	Shadow	R2397	1
+#F3E1A5	#f3e1a5	Border	R0647	1
+#F3E6C6	#f3e6c6	Surface / background	R1889	1
+#F3E6D9	#f3e6d9	SVG fill | Scoped variable --ac-art-bg	R1323 | dist/course-art.svg:39:40	2
+#F3E9C9	#f3e9c9	Surface / background	R2978	1
+#F3EDDD	#f3eddd	Selection / Surface / background	R1437	1
+#F3F0E9	#f3f0e9	Surface / background	R0024	1
+#F3F2E9	#f3f2e9	Hover / Surface / background	R1436	1
+#F3F3EE	#f3f3ee	Disabled / Surface / background	R1849	1
+#F3F3EF	#f3f3ef	Surface / background	R0805	1
+#F3F6F3	#f3f6f3	Surface / background	R0934	1
+#F3F8EC	#f3f8ec	Surface / background	R1699	1
+#F3F8F5	#f3f8f5	Selection / Surface / background	R0686	1
+#F3FAF1	#f3faf1	Surface / background	R1231	1
+#F3FBE9	#f3fbe9	Surface / background	R2693	1
+#F49995	#f49995	Scoped variable --glow | Scoped variable --tile-glow	R1817 | R3071	2
+#F4A92D	#f4a92d	Gradient stop	R0110	1
+#F4CA55	#f4ca55	Scoped variable --glow | Scoped variable --tile-glow	R1816 | R3069	2
+#F4D27E	#f4d27e	Text / inherited ink	R2898	1
+#F4D688	#f4d688	Gradient stop	R2964	1
+#F4E4B3	#f4e4b3	Shadow	R2397	1
+#F4E7B5	#f4e7b5	Text / inherited ink	R1207	1
+#F4E7CC	#f4e7cc	Surface / background	R1424	1
+#F4E7D9	#f4e7d9	Surface / background	R1685	1
+#F4EBD7	#f4ebd7	Surface / background	R1448	1
+#F4EED9	#f4eed9	Surface / background	R2819	1
+#F4F3E8	#f4f3e8	Surface / background	R2433 | R2811	2
+#F4F5E8	#f4f5e8	Surface / background	R1716	1
+#F4F5F1	#f4f5f1	Surface / background	R0636	1
+#F4F6ED	#f4f6ed	Hover / Surface / background	R1657	1
+#F4F7EB	#f4f7eb	Surface / background	R1835	1
+#F4F7F1	#f4f7f1	Surface / background	R1580	1
+#F4F9EC	#f4f9ec	Hover / Surface / background	R2765	1
+#F4FAEE	#f4faee	Hover / Surface / background	R2650	1
+#F5B73D	#f5b73d	Surface / background	R0259	1
+#F5B839	#f5b839	Surface / background	R0301	1
+#F5D984	#f5d984	Text / inherited ink	R2055	1
+#F5E5CF	#f5e5cf	Surface / background	R1432	1
+#F5E8DA	#f5e8da	Gradient stop	R0741	1
+#F5E9CD	#f5e9cd	Hover / Surface / background	R1446	1
+#F5E9D9	#f5e9d9	Surface / background	R1688	1
+#F5ECCD	#f5eccd	Text / inherited ink	R1415	1
+#F5EDCF	#f5edcf	Border	R1461	1
+#F5EDDA	#f5edda	SVG fill	dist/course-art.svg:84:100	1
+#F5EFDF	#f5efdf	Surface / background	R1475	1
+#F5F5F1	#f5f5f1	Surface / background	R0793	1
+#F5F6F1	#f5f6f1	Surface / background	R2573	1
+#F5F7EB	#f5f7eb	Surface / background	R2553	1
+#F5F7F3	#f5f7f3	Surface / background	R0893	1
+#F5F8F2	#f5f8f2	Surface / background	R2047	1
+#F5F9EF	#f5f9ef	Surface / background	R1139	1
+#F6853C	#f6853c	Gradient stop	R0184	1
+#F6BD43	#f6bd43	Selection / Border | Selection / Surface / background	R0305 | R0306	3
+#F6BD432E	rgba(246,189,67,.18)	Selection / Shadow	R0307	1
+#F6C85D	#f6c85d	Text / inherited ink	R0325	1
+#F6D775	#f6d775	Surface / background	R1631	1
+#F6DFBF	#f6dfbf	Surface / background	R1920	1
+#F6E1D4	#f6e1d4	Scoped variable --tile	R2876	1
+#F6E6B8	#f6e6b8	SVG stroke	dist/course-art.svg:89:52	1
+#F6EBCE	#f6ebce	Surface / background	R2414	1
+#F6EDE0	#f6ede0	Surface / background	R1334	1
+#F6F1E7	#f6f1e7	Surface / background	R0282	1
+#F6F2DF	#f6f2df	Surface / background	R1461	1
+#F6F7EC	#f6f7ec	Text / inherited ink	R2437	1
+#F6F7F2	#f6f7f2	Surface / background	R2511	1
+#F6F7F3	#f6f7f3	Surface / background	R2525	1
+#F6F7F4	#f6f7f4	Surface / background	R0201	1
+#F6FFEB	#f6ffeb	Text / inherited ink	R2645	1
+#F6FFF5	#f6fff5	Scoped variable --sx-mint-wash	R3000	1
+#F7D89A	#f7d89a	Text / inherited ink	R1879	1
+#F7DF97	#f7df97	Scoped variable --icon-surface	R3012	1
+#F7E8B9	#f7e8b9	Scoped variable --tile	R2875	1
+#F7E8C6	#f7e8c6	Surface / background	R2286	1
+#F7E9CB	#f7e9cb	Surface / background	R1466	1
+#F7ECD4	#f7ecd4	Surface / background	R1683	1
+#F7F0DB	#f7f0db	Gradient stop	R1912	1
+#F7F5E9	#f7f5e9	Page background | Surface / background	R2797 | R2899	2
+#F7F6ED	#f7f6ed	Surface / background	R2429	1
+#F7F7F1	#f7f7f1	Surface / background	R2530	1
+#F7F7F2	#f7f7f2	Surface / background	R0767	1
+#F7F8E9	#f7f8e9	Text / inherited ink	R1289	1
+#F7FAF7	#f7faf7	Surface / background	R0128	1
+#F8C34D	#f8c34d	Gradient stop	R1611	1
+#F8EDDA	#f8edda	Disabled / Surface / background	R1895	1
+#F8F0DD	#f8f0dd	Gradient stop	R1863	1
+#F8F1CD	#f8f1cd	Gradient stop	R2785	1
+#F8F5ED	#f8f5ed	Surface / background	R0234 | R0310	2
+#F8F6EF	#f8f6ef	Page background	R0575	1
+#F8FBF8	#f8fbf8	Gradient stop	R0166	1
+#F98A31	#f98a31	Gradient stop	R0062	1
+#F9B53B	#f9b53b	Gradient stop	R0185	1
+#F9C345	#f9c345	Gradient stop	R0110	1
+#F9C850	#f9c850	Gradient stop	R0264	1
+#F9CE81	#f9ce81	Text / inherited ink	R1873	1
+#F9D784	#f9d784	Gradient stop	R2785	1
+#F9D883	#f9d883	Surface / background	R1068	1
+#F9F6EE	#f9f6ee	Surface / background	R0106	1
+#F9F7F0	#f9f7f0	Gradient stop	R1863	1
+#FAF5DE	#faf5de	SVG fill	dist/course-art.svg:18:78	1
+#FAF6DF	#faf6df	scrollbar-color	R2733	1
+#FAF7EE	#faf7ee	Gradient stop	R1863	1
+#FAF9F3	#faf9f3	Scoped variable --cream	R2210	1
+#FAFAF7	#fafaf7	Surface / background	R0348	1
+#FAFBF5	#fafbf5	Scoped variable --svs-page | scrollbar-color	R1594 | R1662	2
+#FAFBF8	#fafbf8	Surface / background	R1160	1
+#FAFFF5	#fafff5	Surface / background	R1729	1
+#FBEFCF	#fbefcf	Surface / background	R2955	1
+#FBF7E9	#fbf7e9	Scoped variable --sx-cream	R2796	1
+#FBF7EE	#fbf7ee	Scoped variable --cream	R0001	1
+#FBFAF5	#fbfaf5	Surface / background	R1405 | R1440	2
+#FBFBF8	#fbfbf8	Surface / background	R0731	1
+#FBFCF8	#fbfcf8	Surface / background	R1278	1
+#FBFFE9	#fbffe9	Gradient stop	R1992	1
+#FC9969	#fc9969	Gradient stop	R2336	1
+#FCF0D8	#fcf0d8	Surface / background	R1682	1
+#FCFCF7	#fcfcf7	Surface / background	R2579	1
+#FEE4D6	#fee4d6	Selection / Vector fill	R2568	1
+#FEEADB	#feeadb	Surface / background	R2070	1
+#FF8A3D	#ff8a3d	Scoped variable --orange-2	R0001	1
+#FFAB61	#ffab61	Scoped variable --glow | Scoped variable --tile-glow	R1815 | R3068	2
+#FFB78C	#ffb78c	League subject / --lg-color | Scoped variable --icon-surface	R3015 | dist/league.js:7:90	2
+#FFBD45	#ffbd45	Text / inherited ink	R0241	1
+#FFBD48	#ffbd48	Scoped variable --glow | Scoped variable --tile-glow	R1818 | R3070	2
+#FFBE49	#ffbe49	Scoped variable --sx-gold-ribbon	R3000	1
+#FFBF4C	#ffbf4c	Gradient stop	R2336	1
+#FFC247	#ffc247	Text / inherited ink	R0056 | R0072 | R0098	3
+#FFC285	#ffc285	Surface / background	R3041	1
+#FFC44D	#ffc44d	Surface / background	R1621	1
+#FFC658	#ffc658	SVG fill	dist/league.js:8:341 | dist/league.js:8:486	2
+#FFC6A4	#ffc6a4	Scoped variable --card-top	R3015	1
+#FFC950	#ffc950	Text / inherited ink	R0373	1
+#FFCA59	#ffca59	Text / inherited ink	R0252	1
+#FFCA62	#ffca62	Text / inherited ink	R1215	1
+#FFCC63	#ffcc63	Scoped variable --tone	R2324	1
+#FFCF67	#ffcf67	Text / inherited ink	R0599	1
+#FFCF6B	#ffcf6b	Scoped variable --glow | Scoped variable --tile-glow	R1812 | R3066	2
+#FFCF78	#ffcf78	Surface / background	R2234	1
+#FFD06A	#ffd06a	Text / inherited ink	R0592	1
+#FFD06B	#ffd06b	Text / inherited ink	R0851 | R0927	2
+#FFD172	#ffd172	Text / inherited ink	R0829	1
+#FFD260	#ffd260	Text / inherited ink	R0267	1
+#FFD36F	#ffd36f	Text / inherited ink	R0667	1
+#FFD373	#ffd373	League subject / --lg-color | Scoped variable --icon-surface	R3014 | dist/league.js:5:75	2
+#FFD468	#ffd468	Text / inherited ink	R0118	1
+#FFD47A	#ffd47a	Gradient stop	R3001	1
+#FFD563	#ffd563	Scoped variable --dtool-gold	R2630	1
+#FFD5AD	#ffd5ad	Scoped variable --sx-peach-wash	R3000	1
+#FFD778	#ffd778	Surface / background	R2675	1
+#FFD7AC	#ffd7ac	Surface / background	R2677	1
+#FFDB76	#ffdb76	Border | Surface / background	R2652	2
+#FFDB82	#ffdb82	Gradient stop	R2354	1
+#FFDB83	#ffdb83	Text / inherited ink	R2338	1
+#FFDB90	#ffdb90	Text / inherited ink	R2143	1
+#FFDC72	#ffdc72	Surface / background	R3039	1
+#FFDC7A	#ffdc7a	Text / inherited ink	R1619	1
+#FFDC90	#ffdc90	Scoped variable --card-top	R3014	1
+#FFDCC1	#ffdcc1	Surface / background	R2770	1
+#FFDD94	#ffdd94	Text / inherited ink	R1411	1
+#FFDE80	#ffde80	Text / inherited ink	R2641	1
+#FFDE82	#ffde82	Selection / Surface / background	R1644	1
+#FFDF87	#ffdf87	Text / inherited ink	R1079	1
+#FFDF8E	#ffdf8e	Gradient stop	R1611	1
+#FFDFA1	#ffdfa1	Gradient stop	R3031	1
+#FFE096	#ffe096	Text / inherited ink	R3028	1
+#FFE098	#ffe098	Scoped variable --sx-gold-ribbon | Text / inherited ink	R3000 | R3007	2
+#FFE0A9	#ffe0a9	Text / inherited ink	R1294	1
+#FFE0DB	#ffe0db	Scoped variable --tile-wash | Scoped variable --wash	R1817 | R3071	2
+#FFE2BD	#ffe2bd	Scoped variable --tile-wash | Scoped variable --wash	R1815 | R3068	2
+#FFE4A5	#ffe4a5	Scoped variable --sx-sun-wash	R3000	1
+#FFE4A7	#ffe4a7	Surface / background	R2983	1
+#FFE6A8	#ffe6a8	Surface / background	R2769	1
+#FFE8A7	#ffe8a7	Surface / background	R2687	1
+#FFE9AB	#ffe9ab	Selection / Text / inherited ink	R1438	1
+#FFEAB2	#ffeab2	Scoped variable --tile-wash | Scoped variable --wash	R1812 | R3066	2
+#FFEAD3	#ffead3	Gradient stop	R3044	1
+#FFEDAC	#ffedac	Scoped variable --tile-wash | Scoped variable --wash	R1818 | R3070	2
+#FFEDBD	#ffedbd	Text / inherited ink	R2400	1
+#FFEDDB	#ffeddb	Selection / Surface / background	R2953	1
+#FFEFA5	#ffefa5	Scoped variable --tile-wash | Scoped variable --wash	R1816 | R3069	2
+#FFEFB6	#ffefb6	Border	R2338	1
+#FFEFD0	#ffefd0	Surface / background	R1107	1
+#FFEFDC	#ffefdc	Selection / Surface / background	R3064	1
+#FFF0C4	#fff0c4	Surface / background	R1262	1
+#FFF0C6	#fff0c6	Surface / background	R1684	1
+#FFF0CC	#fff0cc	Surface / background	R2069	1
+#FFF0CF	#fff0cf	Gradient stop	R0739 | R0751	2
+#FFF0D2	#fff0d2	Border | Surface / background	R1360	2
+#FFF0D9	#fff0d9	Surface / background	R1145	1
+#FFF0DC	#fff0dc	Surface / background	R2162	1
+#FFF0DF	#fff0df	Gradient stop	R2676	1
+#FFF0E5	#fff0e5	Error / Surface / background	R2273	1
+#FFF0E7	#fff0e7	Surface / background	R0619	1
+#FFF0E8	#fff0e8	Surface / background	R0842	1
+#FFF1CC	#fff1cc	Gradient stop	R2674	1
+#FFF1CD	#fff1cd	Surface / background	R0357 | R1061	2
+#FFF1D4	#fff1d4	Gradient stop	R1993	1
+#FFF1DD	#fff1dd	Surface / background	R1105	1
+#FFF2BD	#fff2bd	Hover / Surface / background	R1630	1
+#FFF2C5	#fff2c5	Gradient stop | Scoped variable --gold-soft	R0001 | R2655	2
+#FFF2C9	#fff2c9	Surface / background	R0654	1
+#FFF2CE	#fff2ce	Surface / background	R0861	1
+#FFF2CF	#fff2cf	Selection / Shadow	R0890	1
+#FFF2CF8F	#fff2cf8f	Surface / background	R1626	1
+#FFF3C8	#fff3c8	Gradient stop	R2351	1
+#FFF3CB	#fff3cb	Gradient stop	R3001	1
+#FFF3CD	#fff3cd	Surface / background	R1234	1
+#FFF3CE	#fff3ce	Surface / background	R0620	1
+#FFF3D5	#fff3d5	Gradient stop	R0185	1
+#FFF3DE	#fff3de	Hover / Surface / background	R3063	1
+#FFF4CE	#fff4ce	Surface / background	R2500	1
+#FFF4D2	#fff4d2	Surface / background	R2396	1
+#FFF4D4	#fff4d4	Surface / background	R2010	1
+#FFF4D7	#fff4d7	Surface / background	R1220	1
+#FFF4D8	#fff4d8	Surface / background	R1087	1
+#FFF4DA	#fff4da	Text / inherited ink	R1881	1
+#FFF5C6	#fff5c6	Border	R2334	1
+#FFF5CB	#fff5cb	Scoped variable --sx-gold-ribbon	R3000	1
+#FFF5D1	#fff5d1	Scoped variable --wash	R2324	1
+#FFF5DA	#fff5da	Surface / background	R2087	1
+#FFF5DC	#fff5dc	Gradient stop	R3042	1
+#FFF5DF	#fff5df	Notice / Surface / background	R2169	1
+#FFF6C3	#fff6c3	SVG fill	dist/league.js:8:268 | dist/league.js:8:415	2
+#FFF6CA	#fff6ca	SVG fill	dist/league.js:73:114	1
+#FFF6D5	#fff6d5	Gradient stop	R3031	1
+#FFF6D9	#fff6d9	Notice / Surface / background | Surface / background | Text / inherited ink	R0961 | R2472 | R2474	3
+#FFF7D7	#fff7d7	Surface / background	R2008	1
+#FFF7DC	#fff7dc	Surface / background	R0028	1
+#FFF8DA	#fff8da	Text / inherited ink	R2864	1
+#FFF8DF	#fff8df	Gradient stop | Surface / background	R0647 | R2384	2
+#FFF8E2	#fff8e2	Gradient stop	R2655	1
+#FFF8E8	#fff8e8	Notice / Surface / background	R2171	1
+#FFF8E9	#fff8e9	Text / inherited ink	R1875	1
+#FFF9DC	#fff9dc	Text / inherited ink	R2887	1
+#FFF9E9	#fff9e9	Gradient stop | Text / inherited ink	R1206 | R1812	2
+#FFF9EF	#fff9ef	Scoped variable --sx-peach-wash	R3000	1
+#FFFAE9	#fffae9	Surface / background	R1852	1
+#FFFAF0	#fffaf0	Gradient stop | Scoped variable --svs-page | Scoped variable --sx-sun-wash | Selection / Text / inherited ink | Surface / background | Text / inherited ink	R1067 | R1476 | R1595 | R1891 | R2439 | R2764 | R3000 | R3066	8
+#FFFBEC	#fffbec	Surface / background	R2368	1
+#FFFBED	#fffbed	Gradient stop	R2849	1
+#FFFBEF	#fffbef	Gradient stop	R1912	1
+#FFFCE7	#fffce7	Gradient stop	R3001	1
+#FFFCF0F0	#fffcf0f0	Surface / background	R1329	1
+#FFFCF3	#fffcf3	Gradient stop | Scoped variable --card-base	R2359 | R3014 | R3015 | R3017 | R3018	5
+#FFFCF5	#fffcf5	Surface / background	R2659	1
+#FFFDF2	#fffdf2	Surface / background	R2919	1
+#FFFDF3	#fffdf3	Surface / background | Text / inherited ink	R1291 | R2969	2
+#FFFDF4	#fffdf4	Surface / background	R1164 | R1629 | R2826 | R2839 | R2989	5
+#FFFDF4E8	#fffdf4e8	Surface / background	R1691	1
+#FFFDF5	#fffdf5	Surface / background	R1890 | R1899 | R2443 | R2783 | R2803 | R2835	6
+#FFFDF6	#fffdf6	Surface / background	R1175 | R2394 | R2696 | R2779	4
+#FFFDF7	#fffdf7	Scoped variable --paper | Surface / background	R1132 | R1203 | R1471 | R1546 | R3057 | R3084	6
+#FFFDF8	#fffdf8	Scoped variable --paper | Surface / background	R0001 | R1046	2
+#FFFDF8F0	rgba(255,253,248,.94)	Surface / background	R0018	1
+#FFFDF8F5	rgba(255,253,248,.96)	Surface / background	R0561	1
+#FFFDFA	#fffdfa	Gradient stop | Surface / background | Text / inherited ink	R0037 | R1083 | R1413 | R1635 | R3042 | R3043 | R3044	7
+#FFFEF7DB	#fffef7db	Surface / background	R2583	1
+#FFFEF8	#fffef8	Surface / background	R1703 | R1845	2
+#FFFEF9	#fffef9	Surface / background	R1662 | R1930	2
+#FFFEFA	#fffefa	Surface / background | Text / inherited ink	R1426 | R1441 | R1453 | R1479 | R1610 | R1643 | R1652 | R1906 | R1944 | R2406 | R2409 | R2484 | R2589 | R3107	14
+#FFFFEB15	#ffffeb15	Gradient stop	R1460	1
+#FFFFFC	#fffffc	Surface / background	R1387	1
+#FFFFFF	#fff | white	Border | Canvas image fill | Disabled / Text / inherited ink | Gradient stop | Hover / Text / inherited ink | SVG stroke | Scoped variable --ac-paper | Scoped variable --card | Scoped variable --card-ink | Selection / Surface / background | Selection / Text / inherited ink | Surface / background | Text / inherited ink | Vector stroke	R0014 | R0021 | R0034 | R0043 | R0045 | R0062 | R0063 | R0064 | R0065 | R0066 | R0079 | R0086 | R0109 | R0116 | R0127 | R0129 | R0132 | R0148 | R0150 | R0151 | R0153 | R0163 | R0172 | R0176 | R0183 | R0185 | R0198 | R0199 | R0210 | R0212 | R0213 | R0231 | R0236 | R0237 | R0249 | R0263 | R0280 | R0286 | R0292 | R0293 | R0315 | R0321 | R0322 | R0328 | R0341 | R0352 | R0363 | R0369 | R0370 | R0374 | R0376 | R0577 | R0588 | R0597 | R0603 | R0610 | R0611 | R0613 | R0614 | R0624 | R0626 | R0630 | R0660 | R0666 | R0671 | R0679 | R0687 | R0690 | R0693 | R0707 | R0720 | R0735 | R0736 | R0749 | R0751 | R0777 | R0779 | R0795 | R0796 | R0797 | R0798 | R0807 | R0820 | R0821 | R0824 | R0839 | R0850 | R0858 | R0889 | R0901 | R0902 | R0907 | R0924 | R0931 | R0948 | R0953 | R1054 | R1060 | R1073 | R1076 | R1077 | R1088 | R1090 | R1091 | R1102 | R1134 | R1141 | R1154 | R1173 | R1192 | R1217 | R1218 | R1230 | R1238 | R1244 | R1247 | R1248 | R1254 | R1277 | R1312 | R1314 | R1319 | R1342 | R1344 | R1350 | R1373 | R1374 | R1408 | R1551 | R1563 | R1574 | R1585 | R1627 | R1632 | R1638 | R1648 | R1660 | R1664 | R1676 | R1689 | R1709 | R1717 | R1807 | R1821 | R1848 | R1869 | R1896 | R1988 | R1992 | R1993 | R1994 | R1995 | R2050 | R2053 | R2061 | R2062 | R2065 | R2075 | R2089 | R2093 | R2121 | R2134 | R2135 | R2136 | R2142 | R2144 | R2164 | R2176 | R2188 | R2223 | R2228 | R2232 | R2233 | R2235 | R2240 | R2249 | R2250 | R2252 | R2261 | R2271 | R2290 | R2341 | R2359 | R2372 | R2392 | R2407 | R2442 | R2498 | R2499 | R2501 | R2524 | R2538 | R2550 | R2557 | R2576 | R2577 | R2587 | R2640 | R2649 | R2651 | R2653 | R2664 | R2665 | R2673 | R2674 | R2676 | R2804 | R2823 | R2824 | R2833 | R2838 | R2844 | R2859 | R2860 | R2886 | R2890 | R2901 | R2952 | R2954 | R2975 | R2981 | R2990 | R3006 | R3010 | R3012 | R3016 | R3054 | R3055 | R3092 | R3097 | R3111 | dist/course-art.svg:10:44 | dist/discussion.js:87:515	234
+#FFFFFF05	#ffffff05	Shadow	R2051	1
+#FFFFFF07	#ffffff07	Gradient stop | Shadow	R2051 | R2224	2
+#FFFFFF0C	#ffffff0c	Surface / background	R2645	1
+#FFFFFF0D	rgba(255,255,255,.05)	Border | Surface / background	R0063 | R0074 | R0323 | R0590	4
+#FFFFFF0E	#ffffff0e	Surface / background	R3026	1
+#FFFFFF0F	rgba(255,255,255,.06)	Surface / background	R0250	1
+#FFFFFF12	rgba(255,255,255,.07)	Border	R0238	1
+#FFFFFF14	rgba(255,255,255,.08)	Border | Surface / background | Vector fill	R0073 | R0240 | R0296 | R0372 | R0827	5
+#FFFFFF16	#ffffff16	Surface / background	R1625	1
+#FFFFFF17	rgba(255,255,255,.09)	Surface / background	R0596	1
+#FFFFFF1A	rgba(255,255,255,.1)	Border	R0336	1
+#FFFFFF1F	rgba(255,255,255,.12)	Border | Gradient stop | Surface / background | Vector fill	R0096 | R0163 | R0370 | R0417 | R0589 | R0925	6
+#FFFFFF21	rgba(255,255,255,.13)	Border | Gradient stop	R0046 | R0296	2
+#FFFFFF23	#ffffff23	Hover / Surface / background	R3027	1
+#FFFFFF24	rgba(255,255,255,.14)	Border	R0095 | R0156	2
+#FFFFFF26	#ffffff26 | rgba(255,255,255,.15)	Shadow | Surface / background	R0161 | R2500	2
+#FFFFFF28	#ffffff28	Border	R2051	1
+#FFFFFF29	rgba(255,255,255,.16)	Border	R0596	1
+#FFFFFF2E	rgba(255,255,255,.18)	Border | Surface / background	R0073 | R0094 | R0303 | R0670	4
+#FFFFFF33	#fff3 | rgba(255,255,255,.2)	Gradient stop | Shadow	R0213 | R2327	2
+#FFFFFF3B	#ffffff3b	Gradient stop	R3013	1
+#FFFFFF3D	#ffffff3d | rgba(255,255,255,.24)	Border	R0240 | R2890	2
+#FFFFFF40	#ffffff40	Shadow	R3012	1
+#FFFFFF52	rgba(255,255,255,.32)	Border	R0063	1
+#FFFFFF59	rgba(255,255,255,.35)	Border	R0016	1
+#FFFFFF5E	#ffffff5e	Border	R3026	1
+#FFFFFF60	#ffffff60	Border	R2653	1
+#FFFFFF85	rgba(255,255,255,.52)	Surface / background	R0138	1
+#FFFFFF88	#fff8	Border	R2337	1
+#FFFFFF99	#fff9 | rgba(255,255,255,.6)	Border | Surface / background	R0138 | R2879	2
+#FFFFFFB0	#ffffffb0	Shadow	R1812	1
+#FFFFFFBA	#ffffffba	Shadow	R3066	1
+CanvasText	CanvasText	Border	R3053	1
+Highlight	Highlight	Focus / Outline | Selection / Border	R1985 | R3085	2
+SelectedItem	SelectedItem	Selection / Outline	R1984	1
+currentColor	currentColor	Border | Outline | SVG fill | SVG stroke | Surface / background | Vector stroke	R0013 | R0081 | R0086 | R1133 | R1407 | R1442 | R1609 | R1679 | R2382 | R2813 | R2895 | R3075 | dist/classroom-v8.js:3:86 | dist/course-art.svg:4:40 | dist/course-art.svg:9:60 | dist/live-room.js:20:111 | dist/live-room.js:20:149 | dist/partner-v9.js:23:81 | dist/platform-sections.js:26:60 | dist/platform-sections.js:38:82 | dist/shop-flow.js:375:66 | dist/shop-flow.js:398:108 | dist/tool-access.js:15:86 | live-server/dr-tool-workspace.js:26:60 | live-server/dr-tool-workspace.js:38:82	26

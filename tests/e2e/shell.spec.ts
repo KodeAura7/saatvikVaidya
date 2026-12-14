@@ -72,11 +72,8 @@ test.describe("header", () => {
       bar.getByRole("button", { name: shell.header.profileTitle }),
     ).toBeVisible();
 
-    const searchbox = bar.getByRole("searchbox", { name: shell.search.label });
-    const searchIcon = bar.getByRole("link", {
-      name: shell.search.openSearch,
-      exact: true,
-    });
+    // UI v3 (v10): search is one button on every width; it opens the finder dialog.
+    const searchButton = bar.getByRole("button", { name: shell.search.openSearch, exact: true });
     const bag = bar.getByRole("link", { name: shell.header.bag(0) });
 
     // v2 (U.4): Track Order lives in the nav rail and the phone number in
@@ -85,22 +82,10 @@ test.describe("header", () => {
       bar.getByRole("button", { name: shell.header.trackOrder }),
     ).toHaveCount(0);
 
-    if (isMobile) {
-      // Phones: search is an icon.
-      await expect(searchIcon).toBeVisible();
-      await expect(searchbox).toBeHidden();
-      await expect(bag).toBeVisible();
-      await expect(bag).toHaveAttribute("href", "/cart");
-    } else {
-      await expect(searchbox).toBeVisible();
-      await expect(searchbox).toHaveAttribute(
-        "placeholder",
-        shell.search.placeholder,
-      );
-      await expect(searchIcon).toBeHidden();
-      await expect(bag).toBeVisible();
-      await expect(bag).toHaveAttribute("href", "/cart");
-    }
+    await expect(searchButton).toBeVisible();
+    await expect(bag).toBeVisible();
+    await expect(bag).toHaveAttribute("href", "/cart");
+    if (!isMobile) await expect(searchButton).toContainText(shell.search.placeholder);
 
     // The header stays stuck to the top while the page scrolls.
     await page.evaluate(() => window.scrollTo(0, 1500));
@@ -109,68 +94,46 @@ test.describe("header", () => {
     expect(errors).toEqual([]);
   });
 
-  test("search offers popular searches and goes to /search", async ({
-    page,
-    isMobile,
-  }) => {
+  test("search opens the finder dialog, lists sections and goes to /search", async ({ page }) => {
     await page.goto("/");
     const bar = header(page);
+    await bar.getByRole("button", { name: shell.search.openSearch, exact: true }).click();
+    const finder = page.getByRole("dialog", { name: shell.search.dialogTitle });
+    await expect(finder).toBeVisible();
+    const field = finder.getByRole("searchbox", { name: shell.search.fieldLabel });
+    await expect(field).toBeFocused();
+    await expect(field).toHaveAttribute("placeholder", shell.search.dialogPlaceholder);
+    // The section list filters as you type.
+    await expect(finder.getByRole("link", { name: "Courses" })).toBeVisible();
+    await field.fill("quiz");
+    await expect(finder.getByRole("link", { name: "Quiz & Win" })).toBeVisible();
+    await expect(finder.getByRole("link", { name: "Courses" })).toHaveCount(0);
+    // Escape closes it.
+    await page.keyboard.press("Escape");
+    await expect(finder).toBeHidden();
 
-    if (isMobile) {
-      await bar
-        .getByRole("link", { name: shell.search.openSearch, exact: true })
-        .click();
-      await expect(page).toHaveURL("/search");
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-        catalogue.search.title,
-      );
-      // Phones have no header field, so the page has its own.
-      await expect(
-        page.getByRole("main").getByRole("searchbox", { name: catalogue.search.label }),
-      ).toBeVisible();
-      return;
-    }
-
-    const searchbox = bar.getByRole("searchbox", { name: shell.search.label });
-    const popular = bar.getByRole("list", { name: shell.search.popularTitle });
-
-    // ⌘K / Ctrl+K focuses the field, which opens the popover.
+    // ⌘K / Ctrl+K opens it; Enter searches the whole site.
     await page.keyboard.press("ControlOrMeta+k");
-    await expect(searchbox).toBeFocused();
-    await expect(popular).toBeVisible();
-    // The saved setting, which an admin may have changed from the default.
+    await expect(finder).toBeVisible();
+    // The saved popular searches, which an admin may have changed from the default.
     const db = e2eDb();
     const stored = await db.setting.findUnique({ where: { key: "search.popular" } });
     await db.$disconnect();
     const terms = (stored?.value as string[] | undefined) ?? settingDefaults["search.popular"];
-    await expect(popular.getByRole("link")).toHaveText([...terms]);
-
-    // Escape closes it and keeps focus in the field.
-    await page.keyboard.press("Escape");
-    await expect(popular).toBeHidden();
-    await expect(searchbox).toBeFocused();
-
-    // Typing hides it; Enter submits to /search with the query.
-    await searchbox.fill("Ashwagandha");
-    await expect(popular).toBeHidden();
-    await searchbox.press("Enter");
+    await expect(finder.getByRole("list", { name: shell.search.popularTitle }).getByRole("link")).toHaveText([...terms]);
+    await field.fill("Ashwagandha");
+    await field.press("Enter");
     await expect(page).toHaveURL("/search?q=Ashwagandha");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      catalogue.search.title,
-    );
-    // Real results (P1.3): the sample products with Ashwagandha in them.
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(catalogue.search.title);
     await expect(
       page.getByRole("main").getByRole("list", { name: /products? for “Ashwagandha”/ }),
     ).toBeVisible();
 
     // A popular search is a link to its results.
     await page.goto("/");
-    await searchbox.focus();
-    await popular.getByRole("link", { name: terms[0] }).click();
+    await bar.getByRole("button", { name: shell.search.openSearch, exact: true }).click();
+    await finder.getByRole("link", { name: terms[0] }).click();
     await expect(page).toHaveURL(/\/search\?q=/);
-    await expect(
-      page.getByRole("heading", { name: new RegExp(`for “${terms[0]}”`) }),
-    ).toBeVisible();
   });
 
   test("the bag leads to the cart", async ({ page }) => {

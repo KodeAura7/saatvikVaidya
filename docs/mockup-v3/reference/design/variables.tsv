@@ -1,0 +1,202 @@
+rule	file	line:column	shell	condition	selector	property	authored value	390x844 condition	1440x900 condition
+R0001	dist/styles.css	2:3	index + portal	all	:root	--ink	#14231f	1	1
+R0001	dist/styles.css	3:3	index + portal	all	:root	--muted	#66746f	1	1
+R0001	dist/styles.css	4:3	index + portal	all	:root	--cream	#fbf7ee	1	1
+R0001	dist/styles.css	5:3	index + portal	all	:root	--paper	#fffdf8	1	1
+R0001	dist/styles.css	6:3	index + portal	all	:root	--green	#063f36	1	1
+R0001	dist/styles.css	7:3	index + portal	all	:root	--green-2	#0a5a49	1	1
+R0001	dist/styles.css	8:3	index + portal	all	:root	--green-3	#e8f2ec	1	1
+R0001	dist/styles.css	9:3	index + portal	all	:root	--orange	#f36c21	1	1
+R0001	dist/styles.css	10:3	index + portal	all	:root	--orange-2	#ff8a3d	1	1
+R0001	dist/styles.css	11:3	index + portal	all	:root	--gold	#f3ba37	1	1
+R0001	dist/styles.css	12:3	index + portal	all	:root	--gold-soft	#fff2c5	1	1
+R0001	dist/styles.css	13:3	index + portal	all	:root	--blue	#0b5f79	1	1
+R0001	dist/styles.css	14:3	index + portal	all	:root	--line	rgba(20,35,31,.12)	1	1
+R0001	dist/styles.css	15:3	index + portal	all	:root	--shadow	0 24px 70px rgba(9,49,42,.12)	1	1
+R0001	dist/styles.css	16:3	index + portal	all	:root	--radius	24px	1	1
+R1129	dist/commerce-v8.css	2:27	portal	all	.ls-wrap,.ls-proof-dialog	--ls-ink	#173e32	1	1
+R1129	dist/commerce-v8.css	2:44	portal	all	.ls-wrap,.ls-proof-dialog	--ls-muted	#4c6155	1	1
+R1129	dist/commerce-v8.css	2:63	portal	all	.ls-wrap,.ls-proof-dialog	--ls-gold	#bd8a31	1	1
+R1129	dist/commerce-v8.css	2:81	portal	all	.ls-wrap,.ls-proof-dialog	--ls-line	#d7e1d8	1	1
+R1203	dist/classroom-v8.css	1:6	portal	all	.cl8	--ink	#142e23	1	1
+R1203	dist/classroom-v8.css	1:20	portal	all	.cl8	--forest	#104c38	1	1
+R1203	dist/classroom-v8.css	1:37	portal	all	.cl8	--leaf	#216b4f	1	1
+R1203	dist/classroom-v8.css	1:52	portal	all	.cl8	--clay	#a34413	1	1
+R1203	dist/classroom-v8.css	1:67	portal	all	.cl8	--paper	#fffdf7	1	1
+R1203	dist/classroom-v8.css	1:83	portal	all	.cl8	--line	#deded0	1	1
+R1277	dist/courses-section.css	2:10	portal	all	.academy	--ac-ink	#173e33	1	1
+R1277	dist/courses-section.css	2:27	portal	all	.academy	--ac-text	#243c34	1	1
+R1277	dist/courses-section.css	2:45	portal	all	.academy	--ac-quiet	#52665c	1	1
+R1277	dist/courses-section.css	2:64	portal	all	.academy	--ac-line	#cbd7cd	1	1
+R1277	dist/courses-section.css	2:82	portal	all	.academy	--ac-paper	#fff	1	1
+R1277	dist/courses-section.css	2:98	portal	all	.academy	--ac-green	#174c3c	1	1
+R1277	dist/courses-section.css	2:117	portal	all	.academy	--ac-link	#125440	1	1
+R1277	dist/courses-section.css	2:135	portal	all	.academy	--ac-clay	#984c27	1	1
+R1277	dist/courses-section.css	2:153	portal	all	.academy	--ac-tint	#e7efe8	1	1
+R1322	dist/courses-section.css	47:28	portal	all	.academy [data-course=kcv]	--ac-art-bg	#e0edf1	1	1
+R1323	dist/courses-section.css	48:28	portal	all	.academy [data-course=abc]	--ac-art-bg	#f3e6d9	1	1
+R1324	dist/courses-section.css	49:36	portal	all	.academy [data-course=panchakarma]	--ac-art-bg	#eaeada	1	1
+R1325	dist/courses-section.css	50:31	portal	all	.academy [data-course=pathya]	--ac-art-bg	#ececd8	1	1
+R1326	dist/courses-section.css	51:36	portal	all	.academy [data-course=ksharasutra]	--ac-art-bg	#e9e6ed	1	1
+R1327	dist/courses-section.css	52:32	portal	all	.academy [data-course=quality]	--ac-art-bg	#e2eae4	1	1
+R1406	dist/courses-section.css	148:29	portal	all	.academy:not(.ac-is-detail)	--ac-ink	#113e34	1	1
+R1406	dist/courses-section.css	148:46	portal	all	.academy:not(.ac-is-detail)	--ac-green	#104b3b	1	1
+R1406	dist/courses-section.css	148:65	portal	all	.academy:not(.ac-is-detail)	--ac-quiet	#51665a	1	1
+R1406	dist/courses-section.css	148:84	portal	all	.academy:not(.ac-is-detail)	--ac-clay	#97541b	1	1
+R1406	dist/courses-section.css	148:102	portal	all	.academy:not(.ac-is-detail)	--ac-rule	#e0e0d2	1	1
+R1406	dist/courses-section.css	148:120	portal	all	.academy:not(.ac-is-detail)	--ac-sticky	var(--sv-shell-height,8rem)	1	1
+R1490	dist/courses-section.css	227:75	portal	@media(max-width:800px)	.academy:not(.ac-is-detail)	--ac-sticky	var(--sv-shell-height,7.05rem)	1	0
+R1594	dist/shop-flow.css	4:2	portal	all	.svs	--svs-ink	#213c29	1	1
+R1594	dist/shop-flow.css	4:20	portal	all	.svs	--svs-muted	#526454	1	1
+R1594	dist/shop-flow.css	4:40	portal	all	.svs	--svs-leaf	#225b36	1	1
+R1594	dist/shop-flow.css	4:59	portal	all	.svs	--svs-wash	#edf3e8	1	1
+R1594	dist/shop-flow.css	5:2	portal	all	.svs	--svs-saffron	#c75b1a	1	1
+R1594	dist/shop-flow.css	5:24	portal	all	.svs	--svs-gold	#e7b640	1	1
+R1594	dist/shop-flow.css	5:43	portal	all	.svs	--svs-line	#dce0d2	1	1
+R1594	dist/shop-flow.css	5:62	portal	all	.svs	--svs-page	#fafbf5	1	1
+R1594	dist/shop-flow.css	6:2	portal	all	.svs	--svs-pin	calc(var(--sv-shell-height,118px) + 5px)	1	1
+R1594	dist/shop-flow.css	6:53	portal	all	.svs	--svs-rail-space	12px	1	1
+R1595	dist/shop-flow.css	10:12	portal	all	.svs-build	--svs-page	#fffaf0	1	1
+R1595	dist/shop-flow.css	10:31	portal	all	.svs-build	--svs-line	#e6dfcd	1	1
+R1734	dist/shop-flow.css	76:7	portal	@media(max-width:820px)	.svs	--svs-rail-space	calc(82px + env(safe-area-inset-bottom))	1	0
+R1812	dist/shop-flow.css	104:25	portal	all	.svs-build .svs-railart	--tile-ink	#925117	1	1
+R1812	dist/shop-flow.css	104:44	portal	all	.svs-build .svs-railart	--tile-wash	#ffeab2	1	1
+R1812	dist/shop-flow.css	104:64	portal	all	.svs-build .svs-railart	--tile-glow	#ffcf6b	1	1
+R1814	dist/shop-flow.css	106:39	portal	all	.svs-build .svs-railart.svs-tone-tabs	--tile-ink	#126151	1	1
+R1814	dist/shop-flow.css	106:58	portal	all	.svs-build .svs-railart.svs-tone-tabs	--tile-wash	#bbf2da	1	1
+R1814	dist/shop-flow.css	106:78	portal	all	.svs-build .svs-railart.svs-tone-tabs	--tile-glow	#63d7b3	1	1
+R1815	dist/shop-flow.css	106:139	portal	all	.svs-build .svs-railart.svs-tone-liquids	--tile-ink	#9a4219	1	1
+R1815	dist/shop-flow.css	106:158	portal	all	.svs-build .svs-railart.svs-tone-liquids	--tile-wash	#ffe2bd	1	1
+R1815	dist/shop-flow.css	106:178	portal	all	.svs-build .svs-railart.svs-tone-liquids	--tile-glow	#ffab61	1	1
+R1816	dist/shop-flow.css	106:238	portal	all	.svs-build .svs-railart.svs-tone-powder	--tile-ink	#805016	1	1
+R1816	dist/shop-flow.css	106:257	portal	all	.svs-build .svs-railart.svs-tone-powder	--tile-wash	#ffefa5	1	1
+R1816	dist/shop-flow.css	106:277	portal	all	.svs-build .svs-railart.svs-tone-powder	--tile-glow	#f4ca55	1	1
+R1817	dist/shop-flow.css	107:40	portal	all	.svs-build .svs-railart.svs-tone-paste	--tile-ink	#8d354e	1	1
+R1817	dist/shop-flow.css	107:59	portal	all	.svs-build .svs-railart.svs-tone-paste	--tile-wash	#ffe0db	1	1
+R1817	dist/shop-flow.css	107:79	portal	all	.svs-build .svs-railart.svs-tone-paste	--tile-glow	#f49995	1	1
+R1818	dist/shop-flow.css	107:136	portal	all	.svs-build .svs-railart.svs-tone-oil	--tile-ink	#946015	1	1
+R1818	dist/shop-flow.css	107:155	portal	all	.svs-build .svs-railart.svs-tone-oil	--tile-wash	#ffedac	1	1
+R1818	dist/shop-flow.css	107:175	portal	all	.svs-build .svs-railart.svs-tone-oil	--tile-glow	#ffbd48	1	1
+R1819	dist/shop-flow.css	107:270	portal	all	.svs-build .svs-railart.svs-tone-tea,.svs-build .svs-railart.svs-tone-care	--tile-ink	#3d672a	1	1
+R1819	dist/shop-flow.css	107:289	portal	all	.svs-build .svs-railart.svs-tone-tea,.svs-build .svs-railart.svs-tone-care	--tile-wash	#dff6be	1	1
+R1819	dist/shop-flow.css	107:309	portal	all	.svs-build .svs-railart.svs-tone-tea,.svs-build .svs-railart.svs-tone-care	--tile-glow	#a5d85d	1	1
+R1863	dist/platform-sections.css	1:13	portal	all	.ss-surface	--ss-ink	#20382d	1	1
+R1863	dist/platform-sections.css	1:30	portal	all	.ss-surface	--ss-green	#184933	1	1
+R1863	dist/platform-sections.css	1:49	portal	all	.ss-surface	--ss-forest	#183f31	1	1
+R1863	dist/platform-sections.css	1:69	portal	all	.ss-surface	--ss-copper	#87451f	1	1
+R1863	dist/platform-sections.css	1:89	portal	all	.ss-surface	--ss-gold	#efb150	1	1
+R1863	dist/platform-sections.css	1:107	portal	all	.ss-surface	--ss-border	#dedac9	1	1
+R1863	dist/platform-sections.css	1:127	portal	all	.ss-surface	--ss-muted	#536253	1	1
+R2047	dist/partner-v9.css	1:6	portal	all	.pg9	--pg-dark	#123e33	1	1
+R2047	dist/partner-v9.css	1:24	portal	all	.pg9	--pg-green	#105541	1	1
+R2047	dist/partner-v9.css	1:43	portal	all	.pg9	--pg-line	#d7e4d9	1	1
+R2047	dist/partner-v9.css	1:61	portal	all	.pg9	--pg-muted	#425b51	1	1
+R2121	dist/live-room.css	1:6	portal	all	.svl	--ink	#173a33	1	1
+R2121	dist/live-room.css	1:20	portal	all	.svl	--green	#155547	1	1
+R2121	dist/live-room.css	1:36	portal	all	.svl	--mint	#e5f2eb	1	1
+R2121	dist/live-room.css	1:51	portal	all	.svl	--line	#d8e4dc	1	1
+R2121	dist/live-room.css	1:66	portal	all	.svl	--quiet	#50665d	1	1
+R2121	dist/live-room.css	1:82	portal	all	.svl	--card	#fff	1	1
+R2210	dist/league.css	1:10	portal	all	.lg-wrap	--forest	#164b3c	1	1
+R2210	dist/league.css	1:27	portal	all	.lg-wrap	--ink	#183831	1	1
+R2210	dist/league.css	1:41	portal	all	.lg-wrap	--muted	#4a6258	1	1
+R2210	dist/league.css	1:57	portal	all	.lg-wrap	--line	#cddbd0	1	1
+R2210	dist/league.css	1:72	portal	all	.lg-wrap	--cream	#faf9f3	1	1
+R2324	dist/league.css	12:148	portal	all	.lg-bonus-card,.lg-bonus-room	--tone	#ffcc63	1	1
+R2324	dist/league.css	12:163	portal	all	.lg-bonus-card,.lg-bonus-room	--wash	#fff5d1	1	1
+R2324	dist/league.css	12:178	portal	all	.lg-bonus-card,.lg-bonus-room	--deep	#79420d	1	1
+R2324	dist/league.css	12:193	portal	all	.lg-bonus-card,.lg-bonus-room	--edge	#eac778	1	1
+R2325	dist/league.css	12:248	portal	all	.lg-bonus-card.spin,.lg-bonus-room.spin	--tone	#8ed4a3	1	1
+R2325	dist/league.css	12:263	portal	all	.lg-bonus-card.spin,.lg-bonus-room.spin	--wash	#e4f7de	1	1
+R2325	dist/league.css	12:278	portal	all	.lg-bonus-card.spin,.lg-bonus-room.spin	--deep	#164c38	1	1
+R2325	dist/league.css	12:293	portal	all	.lg-bonus-card.spin,.lg-bonus-room.spin	--edge	#95c9a5	1	1
+R2377	dist/discussion.css	1:10	portal	all	.dt-desk	--dt-green	#194a38	1	1
+R2377	dist/discussion.css	1:29	portal	all	.dt-desk	--dt-text	#233e31	1	1
+R2377	dist/discussion.css	1:47	portal	all	.dt-desk	--dt-muted	#526558	1	1
+R2377	dist/discussion.css	1:66	portal	all	.dt-desk	--dt-line	#dddfd0	1	1
+R2493	dist/discussion.css	60:18	portal	all	.dt-desk.ds-desk	--ds-ink	#101711	1	1
+R2493	dist/discussion.css	60:35	portal	all	.dt-desk.ds-desk	--ds-light	#536057	1	1
+R2493	dist/discussion.css	60:54	portal	all	.dt-desk.ds-desk	--ds-green	#12503d	1	1
+R2493	dist/discussion.css	60:73	portal	all	.dt-desk.ds-desk	--ds-line	#dce2d8	1	1
+R2630	dist/tool-access.css	1:13	portal	all	.dtool-page	--dtool-green	#094735	1	1
+R2630	dist/tool-access.css	1:35	portal	all	.dtool-page	--dtool-ink	#12352c	1	1
+R2630	dist/tool-access.css	1:55	portal	all	.dtool-page	--dtool-gold	#ffd563	1	1
+R2630	dist/tool-access.css	1:76	portal	all	.dtool-page	--dtool-border	#d9e5da	1	1
+R2733	dist/tool-access.css	17:15	portal	all	#dt-plan-list	--dt-gap	clamp(10px,1.45vw,18px)	1	1
+R2733	dist/tool-access.css	17:48	portal	all	#dt-plan-list	--dt-card	calc((100% - var(--dt-gap)) / 2)	1	1
+R2756	dist/tool-access.css	33:39	portal	@media(max-width:800px)	#dt-plan-list	--dt-card	min(100%,max(15rem,65%))	1	0
+R2757	dist/tool-access.css	34:39	portal	@media(max-width:550px)	#dt-plan-list	--dt-card	min(100%,max(14rem,72%))	1	0
+R2761	dist/tool-access.css	35:63	portal	@media(max-width:23rem)	#dt-plan-list	--dt-card	min(100%,max(13rem,84%))	0	0
+R2796	dist/experience.css	1:7	index + portal	all	:root	--sx-pine	#124c39	1	1
+R2796	dist/experience.css	1:25	index + portal	all	:root	--sx-ink	#182d24	1	1
+R2796	dist/experience.css	1:42	index + portal	all	:root	--sx-saffron	#b64d12	1	1
+R2796	dist/experience.css	1:63	index + portal	all	:root	--sx-cream	#fbf7e9	1	1
+R2796	dist/experience.css	1:82	index + portal	all	:root	--sx-wheat	#ead8a0	1	1
+R2796	dist/experience.css	1:101	index + portal	all	:root	--sx-border	#dbdccd	1	1
+R2796	dist/experience.css	1:121	index + portal	all	:root	--sv-shell-height	145px	1	1
+R2874	dist/experience.css	7:774	index + portal	all	.sx-cat.mint	--tile	#e2ecdc	1	1
+R2875	dist/experience.css	7:802	index + portal	all	.sx-cat.gold	--tile	#f7e8b9	1	1
+R2876	dist/experience.css	7:830	index + portal	all	.sx-cat.rose	--tile	#f6e1d4	1	1
+R2877	dist/experience.css	7:858	index + portal	all	.sx-cat.blue	--tile	#dfebe7	1	1
+R3000	dist/experience.css	23:3	index + portal	all	:root	--sx-forest-ribbon	linear-gradient(114deg,#073f35 0%,#005741 62%,#20774d 100%)	1	1
+R3000	dist/experience.css	24:3	index + portal	all	:root	--sx-gold-ribbon	linear-gradient(115deg,#fff5cb 0%,#ffe098 60%,#ffbe49 100%)	1	1
+R3000	dist/experience.css	25:3	index + portal	all	:root	--sx-mint-wash	linear-gradient(138deg,#f6fff5,#e0f2cf)	1	1
+R3000	dist/experience.css	26:3	index + portal	all	:root	--sx-sun-wash	linear-gradient(138deg,#fffaf0,#ffe4a5)	1	1
+R3000	dist/experience.css	27:3	index + portal	all	:root	--sx-peach-wash	linear-gradient(138deg,#fff9ef,#ffd5ad)	1	1
+R3012	dist/experience.css	55:3	index + portal	all	.sx-cat	--card-top	#07664d	1	1
+R3012	dist/experience.css	55:22	index + portal	all	.sx-cat	--card-base	#064838	1	1
+R3012	dist/experience.css	55:42	index + portal	all	.sx-cat	--card-ink	#fff	1	1
+R3012	dist/experience.css	55:58	index + portal	all	.sx-cat	--icon-surface	#f7df97	1	1
+R3012	dist/experience.css	55:81	index + portal	all	.sx-cat	--icon-ink	#16452c	1	1
+R3014	dist/experience.css	66:20	index + portal	all	.sx-topic-marigold	--card-top	#ffdc90	1	1
+R3014	dist/experience.css	66:39	index + portal	all	.sx-topic-marigold	--card-base	#fffcf3	1	1
+R3014	dist/experience.css	66:59	index + portal	all	.sx-topic-marigold	--card-ink	#193d32	1	1
+R3014	dist/experience.css	66:78	index + portal	all	.sx-topic-marigold	--icon-surface	#ffd373	1	1
+R3014	dist/experience.css	66:101	index + portal	all	.sx-topic-marigold	--icon-ink	#3c381d	1	1
+R3015	dist/experience.css	67:18	index + portal	all	.sx-topic-orange	--card-top	#ffc6a4	1	1
+R3015	dist/experience.css	67:37	index + portal	all	.sx-topic-orange	--card-base	#fffcf3	1	1
+R3015	dist/experience.css	67:57	index + portal	all	.sx-topic-orange	--card-ink	#193d32	1	1
+R3015	dist/experience.css	67:76	index + portal	all	.sx-topic-orange	--icon-surface	#ffb78c	1	1
+R3015	dist/experience.css	67:99	index + portal	all	.sx-topic-orange	--icon-ink	#503727	1	1
+R3016	dist/experience.css	68:16	index + portal	all	.sx-topic-jade	--card-top	#00816f	1	1
+R3016	dist/experience.css	68:35	index + portal	all	.sx-topic-jade	--card-base	#00584c	1	1
+R3016	dist/experience.css	68:55	index + portal	all	.sx-topic-jade	--card-ink	#fff	1	1
+R3016	dist/experience.css	68:71	index + portal	all	.sx-topic-jade	--icon-surface	#bff4cd	1	1
+R3016	dist/experience.css	68:94	index + portal	all	.sx-topic-jade	--icon-ink	#19573d	1	1
+R3017	dist/experience.css	69:16	index + portal	all	.sx-topic-lime	--card-top	#a5eaca	1	1
+R3017	dist/experience.css	69:35	index + portal	all	.sx-topic-lime	--card-base	#fffcf3	1	1
+R3017	dist/experience.css	69:55	index + portal	all	.sx-topic-lime	--card-ink	#193d32	1	1
+R3017	dist/experience.css	69:74	index + portal	all	.sx-topic-lime	--icon-surface	#8de4b7	1	1
+R3017	dist/experience.css	69:97	index + portal	all	.sx-topic-lime	--icon-ink	#204439	1	1
+R3018	dist/experience.css	70:17	index + portal	all	.sx-topic-lilac	--card-top	#d6cef6	1	1
+R3018	dist/experience.css	70:36	index + portal	all	.sx-topic-lilac	--card-base	#fffcf3	1	1
+R3018	dist/experience.css	70:56	index + portal	all	.sx-topic-lilac	--card-ink	#193d32	1	1
+R3018	dist/experience.css	70:75	index + portal	all	.sx-topic-lilac	--icon-surface	#cbc1f3	1	1
+R3018	dist/experience.css	70:98	index + portal	all	.sx-topic-lilac	--icon-ink	#37364a	1	1
+R3066	dist/sidebar.css	41:3	portal	all	.sv-side-icon	--ink	#75430b	1	1
+R3066	dist/sidebar.css	41:17	portal	all	.sv-side-icon	--wash	#ffeab2	1	1
+R3066	dist/sidebar.css	41:32	portal	all	.sv-side-icon	--glow	#ffcf6b	1	1
+R3067	dist/sidebar.css	48:3	portal	all	".sv-side-icon:is([data-side-tone=""tabs""],[data-side-tone=""clinical""],[data-side-tone=""courses""])"	--ink	#135b4c	1	1
+R3067	dist/sidebar.css	48:17	portal	all	".sv-side-icon:is([data-side-tone=""tabs""],[data-side-tone=""clinical""],[data-side-tone=""courses""])"	--wash	#bbf2da	1	1
+R3067	dist/sidebar.css	48:32	portal	all	".sv-side-icon:is([data-side-tone=""tabs""],[data-side-tone=""clinical""],[data-side-tone=""courses""])"	--glow	#63d7b3	1	1
+R3068	dist/sidebar.css	51:3	portal	all	".sv-side-icon:is([data-side-tone=""liquids""],[data-side-tone=""business""],[data-side-tone=""track-order""])"	--ink	#853910	1	1
+R3068	dist/sidebar.css	51:17	portal	all	".sv-side-icon:is([data-side-tone=""liquids""],[data-side-tone=""business""],[data-side-tone=""track-order""])"	--wash	#ffe2bd	1	1
+R3068	dist/sidebar.css	51:32	portal	all	".sv-side-icon:is([data-side-tone=""liquids""],[data-side-tone=""business""],[data-side-tone=""track-order""])"	--glow	#ffab61	1	1
+R3069	dist/sidebar.css	54:3	portal	all	".sv-side-icon:is([data-side-tone=""powder""],[data-side-tone=""therapy""],[data-side-tone=""coins""])"	--ink	#745113	1	1
+R3069	dist/sidebar.css	54:17	portal	all	".sv-side-icon:is([data-side-tone=""powder""],[data-side-tone=""therapy""],[data-side-tone=""coins""])"	--wash	#ffefa5	1	1
+R3069	dist/sidebar.css	54:32	portal	all	".sv-side-icon:is([data-side-tone=""powder""],[data-side-tone=""therapy""],[data-side-tone=""coins""])"	--glow	#f4ca55	1	1
+R3070	dist/sidebar.css	56:38	portal	all	".sv-side-icon[data-side-tone=""oil""]"	--ink	#77500e	1	1
+R3070	dist/sidebar.css	56:52	portal	all	".sv-side-icon[data-side-tone=""oil""]"	--wash	#ffedac	1	1
+R3070	dist/sidebar.css	56:67	portal	all	".sv-side-icon[data-side-tone=""oil""]"	--glow	#ffbd48	1	1
+R3071	dist/sidebar.css	58:3	portal	all	".sv-side-icon:is([data-side-tone=""paste""],[data-side-tone=""renal""],[data-side-tone=""patient-orders""])"	--ink	#7f344c	1	1
+R3071	dist/sidebar.css	58:17	portal	all	".sv-side-icon:is([data-side-tone=""paste""],[data-side-tone=""renal""],[data-side-tone=""patient-orders""])"	--wash	#ffe0db	1	1
+R3071	dist/sidebar.css	58:32	portal	all	".sv-side-icon:is([data-side-tone=""paste""],[data-side-tone=""renal""],[data-side-tone=""patient-orders""])"	--glow	#f49995	1	1
+R3072	dist/sidebar.css	61:3	portal	all	".sv-side-icon:is([data-side-tone=""tea""],[data-side-tone=""nutrition""])"	--ink	#35572a	1	1
+R3072	dist/sidebar.css	61:17	portal	all	".sv-side-icon:is([data-side-tone=""tea""],[data-side-tone=""nutrition""])"	--wash	#dff6be	1	1
+R3072	dist/sidebar.css	61:32	portal	all	".sv-side-icon:is([data-side-tone=""tea""],[data-side-tone=""nutrition""])"	--glow	#a5d85d	1	1
+R3073	dist/sidebar.css	64:3	portal	all	".sv-side-icon:is([data-side-tone=""care""],[data-side-tone=""quality""])"	--ink	#24576b	1	1
+R3073	dist/sidebar.css	64:17	portal	all	".sv-side-icon:is([data-side-tone=""care""],[data-side-tone=""quality""])"	--wash	#d5eef8	1	1
+R3073	dist/sidebar.css	64:32	portal	all	".sv-side-icon:is([data-side-tone=""care""],[data-side-tone=""quality""])"	--glow	#8cccdf	1	1
+R3074	dist/sidebar.css	67:3	portal	all	".sv-side-icon:is([data-side-tone=""sets""],[data-side-tone=""quiz""])"	--ink	#553b78	1	1
+R3074	dist/sidebar.css	67:17	portal	all	".sv-side-icon:is([data-side-tone=""sets""],[data-side-tone=""quiz""])"	--wash	#efe0fa	1	1
+R3074	dist/sidebar.css	67:32	portal	all	".sv-side-icon:is([data-side-tone=""sets""],[data-side-tone=""quiz""])"	--glow	#cdb1e5	1	1

@@ -7694,3 +7694,20 @@ database or routes.
 - Not in v10 data: the System (Ayurveda/Unani) row and pack-size chips are
   not shown. A search with no family chosen looks across both families.
 - brand.spec updated for the new layout (all 10 pass).
+
+## UI v3: header search finder, sign-in/up modal chrome, sample quizzes
+
+- Header search is now v10's button (`.sx-search-trigger`) that opens the
+  "Search Saatvik" finder dialog (`.sx-finder`): a field plus the section list,
+  filtered as you type; Enter searches the whole site at `/search`; ⌘K opens
+  it. The admin's popular searches show under the list while the field is
+  empty (kept so that setting still works; v10 has no such row).
+- Sign-in and sign-up share one modal in v10's `.sv8-member` look (kicker
+  "SAATVIK VAIDYA · MEMBER ACCESS", "Sign in to Saatvik", close ×). The real
+  email/phone sign-in and registration flows sit inside it; their inputs and
+  submit button take v10's colours. v10's demo-login form is not copied.
+- `pnpm db:seed:quizzes` adds 10 "(sample)" quizzes (8 open for 7 days, 2 opening
+  next week) across the four quiz categories so `/quiz` can be reviewed. Run on
+  the dev DB at the owner's request. Re-running adds nothing twice.
+- Specs updated (shell search, finder). Full run: same known failures
+  (catalogue, traffic, site-settings.exclusive) and the quiz "refresh" flake.

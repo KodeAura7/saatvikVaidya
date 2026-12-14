@@ -117,6 +117,13 @@ export const shell = {
     shortcutHint: "⌘ K",
     openSearch: "Search",
     popularTitle: "Popular searches",
+    /** The finder dialog (v10 `.sx-finder`). */
+    dialogTitle: "Search Saatvik",
+    close: "Close",
+    fieldLabel: "What do you need?",
+    dialogPlaceholder: "Try kidney, quiz, patient orders…",
+    searchSite: (term: string) => `Search the site for “${term}”`,
+    noSection: "No section matches. Press Enter to search the whole site.",
   },
   header: {
     trackOrder: "Track Order",

@@ -1,0 +1,13 @@
+WEBVTT
+
+00:00:00.000 --> 00:00:07.000
+OPD: reception checks in a sample visit; the physician opens it from the queue.
+
+00:00:07.000 --> 00:00:14.000
+Prescription: the physician reviews the draft before handing the signed order to pharmacy.
+
+00:00:14.000 --> 00:00:21.000
+Therapy: the therapist starts, pauses, resumes or closes a session with timestamps.
+
+00:00:21.000 --> 00:00:28.000
+IPD: the hospital team tracks available beds and handoffs using fictional records.
