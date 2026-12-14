@@ -94,6 +94,20 @@ test.describe("header", () => {
     expect(errors).toEqual([]);
   });
 
+  test("the Hindi button switches the shell to Hindi and back", async ({ page }) => {
+    await page.goto("/");
+    const bar = header(page);
+    await bar.getByRole("button", { name: shell.nav.hindiLabel }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+    await expect(page.locator(".sx-mainnav").getByRole("link", { name: "कोर्स" })).toBeVisible();
+    // It stays Hindi on another page.
+    await page.goto("/courses");
+    await expect(page.locator(".sx-mainnav").getByRole("link", { name: "कोर्स" })).toBeVisible();
+    await bar.getByRole("button", { name: shell.nav.englishLabel }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator(".sx-mainnav").getByRole("link", { name: "Courses" })).toBeVisible();
+  });
+
   test("search opens the finder dialog, lists sections and goes to /search", async ({ page }) => {
     await page.goto("/");
     const bar = header(page);

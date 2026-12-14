@@ -59,3 +59,9 @@
 .sx-finder .sx-popular p { margin: 0 0 6px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #4d5a50; }
 .sx-finder .sx-popular ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .sx-finder .sx-popular a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid #d6d2b8; border-radius: 99px; background: #fff; color: #183e31; font-size: 14px; text-decoration: none; }
+
+/* The language switch is a button (v10 used a link): reset the browser button look so v10's .sx-lang rules apply. */
+button.sx-lang { font: inherit; cursor: pointer; }
+
+/* Hindi mode: letter-spacing (tight headings, spaced eyebrows) pulls Devanagari conjuncts apart, so use normal spacing. */
+html[lang="hi"] *, html[lang="hi"] *::before, html[lang="hi"] *::after { letter-spacing: normal !important; }

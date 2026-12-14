@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { AnnouncementBar } from "@/components/site/announcement-bar";
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
+import { HindiLayer } from "@/components/site/hindi-layer";
 import { MaintenancePage } from "@/components/site/maintenance-page";
 import { MobileDock } from "@/components/site/mobile-dock";
 import { PageViewTracker } from "@/components/site/page-view-tracker";
@@ -84,6 +85,7 @@ export default async function SiteLayout({
       {/* UI v3: marks the normal site shell so globals.css can apply the v10 system fonts. */}
       <span data-site-shell hidden />
       <V10Sprite />
+      <HindiLayer />
       <SkipLink />
       {/* Traffic: counts page views (admins and the maintenance page aren't counted). */}
       <PageViewTracker />

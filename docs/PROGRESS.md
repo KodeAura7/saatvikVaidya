@@ -7711,3 +7711,20 @@ database or routes.
   the dev DB at the owner's request. Re-running adds nothing twice.
 - Specs updated (shell search, finder). Full run: same known failures
   (catalogue, traffic, site-settings.exclusive) and the quiz "refresh" flake.
+
+## UI v3: Hindi mode
+
+- The header "हिंदी" button now works (it was a disabled placeholder). It sets a
+  `sv-lang=hi` cookie and reloads; the button then reads "English" to switch back.
+  The cookie is read in the browser, so static pages stay static.
+- `HindiLayer` (in the site layout) sets `<html lang="hi">` and swaps every known
+  English string (text, placeholder, aria-label, title) for Hindi, including
+  strings added later by React. The words live in `src/content/hi.ts`: add a
+  pair there to translate more. Anything not listed stays English.
+- Covered so far: header, nav, practice desk, search finder, footer, sign-in/up
+  modal, home page, and the main labels of Build Your Brand, Top Brands,
+  Courses and Quiz. Not covered: most body copy on inner pages, forms' error
+  messages, admin. Wording needs a Hindi speaker's review before launch.
+- Letter-spacing is reset in Hindi (it breaks Devanagari conjuncts).
+- Later: translate the remaining pages; the About page still has its own
+  inactive "हिन्दी" button.

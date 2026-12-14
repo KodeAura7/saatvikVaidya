@@ -150,7 +150,9 @@ export const shell = {
     deskLabel: "Practice desk",
     deskTitle: "Practice desk",
     hindi: "हिंदी",
-    hindiSoon: "Hindi is coming soon",
+    english: "English",
+    hindiLabel: "हिंदी में देखें",
+    englishLabel: "View in English",
   },
   footer: {
     platformTitle: "Platform",

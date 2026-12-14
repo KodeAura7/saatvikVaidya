@@ -4,6 +4,7 @@ import type { SectionCounts } from "@/lib/notifications";
 import { cn } from "@/lib/cn";
 import { shell, type SiteNavLink } from "@/content/shell";
 import { HeaderSearch } from "./header-search";
+import { LangToggle } from "./lang-toggle";
 import { NavRail } from "./nav-rail";
 import { PracticeDesk } from "./practice-desk";
 import { NotificationBell } from "./notifications/notification-bell";
@@ -62,14 +63,7 @@ export function Header({
           </Link>
           <HeaderSearch popularSearches={popularSearches} />
           <div className="sx-utils">
-            <span
-              className="sx-lang"
-              lang="hi"
-              aria-disabled="true"
-              title={shell.nav.hindiSoon}
-            >
-              {shell.nav.hindi}
-            </span>
+            <LangToggle />
             <NotificationBell initialUnread={notificationCount} />
             <Link
               href="/cart"
