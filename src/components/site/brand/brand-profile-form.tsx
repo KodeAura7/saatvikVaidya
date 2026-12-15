@@ -147,6 +147,24 @@ export function BrandProfileForm({
               autoComplete="tel"
               optional
             />
+            <TextField
+              name="marketedByPin"
+              label={fields.marketedByPin}
+              values={values}
+              maxLength={profileLimits.marketedByPin}
+              inputMode="numeric"
+              autoComplete="postal-code"
+              optional
+            />
+            <TextField
+              name="contactEmail"
+              label={fields.contactEmail}
+              values={values}
+              maxLength={profileLimits.contactEmail}
+              inputMode="email"
+              autoComplete="email"
+              optional
+            />
             <TextAreaField
               name="marketedByAddress"
               label={fields.marketedByAddress}

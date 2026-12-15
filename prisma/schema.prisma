@@ -1262,7 +1262,9 @@ model BrandOrderDetails {
   tagline           String?           @db.VarChar(120)
   marketedByName    String?           @db.VarChar(120)
   marketedByAddress String?           @db.VarChar(300)
+  marketedByPin     String?           @db.VarChar(6)
   contactPhone      String?           @db.VarChar(20)
+  contactEmail      String?           @db.VarChar(120)
   notes             String?           @db.VarChar(1000)
   /// The brand profile as it was when ordered (the order keeps its own copy).
   licenceNumbers    String?           @db.VarChar(300)
@@ -1744,6 +1746,9 @@ model BrandProfile {
   marketedByName    String?      @db.VarChar(120)
   marketedByAddress String?      @db.VarChar(300)
   contactPhone      String?      @db.VarChar(20)
+  /// Six-digit PIN code of the marketed-by address.
+  marketedByPin     String?      @db.VarChar(6)
+  contactEmail      String?      @db.VarChar(120)
   licenceNumbers    String?      @db.VarChar(300)
   /// #RRGGBB
   primaryColour     String?      @db.VarChar(7)

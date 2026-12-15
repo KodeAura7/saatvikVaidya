@@ -577,7 +577,11 @@ async function BrandDetailsStep({
           profile
             ? {
                 brandName: profile.brandName,
+                marketedByName: profile.marketedByName ?? "",
                 marketedByAddress: profile.marketedByAddress ?? "",
+                marketedByPin: profile.marketedByPin ?? "",
+                contactPhone: profile.contactPhone ?? "",
+                contactEmail: profile.contactEmail ?? "",
                 logo: logo ? { src: logo.src, contentType: logo.contentType } : null,
               }
             : null
@@ -835,11 +839,12 @@ async function ReviewStep({
     [copy.detail.tagline, profile.tagline],
     [
       copy.detail.marketedBy,
-      [profile.marketedByName, profile.marketedByAddress]
+      [profile.marketedByName, profile.marketedByAddress, profile.marketedByPin]
         .filter(Boolean)
         .join(", ") || null,
     ],
     [copy.detail.contactPhone, profile.contactPhone],
+    [copy.detail.contactEmail, profile.contactEmail],
     [copy.detail.licenceNumbers, profile.licenceNumbers],
     [copy.detail.notes, draft.notes],
   ];

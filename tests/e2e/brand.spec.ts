@@ -232,7 +232,11 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   await details.getByLabel(brand.brandStep.mrpLabel(product.name)).fill("399");
   // An MRP below the net rate (₹100 per pack of the bulk product) is refused.
   await details.getByLabel(brand.brandStep.mrpLabel(bulk.name)).fill("90");
-  await details.getByLabel(brand.brandStep.address).fill("Flat 4, MG Road, Pune 411001");
+  await details.getByLabel(brand.brandStep.marketedByName).fill("Asha Ayurveda Pvt Ltd");
+  await details.getByLabel(brand.brandStep.address).fill("Flat 4, MG Road, Pune");
+  await details.getByLabel(brand.brandStep.pin).fill("411001");
+  await details.getByLabel(brand.brandStep.phone).fill("9876543210");
+  await details.getByLabel(brand.brandStep.email).fill("asha@example.com");
   await details.locator('input[type="file"]').setInputFiles(pngLogo);
   await expect(page.getByRole("complementary", { name: brand.launch.preview.labelTitle })).toContainText("Asha Ayurveda");
   // Scrolled down after filling the form, the sticky header can sit over the quantity steppers; axe counts that as a small target.
@@ -290,7 +294,9 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   expect(await e2eDb().brandCartItem.count({ where: { userId: buyer.id } })).toBe(0);
   expect(order.brandDetails).toMatchObject({
     brandName: "Asha Ayurveda",
-    marketedByAddress: "Flat 4, MG Road, Pune 411001",
+    marketedByAddress: "Flat 4, MG Road, Pune",
+    marketedByPin: "411001",
+    contactEmail: "asha@example.com",
   });
   // The label as approved is saved on each line, with its theme and the MRP typed for it.
   const [firstItem, secondItem] = order.items.sort((a, b) => a.id - b.id);
@@ -362,7 +368,7 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   await adminPage.getByRole("link", { name: brand.admin.viewLabel(order.number) }).click();
   await expect(adminPage).toHaveURL(`/admin/brand-orders/${orderId}`);
   await expect(adminPage.getByRole("heading", { level: 1 })).toHaveText("Asha Ayurveda");
-  await expect(adminPage.getByText("Asha Ayurveda, Flat 4, MG Road, Pune 411001")).toBeVisible();
+  await expect(adminPage.getByText("Asha Ayurveda Pvt Ltd, Flat 4, MG Road, Pune, 411001")).toBeVisible();
   const adminProducts = adminPage.getByRole("list", { name: brand.admin.detail.products });
   await expect(adminProducts).toContainText(product.name);
   await expect(adminProducts).toContainText(bulk.name);
@@ -398,7 +404,10 @@ test("a returning buyer's saved brand fills the brand details, and changing it k
       isDefault: true,
       brandName: "Ayush Herbals",
       marketedByName: "Ayush Herbals LLP",
-      marketedByAddress: "Plot 9, Station Road, Nagpur 440001",
+      marketedByAddress: "Plot 9, Station Road, Nagpur",
+      marketedByPin: "440001",
+      contactPhone: "9876543210",
+      contactEmail: "info@example.com",
       logoKey: key,
       logoName: "logo.png",
       logoContentType: "image/png",
@@ -410,7 +419,7 @@ test("a returning buyer's saved brand fills the brand details, and changing it k
   await page.goto("/launch?step=2");
   const details = page.getByRole("form", { name: brand.brandStep.detailsTitle });
   await expect(details.getByLabel(brand.brandStep.brandName)).toHaveValue("Ayush Herbals");
-  await expect(details.getByLabel(brand.brandStep.address)).toHaveValue("Plot 9, Station Road, Nagpur 440001");
+  await expect(details.getByLabel(brand.brandStep.address)).toHaveValue("Plot 9, Station Road, Nagpur");
   await expect(details.locator("[data-logo-preview] img")).toBeVisible();
   const preview = page.getByRole("complementary", { name: brand.launch.preview.labelTitle });
   await expect(preview).toContainText("Ayush Herbals");

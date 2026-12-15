@@ -67,8 +67,9 @@ export default async function BrandOrderPage({ params }: PageProps<"/my-brand/[i
     ? [
         [text.brandName, details.brandName],
         [text.tagline, details.tagline],
-        [text.marketedBy, [details.marketedByName, details.marketedByAddress].filter(Boolean).join(", ") || null],
+        [text.marketedBy, [details.marketedByName, details.marketedByAddress, details.marketedByPin].filter(Boolean).join(", ") || null],
         [text.contactPhone, details.contactPhone],
+        [text.contactEmail, details.contactEmail],
         [text.licenceNumbers, details.licenceNumbers],
         [text.shortDescription, details.shortDescription],
         [text.longDescription, details.longDescription],

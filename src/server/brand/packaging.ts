@@ -56,6 +56,20 @@ export const profileSchema = z.object({
       errors.contactPhone,
     ),
   ),
+  marketedByPin: z.preprocess(
+    tidy,
+    optionalText(profileLimits.marketedByPin, errors.marketedByPin).refine(
+      (text) => text === null || /^[1-9]\d{5}$/.test(text),
+      errors.marketedByPin,
+    ),
+  ),
+  contactEmail: z.preprocess(
+    tidy,
+    optionalText(profileLimits.contactEmail, errors.contactEmail).refine(
+      (text) => text === null || /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(text),
+      errors.contactEmail,
+    ),
+  ),
   licenceNumbers: block(profileLimits.licenceNumbers, errors.licenceNumbers),
   primaryColour: colour,
   secondaryColour: colour,
@@ -72,6 +86,8 @@ export const profileFields = [
   "marketedByName",
   "marketedByAddress",
   "contactPhone",
+  "marketedByPin",
+  "contactEmail",
   "licenceNumbers",
   "primaryColour",
   "secondaryColour",

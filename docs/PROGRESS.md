@@ -7827,3 +7827,9 @@ database or routes.
 ## UI v3: Build Your Brand product page scrolls to the detail
 
 - Opening a product page scrolls down to the "Back to products" button and the product detail below it (`ScrollToDetail`, with a scroll margin for the sticky header), so the hero line and steps bar are above the fold. The new brand e2e test checks the scroll.
+
+## UI v3: brand details asked as separate fields (like v10)
+
+- The single "complete details" box is now separate fields: Marketed By · legal name, full postal address, PIN code, Contact phone, Contact email (all required on this step), in the v10 layout (PIN and phone side by side).
+- New columns (migrations `20261215140000_brand_profile_pin_email`, `20261215141000_brand_order_pin_email`): `BrandProfile` and `BrandOrderDetails` get `marketedByPin` and `contactEmail`. They are validated on the server (6-digit PIN, email), kept in the order snapshot, shown on the review step, in My Brand and in the admin brand order, and editable in the saved-brand form. Existing profiles and orders without them keep working (the columns are optional; only this step requires them).
+- Gap: the live label preview and printed label text still use the name and address only; PIN/email are not placed on the label.

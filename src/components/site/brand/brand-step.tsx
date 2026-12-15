@@ -9,7 +9,7 @@ import {
 import { FormAlert } from "@/components/site/auth/form-alert";
 import { Button } from "@/components/ui/button";
 import { brand as copy } from "@/content/brand";
-import { brandLogoUpload, isImageLogo, packagingLimits } from "@/lib/brand";
+import { brandLogoUpload, isContactNumber, isImageLogo, packagingLimits } from "@/lib/brand";
 import { packMrpProblem } from "@/lib/brand-theme";
 import { formatPaise } from "@/lib/format";
 import { LabelPreview } from "./label-preview";
@@ -50,7 +50,11 @@ export function BrandStep({
   ready: boolean;
   profile: {
     brandName: string;
+    marketedByName: string;
     marketedByAddress: string;
+    marketedByPin: string;
+    contactPhone: string;
+    contactEmail: string;
     /** The saved logo, when there is one. */
     logo: { src: string; contentType: string } | null;
   } | null;
@@ -62,6 +66,10 @@ export function BrandStep({
   const formId = useId();
   const [brandName, setBrandName] = useState(profile?.brandName ?? "");
   const [address, setAddress] = useState(profile?.marketedByAddress ?? "");
+  const [legalName, setLegalName] = useState(profile?.marketedByName ?? "");
+  const [pin, setPin] = useState(profile?.marketedByPin ?? "");
+  const [phone, setPhone] = useState(profile?.contactPhone ?? "");
+  const [email, setEmail] = useState(profile?.contactEmail ?? "");
   const [mrps, setMrps] = useState<Record<string, string>>(() =>
     Object.fromEntries(lines.map((line) => [String(line.productId), line.mrp ? String(line.mrp) : ""])),
   );
@@ -91,6 +99,10 @@ export function BrandStep({
     ready &&
     brandName.trim() !== "" &&
     address.trim() !== "" &&
+    legalName.trim() !== "" &&
+    /^[1-9]\d{5}$/.test(pin.trim()) &&
+    isContactNumber(phone.trim()) &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()) &&
     lines.every((line) => /^\d+$/.test((mrps[String(line.productId)] ?? "").trim()));
 
   async function submit(event: React.FormEvent) {
@@ -98,7 +110,11 @@ export function BrandStep({
     if (pending) return;
     const found: Record<string, string> = {};
     if (!brandName.trim()) found.brandName = text.errors.brandName;
+    if (!legalName.trim()) found.marketedByName = text.errors.marketedByName;
     if (!address.trim()) found.marketedByAddress = text.errors.address;
+    if (!/^[1-9]\d{5}$/.test(pin.trim())) found.marketedByPin = text.errors.pin;
+    if (!isContactNumber(phone.trim())) found.contactPhone = text.errors.phone;
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())) found.contactEmail = text.errors.email;
     for (const line of lines) {
       const typed = (mrps[String(line.productId)] ?? "").trim();
       const problem = packMrpProblem(/^\d+$/.test(typed) ? Number(typed) : 0, line.unitPricePaise, line.maxMrpPaise);
@@ -115,7 +131,14 @@ export function BrandStep({
     }
     setPending(true);
     try {
-      const saved = await saveBrandDetailsAction({ brandName, marketedByAddress: address });
+      const saved = await saveBrandDetailsAction({
+        brandName,
+        marketedByName: legalName,
+        marketedByAddress: address,
+        marketedByPin: pin,
+        contactPhone: phone,
+        contactEmail: email,
+      });
       if (!saved.ok) {
         setErrors(saved.fieldErrors ?? {});
         setMessage(saved.message);
@@ -199,18 +222,76 @@ export function BrandStep({
             </div>
             <label className="ls-wide">
               <span>
+                {text.marketedByName} <span className="text-danger">*</span>
+              </span>
+              <input
+                name="marketedByName"
+                value={legalName}
+                onChange={(event) => setLegalName(event.target.value)}
+                maxLength={packagingLimits.marketedByName}
+                autoComplete="organization"
+                aria-invalid={errors.marketedByName ? true : undefined}
+              />
+              {errors.marketedByName && <span className="ls-error">{errors.marketedByName}</span>}
+            </label>
+            <label className="ls-wide">
+              <span>
                 {text.address} <span className="text-danger">*</span>
               </span>
-              <textarea
+              <input
                 name="marketedByAddress"
-                rows={3}
                 value={address}
                 onChange={(event) => setAddress(event.target.value)}
                 placeholder={text.addressPlaceholder}
                 maxLength={packagingLimits.marketedByAddress}
+                autoComplete="street-address"
                 aria-invalid={errors.marketedByAddress ? true : undefined}
               />
               {errors.marketedByAddress && <span className="ls-error">{errors.marketedByAddress}</span>}
+            </label>
+            <label>
+              <span>
+                {text.pin} <span className="text-danger">*</span>
+              </span>
+              <input
+                name="marketedByPin"
+                value={pin}
+                onChange={(event) => setPin(event.target.value.replace(/\D/g, "").slice(0, 6))}
+                inputMode="numeric"
+                autoComplete="postal-code"
+                aria-invalid={errors.marketedByPin ? true : undefined}
+              />
+              {errors.marketedByPin && <span className="ls-error">{errors.marketedByPin}</span>}
+            </label>
+            <label>
+              <span>
+                {text.phone} <span className="text-danger">*</span>
+              </span>
+              <input
+                name="contactPhone"
+                type="tel"
+                value={phone}
+                onChange={(event) => setPhone(event.target.value)}
+                maxLength={packagingLimits.contactPhone}
+                autoComplete="tel"
+                aria-invalid={errors.contactPhone ? true : undefined}
+              />
+              {errors.contactPhone && <span className="ls-error">{errors.contactPhone}</span>}
+            </label>
+            <label className="ls-wide">
+              <span>
+                {text.email} <span className="text-danger">*</span>
+              </span>
+              <input
+                name="contactEmail"
+                type="email"
+                value={email}
+                onChange={(event) => setEmail(event.target.value)}
+                maxLength={120}
+                autoComplete="email"
+                aria-invalid={errors.contactEmail ? true : undefined}
+              />
+              {errors.contactEmail && <span className="ls-error">{errors.contactEmail}</span>}
             </label>
             {lines.map((line) => (
               <label key={line.productId} htmlFor={`${formId}-mrp-${line.productId}`}>
