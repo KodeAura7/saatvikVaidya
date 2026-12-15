@@ -9,7 +9,7 @@ import { shell } from "@/content/shell";
  * choice in a cookie and reloads, so every page, server or client, starts in
  * that language. `HindiLayer` does the translating.
  */
-export function LangToggle() {
+export function LangToggle({ hero = false }: { /** The pill in a page banner (Top Brands, Build Your Brand) instead of the header button. */ hero?: boolean }) {
   // The cookie is the source of truth; the server always renders English first.
   const lang = useSyncExternalStore<Lang>(
     () => () => {},
@@ -20,7 +20,7 @@ export function LangToggle() {
   return (
     <button
       type="button"
-      className="sx-lang"
+      className={hero ? "svs-lang" : "sx-lang"}
       lang={next}
       aria-label={next === "hi" ? shell.nav.hindiLabel : shell.nav.englishLabel}
       onClick={() => {
@@ -28,7 +28,7 @@ export function LangToggle() {
         window.location.reload();
       }}
     >
-      {next === "hi" ? shell.nav.hindi : shell.nav.english}
+      {next === "hi" ? (hero ? shell.nav.hindiHero : shell.nav.hindi) : shell.nav.english}
     </button>
   );
 }

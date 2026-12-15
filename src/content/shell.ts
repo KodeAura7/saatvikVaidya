@@ -149,6 +149,8 @@ export const shell = {
     deskLabel: "Practice desk",
     deskTitle: "Practice desk",
     hindi: "हिंदी",
+    /** The page banner button, as the client's mockup spells it. */
+    hindiHero: "हिन्दी",
     english: "English",
     hindiLabel: "हिंदी में देखें",
     englishLabel: "View in English",

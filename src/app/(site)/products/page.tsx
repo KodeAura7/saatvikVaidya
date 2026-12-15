@@ -1,3 +1,4 @@
+import { LangToggle } from "@/components/site/lang-toggle";
 import { GuestDiscountBanner } from "@/components/site/catalogue/guest-discount-banner";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -69,6 +70,7 @@ export default async function ProductsPage({
               <p>{v3.intro}</p>
             </div>
             <div className="svs-herotools">
+              <LangToggle hero />
               <Link href="/cart" className="svs-btn svs-cart svs-hero-cart" aria-label={copy.listing.orderListLabel(inCart)}>
                 {v3.cart} <span className="svs-num">{inCart}</span>
               </Link>

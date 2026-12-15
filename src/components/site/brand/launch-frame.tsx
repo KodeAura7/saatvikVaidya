@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { brand as copy } from "@/content/brand";
+import { LangToggle } from "@/components/site/lang-toggle";
 import { cn } from "@/lib/cn";
 
 /** The v2 page: hero, then the steps bar and the step on the cream body. */
@@ -45,6 +46,7 @@ export function LaunchFrame({
               <p>{hero.line}</p>
             </div>
             <div className="svs-herotools">
+              <LangToggle hero />
               <Link href="/launch?step=2" className="svs-btn svs-cart svs-hero-cart" aria-label={copy.launch.cartLabel(cartCount)}>
                 <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
                   <path d="M6 8h12l-1 12H7zM9 8V6a3 3 0 0 1 6 0v2" />

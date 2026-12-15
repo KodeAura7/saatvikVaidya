@@ -1,6 +1,34 @@
 import { test, expect } from "@playwright/test";
 import { catalogue as copy } from "../../src/content/catalogue";
+import { randomInt } from "node:crypto";
+import { stockCreate } from "../setup/stock-create";
+import { E2E_CONTENT_PREFIX, e2eDb } from "./auth-helpers";
 import { horizontalOverflow } from "./helpers";
+
+/** A product of the given brand (slug "e2e-...", removed by tests/e2e/cleanup.ts). */
+async function makeBrandProduct(brandKey: string) {
+  const db = e2eDb();
+  const form = await db.category.findFirstOrThrow({ where: { kind: "FORM", active: true } });
+  const brand = await db.brand.findUniqueOrThrow({ where: { key: brandKey } });
+  const token = `${Date.now().toString(36)}${randomInt(10_000)}`;
+  return db.product.create({
+    data: {
+      slug: `${E2E_CONTENT_PREFIX}tb-${token}`,
+      name: `E2E Brand Vati ${token}`,
+      brandId: brand.id,
+      formId: form.id,
+      description: "A product made by the Top Brands e2e test.",
+      packSize: "60 tablets",
+      mrpPaise: 32_000,
+      professionalPricePaise: 24_000,
+      gstRate: 5,
+      hsnCode: "30049011",
+      moq: 1,
+      stockItem: stockCreate(`E2E Brand Vati ${token}`, 20),
+    },
+    select: { name: true, slug: true },
+  });
+}
 
 // Top Brands (/products) laid out like Build Your Brand: steps bar states,
 // the full-height category rail with icons and counts, sort / pack strip and
@@ -41,10 +69,12 @@ test.describe("Top Brands page", () => {
   });
 
   test("brand tab shows only that brand's tiles with the v10 details", async ({ page }) => {
-    await page.goto("/products?brand=pranacharya");
+    const product = await makeBrandProduct("pranacharya");
+    await page.goto(`/products?brand=pranacharya&q=${encodeURIComponent(product.name)}`);
     const tiles = page.getByRole("main").locator("ul.svs-grid > li");
     await expect(tiles.first()).toBeVisible();
     const first = tiles.first();
+    await expect(first.locator("h3")).toHaveText(product.name);
     await expect(first.locator(".svs-badge")).toHaveText("Pranacharya");
     await expect(first.locator("h3")).not.toBeEmpty();
     await expect(first.locator(".svs-cardprice small").first()).toContainText("MRP");
@@ -55,9 +85,10 @@ test.describe("Top Brands page", () => {
   });
 
   test("Select pack opens the product page", async ({ page }) => {
-    await page.goto("/products?brand=flowgra");
+    const product = await makeBrandProduct("flowgra");
+    await page.goto(`/products?brand=flowgra&q=${encodeURIComponent(product.name)}`);
     await page.locator("ul.svs-grid > li").first().getByRole("link", { name: /Select a pack of/ }).click();
-    await expect(page).toHaveURL(/\/products\/[a-z0-9-]+$/);
+    await expect(page).toHaveURL(new RegExp(`/products/${product.slug}$`));
   });
 
   test("Show more products adds the next page instead of paging", async ({ page }) => {
@@ -69,4 +100,20 @@ test.describe("Top Brands page", () => {
     await expect(page).toHaveURL(/page=2/);
     await expect.poll(() => tiles.count()).toBeGreaterThan(before);
   });
+
+  for (const [path, title] of [
+    ["/products", "टॉप ब्रांड्स"],
+    ["/launch", "अपना ब्रांड बनाएँ"],
+  ] as const) {
+    test(`the Hindi button in the ${path} banner switches the page to Hindi and back`, async ({ page }) => {
+      await page.goto(path);
+      const toggle = page.locator(".svs-head button.svs-lang");
+      await expect(toggle).toHaveText("हिन्दी");
+      await toggle.click();
+      await expect(page.locator(".svs-head h1")).toHaveText(title);
+      await expect(toggle).toHaveText("English");
+      await toggle.click();
+      await expect(toggle).toHaveText("हिन्दी");
+    });
+  }
 });
