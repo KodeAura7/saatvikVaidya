@@ -7815,3 +7815,11 @@ database or routes.
 - The preview shows the variant's admin photo if there is one, else the product photo, else the drawn pack.
 - Gap: v10's quantity box and live batch total are not on this page; quantity is still chosen in step 2 as before.
 - The brand e2e spec now expects the product name as an h1. Checked at 375 and 1280 px.
+
+## UI v3: Build Your Brand steps, quantity on the product page, brand details format, confirm tick
+
+- Product page: the steps bar shows with step 1 active (hero stays hidden). The button reads "Continue — select label". A "Number of packs" stepper (steps of the minimum) with a live rate and batch total sits above it; the quantity goes to the cart with the label theme (`chooseBrandProductAction` now takes `quantity`; a refused one keeps the line's current quantity).
+- Step 2 hides the hero banner (`LaunchFrame compact`) and shows the steps bar with step 2 active. The quantity list for several products stays on step 2 so a cart can still be edited.
+- The brand details form uses the v10 format (`co-card ls-editor`: kicker, "What should appear on your label?", bold labels over plain fields, dashed logo box). The fields are still ours (brand name, logo, details, MRP per product); v10's "brand name only (no logo)" option is not added because the server needs a logo.
+- Step 3: a required tick "I have checked the brand, logo, marketer details and selected designs for every pack." (`CheckoutForm confirmLabel`) must be ticked before "Place order" is enabled.
+- Tests: brand spec updated and a new test for the product-page quantity and step 2. Checked at 1280 px (phone checked for the product page earlier).

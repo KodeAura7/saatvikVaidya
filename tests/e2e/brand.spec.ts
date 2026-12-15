@@ -268,6 +268,7 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   await address.getByRole("button", { name: checkout.address.save }).click();
   await expect(page.getByRole("radio", { name: /Asha Rao/ })).toBeChecked();
   await checkPage(page, errors);
+  await page.getByLabel(brand.review.confirm).check();
   await page.getByRole("button", { name: brand.review.place }).click();
   await expect(page).toHaveURL(/\/checkout\/pay\/[A-Za-z0-9_-]{22}$/);
   const orderId = page.url().split("/").pop()!;
@@ -410,7 +411,7 @@ test("a returning buyer's saved brand fills the brand details, and changing it k
   const details = page.getByRole("form", { name: brand.brandStep.detailsTitle });
   await expect(details.getByLabel(brand.brandStep.brandName)).toHaveValue("Ayush Herbals");
   await expect(details.getByLabel(brand.brandStep.address)).toHaveValue("Plot 9, Station Road, Nagpur 440001");
-  await expect(details.getByRole("button", { name: brand.brandStep.replaceLogo })).toBeVisible();
+  await expect(details.locator("[data-logo-preview] img")).toBeVisible();
   const preview = page.getByRole("complementary", { name: brand.launch.preview.labelTitle });
   await expect(preview).toContainText("Ayush Herbals");
   const goOn = page.getByRole("button", { name: brand.brandStep.continue });
@@ -492,6 +493,7 @@ test("Saatvik Coins can be used on a brand order of ₹10,000 or more", async ({
   await useCoins.check();
   await expect(page.getByText("₹10,350").first()).toBeVisible();
   await checkPage(page, errors);
+  await page.getByLabel(brand.review.confirm).check();
   await page.getByRole("button", { name: brand.review.place }).click();
   await expect(page).toHaveURL(/\/checkout\/pay\/[A-Za-z0-9_-]{22}$/);
   const orderId = page.url().split("/").pop()!;
@@ -606,4 +608,29 @@ test("the catalogue has the System row, pack-size chips and the disease filter l
   await systems.getByRole("link", { name: "Unani" }).click();
   await expect(page).toHaveURL(/type=PATENT/);
   await expect(page.getByRole("heading", { name: "Patent / Unani" })).toBeVisible();
+});
+
+test("the product page picks the quantity and the label, then step 2 shows the steps bar without the hero", async ({
+  page,
+  baseURL,
+}) => {
+  await useFreshIp(page);
+  const product = await makeBrandProduct();
+  const buyer = await signInAs(page, baseURL!, { role: "user", userType: "doctor", verificationStatus: "pending" });
+  await page.goto(`/launch/${product.slug}`);
+  // The steps bar shows with step 1 active, but not the hero.
+  const steps = page.getByRole("list", { name: brand.launch.stepsLabel });
+  await expect(steps.getByRole("listitem").first()).toHaveAttribute("aria-current", "step");
+  await expect(page.getByRole("heading", { level: 1, name: brand.launch.hero.title })).toHaveCount(0);
+  const quantity = page.getByLabel(brand.customise.quantityTitle, { exact: true });
+  await quantity.fill("8");
+  await quantity.blur();
+  await expect(page.getByText(brand.customise.batchTotal(8))).toBeVisible();
+  await page.getByRole("button", { name: brand.customise.continue }).click();
+  await expect(page).toHaveURL("/launch?step=2");
+  expect(await e2eDb().brandCartItem.findFirstOrThrow({ where: { userId: buyer.id } })).toMatchObject({ quantity: 8 });
+  // Step 2: steps bar with step 2 active, no hero banner.
+  await expect(steps.getByRole("listitem").nth(1)).toHaveAttribute("aria-current", "step");
+  await expect(page.getByRole("heading", { level: 1, name: brand.launch.hero.title })).toHaveCount(0);
+  await expect(page.getByRole("form", { name: brand.brandStep.detailsTitle })).toBeVisible();
 });

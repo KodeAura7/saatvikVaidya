@@ -2,19 +2,16 @@
 
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { Upload } from "lucide-react";
 import {
   confirmBrandDetailsAction,
   saveBrandDetailsAction,
 } from "@/app/(site)/launch/actions";
 import { FormAlert } from "@/components/site/auth/form-alert";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { brand as copy } from "@/content/brand";
 import { brandLogoUpload, isImageLogo, packagingLimits } from "@/lib/brand";
 import { packMrpProblem } from "@/lib/brand-theme";
 import { formatPaise } from "@/lib/format";
-import { cn } from "@/lib/cn";
 import { LabelPreview } from "./label-preview";
 import { uploadBrandLogo } from "./upload-logo";
 
@@ -156,120 +153,93 @@ export function BrandStep({
           onSubmit={submit}
           noValidate
           aria-labelledby={`${formId}-title`}
-          className="flex flex-col gap-5 rounded-xl border border-line bg-surface p-5 shadow-card sm:p-6"
+          className="co-card ls-editor"
         >
-          <h3 id={`${formId}-title`} className="text-h3 text-ink">
-            {text.detailsTitle}
-          </h3>
+          <small>{text.detailsKicker}</small>
+          <h2 id={`${formId}-title`}>{text.detailsTitle}</h2>
           {message && <FormAlert>{message}</FormAlert>}
-          <Input
-            label={<>{text.brandName} <span className="text-danger">*</span></>}
-            name="brandName"
-            value={brandName}
-            onChange={(event) => setBrandName(event.target.value)}
-            placeholder={text.brandNamePlaceholder}
-            maxLength={packagingLimits.brandName}
-            autoComplete="organization"
-            error={errors.brandName}
-          />
-          <fieldset className="flex flex-col gap-3">
-            <legend className="mb-1.5 text-xs font-extrabold text-ink">
-              {text.mrpTitle} <span className="text-danger">*</span>
-            </legend>
-            {lines.map((line) => (
-              <div key={line.productId} className="flex flex-col gap-1">
-                <div className="flex items-center justify-between gap-3">
-                  <label htmlFor={`${formId}-mrp-${line.productId}`} className="min-w-0 text-sm text-ink">
-                    <span className="sr-only">{text.mrpLabel(line.name)}</span>
-                    <span aria-hidden>{line.name}</span>
-                  </label>
-                  <span className="flex h-12 w-36 shrink-0 items-center overflow-hidden rounded-md border border-line bg-surface-alt focus-within:border-brand has-[[aria-invalid=true]]:border-danger">
-                    <span aria-hidden className="grid h-full w-9 place-items-center border-r border-line font-bold text-ink">₹</span>
-                    <input
-                      id={`${formId}-mrp-${line.productId}`}
-                      inputMode="numeric"
-                      autoComplete="off"
-                      placeholder="0"
-                      value={mrps[String(line.productId)] ?? ""}
-                      onChange={(event) =>
-                        setMrps({ ...mrps, [String(line.productId)]: event.target.value.replace(/\D/g, "").slice(0, 7) })
-                      }
-                      aria-invalid={errors[`mrp-${line.productId}`] ? true : undefined}
-                      aria-describedby={`${formId}-mrp-help-${line.productId}`}
-                      className="h-full min-w-0 flex-1 bg-transparent px-3 text-base text-ink outline-none"
-                    />
-                  </span>
-                </div>
-                <p
-                  id={`${formId}-mrp-help-${line.productId}`}
-                  className={cn("text-small", errors[`mrp-${line.productId}`] ? "font-medium text-danger" : "text-muted")}
-                >
-                  {errors[`mrp-${line.productId}`] ?? text.mrpHelp(formatPaise(line.unitPricePaise), formatPaise(line.maxMrpPaise))}
-                </p>
-              </div>
-            ))}
-          </fieldset>
-          <div className="flex flex-col">
-            <label htmlFor={`${formId}-address`} className="mb-1.5 block text-xs font-extrabold text-ink">
-              {text.address} <span className="text-danger">*</span>
-            </label>
-            <textarea
-              id={`${formId}-address`}
-              name="marketedByAddress"
-              rows={3}
-              value={address}
-              onChange={(event) => setAddress(event.target.value)}
-              placeholder={text.addressPlaceholder}
-              maxLength={packagingLimits.marketedByAddress}
-              aria-invalid={errors.marketedByAddress ? true : undefined}
-              aria-describedby={errors.marketedByAddress ? `${formId}-address-error` : undefined}
-              className="min-h-24 w-full rounded-md border border-line bg-surface-alt px-3.5 py-3 text-base text-ink transition placeholder:text-muted focus:border-brand focus:bg-surface aria-invalid:border-danger"
-            />
-            {errors.marketedByAddress && (
-              <p id={`${formId}-address-error`} className="mt-1.5 text-small font-medium text-danger">
-                {errors.marketedByAddress}
-              </p>
-            )}
-          </div>
-          <fieldset className="flex flex-col gap-2">
-            <legend className="mb-1.5 text-xs font-extrabold text-ink">
-              {text.logo} <span className="text-danger">*</span>
-            </legend>
-            <div className="flex flex-wrap items-center gap-3">
-              <span
-                aria-hidden
-                className="grid size-18 shrink-0 place-items-center overflow-hidden rounded-full border border-dashed border-line-strong bg-surface-alt text-xs text-muted"
-              >
-                {logoSrc ? (
-                  // Plain <img>: a local preview or a private route serves it.
-                  // eslint-disable-next-line @next/next/no-img-element
-                  <img src={logoSrc} alt="" className="size-full object-contain" />
-                ) : (
-                  text.logoPlaceholder
-                )}
+          <div className="co-fields">
+            <label className="ls-wide">
+              <span>
+                {text.brandName} <span className="text-danger">*</span>
               </span>
               <input
-                ref={input}
-                id={`${formId}-logo`}
-                type="file"
-                accept={brandLogoUpload.accept}
-                className="sr-only"
-                aria-label={text.logo}
-                onChange={(event) => choose(event.target.files?.[0] ?? null)}
+                name="brandName"
+                value={brandName}
+                onChange={(event) => setBrandName(event.target.value)}
+                placeholder={text.brandNamePlaceholder}
+                maxLength={packagingLimits.brandName}
+                autoComplete="organization"
+                aria-invalid={errors.brandName ? true : undefined}
               />
-              <Button
-                variant="secondary"
-                icon={<Upload aria-hidden className="size-4" />}
-                onClick={() => input.current?.click()}
-              >
-                {hasLogo ? text.replaceLogo : text.upload}
-              </Button>
-              <span className="min-w-0 text-small break-words text-muted">
-                {file ? file.name : profile?.logo ? copy.packaging.logo.uploaded : text.logoHelp}
-              </span>
+              {errors.brandName && <span className="ls-error">{errors.brandName}</span>}
+            </label>
+            <div className="ls-wide ls-logo-field">
+              <label htmlFor={`${formId}-logo`}>
+                <span>
+                  {text.logo} <span className="text-danger">*</span>
+                </span>
+                <input
+                  ref={input}
+                  id={`${formId}-logo`}
+                  type="file"
+                  accept={brandLogoUpload.accept}
+                  onChange={(event) => choose(event.target.files?.[0] ?? null)}
+                />
+              </label>
+              <small>{file ? file.name : profile?.logo ? copy.packaging.logo.uploaded : text.logoHelp}</small>
+              {logoSrc && (
+                <div data-logo-preview>
+                  {/* Plain <img>: a local preview or a private route serves it. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={logoSrc} alt="" />
+                </div>
+              )}
+              {errors.logo && <span className="ls-error">{errors.logo}</span>}
             </div>
-            {errors.logo && <p className="text-small font-medium text-danger">{errors.logo}</p>}
-          </fieldset>
+            <label className="ls-wide">
+              <span>
+                {text.address} <span className="text-danger">*</span>
+              </span>
+              <textarea
+                name="marketedByAddress"
+                rows={3}
+                value={address}
+                onChange={(event) => setAddress(event.target.value)}
+                placeholder={text.addressPlaceholder}
+                maxLength={packagingLimits.marketedByAddress}
+                aria-invalid={errors.marketedByAddress ? true : undefined}
+              />
+              {errors.marketedByAddress && <span className="ls-error">{errors.marketedByAddress}</span>}
+            </label>
+            {lines.map((line) => (
+              <label key={line.productId} htmlFor={`${formId}-mrp-${line.productId}`}>
+                <span className="sr-only">{text.mrpLabel(line.name)}</span>
+                <span aria-hidden>
+                  {text.mrpTitle} · {line.name} <span className="text-danger">*</span>
+                </span>
+                <input
+                  id={`${formId}-mrp-${line.productId}`}
+                  inputMode="numeric"
+                  autoComplete="off"
+                  placeholder="0"
+                  value={mrps[String(line.productId)] ?? ""}
+                  onChange={(event) =>
+                    setMrps({ ...mrps, [String(line.productId)]: event.target.value.replace(/\D/g, "").slice(0, 7) })
+                  }
+                  aria-invalid={errors[`mrp-${line.productId}`] ? true : undefined}
+                  aria-describedby={`${formId}-mrp-help-${line.productId}`}
+                />
+                <small
+                  id={`${formId}-mrp-help-${line.productId}`}
+                  className={errors[`mrp-${line.productId}`] ? "ls-error" : undefined}
+                >
+                  {errors[`mrp-${line.productId}`] ??
+                    text.mrpHelp(formatPaise(line.unitPricePaise), formatPaise(line.maxMrpPaise))}
+                </small>
+              </label>
+            ))}
+          </div>
         </form>
         <div>
           <Button type="submit" form={formId} size="lg" loading={pending} disabled={!complete || pending} arrow className="w-full">

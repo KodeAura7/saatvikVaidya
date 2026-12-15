@@ -3,9 +3,12 @@
 import { useState } from "react";
 import Link from "next/link";
 import { ButtonArrow, buttonClasses } from "@/components/ui/button";
+import { QuantityStepper } from "@/components/site/cart/quantity-stepper";
 import { ProductVisual } from "@/components/site/catalogue/product-visual";
 import { brand as copy } from "@/content/brand";
+import { brandLineTotal, brandUnitPriceFor, maxBrandQuantity, snapBrandQuantity, type BrandTerms } from "@/lib/brand";
 import type { BrandVariant } from "@/lib/brand-theme";
+import { formatPaise } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import type { ProductImageView } from "@/server/catalogue/products";
 import { ThemedPack } from "./themed-pack";
@@ -28,6 +31,8 @@ export function ProductCustomiser({
   detail,
   variants,
   initialTheme,
+  terms,
+  initialQuantity,
   photos = {},
   image,
   glyph,
@@ -43,6 +48,10 @@ export function ProductCustomiser({
   variants: BrandVariant[];
   /** The key of the variant picked first. */
   initialTheme: string;
+  /** The product's batch rules, for the quantity and its price. */
+  terms: BrandTerms;
+  /** The quantity first shown: the one already in the cart, else the minimum. */
+  initialQuantity: number;
   /** The admin's photo per variant key; variants left out show the product photo. */
   photos?: Record<string, { src: string; alt: string }>;
   /** The product's own photo, and its form's mark when there is none. */
@@ -54,6 +63,10 @@ export function ProductCustomiser({
   children: React.ReactNode;
 }) {
   const [theme, setTheme] = useState(initialTheme);
+  const [quantity, setQuantity] = useState(initialQuantity);
+  const max = Math.max(terms.minQty, maxBrandQuantity(terms));
+  const unit = brandUnitPriceFor(terms, quantity);
+  const saved = terms.unitPricePaise - unit;
   const style = variants.find((variant) => variant.key === theme)?.style ?? "classic-green";
   const photo = photos[theme];
   return (
@@ -120,6 +133,45 @@ export function ProductCustomiser({
         <form action={action ?? undefined} className="svs-configurator">
           <input type="hidden" name="productId" value={productId} />
           <input type="hidden" name="theme" value={theme} />
+          <input type="hidden" name="quantity" value={quantity} />
+          <div className="svs-qtyrow">
+            <div className="svs-field">
+              <span id="quantity-label">{text.quantityTitle}</span>
+              <QuantityStepper
+                id="launch-product-quantity"
+                label={text.quantityTitle}
+                decreaseLabel={copy.cart.decrease(name, terms.minQty)}
+                increaseLabel={copy.cart.increase(name, terms.minQty)}
+                value={quantity}
+                min={terms.minQty}
+                max={max}
+                step={terms.minQty}
+                normalize={(typed) => snapBrandQuantity(Math.floor(typed), terms)}
+                onCommit={setQuantity}
+                describedBy="quantity-min"
+                className="[&_input]:w-24"
+              />
+            </div>
+            <small id="quantity-min" className="co-min">
+              {text.quantityMin(terms.minQty)}
+            </small>
+          </div>
+          <div className="svs-batchquote" aria-live="polite">
+            <div>
+              <span>{text.yourRate}</span>
+              <b>{formatPaise(unit)}</b>
+            </div>
+            {saved > 0 && (
+              <div className="svs-savings">
+                <span>{text.batchSave(Math.round((saved / terms.unitPricePaise) * 100))}</span>
+                <b>{formatPaise(saved * quantity)}</b>
+              </div>
+            )}
+            <div>
+              <span>{text.batchTotal(quantity)}</span>
+              <b>{formatPaise(brandLineTotal(terms, quantity))}</b>
+            </div>
+          </div>
           {action ? (
             <button type="submit" className={buttonClasses({ size: "lg" })}>
               {text.continue}

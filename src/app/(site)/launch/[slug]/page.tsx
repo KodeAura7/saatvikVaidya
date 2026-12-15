@@ -47,7 +47,7 @@ export default async function LaunchProductPage({ params }: PageProps<"/launch/[
   const inCart = session
     ? await db.brandCartItem.findUnique({
         where: { userId_productId: { userId: session.user.id, productId: product.id } },
-        select: { labelTheme: true },
+        select: { labelTheme: true, quantity: true },
       })
     : null;
   const cartCount = session ? await db.brandCartItem.count({ where: { userId: session.user.id } }) : 0;
@@ -68,6 +68,8 @@ export default async function LaunchProductPage({ params }: PageProps<"/launch/[
         detail={`${product.formName} • ${product.packSize}`}
         variants={product.variants}
         initialTheme={pickVariant(inCart?.labelTheme, product.variants)?.key ?? ""}
+        terms={terms}
+        initialQuantity={inCart?.quantity ?? terms.minQty}
         photos={photos}
         image={product.image}
         glyph={product.glyph}

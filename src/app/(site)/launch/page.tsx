@@ -111,7 +111,7 @@ export default async function LaunchPage({
   const step = requested;
 
   return (
-    <LaunchFrame step={step} cartCount={cart.lines.length}>
+    <LaunchFrame step={step} cartCount={cart.lines.length} compact={step === 2}>
         {step === 1 && <ProductStep cart={cart} params={params} />}
         {step === 2 && <BrandDetailsStep cart={cart} profile={profile} />}
         {step === 3 && draft && profile && (
@@ -979,6 +979,7 @@ async function ReviewStep({
             ),
             totalPaise: line.lineTotalPaise,
           }))}
+          confirmLabel={text.confirm}
           placeAction={placeBrandOrderAction}
           saveAddress={saveBrandAddressAction}
           placeLabel={getPaymentProvider().name !== "test" ? checkoutCopy.place.manualButton : text.place}

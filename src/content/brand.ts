@@ -272,7 +272,11 @@ export const brand = {
     packBrand: "Your Brand",
     packMarketed: "Mktd. by Your clinic",
     packMrp: "MRP ₹ —",
-    continue: "Continue — choose quantity",
+    continue: "Continue — select label",
+    quantityTitle: "Number of packs",
+    quantityMin: (min: number) => `Minimum: ${min} packs, in steps of ${min}.`,
+    yourRate: "Your net rate / pack",
+    batchTotal: (n: number) => `Batch total · ${n} packs`,
     signIn: "Sign in to continue",
     inCart: "This product is already in your brand cart. Continuing keeps its quantity and saves the new label theme.",
     errors: {
@@ -282,6 +286,7 @@ export const brand = {
   },
 
   brandStep: {
+    detailsKicker: "Step 2 / Personalisation",
     quantityTitle: "1. Quantity",
     quantityLine: "Products are made in batches. Each + adds one full batch.",
     quantityMeta: (units: number, batch: number) =>
@@ -289,7 +294,7 @@ export const brand = {
     addAnother: "+ Add another product",
     themeLine: (theme: string, price: string) => `${theme} • ${price}/unit`,
     profileName: "My brand",
-    detailsTitle: "2. Brand details",
+    detailsTitle: "What should appear on your label?",
     brandName: "Brand name",
     brandNamePlaceholder: "e.g. Arogya Clinic",
     mrpTitle: "MRP per pack",
@@ -503,6 +508,7 @@ export const brand = {
     title: "Review and pay",
     line: "Check everything below, choose where to deliver, then pay.",
     products: "Products",
+    confirm: "I have checked the brand, logo, marketer details and selected designs for every pack.",
     packaging: "Packaging",
     themeMrp: (theme: string, mrp: string) => `Label ${theme} · MRP ${mrp}`,
     units: (n: number, unit: string) => `${count(n)} ${unit}`,

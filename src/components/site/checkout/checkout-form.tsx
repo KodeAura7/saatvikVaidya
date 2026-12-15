@@ -47,6 +47,8 @@ export type CheckoutFormProps = {
   saveAddress?: typeof saveAddressAction;
   placeLabel?: string;
   placeNote?: string;
+  /** A tick the buyer must give before placing the order (Build Your Brand: "I have checked the brand…"). */
+  confirmLabel?: string;
   /** Only courses or ebooks in the order: nothing is delivered. */
   digitalOnly?: boolean;
 };
@@ -67,10 +69,12 @@ export function CheckoutForm({
   saveAddress = saveAddressAction,
   placeLabel = copy.place.button,
   placeNote = copy.place.note,
+  confirmLabel,
   digitalOnly = false,
   earnRules = null,
 }: CheckoutFormProps) {
   const [useCoins, setUseCoins] = useState(false);
+  const [confirmed, setConfirmed] = useState(false);
   const canUseCoins = coinOffer !== null && coinOffer.coins > 0;
   const totals = useCoins && canUseCoins ? coinOffer.totals : plainTotals;
   const [selected, setSelected] = useState<number | null>(addresses[0]?.id ?? null);
@@ -242,6 +246,18 @@ export function CheckoutForm({
               </div>
             )}
             {placeState.status === "error" && <FormAlert>{placeState.message}</FormAlert>}
+            {confirmLabel && (
+              <label className="co-check ls-approve">
+                <input
+                  type="checkbox"
+                  name="confirmChecked"
+                  required
+                  checked={confirmed}
+                  onChange={(event) => setConfirmed(event.target.checked)}
+                />
+                {confirmLabel}
+              </label>
+            )}
             {chosen === null && (
               <p id="place-needs-address" className="text-small font-bold text-orange-ink">
                 {copy.place.needAddress}
@@ -250,7 +266,7 @@ export function CheckoutForm({
             <Button
               type="submit"
               loading={placing}
-              disabled={chosen === null}
+              disabled={chosen === null || (confirmLabel !== undefined && !confirmed)}
               aria-describedby={chosen === null ? "place-needs-address" : undefined}
               arrow
               className="w-full"

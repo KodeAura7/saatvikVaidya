@@ -211,9 +211,10 @@ export async function deleteBrandProfileAction(
 const chooseProductSchema = z.object({
   productId: z.coerce.number().int().positive().max(2_147_483_647),
   theme: z.string().regex(variantKeyPattern),
+  quantity: z.coerce.number().int().positive().max(1_000_000).optional(),
 });
 
-/** "Continue — choose quantity" on a product's page: into the cart with the label theme, then step 2. */
+/** "Continue — select label" on a product's page: into the cart with the label theme, then step 2. */
 export async function chooseBrandProductAction(formData: FormData): Promise<void> {
   const values = formValues(formData);
   const { user } = await requireUser(`/launch`);
@@ -223,6 +224,8 @@ export async function chooseBrandProductAction(formData: FormData): Promise<void
   const result = await chooseBrandProduct(user.id, parsed.data.productId, parsed.data.theme);
   // The product can't be added (not open for branding, a full cart, too large): back to the catalogue.
   if (!result.ok) redirect("/launch");
+  // The quantity picked on the product page; a refused one keeps the line's current quantity, which step 2 shows.
+  if (parsed.data.quantity) await setBrandCartQuantity(user.id, parsed.data.productId, parsed.data.quantity);
   revalidatePath("/launch");
   redirect("/launch?step=2");
 }
