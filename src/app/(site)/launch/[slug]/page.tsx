@@ -19,7 +19,6 @@ import {
 
 const text = copy.customise;
 const catalogueText = copy.launch.v3.tile;
-const count = (n: number) => new Intl.NumberFormat("en-IN").format(n);
 
 export async function generateMetadata({ params }: PageProps<"/launch/[slug]">): Promise<Metadata> {
   const { slug } = await params;
@@ -54,10 +53,6 @@ export default async function LaunchProductPage({ params }: PageProps<"/launch/[
   const cartCount = session ? await db.brandCartItem.count({ where: { userId: session.user.id } }) : 0;
   const { terms } = product;
   const base = terms.unitPricePaise;
-  const batches = [
-    { minQty: terms.minQty, unitPricePaise: base },
-    ...terms.tiers.map((tier) => ({ minQty: tier.minQty, unitPricePaise: tier.unitPricePaise })),
-  ];
   return (
     <LaunchFrame step={1} cartCount={cartCount} compact>
       <ScrollToDetail />
@@ -103,21 +98,6 @@ export default async function LaunchProductPage({ params }: PageProps<"/launch/[
           <span>{text.baseRate}</span>
           <b>{formatPaise(base)}</b>
         </div>
-        <fieldset className="svs-slabs">
-          <legend>{text.batchTitle}</legend>
-          <div>
-            {batches.map((batch, index) => (
-              <div key={batch.minQty} className="svs-slab" aria-current={index === 0 ? "true" : undefined}>
-                <strong>{count(batch.minQty)}</strong>
-                <small>
-                  {index === 0
-                    ? text.batchMin(batch.minQty)
-                    : text.batchSave(Math.round((1 - batch.unitPricePaise / base) * 100))}
-                </small>
-              </div>
-            ))}
-          </div>
-        </fieldset>
         {inCart && <p className="text-small text-muted">{text.inCart}</p>}
       </ProductCustomiser>
     </LaunchFrame>

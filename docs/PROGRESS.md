@@ -7867,3 +7867,9 @@ database or routes.
 - Tests: `src/server/quiz/scratch.test.ts` (11 tests) and `tests/e2e/quiz-daily.last.spec.ts` (desktop and phone pass).
 - Decision / gap: **Spin & Win** has no rules yet, so `/quiz/spin` shows a "Coming soon" page. Needs the owner's rules (rewards, question source).
 - Full e2e run: the only failures are catalogue, product-sizes, brand-variant-photos and traffic specs, outside this change (catalogue work in the tree is uncommitted). Note: `--project` is ignored when dependencies run; use `--no-deps`, one "-last" project at a time.
+
+## UI v3: "Choose your batch" works; stock shown per size in the admin Sizes panel
+
+- Build Your Brand product page: the batch boxes are now buttons. Picking one sets the number of packs to that batch (rounded to the allowed step) and updates the rate and total; the box matching the current quantity is highlighted. A test covers it.
+- Several pack sizes of one product were already supported (2026-12-01 "Product sizes"): in the admin, the product edit page has a **Sizes** panel (Add a size, link, make main, unlink); the shop and Build Your Brand show one product with a size picker. Each size keeps its own price, minimum and **own stock item in Inventory**. The panel now also shows each size's **In stock** (available, "Made to order" or "Not set") and links to Inventory.
+- Unrelated: `tests/e2e/product-sizes.spec.ts` currently fails on the shop card text ("also in 500 gm") because the catalogue card is being reworked in other uncommitted changes (v10-card); not touched here.

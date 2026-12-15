@@ -162,3 +162,6 @@ a.svs-back{scroll-margin-top:10.5rem}
 .co-steps li[data-state=completed] b{background:#2f7a4f;color:#fff}
 .co-steps li[data-state=pending]{opacity:.8}
 #launch-step-title{scroll-margin-top:10.5rem}
+.svs-slabs button[type=button]{cursor:pointer;font:inherit}
+.svs-slabs button[type=button]:hover{border-color:#18513a}
+.svs-slabs button[aria-pressed=true]{background:#18513a;color:#fff;border-color:#18513a}

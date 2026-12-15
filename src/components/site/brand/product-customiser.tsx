@@ -67,6 +67,8 @@ export function ProductCustomiser({
   const max = Math.max(terms.minQty, maxBrandQuantity(terms));
   const unit = brandUnitPriceFor(terms, quantity);
   const saved = terms.unitPricePaise - unit;
+  const batches = [{ minQty: terms.minQty, unitPricePaise: terms.unitPricePaise }, ...terms.tiers];
+  const count = (n: number) => new Intl.NumberFormat("en-IN").format(n);
   const style = variants.find((variant) => variant.key === theme)?.style ?? "classic-green";
   const photo = photos[theme];
   return (
@@ -90,6 +92,31 @@ export function ProductCustomiser({
 
       <div className="svs-detailcopy">
         {children}
+        {/* Choose your batch: the minimum and each bulk tier; picking one sets the quantity. */}
+        <fieldset className="svs-slabs">
+          <legend>{text.batchTitle}</legend>
+          <div>
+            {batches.map((batch, index) => {
+              const target = snapBrandQuantity(batch.minQty, terms);
+              const reached = batches.filter((other) => quantity >= other.minQty).length - 1;
+              return (
+                <button
+                  key={batch.minQty}
+                  type="button"
+                  aria-pressed={index === Math.max(0, reached)}
+                  onClick={() => setQuantity(target)}
+                >
+                  <strong>{count(batch.minQty)}</strong>
+                  <small>
+                    {index === 0
+                      ? text.batchMin(batch.minQty)
+                      : text.batchSave(Math.round((1 - batch.unitPricePaise / terms.unitPricePaise) * 100))}
+                  </small>
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
         {/* The variant picker: one small pack per variant with its name. */}
         <div className="svs-field">
           <span id="variant-label">{text.variantLabel}</span>

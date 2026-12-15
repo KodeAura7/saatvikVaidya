@@ -62,6 +62,11 @@ export function ProductSizes({
         {text.title}
       </h2>
       <p className="mt-1 text-small text-muted">{text.description}</p>
+      <p className="mt-1 text-small">
+        <Link href="/admin/inventory/b2c" className="font-bold text-brand hover:underline">
+          {text.inventoryLink}
+        </Link>
+      </p>
       {noticeText && (
         <FormAlert tone={notice === "size-stale" ? "error" : "success"} className="mt-4">
           {noticeText}
@@ -100,6 +105,12 @@ export function ProductSizes({
                         <dd className="font-semibold text-ink">{formatPaise(size.brandUnitPricePaise)}</dd>
                       </div>
                     )}
+                    <div className="flex gap-1">
+                      <dt>{text.columns.stock}</dt>
+                      <dd className="font-semibold text-ink">
+                        {size.stock === null ? text.noStock : size.stock.madeToOrder ? text.madeToOrder : size.stock.available}
+                      </dd>
+                    </div>
                     {size.brandMinQty !== null && (
                       <div className="flex gap-1">
                         <dt>{text.columns.min}</dt>

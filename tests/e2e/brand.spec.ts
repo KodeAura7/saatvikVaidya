@@ -653,3 +653,23 @@ test("the product page picks the quantity and the label, then step 2 shows the s
   await expect(page.getByRole("heading", { level: 1, name: brand.launch.hero.title })).toHaveCount(0);
   await expect(page.getByRole("form", { name: brand.brandStep.detailsTitle })).toBeVisible();
 });
+
+test("choose your batch sets the quantity and the price", async ({ page, baseURL }) => {
+  await useFreshIp(page);
+  const bulk = await makeBrandProduct({
+    label: "Churna",
+    brandMinQty: 10,
+    brandUnitPricePaise: 10_000,
+    brandUnitLabel: "packs",
+    tiers: [{ minQuantity: 50, pricePaise: 9_000 }],
+  });
+  await signInAs(page, baseURL!, { role: "user", userType: "doctor", verificationStatus: "pending" });
+  await page.goto(`/launch/${bulk.slug}`);
+  const batches = page.getByRole("group", { name: brand.customise.batchTitle });
+  await expect(batches.getByRole("button", { name: /^10/ })).toHaveAttribute("aria-pressed", "true");
+  await batches.getByRole("button", { name: /^50/ }).click();
+  await expect(batches.getByRole("button", { name: /^50/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByLabel(brand.customise.quantityTitle, { exact: true })).toHaveValue("50");
+  await expect(page.getByText(brand.customise.batchTotal(50))).toBeVisible();
+  await expect(page.getByText("₹4,500")).toBeVisible();
+});

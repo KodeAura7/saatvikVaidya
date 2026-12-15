@@ -706,6 +706,8 @@ export const admin = {
       startsAt: "Opens (India time)",
       endsAt: "Closes (India time)",
       scheduleHelp: "Leave both blank to keep it unscheduled. A scheduled quiz needs exactly 10 questions. Players get 5 minutes from pressing Start.",
+      furtherReading: "Further reading links",
+      furtherReadingHelp: "Optional. One link per line, as Label | https://… (up to 8). Shown to players under Further reading on the quiz page.",
       passPercent: "Pass mark (% of points)",
       passPercentHelp: "A score at or above this earns the Saatvik Coins set in Saatvik Coins rules.",
       lockedNote: (n: number) =>
@@ -742,6 +744,7 @@ export const admin = {
       scheduleOrder: "The closing time must be after the opening time.",
       scheduledCount: "A scheduled quiz needs exactly 10 questions.",
       passPercent: "Enter a whole number from 1 to 100.",
+      furtherReading: "Use up to 8 lines, each a web link starting with https:// (optionally Label | link).",
       locked: "People have already played this quiz, so its questions can't be changed.",
     },
   },
@@ -864,7 +867,10 @@ export const admin = {
       description:
         "Packs of this medicine, e.g. 1 kg and 500 gm. Each size has its own price, minimum order, stock (in Inventory) and photos. The shop and Build Your Brand show them as one product with a size picker; the main size is the one on listing cards.",
       single: "This product comes in one size. Add another size, or link a product that is another pack of this medicine.",
-      columns: { size: "Size", mrp: "MRP", professional: "Professional", brand: "Branded price", min: "Brand min.", status: "Status" },
+      columns: { size: "Size", mrp: "MRP", professional: "Professional", brand: "Branded price", min: "Brand min.", status: "Status", stock: "In stock" },
+      noStock: "Not set",
+      madeToOrder: "Made to order",
+      inventoryLink: "Manage stock for each size in Inventory.",
       main: "Main",
       current: "This product",
       hidden: "Hidden",

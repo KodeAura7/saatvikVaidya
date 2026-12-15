@@ -35,6 +35,8 @@ export type AdminSize = {
   brandMinQty: number | null;
   active: boolean;
   main: boolean;
+  /** Shop stock of this size (Inventory): units available, or null when no stock item exists yet. */
+  stock: { available: number; madeToOrder: boolean } | null;
 };
 
 export type AdminSizes = {
@@ -62,6 +64,7 @@ const sizeSelect = {
   brandMinQty: true,
   active: true,
   sizeOfId: true,
+  stockItem: { select: { onHand: true, reserved: true, madeToOrder: true } },
 } satisfies Prisma.ProductSelect;
 
 async function groupMembers(client: Prisma.TransactionClient, mainId: number) {
@@ -86,7 +89,13 @@ export async function readAdminSizes(productId: number): Promise<AdminSizes | nu
     }),
   ]);
   return {
-    sizes: members.map(({ sizeOfId, ...member }) => ({ ...member, main: sizeOfId === null })),
+    sizes: members.map(({ sizeOfId, stockItem, ...member }) => ({
+      ...member,
+      main: sizeOfId === null,
+      stock: stockItem
+        ? { available: Math.max(0, stockItem.onHand - stockItem.reserved), madeToOrder: stockItem.madeToOrder }
+        : null,
+    })),
     linkable,
     brandEligible: main?.brandEligible ?? false,
   };
