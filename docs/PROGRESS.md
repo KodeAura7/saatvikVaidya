@@ -7774,3 +7774,9 @@ database or routes.
 - "Filter by disease / care area" is its own row with v10's note; hero Cart has the bag icon.
 - Not done: the hero's Hindi button (the site's Hindi toggle is in the header), and v10's pack-size labels are raw data here ("1 litre", "gm"), so some chips read differently until the product data is normalised.
 - Test: `brand.spec.ts` "System row, pack-size chips and the disease filter".
+
+### Build Your Brand product tiles show only the v10 details
+
+- Tile: photo with a "Design preview" caption ("In your cart" once added), `Classical · Ayurveda` (or `Patent`), name, pack size (or "N pack sizes"), "Net rate" (with the pack for multi-size products) and the price, and a "Select pack" button. Removed: "also in" sizes, branded-price note, minimum order, bulk-from line and stock line.
+- Bulk tiers and the minimum order are still on the product page and in the cart. Out-of-stock cards keep their "unavailable" line instead of the button.
+- `BrandProduct` now carries `medicineType` and `system` for the badge. `brand.spec.ts` updated to match.

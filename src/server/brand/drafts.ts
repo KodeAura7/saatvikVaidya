@@ -43,6 +43,8 @@ export const brandProductSelect = {
   slug: true,
   name: true,
   packSize: true,
+  medicineType: true,
+  system: true,
   gstRate: true,
   active: true,
   brandEligible: true,
@@ -73,6 +75,10 @@ export type BrandProduct = {
   slug: string;
   name: string;
   packSize: string;
+  /** "AYURVEDIC" (Classical) or "PATENT". */
+  medicineType: string;
+  /** "AYURVEDA" or "UNANI". */
+  system: string;
   gstRate: number;
   formKey: string;
   formName: string;
@@ -108,6 +114,8 @@ export function toBrandProduct(
     slug: row.slug,
     name: row.name,
     packSize: row.packSize,
+    medicineType: row.medicineType,
+    system: row.system,
     gstRate: row.gstRate,
     formKey: row.form.key,
     formName: row.form.name,

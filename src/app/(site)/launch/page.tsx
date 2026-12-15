@@ -401,7 +401,8 @@ function ProductChoice({
   const Tag = "li";
   const text = copy.product;
   const { terms } = product;
-  const best = terms.tiers.at(-1);
+  const tile = copy.launch.v3.tile;
+  const v3 = copy.launch.v3;
   const chosen = inCart !== null;
   // Fewer can be made than the minimum order: nothing can be ordered yet.
   const soldOut = product.makeable !== null && product.makeable < terms.minQty;
@@ -423,34 +424,20 @@ function ProductChoice({
             <span className="svs-pending">{catalogueCopy.v3.photoPending}</span>
           </>
         )}
-        {chosen && <span className="svs-rep">{text.inCart}</span>}
+        <span className="svs-rep">{chosen ? text.inCart : tile.designPreview}</span>
       </div>
       <div className="svs-cardcopy">
-        <span className="svs-badge">{product.formName}</span>
+        <span className="svs-badge">
+          {product.medicineType === "PATENT"
+            ? tile.patent
+            : tile.classical(v3.systems[product.system === "UNANI" ? "UNANI" : "AYURVEDA"])}
+        </span>
         <h3>{product.name}</h3>
-        <p>
-          {product.sizes.length > 1
-            ? catalogueCopy.card.alsoIn(
-                product.packSize,
-                product.sizes.filter((size) => size.id !== product.id).map((size) => size.packSize),
-              )
-            : product.packSize}
-        </p>
+        <p>{product.sizes.length > 1 ? tile.packSizes(product.sizes.length) : product.packSize}</p>
         <div className="svs-cardprice">
-          <small>{text.priceNote}</small>
-          <strong>{text.price(formatPaise(terms.unitPricePaise))}</strong>
-          <small>{text.minimum(terms.minQty, terms.unitLabel)}</small>
+          <small>{product.sizes.length > 1 ? tile.netRateFor(product.packSize) : tile.netRate}</small>
+          <strong>{formatPaise(terms.unitPricePaise)}</strong>
         </div>
-        {best && (
-          <p className="svs-verifynote">
-            {text.bulkFrom(best.minQty, terms.unitLabel, formatPaise(best.unitPricePaise))}
-          </p>
-        )}
-        {product.makeable !== null && (
-          <p className="svs-verifynote" style={{ fontWeight: 700 }}>
-            {soldOut ? text.outOfStock : text.available(product.makeable, terms.unitLabel)}
-          </p>
-        )}
       </div>
       {soldOut && inCart === null ? (
         <span className="svs-cardaction">{text.outOfStockLine}</span>
@@ -460,7 +447,10 @@ function ProductChoice({
           aria-label={copy.customise.viewLabel(product.name)}
           className="svs-cardaction after:absolute after:inset-0 after:content-['']"
         >
-          {copy.customise.view}
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+            <path d="M6 8h12l-1 12H7zM9 8V6a3 3 0 0 1 6 0v2" />
+          </svg>
+          {tile.select}
         </Link>
       )}
     </Tag>

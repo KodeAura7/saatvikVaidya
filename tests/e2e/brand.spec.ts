@@ -129,8 +129,11 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   await page.getByRole("searchbox", { name: brand.product.searchLabel }).press("Enter");
   const choices = page.getByRole("list", { name: brand.product.listLabel });
   await expect(choices.getByRole("listitem")).toHaveCount(1);
-  await expect(choices).toContainText(brand.product.minimum(4, "jars"));
-  await expect(choices).toContainText(brand.product.price("₹260"));
+  // The tile shows the net rate and a Select pack button, not the minimum order.
+  await expect(choices).toContainText(brand.launch.v3.tile.netRate);
+  await expect(choices).toContainText("₹260");
+  await expect(choices).not.toContainText(brand.product.minimum(4, "jars"));
+  await expect(choices.getByRole("link", { name: brand.customise.viewLabel(product.name) })).toContainText(brand.launch.v3.tile.select);
   // The brand details can't be opened yet; the empty cart shows instead.
   await page.goto("/launch?step=3");
   await expect(page).toHaveURL("/launch?step=2");
@@ -167,7 +170,8 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   // 4 × ₹260 + 10 × ₹100 + 4 × ₹260
   await expect(heroCart).toBeVisible();
   await page.goto(`/launch?q=${encodeURIComponent(bulk.name)}`);
-  await expect(choices).toContainText(brand.product.bulkFrom(50, "packs", "₹90"));
+  // The tile shows only the net rate; bulk prices are on the product page.
+  await expect(choices).toContainText(brand.launch.v3.tile.netRate);
   await checkPage(page, errors);
   await page.getByRole("link", { name: brand.launch.cartLabel(3) }).click();
   await expect(page).toHaveURL("/launch?step=2");
@@ -573,7 +577,7 @@ test("the brand catalogue filters by branded price and product type, like the st
   // UI v3: search by name finds the product across both families.
   await page.goto(`/launch?q=${q}`);
   await expect(choices.getByRole("listitem")).toHaveCount(1);
-  await expect(choices).toContainText(brand.product.priceNote);
+  await expect(choices).toContainText(brand.launch.v3.tile.netRate);
   await checkPage(page, errors);
 
   // The form rail (v10 "Categories"): All is current, a form narrows the list.
