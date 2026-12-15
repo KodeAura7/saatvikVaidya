@@ -472,3 +472,28 @@ export async function readRecentCoinActivity(take = 15, userId?: string): Promis
     orderNumber: row.reference ? (numbers.get(row.reference.split(":")[0]!) ?? null) : null,
   }));
 }
+
+// ─── Scratch & Win ──────────────────────────────────────────────────────────
+
+/**
+ * The coins for a correct Scratch & Win answer, inside the transaction that
+ * holds the user's lock. Once per play. Returns the coins credited (0 when
+ * coins are switched off).
+ */
+export async function creditScratchReward(
+  tx: Client,
+  userId: string,
+  playId: number,
+  amount: number,
+  rules: CoinRules,
+): Promise<number> {
+  if (!rules.enabled || amount <= 0) return 0;
+  const written = await write(tx, {
+    userId,
+    amount,
+    reason: "earn_scratch",
+    reference: `scratch:${playId}`,
+    expiresAt: expiryFrom(new Date(), rules),
+  });
+  return written ? amount : 0;
+}

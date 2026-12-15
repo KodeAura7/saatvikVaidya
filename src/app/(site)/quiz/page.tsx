@@ -6,8 +6,10 @@ import { quiz as copy, clock } from "@/content/quiz";
 import { formatDayMonth } from "@/lib/format";
 import { playerPath } from "@/lib/quiz";
 import { getSession } from "@/server/auth/session";
-import { listQuizGroups, readLeaderboard, type QuizBox } from "@/server/quiz/view";
-import { boardOf } from "./params";
+import { RoundSelect } from "@/components/site/quiz/round-select";
+import { seal } from "@/components/site/quiz/scratch-game";
+import { listQuizGroups, listRounds, readRoundLeaderboard, type QuizBox } from "@/server/quiz/view";
+import { roundOf } from "./params";
 
 export const metadata: Metadata = { title: copy.metaTitle };
 
@@ -22,17 +24,17 @@ const colours = ["#b5e77b", "#ffd68a", "#9fd8c4", "#f6b99a", "#c9d9f2", "#e3c9ee
  */
 export default async function QuizPage({ searchParams }: PageProps<"/quiz">) {
   const query = await searchParams;
-  const period = boardOf(query.board);
   const session = await getSession();
   const userId = session?.user.id ?? null;
-  const [groups, board] = await Promise.all([listQuizGroups(userId), readLeaderboard(period, userId)]);
+  const [groups, rounds] = await Promise.all([listQuizGroups(userId), listRounds()]);
+  const wanted = roundOf(query.round);
+  const round = rounds.find((item) => item.id === wanted) ?? rounds[0] ?? null;
+  const rows = round ? (await readRoundLeaderboard(round.id, userId)).slice(0, 10) : [];
   const viewKey = Array.isArray(query.view) ? query.view[0] : query.view;
   const shown = viewKey ? groups.find((group) => group.key === viewKey) : undefined;
   const visible = shown ? [shown] : groups;
   const total = groups.reduce((sum, group) => sum + group.quizzes.length, 0);
   const played = groups.reduce((sum, group) => sum + group.quizzes.filter((box) => box.played === "done").length, 0);
-  const boardHref = (next: "week" | "month") => (next === "week" ? "/quiz#lg-standings" : "/quiz?board=month#lg-standings");
-  const rows = board.rows.slice(0, 5);
 
   return (
     <section className="lg-wrap" lang="en">
@@ -48,7 +50,7 @@ export default async function QuizPage({ searchParams }: PageProps<"/quiz">) {
             <Link href="#quizzes" className="lg-btn sun">
               {text.explore}
             </Link>
-            <Link href="/quiz/leaderboard" className="lg-btn ghost">
+            <Link href="/quiz/scratch" className="lg-btn ghost">
               {text.boardCta}
             </Link>
           </div>
@@ -86,17 +88,14 @@ export default async function QuizPage({ searchParams }: PageProps<"/quiz">) {
           <span className="lg-eyebrow">{text.standingEyebrow}</span>
           <h2 id="lg-stand-title">{text.standingTitle}</h2>
           <p>{text.standingLead}</p>
-          <nav className="lg-filter" aria-label={copy.leaderboard.periodsLabel}>
-            {(["week", "month"] as const).map((item) => (
-              <Link key={item} href={boardHref(item)} scroll={false} aria-current={item === board.period ? "page" : undefined}>
-                {copy.leaderboard.periods[item]}
-              </Link>
-            ))}
-          </nav>
+          <Link href="/quiz/leaderboard" className="lg-link">
+            {text.weeklyBoard}
+          </Link>
         </div>
+        {round && <RoundSelect rounds={rounds} current={round.id} />}
         <div className="lg-standing-results" aria-live="polite">
           {rows.length === 0 ? (
-            <p className="lg-standing-empty">{copy.leaderboard.empty}</p>
+            <p className="lg-standing-empty">{round ? copy.leaderboard.empty : copy.none.noneScheduled}</p>
           ) : (
             <div className="lg-standing-scroll">
               <table className="lg-boardtable">
@@ -110,7 +109,7 @@ export default async function QuizPage({ searchParams }: PageProps<"/quiz">) {
                 </thead>
                 <tbody>
                   {rows.map((row) => (
-                    <tr key={row.rank} className={row.isYou ? "you" : undefined}>
+                    <tr key={row.userId} className={row.isYou ? "you" : undefined}>
                       <td>{row.rank}</td>
                       <td>
                         <Link href={playerPath(row.userId)} aria-label={copy.leaderboard.viewProfile(row.name)}>
@@ -132,6 +131,47 @@ export default async function QuizPage({ searchParams }: PageProps<"/quiz">) {
             </div>
           )}
         </div>
+      </section>
+
+      <section className="lg-arcade" aria-labelledby="lg-arcade-head">
+        <div className="lg-section-head">
+          <span className="lg-eyebrow">{copy.daily.eyebrow}</span>
+          <h2 id="lg-arcade-head">{copy.daily.title}</h2>
+          <p>{copy.daily.lead}</p>
+        </div>
+        <div className="lg-bonus-grid">
+          <article className="lg-bonus-card scratch">
+            <div className="lg-bonus-copy">
+              <span className="lg-kicker">{copy.daily.scratch.kicker}</span>
+              <h3>{copy.daily.scratch.title}</h3>
+              <p>{copy.daily.scratch.blurb}</p>
+              <Link href="/quiz/scratch" className="lg-btn light">
+                {copy.daily.scratch.open}
+              </Link>
+            </div>
+            <span className="lg-bonus-art" aria-hidden="true">
+              {seal}
+            </span>
+          </article>
+          <article className="lg-bonus-card spin">
+            <div className="lg-bonus-copy">
+              <span className="lg-kicker">{copy.daily.spin.kicker}</span>
+              <h3>{copy.daily.spin.title}</h3>
+              <p>{copy.daily.spin.blurb}</p>
+              <Link href="/quiz/spin" className="lg-btn light">
+                {copy.daily.spin.open}
+              </Link>
+            </div>
+            <span className="lg-bonus-art" aria-hidden="true">
+              <span className="lg-wheel-box">
+                <span className="lg-wheel-point" />
+                <span className="lg-wheel" />
+                <span className="lg-wheel-hub">✦</span>
+              </span>
+            </span>
+          </article>
+        </div>
+        <p className="lg-bonus-disclaimer">{copy.daily.note}</p>
       </section>
 
       <section id="quizzes" aria-labelledby="lg-choose-head" className="scroll-mt-28">

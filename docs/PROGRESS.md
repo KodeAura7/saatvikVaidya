@@ -7856,3 +7856,14 @@ database or routes.
 ## UI v3: Top Brands "Show more products"
 
 - Pagination on `/products` is replaced by the Build Your Brand style "Show more products" button (`.svs-more`). It links to `?page=n+1` and `listCatalogue(..., cumulative = true)` lists every page up to n, so it works without JavaScript and keeps the filters. `/search` keeps its own pagination. Vitest and e2e cases added; checked at 375 and 1280 px.
+
+## UI v3: Quiz & Win hero buttons, round leaderboard, Scratch & Win and Spin & Win cards
+
+- Hero: buttons are now "Explore rounds ↓" and "Try a free warm-up" (opens Scratch & Win).
+- The standings on `/quiz` now follow v10: a "Choose your round" select (a plain GET form, `?round=<quiz id>`, submits on change) shows that quiz's own leaderboard (marks, then time). New reads `listRounds` and `readRoundLeaderboard` in `src/server/quiz/view.ts`. The weekly/monthly board is still at `/quiz/leaderboard` (linked from the section).
+- New "Daily play" section with the two v10 cards (`lg-bonus-*` styles already in `v10-league.css`).
+- **Scratch & Win** (`/quiz/scratch`): one card per user per India-time day. The question comes from a quiz the user has finished (random). Right on the 1st try pays 100 coins, 2nd 50, 3rd 10; after 3 wrong tries the answer is shown and the card is over until midnight IST. The right option is never sent to the browser until the card is over. Rewards are constants in `src/lib/scratch.ts`. Credit goes through the coin ledger (`creditScratchReward`, new reason `earn_scratch`, reference `scratch:<play id>`, expiry from the coin rules, nothing when coins are switched off). Signed-out and "finish a quiz first" states are shown.
+- Data: migration `20261216100000_scratch_win` (new `ScratchPlay` table, `earn_scratch` in the `CoinReason` enum).
+- Tests: `src/server/quiz/scratch.test.ts` (11 tests) and `tests/e2e/quiz-daily.last.spec.ts` (desktop and phone pass).
+- Decision / gap: **Spin & Win** has no rules yet, so `/quiz/spin` shows a "Coming soon" page. Needs the owner's rules (rewards, question source).
+- Full e2e run: the only failures are catalogue, product-sizes, brand-variant-photos and traffic specs, outside this change (catalogue work in the tree is uncommitted). Note: `--project` is ignored when dependencies run; use `--no-deps`, one "-last" project at a time.

@@ -141,6 +141,7 @@ export const coins = {
       redeem_return: (number: string | null) =>
         number ? `Returned: order ${number}` : "Returned from an order",
       earn_quiz: () => "Quiz & Win reward",
+      earn_scratch: () => "Scratch & Win reward",
       admin_adjust: (note: string | null) => (note ? `Adjustment: ${note}` : "Adjustment by Saatvik Vaidya"),
     } satisfies Record<CoinReason, (detail: string | null) => string>,
     pageOf: (page: number, pages: number) => `Page ${count(page)} of ${count(pages)}`,

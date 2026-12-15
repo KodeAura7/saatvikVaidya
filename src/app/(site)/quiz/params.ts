@@ -15,3 +15,8 @@ export function quizIdOf(value: string): number | null {
   const parsed = quizId.safeParse(value);
   return parsed.success ? parsed.data : null;
 }
+
+/** The round picked on the /quiz leaderboard: `?round=<quiz id>`, or null for the default. */
+export function roundOf(value: string | string[] | undefined): number | null {
+  return quizIdOf(Array.isArray(value) ? (value[0] ?? "") : (value ?? ""));
+}

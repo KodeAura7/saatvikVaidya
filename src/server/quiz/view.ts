@@ -330,6 +330,39 @@ export async function readLeaderboard(
   };
 }
 
+export type Round = { id: number; title: string };
+
+/** The quizzes that have started (open or closed), newest first: the choices on the round leaderboard. */
+export async function listRounds(now = new Date()): Promise<Round[]> {
+  const quizzes = await db.quiz.findMany({
+    where: { active: true, startsAt: { not: null, lte: now } },
+    orderBy: [{ startsAt: "desc" }, { id: "desc" }],
+    select: { id: true, title: true, _count: { select: { questions: true } } },
+  });
+  return quizzes.filter((quiz) => quiz._count.questions === QUIZ_QUESTION_COUNT).map(({ id, title }) => ({ id, title }));
+}
+
+export type RoundBoardRow = { rank: number; userId: string; name: string; score: number; seconds: number; isYou: boolean };
+
+/** One quiz's standings: finished attempts ranked by marks, then time taken. */
+export async function readRoundLeaderboard(quizId: number, viewerId: string | null, now = new Date()): Promise<RoundBoardRow[]> {
+  await closeExpiredAttempts(now);
+  const attempts = await db.quizAttempt.findMany({
+    where: { quizId, submittedAt: { not: null } },
+    select: { userId: true, score: true, timeTakenSeconds: true, user: { select: { name: true } } },
+  });
+  return rankEntries(
+    attempts.map((attempt) => ({
+      userId: attempt.userId,
+      name: publicName(attempt.user.name),
+      score: attempt.score,
+      seconds: attempt.timeTakenSeconds,
+    })),
+  )
+    .slice(0, LEADERBOARD_SIZE)
+    .map((entry) => ({ ...entry, isYou: entry.userId === viewerId }));
+}
+
 export type PlayerAttempt = {
   quizTitle: string;
   score: number;
