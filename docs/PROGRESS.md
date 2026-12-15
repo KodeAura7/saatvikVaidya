@@ -7756,3 +7756,12 @@ database or routes.
 ### Courses Status filter now matches v10
 
 - Status options are now All / Past batches / Proposed (replacing Enrol online / Call to enrol). A course counts as a past batch when its tile label (tag) contains "archive" or "past", and as proposed when it contains "propos". No seeded course has such a label yet, so both show 0 until the admin sets the label. Later: a proper status field on the course form if the client wants it separate from the label.
+
+## UI v3: default course page sections, editable from admin
+
+- Every course page now shows v10's sections: Who it is for, What you will explore (numbered), What you take away, Programme status; plus Watch overview (when the course has a video link) and Course documents (when it has a document link).
+- **Headings and default text** are one setting, `courses.sections` (defaults in `src/content/settings.ts`, validated in `src/server/content/settings.ts`), edited in Admin > Settings > "Course page sections". Changes are logged in the settings history.
+- **Per-course text**: new nullable columns on `CourseTeaser` (migration `20261215120000_course_sections`): `audience`, `explore` (one point per line), `takeaway`, `programmeStatus`, `overviewNote`, `documentsNote`, `documentLabel`, `documentUrl`. Edited on the admin course form ("Course page sections"). A blank box uses the default from Settings.
+- Watch overview opens the YouTube link in a new tab (no embedded player yet). Documents are a link (https or a site path); no file upload yet.
+- Doctors' own course form (`/doctor/courses`) does not have these fields; their courses show the defaults.
+- Test: `courses.spec.ts` "every course page shows the default sections..." (desktop only, it changes a shared setting). Unit tests pass (1149).

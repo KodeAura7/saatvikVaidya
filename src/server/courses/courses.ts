@@ -82,6 +82,14 @@ export type CoursePage = {
   /** The doctor or firm that published it. */
   publisher: string | null;
   certification: string | null;
+  audience: string | null;
+  explore: string | null;
+  takeaway: string | null;
+  programmeStatus: string | null;
+  overviewNote: string | null;
+  documentsNote: string | null;
+  documentLabel: string | null;
+  documentUrl: string | null;
   /** Example base count plus paid enrolments. */
   enrolledCount: number;
   pricePaise: number | null;
@@ -136,6 +144,14 @@ export async function readCoursePage(key: string, viewer: CourseViewer): Promise
     videoUrl: course.videoUrl,
     publisher: course.author?.name ?? null,
     certification: course.certification,
+    audience: course.audience,
+    explore: course.explore,
+    takeaway: course.takeaway,
+    programmeStatus: course.programmeStatus,
+    overviewNote: course.overviewNote,
+    documentsNote: course.documentsNote,
+    documentLabel: course.documentLabel,
+    documentUrl: course.documentUrl,
     enrolledCount: course.enrolledBase + paidCount,
     pricePaise: course.pricePaise,
     forSale: courseForSale(course),

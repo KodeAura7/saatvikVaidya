@@ -1,0 +1,9 @@
+ALTER TABLE `CourseTeaser`
+  ADD COLUMN `audience` VARCHAR(500) NULL,
+  ADD COLUMN `explore` TEXT NULL,
+  ADD COLUMN `takeaway` VARCHAR(500) NULL,
+  ADD COLUMN `programmeStatus` VARCHAR(500) NULL,
+  ADD COLUMN `overviewNote` VARCHAR(300) NULL,
+  ADD COLUMN `documentsNote` VARCHAR(300) NULL,
+  ADD COLUMN `documentLabel` VARCHAR(60) NULL,
+  ADD COLUMN `documentUrl` VARCHAR(300) NULL;

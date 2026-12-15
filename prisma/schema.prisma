@@ -744,6 +744,21 @@ model CourseTeaser {
   category      String?      @db.VarChar(40)
   /// What certificate the learner gets, shown on the course page.
   certification String?      @db.VarChar(300)
+  /// Course page sections (blank: the default text from the "courses.sections" setting).
+  /// "Who it is for".
+  audience      String?      @db.VarChar(500)
+  /// "What you will explore", one point per line.
+  explore       String?      @db.Text
+  /// "What you take away".
+  takeaway      String?      @db.VarChar(500)
+  /// "Programme status".
+  programmeStatus String?    @db.VarChar(500)
+  /// Short line above the video.
+  overviewNote  String?      @db.VarChar(300)
+  /// "Course documents": a short line, the button's text and its link.
+  documentsNote String?      @db.VarChar(300)
+  documentLabel String?      @db.VarChar(60)
+  documentUrl   String?      @db.VarChar(300)
   /// Learners enrolled before the site (or shown as an example); real paid
   /// enrolments are added to it on the course page.
   enrolledBase  Int          @default(0)

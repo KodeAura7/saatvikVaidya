@@ -36,10 +36,14 @@ export default async function CoursePage({ params }: PageProps<"/courses/[key]">
   const loaded = await load((await params).key);
   const course = loaded?.course;
   if (!course) notFound();
-  const [inCart, phone] = await Promise.all([
+  const [inCart, phone, sections] = await Promise.all([
     course.forSale && !course.enrolled && !course.awaitingPaymentOrderId ? courseInCart(await currentCartOwner(), course.id) : false,
     getSetting("contact.phone"),
+    getSetting("courses.sections"),
   ]);
+  const exploreItems = course.explore
+    ? course.explore.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
+    : [...sections.explore.items];
   const facts = [
     course.format,
     course.duration ? { label: text.duration, value: course.duration } : null,
@@ -102,12 +106,49 @@ export default async function CoursePage({ params }: PageProps<"/courses/[key]">
               </section>
             )}
 
+            <section className="ac-panel" aria-labelledby="course-audience">
+              <h2 id="course-audience">{sections.audience.title}</h2>
+              <p>{course.audience ?? sections.audience.text}</p>
+            </section>
+
+            <section className="ac-panel" aria-labelledby="course-explore">
+              <h2 id="course-explore">{sections.explore.title}</h2>
+              <ol>
+                {exploreItems.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ol>
+            </section>
+
+            <section className="ac-panel" aria-labelledby="course-takeaway">
+              <h2 id="course-takeaway">{sections.takeaway.title}</h2>
+              <p>{course.takeaway ?? sections.takeaway.text}</p>
+            </section>
+
+            <section className="ac-panel" aria-labelledby="course-status">
+              <h2 id="course-status">{sections.status.title}</h2>
+              <p>{course.programmeStatus ?? sections.status.text}</p>
+            </section>
+
             {course.videoUrl && (
-              <section className="ac-panel" id="course-video">
-                <h2>{text.video}</h2>
+              <section className="ac-panel" id="course-video" aria-labelledby="course-video-title">
+                <h2 id="course-video-title">{sections.watch.title}</h2>
+                <p>{course.overviewNote ?? sections.watch.note}</p>
                 <div className="ac-tools">
                   <a className="ac-btn ac-secondary" href={course.videoUrl} target="_blank" rel="noopener noreferrer">
                     {text.video}
+                  </a>
+                </div>
+              </section>
+            )}
+
+            {course.documentUrl && (
+              <section className="ac-panel" id="course-documents" aria-labelledby="course-documents-title">
+                <h2 id="course-documents-title">{sections.documents.title}</h2>
+                <p>{course.documentsNote ?? sections.documents.note}</p>
+                <div className="ac-tools">
+                  <a className="ac-btn ac-secondary" href={course.documentUrl} target="_blank" rel="noopener noreferrer">
+                    {course.documentLabel ?? sections.documents.button}
                   </a>
                 </div>
               </section>

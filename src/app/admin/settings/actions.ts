@@ -51,6 +51,10 @@ export async function saveAnnouncementAction(_: FormState, formData: FormData) {
   const { user } = await requireAdmin("settings", "/admin/settings");
   return save(user.id, "announcement", formData);
 }
+export async function saveCourseSectionsAction(_: FormState, formData: FormData) {
+  const { user } = await requireAdmin("settings", "/admin/settings");
+  return save(user.id, "courseSections", formData);
+}
 export async function saveShippingAction(_: FormState, formData: FormData) {
   const { user } = await requireAdmin("settings", "/admin/settings");
   return save(user.id, "shipping", formData);
