@@ -29,6 +29,9 @@ export function LaunchFrame({ step, cartCount = 0, children }: { step: number; c
           </div>
           <div className="svs-herotools">
             <Link href="/launch?step=2" className="svs-btn svs-cart svs-hero-cart" aria-label={copy.launch.cartLabel(cartCount)}>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
+                <path d="M6 8h12l-1 12H7zM9 8V6a3 3 0 0 1 6 0v2" />
+              </svg>
               {copy.launch.cartWord} <span className="svs-num">{cartCount}</span>
             </Link>
           </div>

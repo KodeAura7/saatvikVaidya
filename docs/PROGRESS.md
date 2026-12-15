@@ -7765,3 +7765,12 @@ database or routes.
 - Watch overview opens the YouTube link in a new tab (no embedded player yet). Documents are a link (https or a site path); no file upload yet.
 - Doctors' own course form (`/doctor/courses`) does not have these fields; their courses show the defaults.
 - Test: `courses.spec.ts` "every course page shows the default sections..." (desktop only, it changes a shared setting). Unit tests pass (1149).
+
+## UI v3: Build Your Brand catalogue header matches v10 exactly
+
+- Active states are v10's orange (`#b54d12`) for Classical/Patent and the System pills; pack chips keep v10's light-green active.
+- New System row (Ayurveda / Unani) under Classical, driven by the existing product `system` field (default Ayurveda; the heading follows it; hidden for Patent).
+- Sort + pack-size chips strip: pack chips come from the eligible products of the section, most common first (new `system` and `pack` filters in `brandFiltersSchema` and `listBrandProducts`). Sort and the care-area select apply on change (no Apply button).
+- "Filter by disease / care area" is its own row with v10's note; hero Cart has the bag icon.
+- Not done: the hero's Hindi button (the site's Hindi toggle is in the header), and v10's pack-size labels are raw data here ("1 litre", "gm"), so some chips read differently until the product data is normalised.
+- Test: `brand.spec.ts` "System row, pack-size chips and the disease filter".

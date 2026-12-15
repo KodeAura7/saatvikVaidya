@@ -10,7 +10,7 @@ import {
 } from "@/lib/brand";
 import { packMrpProblem, toBrandVariants, type BrandVariant } from "@/lib/brand-theme";
 import type { LabelProblem, LabelValues } from "@/lib/label";
-import { CATALOGUE_PAGE_SIZE, medicineTypes, productImageSrc } from "@/lib/catalogue";
+import { CATALOGUE_PAGE_SIZE, medicineTypes, productImageSrc, productSystems } from "@/lib/catalogue";
 import { searchWhere } from "@/server/catalogue/products";
 import { listedSizeWhere, sizeOptionsFor, type SizeOption } from "@/server/catalogue/sizes";
 import { db } from "@/server/db";
@@ -142,6 +142,11 @@ export const brandFiltersSchema = z.object({
   area: keyParam,
   maker: keyParam,
   type: z.preprocess(first, z.enum(medicineTypes).optional()).catch(undefined),
+  system: z.preprocess(first, z.enum(productSystems).optional()).catch(undefined),
+  pack: z
+    .preprocess(first, z.string().trim().max(40).optional())
+    .transform((value) => value || undefined)
+    .catch(undefined),
   minPrice: rupeesParam,
   maxPrice: rupeesParam,
   sort: z.preprocess(first, z.enum(brandSorts)).catch("featured"),
@@ -157,6 +162,10 @@ export type BrandProductFilters = {
   maker?: string;
   /** Patent or Ayurvedic section; unset shows both. */
   type?: (typeof medicineTypes)[number];
+  /** Ayurveda or Unani (Classical section). */
+  system?: (typeof productSystems)[number];
+  /** One pack size, e.g. "450 ml". */
+  pack?: string;
   /** Branded price range in whole rupees, both ends included. */
   minPrice?: number;
   maxPrice?: number;
@@ -177,6 +186,8 @@ export type BrandProductListing = {
   forms: BrandFilterOption[];
   areas: BrandFilterOption[];
   makers: BrandFilterOption[];
+  /** Pack sizes among the eligible products of this section, most common first. */
+  packs: string[];
   /** Cheapest and dearest branded price among all eligible products, in whole rupees. */
   priceRange: { min: number; max: number };
   /** Eligible products in all, before any filter. */
@@ -207,6 +218,9 @@ export async function listBrandProducts(
     where: brandProductWhere,
     select: {
       brandUnitPricePaise: true,
+      packSize: true,
+      medicineType: true,
+      system: true,
       form: { select: { key: true, name: true, sortOrder: true, id: true } },
       brand: { select: { key: true, name: true } },
       practiceAreas: {
@@ -231,6 +245,15 @@ export async function listBrandProducts(
     .sort((a, b) => a.name.localeCompare(b.name))
     .map(({ key, name }) => ({ key, name }));
 
+  const inSection = all.filter(
+    (row) =>
+      (!filters.type || row.medicineType === filters.type) &&
+      (!filters.system || row.system === filters.system),
+  );
+  const packCounts = new Map<string, number>();
+  for (const row of inSection) packCounts.set(row.packSize, (packCounts.get(row.packSize) ?? 0) + 1);
+  const packs = [...packCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([pack]) => pack);
+
   const prices = all.map((row) => (row.brandUnitPricePaise ?? 0) / 100);
   const priceRange = prices.length
     ? { min: Math.floor(Math.min(...prices)), max: Math.ceil(Math.max(...prices)) }
@@ -250,6 +273,8 @@ export async function listBrandProducts(
     area: known(areas, filters.area),
     maker: known(makers, filters.maker),
     type: filters.type,
+    system: filters.system,
+    pack: filters.pack && packs.includes(filters.pack) ? filters.pack : undefined,
     minPrice,
     maxPrice,
     sort: filters.sort ?? "featured",
@@ -261,6 +286,8 @@ export async function listBrandProducts(
     ...(used.area && { practiceAreas: { some: { key: used.area } } }),
     ...(used.maker && { brand: { is: { key: used.maker } } }),
     ...(used.type && { medicineType: used.type }),
+    ...(used.system && { system: used.system }),
+    ...(used.pack && { packSize: used.pack }),
     // Rupees are whole numbers in the filter, so the top is inclusive up to ₹x.99.
     ...((minPrice !== undefined || maxPrice !== undefined) && {
       brandUnitPricePaise: {
@@ -299,6 +326,7 @@ export async function listBrandProducts(
     forms,
     areas,
     makers,
+    packs,
     priceRange,
     totalEligible: all.length,
   };

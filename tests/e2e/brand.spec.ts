@@ -585,3 +585,18 @@ test("the brand catalogue filters by branded price and product type, like the st
 
   await e2eDb().product.delete({ where: { id: product.id } });
 });
+
+test("the catalogue has the System row, pack-size chips and the disease filter like v10", async ({ page }) => {
+  await page.goto("/launch");
+  const systems = page.getByRole("navigation", { name: "System of medicine" });
+  await expect(systems.getByRole("link", { name: "Ayurveda" })).toHaveAttribute("aria-current", "true");
+  await expect(page.getByRole("heading", { name: "Classical / Ayurveda" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "All packs" })).toHaveAttribute("aria-current", "true");
+  await expect(page.getByText("For catalogue discovery, not treatment advice.")).toBeVisible();
+  await systems.getByRole("link", { name: "Unani" }).click();
+  await expect(page).toHaveURL(/system=UNANI/);
+  await expect(page.getByRole("heading", { name: "Classical / Unani" })).toBeVisible();
+  // Patent has no System row.
+  await page.goto("/launch?type=PATENT");
+  await expect(systems).toHaveCount(0);
+});

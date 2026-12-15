@@ -1,3 +1,4 @@
+import { AutoSubmitSelect } from "@/components/site/auto-submit-select";
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
@@ -140,15 +141,16 @@ async function ProductStep({
   // v10 opens on the Classical (Ayurvedic) family; Patent is the other tab.
   // A search with no family chosen looks across both.
   const type = parsed.type ?? (parsed.q ? undefined : "AYURVEDIC");
-  const [listing] = await Promise.all([listBrandProducts({ ...parsed, type })]);
+  const system = type === "PATENT" ? undefined : (parsed.system ?? "AYURVEDA");
+  const [listing] = await Promise.all([listBrandProducts({ ...parsed, type, system })]);
   const { filters, products } = listing;
   const inCart = new Map((cart?.lines ?? []).map((line) => [line.productId, line.quantity]));
   const text = copy.product;
   const v3 = copy.launch.v3;
   const hrefFor = (next: Partial<Record<keyof typeof filters, string | number | undefined>>) =>
-    launchHref({ ...filters, type, ...next, page: undefined });
+    launchHref({ ...filters, type, system, ...next, page: undefined });
   const resultsLabel = filters.q ? text.resultsFor(listing.total, filters.q) : text.results(listing.total);
-  const key = [type, filters.form, filters.area, filters.sort, filters.q].join("|");
+  const key = [type, system, filters.pack, filters.form, filters.area, filters.sort, filters.q].join("|");
   const familyIcon = {
     AYURVEDIC: (
       <>
@@ -203,15 +205,34 @@ async function ProductStep({
             </Link>
           ))}
         </nav>
+        {type !== "PATENT" && (
+          <div className="svs-systems">
+            <span>{v3.systemLabel}</span>
+            <nav className="svs-tablist" aria-label={v3.systemTabsLabel}>
+              {(["AYURVEDA", "UNANI"] as const).map((item) => (
+                <Link
+                  key={item}
+                  href={launchHref({ type: "AYURVEDIC", system: item })}
+                  aria-current={system === item ? "true" : undefined}
+                >
+                  {v3.systems[item]}
+                </Link>
+              ))}
+            </nav>
+          </div>
+        )}
       </section>
 
       <section id="svs-catalogue" aria-labelledby="launch-results">
         <form key={key} action="/launch" method="get" role="search" aria-label={text.searchLabel} className="svs-filterform">
           {type && <input type="hidden" name="type" value={type} />}
+          {system && <input type="hidden" name="system" value={system} />}
+          {filters.pack && <input type="hidden" name="pack" value={filters.pack} />}
+          {filters.form && <input type="hidden" name="form" value={filters.form} />}
           <div className="svs-directoryhead">
             <div>
               <small>{v3.browse}</small>
-              <h2 id="launch-results">{v3.title(type ?? "AYURVEDIC")}</h2>
+              <h2 id="launch-results">{v3.title(type ?? "AYURVEDIC", system)}</h2>
             </div>
             <label className="svs-search">
               <svg className="ac-icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden>
@@ -229,33 +250,41 @@ async function ProductStep({
             </label>
           </div>
           <div className="svs-strip" role="group" aria-label={text.filters.label}>
-            {listing.areas.length > 0 && (
-              <label className="svs-sort svs-select">
-                <span className="sr-only">{text.filters.area}</span>
-                <select name="area" aria-label={text.filters.area} defaultValue={filters.area ?? ""}>
-                  <option value="">{copy.launch.allAreas}</option>
-                  {listing.areas.map((option) => (
-                    <option key={option.key} value={option.key}>
-                      {option.name}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            )}
             <label className="svs-sort">
               <span>{v3.sortLabel}</span>
-              <select name="sort" aria-label={text.filters.sort} defaultValue={filters.sort}>
+              <AutoSubmitSelect name="sort" aria-label={text.filters.sort} defaultValue={filters.sort}>
                 {brandSorts.map((sort) => (
                   <option key={sort} value={sort}>
                     {text.filters.sorts[sort]}
                   </option>
                 ))}
-              </select>
+              </AutoSubmitSelect>
             </label>
-            <button type="submit" className="svs-apply">
-              {v3.apply}
-            </button>
+            <Link href={hrefFor({ pack: undefined })} aria-current={!filters.pack ? "true" : undefined}>
+              {v3.allPacks}
+            </Link>
+            {listing.packs.map((pack) => (
+              <Link key={pack} href={hrefFor({ pack })} aria-current={filters.pack === pack ? "true" : undefined}>
+                {pack}
+              </Link>
+            ))}
           </div>
+          {listing.areas.length > 0 && (
+            <div className="co-topic">
+              <label>
+                {v3.topic}
+                <AutoSubmitSelect name="area" aria-label={text.filters.area} defaultValue={filters.area ?? ""}>
+                  <option value="">{v3.allCareAreas}</option>
+                  {listing.areas.map((option) => (
+                    <option key={option.key} value={option.key}>
+                      {option.name}
+                    </option>
+                  ))}
+                </AutoSubmitSelect>
+              </label>
+              <small>{v3.topicNote}</small>
+            </div>
+          )}
         </form>
 
         <div className="svs-workbench">
