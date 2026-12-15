@@ -21,6 +21,7 @@ import { Button, buttonClasses } from "@/components/ui/button";
 import { inputClasses } from "@/components/ui/field";
 import { admin as copy } from "@/content/admin";
 import { brand as brandCopy } from "@/content/brand";
+import { productImport } from "@/content/product-import";
 import { listHref, sortParam } from "@/lib/admin-sort";
 import { productImageSrc } from "@/lib/catalogue";
 import { cn } from "@/lib/cn";
@@ -73,6 +74,13 @@ export async function CatalogueList({
         description={lineText.description}
         action={
           <div className="flex flex-wrap gap-2 max-sm:flex-col">
+            <Link
+              href={`/admin/catalogue/import?line=${line}`}
+              className={buttonClasses({ variant: "secondary" })}
+            >
+              <Upload aria-hidden className="size-4.5" />
+              {productImport.importLink}
+            </Link>
             <Link
               href="/admin/catalogue/brand-import"
               className={buttonClasses({ variant: "secondary" })}
