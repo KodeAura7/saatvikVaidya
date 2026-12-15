@@ -7787,3 +7787,7 @@ database or routes.
 - Pack chips use v10 labels (`packLabel`: "1 litre" → "1 L", "60 gm" → "60 g", strength in brackets dropped); the filter matches every raw pack size behind a chip.
 - Care-area select uses the v10 names (`brandCareAreas`), mapped to our practice areas; Vein care is left out because there is no matching data.
 - Known gap: sort keeps our extra options beyond v10's Featured / A–Z / Z–A. Full-suite failures seen are the known unrelated ones (catalogue, traffic).
+
+## UI v3: Build Your Brand rail styling like v10
+
+- The category icons already matched v10; the rail rows now match too: black text, warm hover, orange selected state (v10 keys it on `aria-pressed`, we use `aria-current`), v10 spacing. CSS in `glue-shop.css`. Checked at 375 and 1280 px.
