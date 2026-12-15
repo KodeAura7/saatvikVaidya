@@ -7807,3 +7807,11 @@ database or routes.
 ## UI v3: Build Your Brand System row on Patent
 
 - The System row (Ayurveda / Unani) now also shows under Patent, as in v10; the heading reads "Patent / Ayurveda" or "Patent / Unani". Patent defaults to Ayurveda. Test updated. The dev database has no Patent products, so the Patent list itself is empty here.
+
+## UI v3: Build Your Brand product page like v10
+
+- The product page hides the hero and the three steps (`LaunchFrame compact`, only the "Build your brand" line stays) and opens with a "Back to products" button.
+- Layout now follows v10 `svs-detail`: pack preview card with the "Design preview" badge, "Pack design preview" and the review note on the left. On the right: badge ("Classical · Ayurveda" / "Patent · Unani"), h1, form, pack size chips, "Base net rate / pack", "Choose your batch" boxes (minimum, then each bulk tier with its saving), then **our label variants** (not in v10), the continue button and the "Next:" note.
+- The preview shows the variant's admin photo if there is one, else the product photo, else the drawn pack.
+- Gap: v10's quantity box and live batch total are not on this page; quantity is still chosen in step 2 as before.
+- The brand e2e spec now expects the product name as an h1. Checked at 375 and 1280 px.

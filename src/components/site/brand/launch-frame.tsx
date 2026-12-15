@@ -4,11 +4,29 @@ import { brand as copy } from "@/content/brand";
 import { cn } from "@/lib/cn";
 
 /** The v2 page: hero, then the steps bar and the step on the cream body. */
-export function LaunchFrame({ step, cartCount = 0, children }: { step: number; cartCount?: number; children: ReactNode }) {
+export function LaunchFrame({
+  step,
+  cartCount = 0,
+  compact = false,
+  children,
+}: {
+  step: number;
+  cartCount?: number;
+  /** A product page: only the small "Build your brand" line, no hero or steps (as v10). */
+  compact?: boolean;
+  children: ReactNode;
+}) {
   const hero = copy.launch.hero;
   return (
     <div className="svs svs-build" lang="en">
       <div className="svs-wrap">
+        {compact ? (
+          <span className="svs-kicker">
+            <i />
+            {copy.launch.hero.title}
+          </span>
+        ) : (
+          <>
         <header className="svs-head">
           <svg className="svs-flower" viewBox="0 0 140 140" aria-hidden>
             <g fill="none" stroke="currentColor" strokeWidth="1.25">
@@ -47,6 +65,8 @@ export function LaunchFrame({ step, cartCount = 0, children }: { step: number; c
             </li>
           ))}
         </ol>
+          </>
+        )}
         {step > 1 && <p className="svs-verifynote">{copy.launch.discountNote}</p>}
         <section aria-labelledby="launch-step-title">
           <p className="sr-only">{copy.launch.stepOf(step, copy.launch.steps.length)}</p>

@@ -145,7 +145,7 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   await checkPage(page, errors);
   await page.getByRole("link", { name: brand.customise.viewLabel(product.name) }).click();
   await expect(page).toHaveURL(`/launch/${product.slug}`);
-  await expect(page.getByRole("heading", { name: product.name, level: 2 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: product.name, level: 1 })).toBeVisible();
   const variants = page.getByRole("radiogroup", { name: brand.customise.variantLabel });
   await expect(variants.getByRole("radio", { name: brand.customise.themes["classic-green"]! })).toBeChecked();
   await variants.getByRole("radio", { name: brand.customise.themes["royal-maroon"]! }).click();
