@@ -600,7 +600,10 @@ test("the catalogue has the System row, pack-size chips and the disease filter l
   await systems.getByRole("link", { name: "Unani" }).click();
   await expect(page).toHaveURL(/system=UNANI/);
   await expect(page.getByRole("heading", { name: "Classical / Unani" })).toBeVisible();
-  // Patent has no System row.
+  // Patent has the System row too, like v10.
   await page.goto("/launch?type=PATENT");
-  await expect(systems).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Patent / Ayurveda" })).toBeVisible();
+  await systems.getByRole("link", { name: "Unani" }).click();
+  await expect(page).toHaveURL(/type=PATENT/);
+  await expect(page.getByRole("heading", { name: "Patent / Unani" })).toBeVisible();
 });

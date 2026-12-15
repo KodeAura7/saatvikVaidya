@@ -74,7 +74,7 @@ export const brand = {
       family: { AYURVEDIC: "Classical", PATENT: "Patent" } as Record<"PATENT" | "AYURVEDIC", string>,
       browse: "Browse the catalogue",
       title: (type: "PATENT" | "AYURVEDIC", system?: "AYURVEDA" | "UNANI") =>
-        type === "PATENT" ? "Patent" : system === "UNANI" ? "Classical / Unani" : "Classical / Ayurveda",
+        `${type === "PATENT" ? "Patent" : "Classical"} / ${system === "UNANI" ? "Unani" : "Ayurveda"}`,
       systemLabel: "System",
       systemTabsLabel: "System of medicine",
       systems: { AYURVEDA: "Ayurveda", UNANI: "Unani" } as Record<"AYURVEDA" | "UNANI", string>,

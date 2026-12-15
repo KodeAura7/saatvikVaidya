@@ -7803,3 +7803,7 @@ database or routes.
 ## UI v3: Build Your Brand heading spacing
 
 - Added the v10 space under the picker divider (above "Browse the catalogue") and between the heading and the workbench (`glue-shop.css`).
+
+## UI v3: Build Your Brand System row on Patent
+
+- The System row (Ayurveda / Unani) now also shows under Patent, as in v10; the heading reads "Patent / Ayurveda" or "Patent / Unani". Patent defaults to Ayurveda. Test updated. The dev database has no Patent products, so the Patent list itself is empty here.

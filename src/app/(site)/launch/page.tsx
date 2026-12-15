@@ -140,7 +140,7 @@ async function ProductStep({
   // v10 opens on the Classical (Ayurvedic) family; Patent is the other tab.
   // A search with no family chosen looks across both.
   const type = parsed.type ?? (parsed.q ? undefined : "AYURVEDIC");
-  const system = type === "PATENT" ? undefined : (parsed.system ?? "AYURVEDA");
+  const system = parsed.system ?? "AYURVEDA";
   const [listing] = await Promise.all([listBrandProducts({ ...parsed, type, system }, { cumulative: true })]);
   const { filters, products } = listing;
   const inCart = new Map((cart?.lines ?? []).map((line) => [line.productId, line.quantity]));
@@ -204,22 +204,20 @@ async function ProductStep({
             </Link>
           ))}
         </nav>
-        {type !== "PATENT" && (
-          <div className="svs-systems">
-            <span>{v3.systemLabel}</span>
-            <nav className="svs-tablist" aria-label={v3.systemTabsLabel}>
-              {(["AYURVEDA", "UNANI"] as const).map((item) => (
-                <Link
-                  key={item}
-                  href={launchHref({ type: "AYURVEDIC", system: item })}
-                  aria-current={system === item ? "true" : undefined}
-                >
-                  {v3.systems[item]}
-                </Link>
-              ))}
-            </nav>
-          </div>
-        )}
+        <div className="svs-systems">
+          <span>{v3.systemLabel}</span>
+          <nav className="svs-tablist" aria-label={v3.systemTabsLabel}>
+            {(["AYURVEDA", "UNANI"] as const).map((item) => (
+              <Link
+                key={item}
+                href={launchHref({ type: type ?? "AYURVEDIC", system: item })}
+                aria-current={system === item ? "true" : undefined}
+              >
+                {v3.systems[item]}
+              </Link>
+            ))}
+          </nav>
+        </div>
       </section>
 
       <section id="svs-catalogue" aria-labelledby="launch-results">
