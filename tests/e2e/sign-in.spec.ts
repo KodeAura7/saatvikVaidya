@@ -249,7 +249,8 @@ test("sign up as a doctor: the emailed code confirms the email and signs in", as
   }
   await expect(page).toHaveURL(/\/account$/);
   const main = page.getByRole("main");
-  await expect(main.getByRole("heading", { level: 1 })).toContainText(name);
+  await expect(main.getByRole("heading", { level: 1 })).toHaveText(account.band.title);
+  await expect(main.getByRole("heading", { level: 2, name })).toBeVisible();
   await expect(main).toContainText(email);
   await expect(main).toContainText("Ayurveda Doctor");
   // A new doctor is asked for their documents (P1.2).

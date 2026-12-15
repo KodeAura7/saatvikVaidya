@@ -27,7 +27,8 @@ test("a customer edits their name, changes their password and sets notification 
   await e2eDb().user.update({ where: { id: user.id }, data: { emailVerified: false } });
 
   await page.goto("/account");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("E2E Account Owner");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(account.band.title);
+  await expect(page.getByRole("heading", { level: 2, name: "E2E Account Owner" })).toBeVisible();
   // Links to the rest of the signed-in area.
   const links = page.getByRole("navigation", { name: account.shortcuts.title });
   for (const link of [account.shortcuts.orders, account.shortcuts.coins, account.shortcuts.addresses]) {

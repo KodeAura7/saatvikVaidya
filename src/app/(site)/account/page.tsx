@@ -92,8 +92,15 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
 
   return (
     <>
-      <div className="bg-cream pt-7 pb-19 sm:pt-9.5 md:pt-13.5 md:pb-24">
-        <div className="shell grid items-start gap-5.5 md:grid-cols-[310px_minmax(0,1fr)]">
+      <div className="sx-desk-intro">
+        <div className="sx-wrap">
+          <span className="sx-eyebrow">{copy.band.eyebrow}</span>
+          <h1 className="sx-desk-title">{copy.band.title}</h1>
+          <p>{copy.band.intro}</p>
+        </div>
+      </div>
+      <div className="sx-wrap sx-desk">
+        <div className="grid items-start gap-5.5 md:grid-cols-[310px_minmax(0,1fr)]">
           <aside className={cn(cardClass, "p-5 sm:p-6.25 md:sticky md:top-28")}>
             <span
               aria-hidden
@@ -101,9 +108,9 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
             >
               {initialsOf(profile.name)}
             </span>
-            <h1 className="mt-3.75 font-heading text-[21px] leading-tight font-extrabold tracking-[-0.02em] break-words text-ink">
+            <h2 className="mt-3.75 font-heading text-[21px] leading-tight font-extrabold tracking-[-0.02em] break-words text-ink">
               {profile.name}
-            </h1>
+            </h2>
             <p className="mt-0.75 text-small text-muted">
               {profile.userTypeLabel}
               {/* Email-only accounts have no mobile to verify. */}
@@ -233,7 +240,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
               />
             </div>
 
-            <MyEbooks ebooks={ebooks} className="scroll-mt-28 p-5 max-sm:rounded-lg sm:p-5.25" />
+            <MyEbooks ebooks={ebooks} className="sx-desk-panel mt-0! scroll-mt-28" />
 
             <MyCourses courses={myCourses} />
 
@@ -269,7 +276,8 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   );
 }
 
-const cardClass = "rounded-xl border border-line bg-surface shadow-card max-sm:rounded-lg";
+/** The v10 desk panel (cream card, soft border); its own margin is dropped inside grids. */
+const cardClass = "sx-desk-panel mt-0!";
 
 /** "My courses" (B1): the courses this member enrolled in. */
 function MyCourses({ courses }: { courses: MyCourse[] }) {
@@ -480,7 +488,7 @@ function Documents({ verification }: { verification: ProfessionalVerification })
     verification.documents.map((document) => [document.documentType, document]),
   );
   return (
-    <Card as="section" aria-labelledby="account-documents" className="p-5 shadow-card max-sm:rounded-lg sm:p-5.25">
+    <Card as="section" aria-labelledby="account-documents" className="sx-desk-panel mt-0!">
       <h2 id="account-documents" className="font-heading text-h4 text-ink">
         {documents.documentsTitle}
       </h2>

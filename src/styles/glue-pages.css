@@ -73,3 +73,21 @@ html[lang="hi"] *, html[lang="hi"] *::before, html[lang="hi"] *::after { letter-
 /* Dr. Tool: headings are bold in v10 (the reset flattens them). */
 .dtool-page h1,.dtool-page h2,.dtool-page h3{font-weight:800}
 .dt-library-grid button>span:last-child{display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+
+/* Updates page (v10 .ss-card list): the title link stretches over the card; actions stay above it. */
+.ss-card{position:relative}
+.ss-card h2 .ss-card-link{color:inherit;text-decoration:none}
+.ss-card h2 .ss-card-link::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.ss-card .ss-actions{position:relative;z-index:1}
+.ss-card .ss-icon svg{width:24px;height:24px}
+.ss-card[data-read=true]{opacity:.82}
+.ss-card .ss-note{margin:0 0 12px}
+.ss-context .ss-tabs{margin:0}
+.ss-button .ss-count{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#f2e5c7;color:#5a3a12;font-size:.8rem}
+
+/* Profile shortcuts (v10 .sx-profile-links): the v10 rule is scoped to .portal-body, so repeat the layout here. */
+.sx-profile-links{display:grid;gap:.14rem;margin-top:.6rem}
+.sx-profile-links .sv-side-item{display:flex;align-items:center;gap:.8rem;min-height:44px;padding:.3rem .5rem;border-radius:12px;color:#14291f;font-weight:750;text-decoration:none}
+.sx-profile-links .sv-side-item:hover{background:#f4efd8}
+.sx-profile-links .sv-side-item:focus-visible{outline:3px solid #a83f09;outline-offset:2px}
+.sx-desk-panel .sx-inline{font-weight:750;color:#134931}

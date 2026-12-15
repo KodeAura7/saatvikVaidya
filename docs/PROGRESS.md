@@ -7737,3 +7737,12 @@ database or routes.
 - Practice desk, phone dock, home desk and hero "Open Dr. Tool" now link to the pages (no more "Soon"); Dr. Tool keeps v10's green pill, current page is orange. Updated `homepage.spec` and `shell.spec`; added `practice-tools.spec.ts`.
 - Checks: typecheck, lint, 1149 unit tests pass. Full e2e: only the known unrelated failures (catalogue needs seeded products, traffic old PageView rows, threads image flake); ebooks passed on rerun.
 - Later: prescription builder, quotes, order status, plan checkout and the practice-desk preview/login; Hindi strings for these two pages; v10's in-hero Hindi button and botanical art are simplified.
+
+## UI v3: Account, Updates, inner-page heroes, empty cart (v10 markup)
+
+- **Updates** (`/notifications`): v10 `ss-head`, filter tabs and `ss-card` grid; each card has Open and Mark as read (`NotificationItem card`). Heading is now "Updates"; filter link name is now "2 Unread" (spec uses an unanchored match).
+- **Account** (`/account`): v10 profile band (`sx-desk-intro`) on both views. Signed out: workspace sign-in panel, mobile sign-in panel, shortcuts (`sx-profile-links`), help. My Orders shortcut still opens sign-in first. Signed in: same band, panels now use `sx-desk-panel`; the user's name moved from h1 to h2. Strings in `src/content/account.ts` (`band`, `guest`).
+- **PageHero** (used by addresses, brands, reports, two-factor, doctor courses, search, policy pages) now renders v10's `co-hero` (forest panel, gold edge). The old side note is gone.
+- My Orders hero copy matches v10 ("Purchasing desk / My Orders"); empty cart uses the v10 `svs-review` shell.
+- Tests updated (account, auth, a9-screenshots, sign-in, notifications). Full e2e: only the known unrelated failures (catalogue, traffic, one email-code flake that passes alone).
+- Not verified against v10 with real data: populated cart, checkout, payment and order detail (test database has no in-stock products). Later: field-level styling of the account forms, Build Your Brand steps 2-3, doctor course forms, Hindi for these pages.

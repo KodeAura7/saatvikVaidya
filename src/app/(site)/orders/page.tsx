@@ -54,6 +54,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
       <header className="co-hero ls-hero">
         <span>{text.eyebrow}</span>
         <h1>{text.title}</h1>
+        <p>{text.intro}</p>
       </header>
       <div className="mx-auto max-w-3xl pt-6">
 

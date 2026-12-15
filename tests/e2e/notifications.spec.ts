@@ -117,7 +117,7 @@ test("the notifications page: filters, opening one, mark all as read", async ({ 
   expect(await axeViolations(page)).toEqual([]);
 
   const filters = page.getByRole("navigation", { name: copy.filters.label });
-  await filters.getByRole("link", { name: new RegExp(`^${copy.filters.unread}`) }).click();
+  await filters.getByRole("link", { name: new RegExp(copy.filters.unread) }).click();
   await expect(page).toHaveURL(/show=unread/);
   await expect(list.getByTestId("notification")).toHaveCount(2);
   await filters.getByRole("link", { name: copy.filters.read, exact: true }).click();

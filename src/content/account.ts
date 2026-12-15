@@ -81,9 +81,37 @@ export const account = {
   },
 
   /** The signed-out "You" page on phones (and /account for any signed-out visitor). */
+  /** The v10 band above the profile (signed in or not). */
+  band: {
+    eyebrow: "Account / You",
+    title: "Your Saatvik profile",
+    intro: "Keep learning, practice and purchase history in the right place.",
+  },
+
   guest: {
     eyebrow: "My account",
-    title: "Sign in to your account",
+    title: "Your Saatvik profile",
+    workspace: {
+      eyebrow: "Workspace account",
+      title: "Sign in to this workspace",
+      body: "Use the same account for Dr. Talk, courses and Dr. Tool.",
+      cta: "Member or demo sign in",
+    },
+    mobile: {
+      eyebrow: "Saatvik account",
+      title: "Sign in with your mobile",
+      body: "Open your Saatvik account to manage your professional verification and order history.",
+      cta: "Sign in / Register",
+    },
+    shortcutsEyebrow: "This workspace",
+    shortcutsTitle: "Your shortcuts",
+    shortcuts: [
+      { href: "/courses", label: "Courses", icon: "book", tone: "courses" },
+      { href: "/quiz", label: "Saatvik 20:20 League", icon: "star", tone: "quiz" },
+      { href: "/coins", label: "Coins & rewards", icon: "coins", tone: "coins" },
+      { href: "/patient-orders", label: "Patient Orders", icon: "patient", tone: "patient-orders" },
+      { href: "/orders", label: "My Orders", icon: "truck", tone: "track-order", signIn: true },
+    ],
     description:
       "Track orders, see your Saatvik Coins, download ebooks and manage your professional details in one place.",
     signIn: "Sign in / Register",
@@ -106,6 +134,7 @@ export const account = {
       { href: "/doctor-talk", label: "Dr. Talk" },
     ],
     trackOrder: "Track an order",
+    helpEyebrow: "Support",
     helpTitle: "Need help?",
     call: (phone: string) => `Call ${phone}`,
   },

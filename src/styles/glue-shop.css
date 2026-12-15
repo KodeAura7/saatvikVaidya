@@ -88,3 +88,7 @@ dl.svs-batchquote .svs-total{border-top:1px solid #e3d3a2;padding-top:.5rem;font
 /* Tailwind preflight leaves the catalogue <ul> with browser spacing in some contexts; v10 used a div grid with none. */
 .svs-grid { list-style: none; padding: 0; margin: 0; }
 .svs-grid > li { list-style: none; }
+
+/* PageHero on inner pages: the v10 .co-hero outside a .co-wrap, so give it the same base type. */
+.page-hero{font-size:16px;line-height:normal}
+.page-hero h1,.page-hero .co-hero-title{margin:.35rem 0 .5rem;font-weight:800}

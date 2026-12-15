@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { BadgeCheck, GraduationCap, MessageSquareText, Package, ShieldCheck, Sparkles, Store, Trophy } from "lucide-react";
+import { ArrowRight, BadgeCheck, GraduationCap, MessageSquareText, Package, ShieldCheck, Sparkles, Store, Trophy } from "lucide-react";
 import { IconTile, type IconTileTone } from "@/components/ui/icon-tile";
 import { notifications as copy } from "@/content/notifications";
 import { cn } from "@/lib/cn";
@@ -51,12 +51,15 @@ export function NotificationItem({
   item,
   onOpen,
   compact = false,
+  card = false,
 }: {
   item: NotificationView;
   /** Called after the click, e.g. to close the bell's panel. */
   onOpen?: () => void;
   /** The bell's panel: tighter, the line clipped to two rows. */
   compact?: boolean;
+  /** The Updates page: a v10 `.ss-card` with Open and Mark as read. */
+  card?: boolean;
 }) {
   /** Opened here, before the list reloads with it marked read. */
   const [opened, setOpened] = useState(false);
@@ -71,6 +74,46 @@ export function NotificationItem({
       sendMarkRead(item.id);
     }
     onOpen?.();
+  }
+
+  if (card) {
+    return (
+      <li className="ss-card" data-testid="notification" data-read={read ? "true" : "false"}>
+        <span className="ss-icon" aria-hidden>
+          <Icon />
+        </span>
+        <span className="ss-over">
+          {copy.kinds[item.kind]} / {read ? copy.readLabel : copy.unreadLabel}
+        </span>
+        <h2>
+          <Link href={item.href} onClick={open} className="ss-card-link">
+            {item.title}
+          </Link>
+        </h2>
+        {item.body && <p>{item.body}</p>}
+        <time dateTime={item.createdAt} title={formatDateTime(created)} className="ss-note" suppressHydrationWarning>
+          {timeAgo(created)}
+        </time>
+        <div className="ss-actions">
+          <Link href={item.href} onClick={open} className="ss-button">
+            {copy.open}
+            <ArrowRight aria-hidden />
+          </Link>
+          {!read && (
+            <button
+              type="button"
+              className="ss-button quiet"
+              onClick={() => {
+                setOpened(true);
+                sendMarkRead(item.id);
+              }}
+            >
+              {copy.markRead}
+            </button>
+          )}
+        </div>
+      </li>
+    );
   }
 
   return (

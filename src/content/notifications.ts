@@ -6,7 +6,7 @@
 export const notifications = {
   metaTitle: "Notifications",
   eyebrow: "My account",
-  title: "Notifications",
+  title: "Updates",
   intro: "Updates on your orders, brand orders and account. Tap one to open it.",
   back: "Back to My account",
 
@@ -42,6 +42,19 @@ export const notifications = {
   markAllRead: "Mark all as read",
   markedAllRead: "All notifications marked as read.",
   markRead: "Mark as read",
+  open: "Open",
+  /** The label above each Updates card. */
+  kinds: {
+    order: "Orders",
+    brand: "Build Your Brand",
+    verification: "Account",
+    admin: "Admin",
+    course: "Learning",
+    doctor_talk: "Community",
+    quiz: "Quiz & Win",
+    top_brands: "Commerce",
+  },
+  head: { kicker: "Member desk / Reading list", intro: "A short reading list from across Saatvik. Mark a card as read to keep your place in this tab." },
   unreadLabel: "Unread",
   readLabel: "Read",
   listLabel: "Notifications",
