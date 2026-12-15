@@ -7780,3 +7780,10 @@ database or routes.
 - Tile: photo with a "Design preview" caption ("In your cart" once added), `Classical · Ayurveda` (or `Patent`), name, pack size (or "N pack sizes"), "Net rate" (with the pack for multi-size products) and the price, and a "Select pack" button. Removed: "also in" sizes, branded-price note, minimum order, bulk-from line and stock line.
 - Bulk tiers and the minimum order are still on the product page and in the cart. Out-of-stock cards keep their "unavailable" line instead of the button.
 - `BrandProduct` now carries `medicineType` and `system` for the badge. `brand.spec.ts` updated to match.
+
+## UI v3: Build Your Brand filters copied from v10
+
+- Categories rail now lists the v10 form groups (Tablets & capsules, Liquids, Powders, Oils, Pastes & avaleha, Teas, Personal care, Sets, More forms) with counts and v10 icons/tones. Groups come from `brandFormGroups` in `src/lib/brand.ts`, which maps our real form categories onto them; the `form` URL value is now a group key.
+- Pack chips use v10 labels (`packLabel`: "1 litre" → "1 L", "60 gm" → "60 g", strength in brackets dropped); the filter matches every raw pack size behind a chip.
+- Care-area select uses the v10 names (`brandCareAreas`), mapped to our practice areas; Vein care is left out because there is no matching data.
+- Known gap: sort keeps our extra options beyond v10's Featured / A–Z / Z–A. Full-suite failures seen are the known unrelated ones (catalogue, traffic).

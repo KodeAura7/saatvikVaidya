@@ -582,10 +582,10 @@ test("the brand catalogue filters by branded price and product type, like the st
 
   // The form rail (v10 "Categories"): All is current, a form narrows the list.
   const rail = page.getByRole("complementary", { name: text.formsLabel });
-  await expect(rail.getByRole("link", { name: brand.launch.v3.all, exact: true })).toHaveAttribute("aria-current", "true");
+  await expect(rail.getByRole("link", { name: new RegExp(`^${brand.launch.v3.all}\\b`) })).toHaveAttribute("aria-current", "true");
   await rail.getByRole("link").nth(1).click();
   await expect(page).toHaveURL(/form=/);
-  await expect(rail.getByRole("link", { name: brand.launch.v3.all, exact: true })).not.toHaveAttribute("aria-current", "true");
+  await expect(rail.getByRole("link", { name: new RegExp(`^${brand.launch.v3.all}\\b`) })).not.toHaveAttribute("aria-current", "true");
 
   await e2eDb().product.delete({ where: { id: product.id } });
 });
