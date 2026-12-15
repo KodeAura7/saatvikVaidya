@@ -7795,3 +7795,7 @@ database or routes.
 ## UI v3: Build Your Brand "Show more products"
 
 - The catalogue pagination is replaced by a v10-style "Show more products" button (`.svs-more`). It links to `?page=n+1` and the server lists every page up to n (`listBrandProducts(..., { cumulative: true })`), so it works without JavaScript and keeps the filters. Unit test added; checked at 1280 px.
+
+## UI v3: Build Your Brand rail and filters laid out like v10
+
+- The Categories rail now starts at the top of the workbench, beside the sort / pack strip, care-area row and results, which sit in the right column as in v10. The search form stays above (`id="launch-filters"`); the sort and care-area selects reach it through the `form` attribute. Checked at 375 and 1280 px; `brand.spec` passes.

@@ -223,7 +223,7 @@ async function ProductStep({
       </section>
 
       <section id="svs-catalogue" aria-labelledby="launch-results">
-        <form key={key} action="/launch" method="get" role="search" aria-label={text.searchLabel} className="svs-filterform">
+        <form key={key} action="/launch" method="get" role="search" aria-label={text.searchLabel} id="launch-filters" className="svs-filterform">
           {type && <input type="hidden" name="type" value={type} />}
           {system && <input type="hidden" name="system" value={system} />}
           {filters.pack && <input type="hidden" name="pack" value={filters.pack} />}
@@ -248,42 +248,6 @@ async function ProductStep({
               />
             </label>
           </div>
-          <div className="svs-strip" role="group" aria-label={text.filters.label}>
-            <label className="svs-sort">
-              <span>{v3.sortLabel}</span>
-              <AutoSubmitSelect name="sort" aria-label={text.filters.sort} defaultValue={filters.sort}>
-                {brandSorts.map((sort) => (
-                  <option key={sort} value={sort}>
-                    {text.filters.sorts[sort]}
-                  </option>
-                ))}
-              </AutoSubmitSelect>
-            </label>
-            <Link href={hrefFor({ pack: undefined })} aria-current={!filters.pack ? "true" : undefined}>
-              {v3.allPacks}
-            </Link>
-            {listing.packs.map((pack) => (
-              <Link key={pack} href={hrefFor({ pack })} aria-current={filters.pack === pack ? "true" : undefined}>
-                {pack}
-              </Link>
-            ))}
-          </div>
-          {listing.areas.length > 0 && (
-            <div className="co-topic">
-              <label>
-                {v3.topic}
-                <AutoSubmitSelect name="area" aria-label={text.filters.area} defaultValue={filters.area ?? ""}>
-                  <option value="">{v3.allCareAreas}</option>
-                  {listing.areas.map((option) => (
-                    <option key={option.key} value={option.key}>
-                      {option.name}
-                    </option>
-                  ))}
-                </AutoSubmitSelect>
-              </label>
-              <small>{v3.topicNote}</small>
-            </div>
-          )}
         </form>
 
         <div className="svs-workbench">
@@ -305,6 +269,42 @@ async function ProductStep({
           </aside>
 
           <section className="svs-results" aria-label={copy.launch.catalogueTitle}>
+          <div className="svs-strip" role="group" aria-label={text.filters.label}>
+            <label className="svs-sort">
+              <span>{v3.sortLabel}</span>
+              <AutoSubmitSelect form="launch-filters" name="sort" aria-label={text.filters.sort} defaultValue={filters.sort}>
+                {brandSorts.map((sort) => (
+                  <option key={sort} value={sort}>
+                    {text.filters.sorts[sort]}
+                  </option>
+                ))}
+              </AutoSubmitSelect>
+            </label>
+            <Link href={hrefFor({ pack: undefined })} aria-current={!filters.pack ? "true" : undefined}>
+              {v3.allPacks}
+            </Link>
+            {listing.packs.map((pack) => (
+              <Link key={pack} href={hrefFor({ pack })} aria-current={filters.pack === pack ? "true" : undefined}>
+                {pack}
+              </Link>
+            ))}
+          </div>
+          {listing.areas.length > 0 && (
+            <div className="co-topic">
+              <label>
+                {v3.topic}
+                <AutoSubmitSelect form="launch-filters" name="area" aria-label={text.filters.area} defaultValue={filters.area ?? ""}>
+                  <option value="">{v3.allCareAreas}</option>
+                  {listing.areas.map((option) => (
+                    <option key={option.key} value={option.key}>
+                      {option.name}
+                    </option>
+                  ))}
+                </AutoSubmitSelect>
+              </label>
+              <small>{v3.topicNote}</small>
+            </div>
+          )}
             <div className="svs-resultbar">
               <h3 role="status" aria-live="polite" aria-atomic>
                 {resultsLabel}
