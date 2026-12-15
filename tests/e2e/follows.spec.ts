@@ -2,6 +2,7 @@ import { test, expect, type Page } from "@playwright/test";
 import { threads as copy } from "../../src/content/threads";
 import { e2eDb, freshIp, signInAs, useFreshIp } from "./auth-helpers";
 import { axeViolations, collectErrors, horizontalOverflow } from "./helpers";
+import { fillPost, openComposer, publish } from "./talk-helpers";
 
 // Dr. Talk profiles and follows: a doctor's name opens their profile, a member
 // follows them (counts and lists update), and the doctor's next thread
@@ -22,7 +23,7 @@ test("a member opens a doctor's profile, follows them and gets their new threads
 }) => {
   await useFreshIp(page);
   const errors = collectErrors(page);
-  const stamp = Date.now();
+  const stamp = `${Date.now()}-${test.info().project.name}`;
   const doctorName = `Dr E2E Follow ${stamp}`;
   const doctor = await signInAs(page, baseURL!, {
     role: "user",
@@ -44,7 +45,7 @@ test("a member opens a doctor's profile, follows them and gets their new threads
   await expect(page).toHaveURL(new RegExp(`/doctor-talk/people/${doctor.id}$`));
   await expect(page.getByRole("heading", { level: 1, name: doctorName })).toBeVisible();
   await expect(page.getByRole("link", { name: `${copy.people.tabPosts} (1)` })).toBeVisible();
-  await expect(page.getByRole("link", { name: `E2E profile thread ${stamp}` })).toBeVisible();
+  await expect(page.getByRole("article", { name: `E2E profile thread ${stamp}` })).toBeVisible();
   expect(await horizontalOverflow(page)).toBe(0);
   expect(await axeViolations(page)).toEqual([]);
 
@@ -64,12 +65,9 @@ test("a member opens a doctor's profile, follows them and gets their new threads
   await signInAgain(page, baseURL!, doctor.email, doctor.password);
   const title = `E2E followed update ${stamp}`;
   await page.goto("/doctor-talk");
-  await page.getByRole("button", { name: copy.composer.prompt }).click();
-  await page.getByLabel(copy.form.category, { exact: true }).selectOption({ label: category.name });
-  await page.getByLabel(copy.form.title).fill(title);
-  await page.getByLabel(copy.form.body).fill("A new thread for my followers.");
-  await page.getByRole("button", { name: copy.form.submit }).click();
-  await expect(page).toHaveURL(/\/doctor-talk\/\d+$/);
+  await openComposer(page);
+  await fillPost(page, { title, body: "A new thread for my followers.", topic: category.name });
+  await publish(page, title);
 
   // ...and the member hears about it and sees it under "Following".
   await signInAgain(page, baseURL!, member.email, member.password);
@@ -77,7 +75,7 @@ test("a member opens a doctor's profile, follows them and gets their new threads
   await expect(page.getByText(copy.people.notifyPostTitle(doctorName))).toBeVisible();
   await page.goto("/doctor-talk?feed=following");
   await expect(page.getByRole("link", { name: copy.following, exact: true })).toHaveAttribute("aria-current", "page");
-  await expect(page.getByRole("link", { name: title })).toBeVisible();
+  await expect(page.getByRole("article", { name: title })).toBeVisible();
 
   // Unfollow from the profile.
   await page.goto(`/doctor-talk/people/${doctor.id}`);

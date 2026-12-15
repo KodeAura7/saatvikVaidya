@@ -77,3 +77,18 @@ export const DsCheck = () => (
     <path d="m5 12 4 4 10-10" />
   </Icon>
 );
+
+/**
+ * The verified-doctor badge: a white tick on the orange seal (v10's
+ * `.ds-verified`). `label` is read out by screen readers.
+ */
+export const VerifiedBadge = ({ label, large = false }: { label: string; large?: boolean }) => (
+  <span
+    className={large ? "ds-verified ds-verified-lg" : "ds-verified"}
+    role="img"
+    aria-label={label}
+    title={label}
+  >
+    <DsCheck />
+  </span>
+);

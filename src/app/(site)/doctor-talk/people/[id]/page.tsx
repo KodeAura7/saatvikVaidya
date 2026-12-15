@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { BadgeCheck, MessagesSquare, Users } from "lucide-react";
+import { MessagesSquare, Users } from "lucide-react";
+import { VerifiedBadge } from "@/components/site/doctor-talk/ds-icons";
 import { FollowButton } from "@/components/site/doctor-talk/follow-button";
 import { ThreadCard } from "@/components/site/doctor-talk/thread-card";
 import {
@@ -89,11 +90,7 @@ export default async function ProfilePage({
                 className="flex items-center gap-2 text-h3 text-ink"
               >
                 <span className="break-words">{profile.name}</span>
-                <BadgeCheck
-                  aria-label={threads.doctorBadge}
-                  role="img"
-                  className="size-5 shrink-0 fill-orange-strong text-orange-strong [&_path:last-child]:stroke-surface"
-                />
+                <VerifiedBadge label={threads.doctorBadge} large />
               </h1>
               <p className="mt-0.5 text-small text-muted">
                 {copy.role} ·{" "}
@@ -266,11 +263,7 @@ function PersonRow({
     <span className="flex min-w-0 items-center gap-1.5 font-extrabold text-ink">
       <span className="truncate">{person.name}</span>
       {person.isDoctor && (
-        <BadgeCheck
-          aria-label={threads.doctorBadge}
-          role="img"
-          className="size-4 shrink-0 fill-orange-strong text-orange-strong [&_path:last-child]:stroke-surface"
-        />
+        <VerifiedBadge label={threads.doctorBadge} />
       )}
     </span>
   );

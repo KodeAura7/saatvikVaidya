@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import Link from "next/link";
-import { BadgeCheck, Check, Heart, Pin, PinOff } from "lucide-react";
+import { Check, Heart, Pin, PinOff } from "lucide-react";
 import {
   adminPinAction,
   likeAction,
@@ -23,9 +23,10 @@ import {
   type ThreadView,
 } from "@/lib/threads";
 import { threads as copy } from "@/content/threads";
-import { DsCheck, DsComment, DsHeart, DsPoll, DsSave } from "./ds-icons";
+import { DsCheck, DsComment, DsHeart, DsPoll, DsSave, VerifiedBadge } from "./ds-icons";
 import { FeedImages } from "./image-viewer";
 import { LinkCard } from "./link-card";
+import { ExpandableBody } from "./expandable-body";
 import { CommentsButton } from "./comments-sheet";
 
 /**
@@ -68,11 +69,7 @@ export function AuthorLine({
             <span className="truncate">{author.name}</span>
           )}
           {author.isDoctor && (
-            <BadgeCheck
-              aria-label={copy.doctorBadge}
-              role="img"
-              className="size-4 shrink-0 fill-orange-strong text-orange-strong [&_path:last-child]:stroke-surface"
-            />
+            <VerifiedBadge label={copy.doctorBadge} />
           )}
         </p>
         <p className="text-xs text-muted">
@@ -449,21 +446,23 @@ export function ThreadCard({
       {detail ? (
         <h1 id={`thread-${thread.id}`}>{thread.title}</h1>
       ) : (
-        <h2 id={`thread-${thread.id}`}>
-          <Link href={`/doctor-talk/${thread.id}`}>{thread.title}</Link>
-        </h2>
+        <h2 id={`thread-${thread.id}`}>{thread.title}</h2>
       )}
-      <div className="ds-excerpt">
-        <p className={detail ? "ds-body" : "ds-body ds-clamp"}>
+      {detail ? (
+        <div className="ds-excerpt">
+          <p className="ds-body">
+            <LinkedText text={thread.body} />
+          </p>
+        </div>
+      ) : (
+        <ExpandableBody
+          id={thread.id}
+          title={thread.title}
+          long={bodySize(thread.body) !== "short"}
+        >
           <LinkedText text={thread.body} />
-        </p>
-        {!detail && bodySize(thread.body) !== "short" && (
-          <Link href={`/doctor-talk/${thread.id}`} className="ds-read">
-            {copy.viewMore}
-            <span className="sr-only">: {thread.title}</span>
-          </Link>
-        )}
-      </div>
+        </ExpandableBody>
+      )}
       {thread.link ? <LinkCard thread={thread} /> : <FeedImages thread={thread} />}
       {thread.poll && <DsThreadPoll threadId={thread.id} poll={thread.poll} />}
       <footer className="ds-tools">

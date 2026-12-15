@@ -83,3 +83,7 @@
 .ds-videocap{display:grid;gap:.1rem;margin:0;padding:.65rem .9rem .35rem}.ds-videocap b{font-size:.9rem;line-height:1.35;color:var(--ds-ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.ds-videocap span{font-size:.78rem;color:var(--ds-light)}
 .ds-tools [data-ds=save][aria-pressed=true]{color:var(--ds-green)}.ds-tools [data-ds=save][aria-pressed=true] svg{fill:#d1e7d1}
 .ds-videocard .dt-credit a{text-decoration:underline;font-weight:700;color:var(--ds-green)}
+.ds-verified-lg{width:1.3rem;height:1.3rem}.ds-verified-lg svg{width:.95rem;height:.95rem}
+.ds-verified svg{fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round}
+.ds-excerpt.ds-open{flex-direction:column;align-items:stretch}.ds-excerpt.ds-open .ds-body{white-space:pre-line}
+.ds-modal-author{gap:.6rem;justify-content:flex-start;margin-bottom:.2rem}.ds-modal-author b{display:inline-flex;align-items:center;gap:.3rem}.ds-dialog .ds-primary{width:100%;margin-top:.2rem}.ds-dialog .ds-primary:disabled{opacity:.7}.ds-dialog fieldset input{margin:0}
