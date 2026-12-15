@@ -28,6 +28,7 @@ export const catalogue = {
     packSizes: (n: number) => `${n} pack sizes`,
     mrpFor: (pack: string) => `MRP · ${pack}`,
     select: "Select pack",
+    showMore: "Show more products",
     selectLabel: (name: string) => `Select a pack of ${name}`,
   },
 

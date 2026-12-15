@@ -59,4 +59,14 @@ test.describe("Top Brands page", () => {
     await page.locator("ul.svs-grid > li").first().getByRole("link", { name: /Select a pack of/ }).click();
     await expect(page).toHaveURL(/\/products\/[a-z0-9-]+$/);
   });
+
+  test("Show more products adds the next page instead of paging", async ({ page }) => {
+    await page.goto("/products");
+    const tiles = page.locator("ul.svs-grid > li");
+    const before = await tiles.count();
+    await expect(page.getByRole("link", { name: /^Next/ })).toHaveCount(0);
+    await page.getByRole("link", { name: copy.v3.showMore }).click();
+    await expect(page).toHaveURL(/page=2/);
+    await expect.poll(() => tiles.count()).toBeGreaterThan(before);
+  });
 });

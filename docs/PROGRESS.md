@@ -7852,3 +7852,7 @@ database or routes.
 - Test items: `pnpm db:seed` added the 12 sample products (Sabka Vaidya, Pranacharya, Flowgra; `isSample`) to the dev database. `pnpm db:remove-samples` clears them. Note the test address removes Top Brands products on start-up (`hostinger-start.mjs`), so they will not appear there unless that is changed.
 - Tests: new `tests/e2e/top-brands.spec.ts`, a Vitest case in `products.test.ts`. Checked at 375 and 1280 px.
 - Known gaps: `catalogue.spec.ts` still has stale cases (old "Filters & sort" panel, "Sample product" badge on the product page) that failed before this change; the full `test:e2e` run exceeds the tool's 10 minute limit here, so only the catalogue, homepage, shell, layout-widths and top-brands specs were run. Work was done on `staging`, not `dev`, to sit with the existing commits; `launch/page.tsx` still has its own copy of the icon marks (left untouched because it has uncommitted edits).
+
+## UI v3: Top Brands "Show more products"
+
+- Pagination on `/products` is replaced by the Build Your Brand style "Show more products" button (`.svs-more`). It links to `?page=n+1` and `listCatalogue(..., cumulative = true)` lists every page up to n, so it works without JavaScript and keeps the filters. `/search` keeps its own pagination. Vitest and e2e cases added; checked at 375 and 1280 px.

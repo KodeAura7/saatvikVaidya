@@ -262,6 +262,8 @@ export async function listCatalogue(
   viewer: PricingViewer,
   /** Site-wide discount percent (setting "pricing.discount"). */
   discountPercent = 0,
+  /** Show every page up to the current one, for a "Show more products" button. */
+  cumulative = false,
 ): Promise<CatalogueListing> {
   const base = await readFacets();
   const known = (options: FacetOption[], key: string | undefined) =>
@@ -334,8 +336,8 @@ export async function listCatalogue(
   const rows = await db.product.findMany({
     where,
     orderBy: orderFor(filters.sort, viewer),
-    skip: (page - 1) * CATALOGUE_PAGE_SIZE,
-    take: CATALOGUE_PAGE_SIZE,
+    skip: cumulative ? 0 : (page - 1) * CATALOGUE_PAGE_SIZE,
+    take: cumulative ? page * CATALOGUE_PAGE_SIZE : CATALOGUE_PAGE_SIZE,
     select: cardSelect,
   });
 

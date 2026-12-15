@@ -1,12 +1,12 @@
 import { GuestDiscountBanner } from "@/components/site/catalogue/guest-discount-banner";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { catalogueHref } from "@/lib/catalogue";
 import { PackageSearch } from "lucide-react";
 import {
   ActiveFilters,
   filterParams,
 } from "@/components/site/catalogue/active-filters";
-import { CataloguePagination } from "@/components/site/catalogue/catalogue-pagination";
 import { V10Grid } from "@/components/site/catalogue/v10-card";
 import { V10BrandTabs, V10FilterForm, V10FormRail, V10Toolbar } from "@/components/site/catalogue/v10-filters";
 import { SampleNote } from "@/components/site/catalogue/sample-note";
@@ -39,7 +39,7 @@ export default async function ProductsPage({
     getSetting("pricing.discount"),
     currentCartOwner().then(cartCount),
   ]);
-  const listing = await listCatalogue(catalogueFiltersSchema.parse(params), viewer, discount.percent);
+  const listing = await listCatalogue(catalogueFiltersSchema.parse(params), viewer, discount.percent, true);
   const { filters, facets, products, total } = listing;
   const resultsLabel = filters.q
     ? text.resultsFor(total, filters.q)
@@ -111,12 +111,15 @@ export default async function ProductsPage({
                       <SampleNote className="mb-4">{copy.sampleNote}</SampleNote>
                     )}
                     <V10Grid products={products} label={resultsLabel} />
-                    <CataloguePagination
-                      basePath="/products"
-                      params={filterParams(filters)}
-                      page={listing.page}
-                      pageCount={listing.pageCount}
-                    />
+                    {listing.page < listing.pageCount && (
+                      <Link
+                        href={catalogueHref({ ...filterParams(filters), page: String(listing.page + 1) })}
+                        scroll={false}
+                        className="svs-more"
+                      >
+                        {v3.showMore}
+                      </Link>
+                    )}
                   </>
                 ) : (
                   <EmptyState

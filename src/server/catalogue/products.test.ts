@@ -218,3 +218,12 @@ describe("findServableProductImage", () => {
     }
   });
 });
+
+describe("listCatalogue show more", () => {
+  it("lists every page up to the current one when cumulative", async () => {
+    const one = await listCatalogue(filters({ page: "1" }), guestViewer, 0, true);
+    const two = await listCatalogue(filters({ page: "2" }), guestViewer, 0, true);
+    if (one.pageCount > 1) expect(two.products.length).toBeGreaterThan(one.products.length);
+    expect(two.products.slice(0, one.products.length).map((p) => p.slug)).toEqual(one.products.map((p) => p.slug));
+  });
+});
