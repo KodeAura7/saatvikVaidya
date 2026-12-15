@@ -14,7 +14,7 @@ import {
   saveBrandAddressAction,
   placeBrandOrderAction,
 } from "@/app/(site)/launch/actions";
-import { BrandStep } from "@/components/site/brand/brand-step";
+import { BrandStep, LineMrpField } from "@/components/site/brand/brand-step";
 import { LaunchFrame, StepHeading } from "@/components/site/brand/launch-frame";
 import { LaunchCartLineControls } from "@/components/site/brand/launch-cart-line-controls";
 import { LogoPreview } from "@/components/site/brand/logo-preview";
@@ -747,6 +747,7 @@ function CartLine({ line }: { line: BrandCartLine }) {
           removeOnly={!product}
           describedBy={product ? ruleId : undefined}
         />
+        {product && <LineMrpField productId={line.productId} />}
       </div>
     </li>
   );

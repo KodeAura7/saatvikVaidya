@@ -229,9 +229,9 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   await expect(goOn).toBeDisabled();
   await expect(page.getByText(brand.brandStep.hint)).toBeVisible();
   await details.getByLabel(brand.brandStep.brandName).fill("Asha Ayurveda");
-  await details.getByLabel(brand.brandStep.mrpLabel(product.name)).fill("399");
+  await page.getByLabel(brand.brandStep.mrpLabel(product.name)).fill("399");
   // An MRP below the net rate (₹100 per pack of the bulk product) is refused.
-  await details.getByLabel(brand.brandStep.mrpLabel(bulk.name)).fill("90");
+  await page.getByLabel(brand.brandStep.mrpLabel(bulk.name)).fill("90");
   await details.getByLabel(brand.brandStep.marketedByName).fill("Asha Ayurveda Pvt Ltd");
   await details.getByLabel(brand.brandStep.address).fill("Flat 4, MG Road, Pune");
   await details.getByLabel(brand.brandStep.pin).fill("411001");
@@ -247,11 +247,11 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   await expect(page.getByText(brand.brandStep.errors.mrp.low("₹100"))).toBeVisible();
   await expect(page).toHaveURL("/launch?step=2");
   // So is one above the product's highest MRP (10 times the net rate, ₹1,000).
-  await details.getByLabel(brand.brandStep.mrpLabel(bulk.name)).fill("1001");
+  await page.getByLabel(brand.brandStep.mrpLabel(bulk.name)).fill("1001");
   await goOn.click();
   await expect(page.getByText(brand.brandStep.errors.mrp.high("₹1,000"))).toBeVisible();
   await expect(page).toHaveURL("/launch?step=2");
-  await details.getByLabel(brand.brandStep.mrpLabel(bulk.name)).fill("150");
+  await page.getByLabel(brand.brandStep.mrpLabel(bulk.name)).fill("150");
   await goOn.click();
   await expect(page).toHaveURL("/launch?step=3");
 
@@ -426,7 +426,7 @@ test("a returning buyer's saved brand fills the brand details, and changing it k
   const goOn = page.getByRole("button", { name: brand.brandStep.continue });
   // Only the MRP is missing.
   await expect(goOn).toBeDisabled();
-  await details.getByLabel(brand.brandStep.mrpLabel(tube.name)).fill("320");
+  await page.getByLabel(brand.brandStep.mrpLabel(tube.name)).fill("320");
   // The brand name can be changed; the preview follows it as it is typed.
   await details.getByLabel(brand.brandStep.brandName).fill("Ayush Wellness");
   await expect(preview).toContainText("Ayush Wellness");

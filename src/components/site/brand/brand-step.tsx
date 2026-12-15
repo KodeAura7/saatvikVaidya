@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import {
   confirmBrandDetailsAction,
@@ -16,6 +16,47 @@ import { LabelPreview } from "./label-preview";
 import { uploadBrandLogo } from "./upload-logo";
 
 const text = copy.brandStep;
+
+/** The MRP typed for each product, shared with the cart lines (the MRP is asked on the item itself). */
+const MrpContext = createContext<{
+  mrps: Record<string, string>;
+  setMrp: (productId: number, value: string) => void;
+  errors: Record<string, string>;
+  lines: BrandStepLine[];
+} | null>(null);
+
+/** The "MRP per pack" field of one cart line; it works inside BrandStep only. */
+export function LineMrpField({ productId }: { productId: number }) {
+  const context = useContext(MrpContext);
+  const id = useId();
+  if (!context) return null;
+  const line = context.lines.find((item) => item.productId === productId);
+  if (!line) return null;
+  const error = context.errors[`mrp-${productId}`];
+  return (
+    <div className="ls-mrp">
+      <label htmlFor={`${id}-mrp`}>
+        <span>
+          {text.mrpTitle} <span className="text-danger">*</span>
+        </span>
+        <span className="sr-only">{text.mrpLabel(line.name)}</span>
+      </label>
+      <input
+        id={`${id}-mrp`}
+        inputMode="numeric"
+        autoComplete="off"
+        placeholder="0"
+        value={context.mrps[String(productId)] ?? ""}
+        onChange={(event) => context.setMrp(productId, event.target.value.replace(/\D/g, "").slice(0, 7))}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={`${id}-mrp-help`}
+      />
+      <small id={`${id}-mrp-help`} className={error ? "ls-error" : undefined}>
+        {error ?? text.mrpHelp(formatPaise(line.unitPricePaise), formatPaise(line.maxMrpPaise))}
+      </small>
+    </div>
+  );
+}
 
 export type BrandStepLine = {
   productId: number;
@@ -168,6 +209,9 @@ export function BrandStep({
   }
 
   return (
+    <MrpContext.Provider
+      value={{ mrps, setMrp: (productId, value) => setMrps((current) => ({ ...current, [String(productId)]: value })), errors, lines }}
+    >
     <div className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start lg:gap-5.5">
       <div className="flex min-w-0 flex-col gap-5">
         {quantity}
@@ -293,33 +337,6 @@ export function BrandStep({
               />
               {errors.contactEmail && <span className="ls-error">{errors.contactEmail}</span>}
             </label>
-            {lines.map((line) => (
-              <label key={line.productId} htmlFor={`${formId}-mrp-${line.productId}`}>
-                <span className="sr-only">{text.mrpLabel(line.name)}</span>
-                <span aria-hidden>
-                  {text.mrpTitle} · {line.name} <span className="text-danger">*</span>
-                </span>
-                <input
-                  id={`${formId}-mrp-${line.productId}`}
-                  inputMode="numeric"
-                  autoComplete="off"
-                  placeholder="0"
-                  value={mrps[String(line.productId)] ?? ""}
-                  onChange={(event) =>
-                    setMrps({ ...mrps, [String(line.productId)]: event.target.value.replace(/\D/g, "").slice(0, 7) })
-                  }
-                  aria-invalid={errors[`mrp-${line.productId}`] ? true : undefined}
-                  aria-describedby={`${formId}-mrp-help-${line.productId}`}
-                />
-                <small
-                  id={`${formId}-mrp-help-${line.productId}`}
-                  className={errors[`mrp-${line.productId}`] ? "ls-error" : undefined}
-                >
-                  {errors[`mrp-${line.productId}`] ??
-                    text.mrpHelp(formatPaise(line.unitPricePaise), formatPaise(line.maxMrpPaise))}
-                </small>
-              </label>
-            ))}
           </div>
         </form>
         <div>
@@ -341,5 +358,6 @@ export function BrandStep({
         {summary}
       </div>
     </div>
+    </MrpContext.Provider>
   );
 }

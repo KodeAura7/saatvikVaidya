@@ -146,3 +146,10 @@ a.svs-back{display:inline-flex;align-items:center;min-height:44px;padding:0 1rem
 .ls-editor .ls-error{color:#b3261e;font-weight:600;font-size:.84rem}
 @media(max-width:560px){.ls-editor .co-fields{grid-template-columns:minmax(0,1fr)}}
 a.svs-back{scroll-margin-top:10.5rem}
+
+/* The MRP of each product, on its item card (v10 field look). */
+.ls-mrp{display:flex;flex-direction:column;gap:.3rem;max-width:20rem;margin-top:.35rem;font-weight:700;font-size:.95rem;color:#173f32}
+.ls-mrp input{min-height:44px;width:100%;padding:.5rem .7rem;border:1px solid #cbd3bf;border-radius:8px;background:#fff;color:#173f32;font:inherit;font-weight:500}
+.ls-mrp input[aria-invalid=true]{border-color:#b3261e}
+.ls-mrp small{font-weight:500;color:#536453;font-size:.84rem}
+.ls-mrp small.ls-error{color:#b3261e;font-weight:600}
