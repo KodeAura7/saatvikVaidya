@@ -7926,3 +7926,12 @@ database or routes.
 - A "हिन्दी" pill (v10 `.svs-lang`) sits beside Cart in both banners (`LangToggle hero`). It is the header's switch: saves the `sv-lang` cookie and reloads, and `HindiLayer` swaps known strings; in Hindi mode it reads "English" and switches back.
 - Added about 57 Hindi strings to `src/content/hi.ts` for these two pages (banner text, rail groups, sort, care areas, "Show more products", sign-in prompt) and the review-order page. Product names and brand names stay in English.
 - `top-brands.spec.ts` now makes its own brand products (the dev database's sample products had been removed by something else) and tests the toggle on both pages.
+
+## Admin: tick products for bulk update and delete (both lines)
+
+- `/admin/catalogue` and `/admin/catalogue/build-your-brand` now have a checkbox on every product row, a select-all in the table header (on phones a labelled "Select all products on this page" box above the cards) and, once something is ticked, a sticky bar with **Update selected**, **Delete selected** and Clear. Selection is for the current page.
+- **Update selected** opens a dialog; only fields that are filled are changed: shown / featured, form, system, medicine type, GST %, minimum order, and a **% change to MRP, professional price and bulk tier prices**. Top brands also has Brand. Build Your Brand has no brand field (it has no brand column either) and instead has brand minimum quantity, brand price each and unit name. A brand price above the product's highest MRP resets that maximum to the default.
+- **Delete selected** asks first, then uses `deleteProduct` per product; ones held by an order in progress, in a staff-prepared order or with other sizes stay and are counted in the message.
+- Each product is changed in its own transaction with its own audit-log entry; products from the other line in the ticked set are ignored. Max 200 at a time.
+- Code: `src/server/admin/product-bulk.ts`, `src/app/admin/catalogue/bulk-actions.ts`, `src/components/admin/product-bulk.tsx`, copy in `src/content/product-bulk.ts`. Tests: `product-bulk.test.ts` (6), `tests/e2e/product-bulk.spec.ts` (phone and desktop).
+- Gaps / later: care areas, descriptions and photos are not bulk-editable; selection doesn't carry across pages; the CSV import still needs a brand name for Build Your Brand rows because the product form requires a brand. `catalogue.spec.ts` public-shop cases still fail as before (stale, not touched).

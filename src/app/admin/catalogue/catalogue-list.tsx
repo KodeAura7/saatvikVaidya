@@ -13,6 +13,12 @@ import {
 import { Notice, parseNotice } from "@/components/admin/notice";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { ConfirmDelete } from "@/components/admin/confirm-delete";
+import {
+  BulkBar,
+  BulkProvider,
+  RowCheck,
+  SelectAllCheck,
+} from "@/components/admin/product-bulk";
 import { AutoSubmit } from "@/components/admin/auto-submit";
 import { Pagination } from "@/components/admin/pagination";
 import { SortTh } from "@/components/admin/sort-header";
@@ -30,6 +36,7 @@ import { formatNumber, formatPaise } from "@/lib/format";
 import {
   PRODUCT_SORT_DEFAULT,
   listAdminProducts,
+  readProductFormOptions,
   productFiltersSchema,
   type ProductLine,
 } from "@/server/admin/catalogue";
@@ -56,6 +63,7 @@ export async function CatalogueList({
     filters,
     line,
   );
+  const { brands, forms } = await readProductFormOptions();
   const filtered = Boolean(filters.q || filters.status);
   const listParams = {
     q: filters.q,
@@ -175,112 +183,131 @@ export async function CatalogueList({
       </form>
 
       <p className="mt-4 text-small text-muted">{text.count(total)}</p>
-      <DataTable caption={lineText.title} className="mt-3">
-        <THead>
-          <Th className="w-16">{text.columns.image}</Th>
-          <SortTh column="name" sort={filters.sort} href={sortHref}>
-            {text.columns.name}
-          </SortTh>
-          {line !== "brand" && (
-            <SortTh column="brand" sort={filters.sort} href={sortHref}>
-              {text.columns.brand}
+      <BulkProvider pageIds={products.map((product) => product.id)}>
+        <BulkBar
+          line={line}
+          brands={brands.map(({ id, name }) => ({ id, name }))}
+          forms={forms.map(({ id, name }) => ({ id, name }))}
+        />
+        <DataTable caption={lineText.title} className="mt-3">
+          <THead>
+            <Th className="w-12">
+              <SelectAllCheck />
+            </Th>
+            <Th className="w-16">{text.columns.image}</Th>
+            <SortTh column="name" sort={filters.sort} href={sortHref}>
+              {text.columns.name}
             </SortTh>
-          )}
-          <SortTh column="price" sort={filters.sort} href={sortHref}>
-            {text.columns.prices}
-          </SortTh>
-          <Th>{text.columns.stock}</Th>
-          <Th>{text.columns.status}</Th>
-          <Th>
-            <span className="sr-only">{text.columns.actions}</span>
-          </Th>
-        </THead>
-        <TBody>
-          {products.length === 0 && (
-            <EmptyRow colSpan={line === "brand" ? 6 : 7}>
-              {filtered ? copy.common.noResults : text.empty}
-            </EmptyRow>
-          )}
-          {products.map((product) => (
-            <Tr key={product.id}>
-              <Td label={text.columns.image}>
-                {product.images[0] ? (
-                  // eslint-disable-next-line @next/next/no-img-element -- our own image route
-                  <img
-                    src={productImageSrc(product.images[0].id)}
-                    alt=""
-                    className="size-10 rounded-md border border-line bg-surface-alt object-contain"
-                  />
-                ) : (
-                  <span
-                    aria-hidden
-                    className="block size-10 rounded-md bg-brand-soft"
-                  />
-                )}
-              </Td>
-              <Td>
-                <span className="flex flex-wrap items-center gap-2">
-                  <span className="font-bold text-ink">{product.name}</span>
-                  {product.featured && (
-                    <Badge variant="gold">{text.featured}</Badge>
-                  )}
-                  {product.isSample && (
-                    <Badge variant="soon">{text.sample}</Badge>
-                  )}
-                  {product.brandEligible && (
-                    <Badge variant="orange">
-                      {brandCopy.catalogue.listBadge}
-                    </Badge>
-                  )}
-                </span>
-                <code className="block text-small text-muted">
-                  {product.slug}
-                </code>
-              </Td>
-              {line !== "brand" && (
-                <Td label={text.columns.brand}>
-                  {product.brand?.name ?? text.noBrand}
+            {line !== "brand" && (
+              <SortTh column="brand" sort={filters.sort} href={sortHref}>
+                {text.columns.brand}
+              </SortTh>
+            )}
+            <SortTh column="price" sort={filters.sort} href={sortHref}>
+              {text.columns.prices}
+            </SortTh>
+            <Th>{text.columns.stock}</Th>
+            <Th>{text.columns.status}</Th>
+            <Th>
+              <span className="sr-only">{text.columns.actions}</span>
+            </Th>
+          </THead>
+          <TBody>
+            {products.length === 0 && (
+              <EmptyRow colSpan={line === "brand" ? 7 : 8}>
+                {filtered ? copy.common.noResults : text.empty}
+              </EmptyRow>
+            )}
+            {products.map((product) => (
+              <Tr key={product.id}>
+                <Td>
+                  <RowCheck id={product.id} name={product.name} />
                 </Td>
-              )}
-              <Td label={text.columns.prices} className="whitespace-nowrap">
-                {formatPaise(product.mrpPaise)} /{" "}
-                {formatPaise(product.professionalPricePaise)}
-              </Td>
-              <Td label={text.columns.stock}>
-                <span className="block">
-                  {text.stockShop(formatNumber(product.shopStock))}
-                </span>
-                {product.launchMakeable !== undefined && (
-                  <span className="block text-small text-muted">
-                    {product.launchMakeable === null
-                      ? text.stockLaunchUnlimited
-                      : text.stockLaunch(formatNumber(product.launchMakeable))}
+                <Td label={text.columns.image}>
+                  {product.images[0] ? (
+                    // eslint-disable-next-line @next/next/no-img-element -- our own image route
+                    <img
+                      src={productImageSrc(product.images[0].id)}
+                      alt=""
+                      className="size-10 rounded-md border border-line bg-surface-alt object-contain"
+                    />
+                  ) : (
+                    <span
+                      aria-hidden
+                      className="block size-10 rounded-md bg-brand-soft"
+                    />
+                  )}
+                </Td>
+                <Td>
+                  <span className="flex flex-wrap items-center gap-2">
+                    <span className="font-bold text-ink">{product.name}</span>
+                    {product.featured && (
+                      <Badge variant="gold">{text.featured}</Badge>
+                    )}
+                    {product.isSample && (
+                      <Badge variant="soon">{text.sample}</Badge>
+                    )}
+                    {product.brandEligible && (
+                      <Badge variant="orange">
+                        {brandCopy.catalogue.listBadge}
+                      </Badge>
+                    )}
                   </span>
+                  <code className="block text-small text-muted">
+                    {product.slug}
+                  </code>
+                </Td>
+                {line !== "brand" && (
+                  <Td label={text.columns.brand}>
+                    {product.brand?.name ?? text.noBrand}
+                  </Td>
                 )}
-              </Td>
-              <Td label={text.columns.status}>
-                <ActiveBadge active={product.active} />
-              </Td>
-              <Td>
-                <div className="flex flex-wrap gap-2 max-md:mt-2 max-md:*:flex-1 md:justify-end">
-                  <Link
-                    href={`/admin/catalogue/${product.id}/edit`}
-                    aria-label={`${copy.common.edit} ${product.name}`}
-                    className={buttonClasses({
-                      variant: "secondary",
-                      size: "sm",
-                    })}
-                  >
-                    <Pencil aria-hidden className="size-4" />
-                    {copy.common.edit}
-                  </Link>
-                  <ConfirmDelete action={deleteProductAction} id={product.id} name={product.name} />
-                </div>
-              </Td>
-            </Tr>
-          ))}
-        </TBody>
-      </DataTable>
+                <Td label={text.columns.prices} className="whitespace-nowrap">
+                  {formatPaise(product.mrpPaise)} /{" "}
+                  {formatPaise(product.professionalPricePaise)}
+                </Td>
+                <Td label={text.columns.stock}>
+                  <span className="block">
+                    {text.stockShop(formatNumber(product.shopStock))}
+                  </span>
+                  {product.launchMakeable !== undefined && (
+                    <span className="block text-small text-muted">
+                      {product.launchMakeable === null
+                        ? text.stockLaunchUnlimited
+                        : text.stockLaunch(
+                            formatNumber(product.launchMakeable),
+                          )}
+                    </span>
+                  )}
+                </Td>
+                <Td label={text.columns.status}>
+                  <ActiveBadge active={product.active} />
+                </Td>
+                <Td>
+                  <div className="flex flex-wrap gap-2 max-md:mt-2 max-md:*:flex-1 md:justify-end">
+                    <Link
+                      href={`/admin/catalogue/${product.id}/edit`}
+                      aria-label={`${copy.common.edit} ${product.name}`}
+                      className={buttonClasses({
+                        variant: "secondary",
+                        size: "sm",
+                      })}
+                    >
+                      <Pencil aria-hidden className="size-4" />
+                      {copy.common.edit}
+                    </Link>
+                    <ConfirmDelete
+                      action={deleteProductAction}
+                      id={product.id}
+                      name={product.name}
+                    />
+                  </div>
+                </Td>
+              </Tr>
+            ))}
+          </TBody>
+        </DataTable>
+      </BulkProvider>
       <Pagination
         basePath={basePath}
         params={listParams}
