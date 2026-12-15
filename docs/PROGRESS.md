@@ -7873,3 +7873,10 @@ database or routes.
 - Build Your Brand product page: the batch boxes are now buttons. Picking one sets the number of packs to that batch (rounded to the allowed step) and updates the rate and total; the box matching the current quantity is highlighted. A test covers it.
 - Several pack sizes of one product were already supported (2026-12-01 "Product sizes"): in the admin, the product edit page has a **Sizes** panel (Add a size, link, make main, unlink); the shop and Build Your Brand show one product with a size picker. Each size keeps its own price, minimum and **own stock item in Inventory**. The panel now also shows each size's **In stock** (available, "Made to order" or "Not set") and links to Inventory.
 - Unrelated: `tests/e2e/product-sizes.spec.ts` currently fails on the shop card text ("also in 500 gm") because the catalogue card is being reworked in other uncommitted changes (v10-card); not touched here.
+
+## UI v3: Top Brands product page spacing and review order layout
+
+- Product page: Share now sits to the right of the product name (`.svs-titlerow`). The quantity row, MRP total box, "Add to cart" and the notes below are spaced apart (`div.svs-configurator` had only the form version of the grid rule).
+- Review order (`/checkout`, Top Brands): banner "Review your order" with a line, then left-hand sections **Delivery details**, **Your cart** ("Pack prices") and **Payment details** (payment note, coins option, payments-off notice), with the order summary and "Place order" on the right. Enabled by `CheckoutForm sections`; Build Your Brand's review step keeps its old layout. The coins tick and confirm field reach the place-order form through its `form="place-order-form"` id.
+- `checkout.spec.ts` now reads the product name from the cart card. Checked at 375 and 1280 px; checkout, coins and top-brands specs pass.
+- Note: another session was running quiz e2e builds in this folder at the same time, which blocked mine until they were idle.

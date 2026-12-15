@@ -110,19 +110,21 @@ export default async function ProductPage({
                   {product.brand.name}
                 </Link>
               )}
-              <h1>{product.name}</h1>
+              <div className="svs-titlerow">
+                <h1>{product.name}</h1>
+                <ShareButton
+                  path={`/products/${product.slug}`}
+                  title={product.name}
+                  text={shareCopy.productText(product.name)}
+                  className="w-fit shrink-0"
+                />
+              </div>
               <p>
                 <Link href={catalogueHref({ form: product.form.key })}>{product.form.name}</Link>
                 {" · "}
                 <span style={{ fontWeight: 700 }}>{stock.label}</span>
                 {product.isSample && ` · ${text.sampleBadge}`}
               </p>
-              <ShareButton
-                path={`/products/${product.slug}`}
-                title={product.name}
-                text={shareCopy.productText(product.name)}
-                className="w-fit"
-              />
               {product.sizes.length > 1 ? (
                 <SizePicker sizes={product.sizes} currentId={product.id} hrefFor={productHref} />
               ) : (

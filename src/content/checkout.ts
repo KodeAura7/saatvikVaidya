@@ -13,6 +13,21 @@ export const checkout = {
   // goes on the GST invoice.
   digitalTitleEmphasis: "Where should we send the invoice?",
 
+  /** The Top Brands review page: banner, then delivery, cart and payment sections. */
+  review: {
+    eyebrow: "Purchasing desk",
+    title: "Review your order",
+    line: "Check your pack rates and delivery details before placing an order.",
+    deliveryKicker: "Delivery details",
+    cartKicker: "Your cart",
+    cartTitle: "Pack prices",
+    paymentKicker: "Payment details",
+    paymentTitle: "How you will pay",
+    paymentLine: "Choose whether to use your Saatvik Coins. The payment step comes after you place the order.",
+    summaryKicker: "Order summary",
+    summaryTitle: "Purchase estimate",
+  },
+
   steps: {
     address: "Delivery address",
     addressDigital: "Billing address (for your invoice)",
@@ -20,6 +35,7 @@ export const checkout = {
   },
 
   address: {
+    billingTitle: "Where should we send the invoice?",
     pickLabel: "Choose a delivery address",
     none: "Add the address we should deliver to.",
     add: "Add a new address",

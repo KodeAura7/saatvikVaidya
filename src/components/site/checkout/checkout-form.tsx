@@ -51,6 +51,11 @@ export type CheckoutFormProps = {
   confirmLabel?: string;
   /** Only courses or ebooks in the order: nothing is delivered. */
   digitalOnly?: boolean;
+  /**
+   * Top Brands' review page: delivery, cart and payment details as separate
+   * sections on the left, the totals and "Place order" on the right.
+   */
+  sections?: boolean;
 };
 
 /**
@@ -72,6 +77,7 @@ export function CheckoutForm({
   confirmLabel,
   digitalOnly = false,
   earnRules = null,
+  sections = false,
 }: CheckoutFormProps) {
   const [useCoins, setUseCoins] = useState(false);
   const [confirmed, setConfirmed] = useState(false);
@@ -97,15 +103,50 @@ export function CheckoutForm({
     }
   }, [editing, addresses]);
 
+  const coinsBlock = coinOffer && (
+              <div className="rounded-lg border border-line bg-surface-alt px-3 py-1">
+                {canUseCoins ? (
+                  <Checkbox
+                    name="redeemCoins"
+                    form={sections ? "place-order-form" : undefined}
+                    checked={useCoins}
+                    onChange={(event) => setUseCoins(event.target.checked)}
+                    help={
+                      coinOffer.blockedUntil
+                        ? `${coinCopy.checkout.help(coinOffer.balance)} ${coinCopy.checkout.waiting(coinOffer.blockedUntil)}`
+                        : coinCopy.checkout.help(coinOffer.balance)
+                    }
+                  >
+                    {coinCopy.checkout.label(coinOffer.coins, formatPaise(coinOffer.discountPaise))}
+                  </Checkbox>
+                ) : (
+                  <p className="py-2.5 text-small text-muted">
+                    {coinOffer.note ??
+                      (coinOffer.blockedUntil
+                        ? coinCopy.checkout.waiting(coinOffer.blockedUntil)
+                        : coinCopy.checkout.none(coinOffer.balance))}
+                  </p>
+                )}
+              </div>
+            );
+
   return (
-    <div className="co-grid">
+    <div className={cn("co-grid", sections && "co-review")}>
+      <div className={sections ? "co-main" : "contents"}>
       <section
         aria-labelledby="checkout-address"
         className="co-card"
       >
+        {sections && <small className="co-kicker">{copy.review.deliveryKicker}</small>}
         <h2 id="checkout-address" className="flex items-center gap-2.5 text-h3 text-ink">
-          <MapPin aria-hidden className="size-5 text-brand" />
-          {digitalOnly ? copy.steps.addressDigital : copy.steps.address}
+          {!sections && <MapPin aria-hidden className="size-5 text-brand" />}
+          {sections
+            ? digitalOnly
+              ? copy.address.billingTitle
+              : copy.titleEmphasis
+            : digitalOnly
+              ? copy.steps.addressDigital
+              : copy.steps.address}
         </h2>
 
         {addresses.length === 0 ? (
@@ -200,10 +241,38 @@ export function CheckoutForm({
         </div>
       </section>
 
+      {sections && (
+        <>
+          <section aria-labelledby="checkout-cart" className="co-card">
+            <small className="co-kicker">{copy.review.cartKicker}</small>
+            <h2 id="checkout-cart">{copy.review.cartTitle}</h2>
+            <ul aria-label={copy.summary.title} className="svs-summaryitems">
+              {items.map((item) => (
+                <li key={item.key}>
+                  <span>
+                    <b>{item.name}</b>
+                    <small>{item.detail}</small>
+                  </span>
+                  <strong>{formatPaise(item.totalPaise)}</strong>
+                </li>
+              ))}
+            </ul>
+          </section>
+          <section aria-labelledby="checkout-payment" className="co-card">
+            <small className="co-kicker">{copy.review.paymentKicker}</small>
+            <h2 id="checkout-payment">{copy.review.paymentTitle}</h2>
+            <p className="svs-note">{placeNote}</p>
+            {coinsBlock}
+            {paymentsOff}
+          </section>
+        </>
+      )}
+      </div>
+
       <OrderSummary
         className="co-card co-summary"
         totals={totals}
-        items={items}
+        items={sections ? undefined : items}
         itemsLabel={copy.summary.title}
         coinsNote={
           earnRules ? (
@@ -215,36 +284,12 @@ export function CheckoutForm({
           ) : null
         }
       >
-        {paymentsOff ?? (
-          <form action={placeAction} className="flex flex-col gap-3">
+        {(sections ? null : paymentsOff) ?? (sections && paymentsOff ? null : (
+          <form id="place-order-form" action={placeAction} className="flex flex-col gap-3">
             <input type="hidden" name="addressId" value={chosen ?? ""} />
             <input type="hidden" name="checkoutKey" value={checkoutKey} />
             <input type="hidden" name="expectedTotalPaise" value={totals.totalPaise} />
-            {coinOffer && (
-              <div className="rounded-lg border border-line bg-surface-alt px-3 py-1">
-                {canUseCoins ? (
-                  <Checkbox
-                    name="redeemCoins"
-                    checked={useCoins}
-                    onChange={(event) => setUseCoins(event.target.checked)}
-                    help={
-                      coinOffer.blockedUntil
-                        ? `${coinCopy.checkout.help(coinOffer.balance)} ${coinCopy.checkout.waiting(coinOffer.blockedUntil)}`
-                        : coinCopy.checkout.help(coinOffer.balance)
-                    }
-                  >
-                    {coinCopy.checkout.label(coinOffer.coins, formatPaise(coinOffer.discountPaise))}
-                  </Checkbox>
-                ) : (
-                  <p className="py-2.5 text-small text-muted">
-                    {coinOffer.note ??
-                      (coinOffer.blockedUntil
-                        ? coinCopy.checkout.waiting(coinOffer.blockedUntil)
-                        : coinCopy.checkout.none(coinOffer.balance))}
-                  </p>
-                )}
-              </div>
-            )}
+            {!sections && coinsBlock}
             {placeState.status === "error" && <FormAlert>{placeState.message}</FormAlert>}
             {confirmLabel && (
               <label className="co-check ls-approve">
@@ -273,9 +318,9 @@ export function CheckoutForm({
             >
               {placeLabel}
             </Button>
-            <p className="text-small text-muted">{placeNote}</p>
+            {!sections && <p className="text-small text-muted">{placeNote}</p>}
           </form>
-        )}
+        ))}
       </OrderSummary>
     </div>
   );

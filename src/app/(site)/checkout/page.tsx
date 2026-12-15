@@ -93,10 +93,9 @@ export default async function CheckoutPage() {
   return (
     <section className="co-wrap ls-wrap">
       <header className="co-hero ls-hero">
-        <span>{copy.eyebrow}</span>
-        <h1>
-          {copy.title} {digitalOnly ? copy.digitalTitleEmphasis : copy.titleEmphasis}
-        </h1>
+        <span>{copy.review.eyebrow}</span>
+        <h1>{copy.review.title}</h1>
+        <p>{copy.review.line}</p>
       </header>
       <Link href="/cart" className="co-btn quiet">
         {copy.summary.editCart}
@@ -113,6 +112,7 @@ export default async function CheckoutPage() {
       ) : (
         <CheckoutForm
           digitalOnly={digitalOnly}
+          sections
           addresses={addresses}
           checkoutKey={randomUUID()}
           totals={cart.totals}

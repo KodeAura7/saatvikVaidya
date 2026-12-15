@@ -165,3 +165,15 @@ a.svs-back{scroll-margin-top:10.5rem}
 .svs-slabs button[type=button]{cursor:pointer;font:inherit}
 .svs-slabs button[type=button]:hover{border-color:#18513a}
 .svs-slabs button[aria-pressed=true]{background:#18513a;color:#fff;border-color:#18513a}
+/* Top Brands review page: delivery, cart and payment sections left, totals right; kickers like the v10 mockup. */
+.co-kicker{display:block;font-size:.77rem;letter-spacing:.08em;font-weight:800;text-transform:uppercase;color:#766024}
+.co-review .co-main{display:flex;flex-direction:column;gap:1.15rem;min-width:0}
+.co-review .co-main>.co-card{margin:0}
+.co-review .co-summary{margin:0}
+@media(min-width:900px){.co-grid.co-review{grid-template-columns:minmax(0,1.5fr) minmax(17rem,1fr);gap:1.15rem}}
+/* Top Brands product page: share sits right of the name; quantity, total, button and notes are spaced apart. */
+.svs-titlerow{display:flex;align-items:flex-start;justify-content:space-between;gap:.75rem}
+.svs-titlerow>h1{min-width:0;flex:1}
+div.svs-configurator{display:grid;gap:.85rem;align-items:stretch}
+div.svs-configurator>button{justify-self:start;padding-inline:1.25rem}
+@media(max-width:560px){div.svs-configurator>button{justify-self:stretch}}
