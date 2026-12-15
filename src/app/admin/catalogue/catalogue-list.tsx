@@ -12,6 +12,7 @@ import {
 } from "@/components/admin/data-table";
 import { Notice, parseNotice } from "@/components/admin/notice";
 import { AdminPageHeader } from "@/components/admin/page-header";
+import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { AutoSubmit } from "@/components/admin/auto-submit";
 import { Pagination } from "@/components/admin/pagination";
 import { SortTh } from "@/components/admin/sort-header";
@@ -32,6 +33,7 @@ import {
   productFiltersSchema,
   type ProductLine,
 } from "@/server/admin/catalogue";
+import { deleteProductAction } from "./actions";
 import { requireAdmin } from "@/server/auth/session";
 
 const text = copy.catalogue;
@@ -272,6 +274,7 @@ export async function CatalogueList({
                     <Pencil aria-hidden className="size-4" />
                     {copy.common.edit}
                   </Link>
+                  <ConfirmDelete action={deleteProductAction} id={product.id} name={product.name} />
                 </div>
               </Td>
             </Tr>

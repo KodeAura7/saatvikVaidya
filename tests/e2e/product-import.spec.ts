@@ -1,5 +1,6 @@
 import { randomInt } from "node:crypto";
 import { test, expect } from "@playwright/test";
+import { admin } from "../../src/content/admin";
 import { productImport as text } from "../../src/content/product-import";
 import { E2E_CONTENT_PREFIX, e2eDb, signInAs } from "./auth-helpers";
 import { collectErrors, horizontalOverflow } from "./helpers";
@@ -78,5 +79,13 @@ test("an admin imports products from a CSV, mapping columns and editing rows", a
     [120_000, "60 tablets", false],
     [30_000, "120 g", false],
   ]);
+
+  // Delete one of them from the catalogue list, after confirming.
+  await page.goto(`/admin/catalogue?q=${encodeURIComponent(token)}`);
+  await page.getByRole("button", { name: `${admin.common.delete} ${nameA}` }).click();
+  await page.getByRole("dialog").getByRole("button", { name: admin.common.confirmDelete.confirm }).click();
+  await expect(page).toHaveURL(/notice=deleted/);
+  expect(await db.product.count({ where: { name: nameA } })).toBe(0);
+  expect(await db.product.count({ where: { name: nameB } })).toBe(1);
   expect(errors).toEqual([]);
 });
