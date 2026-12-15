@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { chooseBrandProductAction } from "@/app/(site)/launch/actions";
 import { LaunchFrame } from "@/components/site/brand/launch-frame";
+import { ScrollToDetail } from "@/components/site/brand/scroll-to-detail";
 import { ProductCustomiser } from "@/components/site/brand/product-customiser";
 import { SizePicker } from "@/components/site/catalogue/size-picker";
 import { brand as copy } from "@/content/brand";
@@ -59,6 +60,7 @@ export default async function LaunchProductPage({ params }: PageProps<"/launch/[
   ];
   return (
     <LaunchFrame step={1} cartCount={cartCount} compact>
+      <ScrollToDetail />
       <Link href="/launch" className="svs-btn svs-back">
         {text.backToProducts}
       </Link>

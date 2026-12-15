@@ -7823,3 +7823,7 @@ database or routes.
 - The brand details form uses the v10 format (`co-card ls-editor`: kicker, "What should appear on your label?", bold labels over plain fields, dashed logo box). The fields are still ours (brand name, logo, details, MRP per product); v10's "brand name only (no logo)" option is not added because the server needs a logo.
 - Step 3: a required tick "I have checked the brand, logo, marketer details and selected designs for every pack." (`CheckoutForm confirmLabel`) must be ticked before "Place order" is enabled.
 - Tests: brand spec updated and a new test for the product-page quantity and step 2. Checked at 1280 px (phone checked for the product page earlier).
+
+## UI v3: Build Your Brand product page scrolls to the detail
+
+- Opening a product page scrolls down to the "Back to products" button and the product detail below it (`ScrollToDetail`, with a scroll margin for the sticky header), so the hero line and steps bar are above the fold. The new brand e2e test checks the scroll.

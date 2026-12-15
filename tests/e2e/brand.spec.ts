@@ -622,6 +622,9 @@ test("the product page picks the quantity and the label, then step 2 shows the s
   const steps = page.getByRole("list", { name: brand.launch.stepsLabel });
   await expect(steps.getByRole("listitem").first()).toHaveAttribute("aria-current", "step");
   await expect(page.getByRole("heading", { level: 1, name: brand.launch.hero.title })).toHaveCount(0);
+  // Opening the page scrolls down to the product detail.
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+  await expect(page.getByRole("heading", { name: product.name, level: 1 })).toBeInViewport();
   const quantity = page.getByLabel(brand.customise.quantityTitle, { exact: true });
   await quantity.fill("8");
   await quantity.blur();

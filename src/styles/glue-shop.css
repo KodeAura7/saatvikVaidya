@@ -145,3 +145,4 @@ a.svs-back{display:inline-flex;align-items:center;min-height:44px;padding:0 1rem
 .ls-editor .ls-logo-field small,.ls-editor label small{font-weight:500;color:#536453;font-size:.84rem}
 .ls-editor .ls-error{color:#b3261e;font-weight:600;font-size:.84rem}
 @media(max-width:560px){.ls-editor .co-fields{grid-template-columns:minmax(0,1fr)}}
+a.svs-back{scroll-margin-top:10.5rem}
