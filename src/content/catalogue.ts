@@ -20,6 +20,15 @@ export const catalogue = {
     searchPlaceholder: "Search a product or pack",
     apply: "Apply",
     sortLabel: "Sort",
+    allPacks: "All packs",
+    packsLabel: "Pack size",
+    topic: "Filter by disease / care area",
+    topicNote: "For catalogue discovery, not treatment advice.",
+    allCareAreas: "All care areas",
+    packSizes: (n: number) => `${n} pack sizes`,
+    mrpFor: (pack: string) => `MRP · ${pack}`,
+    select: "Select pack",
+    selectLabel: (name: string) => `Select a pack of ${name}`,
   },
 
   listing: {

@@ -69,7 +69,7 @@ export const productImageSrc = (id: number) => `/api/product-images/${id}`;
 
 /** The catalogue listing with these filters, e.g. { brand: "flowgra" }. */
 export function catalogueHref(
-  filters: Partial<Record<"q" | "form" | "area" | "brand" | "system" | "sort", string>> = {},
+  filters: Partial<Record<"q" | "form" | "area" | "brand" | "system" | "sort" | "pack", string>> = {},
 ): string {
   const query = new URLSearchParams();
   for (const [name, value] of Object.entries(filters)) {

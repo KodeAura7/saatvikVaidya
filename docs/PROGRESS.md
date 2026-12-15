@@ -7842,3 +7842,13 @@ database or routes.
 
 - Step 3 ("Review and pay") hides the hero banner like step 2 and scrolls to its heading on opening.
 - The steps bar shows each step as completed (light green, tick), active (dark green) or pending (cream) via `data-state` (`glue-shop.css`).
+
+## UI v3: Top Brands laid out like Build Your Brand
+
+- Steps bar on `/products` now has states like Build Your Brand: step 1 active, 2 and 3 pending (`data-state`, `aria-current="step"`).
+- Categories rail uses the v10 form groups with the same coloured icons and counts (`RailLink` in `components/site/catalogue/rail-link.tsx`, copied from the launch page's marks). `form` in the URL is now a group key (old single-form keys still work). Rail spans the full height beside the sort / pack strip, the care-area row and the tiles; the search stays above.
+- New filters: pack chips (`pack`, v10 labels) and "Filter by disease / care area" (v10 names over our practice areas). Counts, chips and areas are taken over the chosen brand and system (`CatalogueFacets.formGroups / careAreas / packs`).
+- Tiles show only photo, brand, name, pack (or "N pack sizes"), MRP and "Select pack" (opens the product page). The quantity stepper / "Add to order" is gone from tiles.
+- Test items: `pnpm db:seed` added the 12 sample products (Sabka Vaidya, Pranacharya, Flowgra; `isSample`) to the dev database. `pnpm db:remove-samples` clears them. Note the test address removes Top Brands products on start-up (`hostinger-start.mjs`), so they will not appear there unless that is changed.
+- Tests: new `tests/e2e/top-brands.spec.ts`, a Vitest case in `products.test.ts`. Checked at 375 and 1280 px.
+- Known gaps: `catalogue.spec.ts` still has stale cases (old "Filters & sort" panel, "Sample product" badge on the product page) that failed before this change; the full `test:e2e` run exceeds the tool's 10 minute limit here, so only the catalogue, homepage, shell, layout-widths and top-brands specs were run. Work was done on `staging`, not `dev`, to sit with the existing commits; `launch/page.tsx` still has its own copy of the icon marks (left untouched because it has uncommitted edits).

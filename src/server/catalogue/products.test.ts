@@ -85,6 +85,20 @@ describe("listCatalogue", () => {
     ]);
   });
 
+  it("filters by rail form group and pack chip, and counts the groups", async () => {
+    const all = await listCatalogue(filters(), guestViewer);
+    expect(all.facets.formGroups.reduce((n, g) => n + g.count, 0)).toBe(all.total);
+    const tabs = await listCatalogue(filters({ form: "tabs" }), guestViewer);
+    expect(tabs.filters.form).toBe("tabs");
+    expect(tabs.total).toBe(all.facets.formGroups.find((g) => g.key === "tabs")?.count);
+    const pack = all.facets.packs[0];
+    const byPack = await listCatalogue(filters({ pack }), guestViewer);
+    expect(byPack.total).toBeGreaterThan(0);
+    expect(byPack.total).toBeLessThanOrEqual(all.total);
+    const unknown = await listCatalogue(filters({ pack: "999 tons" }), guestViewer);
+    expect(unknown.filters.pack).toBeUndefined();
+  });
+
   it("ignores filter keys that don't exist", async () => {
     const listing = await listCatalogue(filters({ brand: "no-such-brand" }), guestViewer);
     expect(listing.filters.brand).toBeUndefined();

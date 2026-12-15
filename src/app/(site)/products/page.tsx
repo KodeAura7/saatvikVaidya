@@ -8,7 +8,7 @@ import {
 } from "@/components/site/catalogue/active-filters";
 import { CataloguePagination } from "@/components/site/catalogue/catalogue-pagination";
 import { V10Grid } from "@/components/site/catalogue/v10-card";
-import { V10BrandTabs, V10FilterForm, V10FormRail } from "@/components/site/catalogue/v10-filters";
+import { V10BrandTabs, V10FilterForm, V10FormRail, V10Toolbar } from "@/components/site/catalogue/v10-filters";
 import { SampleNote } from "@/components/site/catalogue/sample-note";
 import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
@@ -77,7 +77,11 @@ export default async function ProductsPage({
 
           <ol className="co-steps" aria-label={text.stepsLabel}>
             {text.steps.map((step, index) => (
-              <li key={step.title}>
+              <li
+                key={step.title}
+                aria-current={index === 0 ? "step" : undefined}
+                data-state={index === 0 ? "active" : "pending"}
+              >
                 <b>{String(index + 1).padStart(2, "0")}</b>
                 <div>
                   <strong>{step.title}</strong>
@@ -90,10 +94,11 @@ export default async function ProductsPage({
           <V10BrandTabs facets={facets} filters={filters} />
 
           <section id="svs-catalogue" aria-labelledby="catalogue-results">
-            <V10FilterForm facets={facets} filters={filters} />
+            <V10FilterForm filters={filters} />
             <div className="svs-workbench">
               <V10FormRail facets={facets} filters={filters} />
               <section className="svs-results" aria-label={text.sectionTitle}>
+                <V10Toolbar facets={facets} filters={filters} />
                 <div className="svs-resultbar">
                   <h3 role="status" aria-live="polite" aria-atomic>
                     {resultsLabel}

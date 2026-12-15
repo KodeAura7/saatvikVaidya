@@ -4,7 +4,7 @@ import { catalogue as copy } from "@/content/catalogue";
 import { catalogueHref } from "@/lib/catalogue";
 import type { CatalogueFacets, CatalogueFilters } from "@/server/catalogue/products";
 
-type FilterName = "q" | "form" | "area" | "brand" | "system";
+type FilterName = "q" | "form" | "area" | "brand" | "system" | "pack";
 
 /** The filters' URL values (page dropped, default sort left out). */
 export function filterParams(filters: CatalogueFilters) {
@@ -14,13 +14,14 @@ export function filterParams(filters: CatalogueFilters) {
     area: filters.area,
     brand: filters.brand,
     system: filters.system,
+    pack: filters.pack,
     sort: filters.sort === "featured" ? undefined : filters.sort,
   };
 }
 
 /** How many of search, form, area and brand are set. */
 export function activeFilterCount(filters: CatalogueFilters): number {
-  return (["q", "form", "area", "brand", "system"] as const).filter((name) => filters[name])
+  return (["q", "form", "area", "brand", "system", "pack"] as const).filter((name) => filters[name])
     .length;
 }
 
@@ -37,9 +38,10 @@ export function ActiveFilters({
   const chips = (
     [
       ["q", filters.q && copy.filters.search(filters.q)],
-      ["form", nameOf(facets.forms, filters.form)],
-      ["area", nameOf(facets.areas, filters.area)],
+      ["form", nameOf(facets.formGroups, filters.form) ?? nameOf(facets.forms, filters.form)],
+      ["area", nameOf(facets.careAreas, filters.area) ?? nameOf(facets.areas, filters.area)],
       ["system", filters.system && copy.filters.systems[filters.system]],
+      ["pack", filters.pack],
       ["brand", nameOf(facets.brands, filters.brand)],
     ] as [FilterName, string | undefined][]
   ).filter((chip): chip is [FilterName, string] => Boolean(chip[1]));

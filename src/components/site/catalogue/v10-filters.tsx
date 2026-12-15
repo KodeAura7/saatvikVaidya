@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { catalogue as copy } from "@/content/catalogue";
-import { catalogueHref, catalogueSorts, productSystems } from "@/lib/catalogue";
+import { catalogueHref, catalogueSorts } from "@/lib/catalogue";
 import type { CatalogueFacets, CatalogueFilters } from "@/server/catalogue/products";
+import { AutoSubmitSelect } from "@/components/site/brand/auto-submit-select";
 import { filterParams } from "./active-filters";
+import { RailLink } from "./rail-link";
 
 const v3 = copy.v3;
 
@@ -28,80 +30,43 @@ export function V10BrandTabs({ facets, filters }: { facets: CatalogueFacets; fil
   );
 }
 
-/** Product-form rail (`.svs-rail`): links that set the `form` filter. */
+/** Product-form rail (`.svs-rail`): the v10 form groups with counts, links that set the `form` filter. */
 export function V10FormRail({ facets, filters }: { facets: CatalogueFacets; filters: CatalogueFilters }) {
   const params = filterParams(filters);
-  const item = (key: string | undefined, label: string, tone: string) => (
-    <Link
-      key={key ?? "all"}
-      className="svs-railbtn sv-side-item"
-      href={catalogueHref({ ...params, form: key })}
-      aria-current={filters.form === key ? "true" : undefined}
-    >
-      <span className="sv-side-icon" data-side-tone={tone} aria-hidden>
-        <svg className="ac-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round">
-          {key === undefined ? (
-            <>
-              <rect x="3" y="3" width="7" height="7" rx="1.8" />
-              <rect x="14" y="3" width="7" height="7" rx="1.8" />
-              <rect x="3" y="14" width="7" height="7" rx="1.8" />
-              <rect x="14" y="14" width="7" height="7" rx="1.8" />
-            </>
-          ) : (
-            <>
-              <path d="M19.5 4.5a5.2 5.2 0 0 1 0 7.4l-7.6 7.6a5.25 5.25 0 1 1-7.4-7.4l7.6-7.6a5.2 5.2 0 0 1 7.4 0Z" />
-              <path d="m8.3 8.3 7.4 7.4" />
-            </>
-          )}
-        </svg>
-      </span>
-      <span className="sv-side-label">{label}</span>
-    </Link>
-  );
+  const total = facets.formGroups.reduce((n, group) => n + group.count, 0);
   return (
     <aside className="svs-rail" aria-label={copy.filters.formsLabel}>
       <h3>{v3.categories}</h3>
       <div>
-        {item(undefined, v3.allForms, "all")}
-        {facets.forms.map((form) => item(form.key, form.name, "tabs"))}
+        <RailLink href={catalogueHref({ ...params, form: undefined })} label={v3.allForms} current={!filters.form} tone="all" count={total} />
+        {facets.formGroups.map((group) => (
+          <RailLink
+            key={group.key}
+            href={catalogueHref({ ...params, form: group.key })}
+            label={group.name}
+            current={filters.form === group.key}
+            tone={group.key}
+            count={group.count}
+          />
+        ))}
       </div>
     </aside>
   );
 }
 
-/**
- * The filter form: a plain GET form so the URL holds the filters. Search sits
- * in the directory head, the selects in the sort strip.
- */
+/** The search row: a plain GET form so the URL holds the filters. The sort and care-area selects join it by id. */
 export function V10FilterForm({
-  facets,
   filters,
 }: {
-  facets: CatalogueFacets;
   filters: CatalogueFilters;
 }) {
-  const key = [filters.form, filters.area, filters.brand, filters.system, filters.sort, filters.q].join("|");
-  const select = (
-    name: "brand" | "form" | "area",
-    label: string,
-    all: string,
-    options: { key: string; name: string }[],
-  ) =>
-    options.length > 0 && (
-      <label className="svs-sort svs-select">
-        <span className="sr-only">{label}</span>
-        <select name={name} aria-label={label} defaultValue={filters[name] ?? ""}>
-          <option value="">{all}</option>
-          {options.map((o) => (
-            <option key={o.key} value={o.key}>
-              {o.name}
-            </option>
-          ))}
-        </select>
-      </label>
-    );
+  const key = [filters.form, filters.area, filters.brand, filters.system, filters.pack, filters.sort, filters.q].join("|");
   return (
-    <form key={key} action="/products" method="get" aria-label={copy.filters.label} className="svs-filterform">
+    <form key={key} id="products-filters" action="/products" method="get" role="search" aria-label={copy.filters.label} className="svs-filterform">
+      {filters.brand && <input type="hidden" name="brand" value={filters.brand} />}
+      {filters.system && <input type="hidden" name="system" value={filters.system} />}
+      {filters.form && <input type="hidden" name="form" value={filters.form} />}
+      {filters.pack && <input type="hidden" name="pack" value={filters.pack} />}
       <div className="svs-directoryhead">
         <div>
           <small>{v3.browse}</small>
@@ -122,35 +87,51 @@ export function V10FilterForm({
           />
         </label>
       </div>
+    </form>
+  );
+}
+
+/** Sort, pack chips and the care-area row, as on Build Your Brand: they sit beside the rail. */
+export function V10Toolbar({ facets, filters }: { facets: CatalogueFacets; filters: CatalogueFilters }) {
+  const params = filterParams(filters);
+  return (
+    <>
       <div className="svs-strip" role="group" aria-label={copy.filters.label}>
-        {select("brand", copy.filters.brand, copy.filters.allBrands, facets.brands)}
-        {select("form", copy.filters.form, copy.filters.allProductForms, facets.forms)}
-        {select("area", copy.filters.area, copy.filters.allAreas, facets.areas)}
-        <label className="svs-sort svs-select">
-          <span className="sr-only">{copy.filters.system}</span>
-          <select name="system" aria-label={copy.filters.system} defaultValue={filters.system ?? ""}>
-            <option value="">{copy.filters.allSystems}</option>
-            {productSystems.map((k) => (
-              <option key={k} value={k}>
-                {copy.filters.systems[k]}
-              </option>
-            ))}
-          </select>
-        </label>
         <label className="svs-sort">
           <span>{v3.sortLabel}</span>
-          <select name="sort" aria-label={copy.filters.sort} defaultValue={filters.sort}>
+          <AutoSubmitSelect form="products-filters" name="sort" aria-label={copy.filters.sort} defaultValue={filters.sort}>
             {catalogueSorts.map((s) => (
               <option key={s} value={s}>
                 {copy.filters.sorts[s]}
               </option>
             ))}
-          </select>
+          </AutoSubmitSelect>
         </label>
-        <button type="submit" className="svs-apply">
-          {v3.apply}
-        </button>
+        <Link href={catalogueHref({ ...params, pack: undefined })} aria-current={!filters.pack ? "true" : undefined}>
+          {v3.allPacks}
+        </Link>
+        {facets.packs.map((pack) => (
+          <Link key={pack} href={catalogueHref({ ...params, pack })} aria-current={filters.pack === pack ? "true" : undefined}>
+            {pack}
+          </Link>
+        ))}
       </div>
-    </form>
+      {facets.careAreas.length > 0 && (
+        <div className="co-topic">
+          <label>
+            {v3.topic}
+            <AutoSubmitSelect form="products-filters" name="area" aria-label={copy.filters.area} defaultValue={filters.area ?? ""}>
+              <option value="">{v3.allCareAreas}</option>
+              {facets.careAreas.map((option) => (
+                <option key={option.key} value={option.key}>
+                  {option.name}
+                </option>
+              ))}
+            </AutoSubmitSelect>
+          </label>
+          <small>{v3.topicNote}</small>
+        </div>
+      )}
+    </>
   );
 }
