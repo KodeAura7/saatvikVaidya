@@ -7791,3 +7791,7 @@ database or routes.
 ## UI v3: Build Your Brand rail styling like v10
 
 - The category icons already matched v10; the rail rows now match too: black text, warm hover, orange selected state (v10 keys it on `aria-pressed`, we use `aria-current`), v10 spacing. CSS in `glue-shop.css`. Checked at 375 and 1280 px.
+
+## UI v3: Build Your Brand "Show more products"
+
+- The catalogue pagination is replaced by a v10-style "Show more products" button (`.svs-more`). It links to `?page=n+1` and the server lists every page up to n (`listBrandProducts(..., { cumulative: true })`), so it works without JavaScript and keeps the filters. Unit test added; checked at 1280 px.

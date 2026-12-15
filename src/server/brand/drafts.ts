@@ -221,7 +221,7 @@ function brandOrderFor(sort: BrandSort): Prisma.ProductOrderByWithRelationInput[
 /** Eligible products for step 1, filtered, sorted and paged like the store listing. */
 export async function listBrandProducts(
   filters: BrandProductFilters,
-  paging: { pageSize?: number } = {},
+  paging: { pageSize?: number; /** Show every page up to the current one, for a "Show more" button. */ cumulative?: boolean } = {},
 ): Promise<BrandProductListing> {
   const all = await db.product.findMany({
     where: brandProductWhere,
@@ -318,8 +318,8 @@ export async function listBrandProducts(
   const rows = await db.product.findMany({
     where,
     orderBy: brandOrderFor(used.sort),
-    skip: (page - 1) * pageSize,
-    take: pageSize,
+    skip: paging.cumulative ? 0 : (page - 1) * pageSize,
+    take: paging.cumulative ? page * pageSize : pageSize,
     select: brandProductSelect,
   });
   const ids = rows.map((row) => row.id);

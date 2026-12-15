@@ -20,7 +20,6 @@ import { LaunchCartLineControls } from "@/components/site/brand/launch-cart-line
 import { LogoPreview } from "@/components/site/brand/logo-preview";
 import { CoinsEarnNote } from "@/components/site/cart/coins-earn-note";
 import { OrderSummary } from "@/components/site/cart/order-summary";
-import { CataloguePagination } from "@/components/site/catalogue/catalogue-pagination";
 import { ProductVisual } from "@/components/site/catalogue/product-visual";
 import { CheckoutForm } from "@/components/site/checkout/checkout-form";
 import { Badge } from "@/components/ui/badge";
@@ -142,7 +141,7 @@ async function ProductStep({
   // A search with no family chosen looks across both.
   const type = parsed.type ?? (parsed.q ? undefined : "AYURVEDIC");
   const system = type === "PATENT" ? undefined : (parsed.system ?? "AYURVEDA");
-  const [listing] = await Promise.all([listBrandProducts({ ...parsed, type, system })]);
+  const [listing] = await Promise.all([listBrandProducts({ ...parsed, type, system }, { cumulative: true })]);
   const { filters, products } = listing;
   const inCart = new Map((cart?.lines ?? []).map((line) => [line.productId, line.quantity]));
   const text = copy.product;
@@ -338,19 +337,23 @@ async function ProductStep({
                     />
                   ))}
                 </ul>
-                <CataloguePagination
-                  basePath="/launch"
-                  params={{
-                    ...filters,
-                    type,
-                    page: undefined,
-                    sort: filters.sort === "featured" ? undefined : filters.sort,
-                    minPrice: filters.minPrice?.toString(),
-                    maxPrice: filters.maxPrice?.toString(),
-                  }}
-                  page={listing.page}
-                  pageCount={listing.pageCount}
-                />
+                {listing.page < listing.pageCount && (
+                  <Link
+                    href={launchHref({
+                      ...filters,
+                      type,
+                      system,
+                      sort: filters.sort === "featured" ? undefined : filters.sort,
+                      minPrice: filters.minPrice?.toString(),
+                      maxPrice: filters.maxPrice?.toString(),
+                      page: listing.page + 1,
+                    })}
+                    scroll={false}
+                    className="svs-more"
+                  >
+                    {v3.showMore}
+                  </Link>
+                )}
               </>
             )}
           </section>

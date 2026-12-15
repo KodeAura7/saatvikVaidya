@@ -78,7 +78,8 @@ export const brand = {
       systemLabel: "System",
       systemTabsLabel: "System of medicine",
       systems: { AYURVEDA: "Ayurveda", UNANI: "Unani" } as Record<"AYURVEDA" | "UNANI", string>,
-      allPacks: "All packs",
+      showMore: "Show more products",
+    allPacks: "All packs",
       tile: {
         classical: (system: string) => `Classical · ${system}`,
         patent: "Patent",
