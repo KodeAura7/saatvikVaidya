@@ -15,7 +15,6 @@ import { requireAdmin } from "@/server/auth/session";
 // Server actions for /admin/catalogue/import. Each checks the admin session
 // (catalogue area) and validates what it receives.
 
-const AREA = "catalogue" as const;
 const PATH = "/admin/catalogue/import";
 
 export type ReadState =
@@ -24,7 +23,7 @@ export type ReadState =
 
 /** Reads the uploaded CSV into headings and rows. Changes nothing. */
 export async function readImportFileAction(formData: FormData): Promise<ReadState> {
-  await requireAdmin(AREA, PATH);
+  await requireAdmin("catalogue", PATH);
   const file = formData.get("file");
   if (!(file instanceof File) || file.size === 0) return { ok: false, error: copy.errors.file };
   if (file.size > IMPORT_MAX_BYTES) return { ok: false, error: copy.errors.tooLarge };
@@ -49,7 +48,7 @@ export type CheckState =
 
 /** Checks the table's rows. Changes nothing. */
 export async function checkImportAction(rows: unknown, line: unknown): Promise<CheckState> {
-  await requireAdmin(AREA, PATH);
+  await requireAdmin("catalogue", PATH);
   const parsedRows = rowsSchema.safeParse(rows);
   const parsedLine = lineSchema.safeParse(line);
   if (!parsedRows.success || !parsedLine.success) return { ok: false, error: copy.errors.session };
@@ -63,7 +62,7 @@ export type ApplyState =
 
 /** Adds the table's rows as products (nothing is added while any row has a problem). */
 export async function applyImportAction(rows: unknown, line: unknown): Promise<ApplyState> {
-  const { user } = await requireAdmin(AREA, PATH);
+  const { user } = await requireAdmin("catalogue", PATH);
   const parsedRows = rowsSchema.safeParse(rows);
   const parsedLine = lineSchema.safeParse(line);
   if (!parsedRows.success || !parsedLine.success) return { ok: false, error: copy.errors.session };

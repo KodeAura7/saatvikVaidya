@@ -45,6 +45,11 @@ export const DsSearch = () => (
     <path d="m15 15 5 5" />
   </Icon>
 );
+export const DsSave = () => (
+  <Icon>
+    <path d="M6 3h12v18l-6-4-6 4Z" />
+  </Icon>
+);
 export const DsSliders = () => (
   <Icon>
     <path d="M3 7h18M5 16h14" />

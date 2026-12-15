@@ -9,6 +9,8 @@ import { portalPages } from "@/content/portal-pages";
 import { threads } from "@/content/threads";
 import { adminAccess, getSession } from "@/server/auth/session";
 import { SignInGate } from "@/components/site/doctor-talk/sign-in-gate";
+import { z } from "zod";
+import { threadFormats, threadSearchMax, type TalkFeedState } from "@/lib/threads";
 import {
   canWrite,
   listThreadCategories,
@@ -20,6 +22,16 @@ const copy = portalPages.doctorTalk;
 
 export const metadata: Metadata = { title: copy.metaTitle };
 
+// The feed's filters from the address. Anything unknown falls back to "all".
+const feedSchema = z.enum(["following", "saved"]).optional().catch(undefined);
+const formatSchema = z.enum(threadFormats).optional().catch(undefined);
+const searchSchema = z
+  .string()
+  .trim()
+  .max(threadSearchMax)
+  .optional()
+  .catch(undefined);
+
 /**
  * Dr. Talk: the Thread feed. Signed-in members read and like; verified
  * doctors start threads and reply.
@@ -27,22 +39,38 @@ export const metadata: Metadata = { title: copy.metaTitle };
 export default async function DoctorTalkPage({
   searchParams,
 }: {
-  searchParams: Promise<{ category?: string; feed?: string }>;
+  searchParams: Promise<{
+    category?: string;
+    feed?: string;
+    format?: string;
+    q?: string;
+  }>;
 }) {
-  const { category: rawCategory, feed } = await searchParams;
-  // "Following": threads by the doctors this member follows.
-  const following = feed === "following";
+  const params = await searchParams;
   const session = await getSession();
   const categories = session ? await listThreadCategories() : [];
-  // An unknown or hidden category falls back to "Latest".
-  const current = following
-    ? null
-    : (categories.find((category) => category.key === rawCategory)?.key ?? null);
+  const feed = feedSchema.parse(params.feed);
+  const state: TalkFeedState = {
+    // "Following": talks by the doctors this member follows; "Saved": talks they saved.
+    feed: feed ?? "latest",
+    // An unknown or hidden category falls back to all topics.
+    category:
+      categories.find((category) => category.key === params.category)?.key ?? null,
+    format: formatSchema.parse(params.format) ?? null,
+    search: searchSchema.parse(params.q) || null,
+  };
   const isAdmin = adminAccess(session, "content") === "ok";
   const writer = session ? await canWrite(session.user.id) : false;
   const items = session
-    ? await listThreads(session.user.id, { categoryKey: current, following })
+    ? await listThreads(session.user.id, {
+        categoryKey: state.category,
+        following: state.feed === "following",
+        saved: state.feed === "saved",
+        format: state.format,
+        search: state.search,
+      })
     : [];
+  const narrowed = Boolean(state.category || state.format || state.search);
   const preview = session ? null : await previewThread();
 
   return (
@@ -70,18 +98,30 @@ export default async function DoctorTalkPage({
           )}
           {session ? (
             <>
-              <TalkFilters categories={categories} current={current} following={following} />
+              <TalkFilters categories={categories} state={state} />
               {!writer && <ReadOnlyNotice className="mb-4" />}
               <div className="ds-feedlist">
                 {items.length === 0 ? (
                   <section className="ds-empty ds-panel">
-                    <h2>{following ? threads.followingEmptyTitle : threads.emptyTitle}</h2>
+                    <h2>
+                      {narrowed
+                        ? threads.filters.noMatchTitle
+                        : state.feed === "following"
+                          ? threads.followingEmptyTitle
+                          : state.feed === "saved"
+                            ? threads.filters.savedEmptyTitle
+                            : threads.emptyTitle}
+                    </h2>
                     <p>
-                      {following
-                        ? threads.followingEmptyText
-                        : writer
-                          ? threads.emptyText
-                          : threads.emptyReadOnlyText}
+                      {narrowed
+                        ? threads.filters.noMatchText
+                        : state.feed === "following"
+                          ? threads.followingEmptyText
+                          : state.feed === "saved"
+                            ? threads.filters.savedEmptyText
+                            : writer
+                              ? threads.emptyText
+                              : threads.emptyReadOnlyText}
                     </p>
                   </section>
                 ) : (

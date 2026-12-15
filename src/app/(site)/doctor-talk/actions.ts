@@ -12,6 +12,7 @@ import {
   addReply,
   setAdminPin,
   setProfilePin,
+  setSaved,
   toggleLike,
   votePoll,
   type ThreadResult,
@@ -56,6 +57,16 @@ export async function likeAction(formData: FormData): Promise<void> {
   await toggleLike(user.id, id.data);
   revalidatePath("/doctor-talk");
   revalidatePath(`/doctor-talk/${id.data}`);
+}
+
+/** Save a talk to read later, or remove it from Saved (any signed-in member). */
+export async function saveAction(formData: FormData): Promise<void> {
+  const { user } = await requireUser("/doctor-talk");
+  const id = idSchema.safeParse(formData.get("threadId"));
+  const intent = z.enum(["save", "unsave"]).safeParse(formData.get("intent"));
+  if (!id.success || !intent.success || !(await allowed(user.id))) return;
+  await setSaved(user.id, id.data, intent.data === "save");
+  revalidatePath("/doctor-talk", "layout");
 }
 
 export async function voteAction(formData: FormData): Promise<void> {

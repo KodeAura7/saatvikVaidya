@@ -9,6 +9,7 @@ import {
   threadImageUpload,
   threadLimits,
   type PollView,
+  type ThreadFormat,
   type ReplyView,
   type ThreadCategoryView,
   type ThreadView,
@@ -84,6 +85,7 @@ type ThreadRow = {
   author: AuthorRow;
   _count: { replies: number; likes: number };
   likes: { userId: string }[];
+  saves: { userId: string }[];
   pollOptions: { id: number; label: string; _count: { votes: number } }[];
   pollVotes: { optionId: number }[];
   images: { id: number }[];
@@ -104,6 +106,7 @@ const threadSelect = (viewerId: string) =>
     author: authorSelect,
     _count: { select: { replies: { where: { hidden: false } }, likes: true } },
     likes: { where: { userId: viewerId }, select: { userId: true } },
+    saves: { where: { userId: viewerId }, select: { userId: true } },
     pollOptions: {
       orderBy: { position: "asc" },
       select: { id: true, label: true, _count: { select: { votes: true } } },
@@ -144,6 +147,7 @@ const toThread = (row: ThreadRow, viewerId: string): ThreadView => ({
   replyCount: row._count.replies,
   likeCount: row._count.likes,
   likedByMe: row.likes.length > 0,
+  savedByMe: row.saves.length > 0,
   poll: toPoll(row, viewerId),
   images: row.images.map((image) => image.id),
   link: row.linkUrl
@@ -161,7 +165,27 @@ export type ThreadFeedFilter = {
   authorId?: string;
   /** Only threads by the doctors the viewer follows (the "Following" pill). */
   following?: boolean;
+  /** Only threads the viewer saved (the "Saved" pill). */
+  saved?: boolean;
+  /** Words to find in the title or details ("Search discussions"). */
+  search?: string | null;
+  /** Only one kind of talk: text, photo, video link or poll ("All formats"). */
+  format?: ThreadFormat | null;
 };
+
+/** The database condition for one format of talk (see ThreadFormat). */
+function formatWhere(format: ThreadFormat) {
+  switch (format) {
+    case "poll":
+      return { pollOptions: { some: {} } };
+    case "video":
+      return { linkUrl: { not: null } };
+    case "photo":
+      return { linkUrl: null, images: { some: {} }, pollOptions: { none: {} } };
+    case "text":
+      return { linkUrl: null, images: { none: {} }, pollOptions: { none: {} } };
+  }
+}
 
 /**
  * The newest threads: of all, in an active category (a key string, as the
@@ -171,7 +195,7 @@ export async function listThreads(
   viewerId: string,
   filter: string | null | ThreadFeedFilter = null,
 ): Promise<ThreadView[]> {
-  const { categoryKey, authorId, following }: ThreadFeedFilter =
+  const { categoryKey, authorId, following, saved, search, format }: ThreadFeedFilter =
     typeof filter === "object" && filter !== null
       ? filter
       : { categoryKey: filter };
@@ -183,13 +207,19 @@ export async function listThreads(
       ...(following && {
         author: { followers: { some: { followerId: viewerId } } },
       }),
+      ...(saved && { saves: { some: { userId: viewerId } } }),
+      // MySQL's utf8mb4 collation already ignores case, so "kapha" finds "Kapha".
+      ...(search && {
+        OR: [{ title: { contains: search } }, { body: { contains: search } }],
+      }),
+      ...(format && formatWhere(format)),
     },
     // Pinned talks first (MySQL puts empty dates last when sorting newest
     // first): the admin's pins in Dr. Talk, the author's own pins on a profile.
     orderBy: [
       ...(authorId
         ? [{ profilePinnedAt: "desc" as const }]
-        : following
+        : following || saved
           ? []
           : [{ pinnedAt: "desc" as const }]),
       { createdAt: "desc" },
@@ -550,6 +580,34 @@ export async function toggleLike(
   }
   await db.threadLike.create({ data: { threadId, userId } });
   return { ok: true, liked: true };
+}
+
+/**
+ * Saves a talk to the member's "Saved" list, or removes it. Open to every
+ * member, and private to them. The intent is explicit (not a toggle), so a
+ * double tap can't undo itself.
+ */
+export async function setSaved(
+  userId: string,
+  threadId: number,
+  save: boolean,
+): Promise<ThreadResult<{ saved: boolean }>> {
+  if (!(await canLike(userId))) return { ok: false, error: "forbidden" };
+  if (!save) {
+    await db.threadSave.deleteMany({ where: { threadId, userId } });
+    return { ok: true, saved: false };
+  }
+  const thread = await db.thread.findFirst({
+    where: { id: threadId, hidden: false },
+    select: { id: true },
+  });
+  if (!thread) return { ok: false, error: "notFound" };
+  await db.threadSave.upsert({
+    where: { threadId_userId: { threadId, userId } },
+    create: { threadId, userId },
+    update: {},
+  });
+  return { ok: true, saved: true };
 }
 
 /**

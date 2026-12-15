@@ -30,9 +30,11 @@ test("a doctor posts a talk with a link and no images", async ({ page, baseURL }
   await page.getByRole("button", { name: copy.form.submit }).click();
 
   await expect(page).toHaveURL(/\/doctor-talk\/\d+$/);
-  const card = page.getByRole("link", { name: new RegExp(copy.linkCard.open("youtube.com")) });
-  await expect(card).toHaveAttribute("href", "https://www.youtube.com/watch?v=dQw4w9WgXcQ");
-  await expect(card).toHaveAttribute("target", "_blank");
+  // A YouTube link plays inside the talk; the original stays one tap away.
+  await expect(page.getByRole("button", { name: /^Play video: / })).toBeVisible();
+  const original = page.getByRole("link", { name: new RegExp(copy.video.openOriginal) });
+  await expect(original).toHaveAttribute("href", "https://www.youtube.com/watch?v=dQw4w9WgXcQ");
+  await expect(original).toHaveAttribute("target", "_blank");
   expect(errors.filter((e) => !/ytimg|Failed to load resource/.test(String(e)))).toEqual([]);
 });
 

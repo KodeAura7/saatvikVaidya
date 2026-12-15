@@ -5,6 +5,7 @@ import {
   adminPinAction,
   likeAction,
   profilePinAction,
+  saveAction,
   voteAction,
 } from "@/app/(site)/doctor-talk/actions";
 import { ShareButton } from "@/components/share-button";
@@ -22,7 +23,7 @@ import {
   type ThreadView,
 } from "@/lib/threads";
 import { threads as copy } from "@/content/threads";
-import { DsCheck, DsComment, DsHeart, DsPoll } from "./ds-icons";
+import { DsCheck, DsComment, DsHeart, DsPoll, DsSave } from "./ds-icons";
 import { FeedImages } from "./image-viewer";
 import { LinkCard } from "./link-card";
 import { CommentsButton } from "./comments-sheet";
@@ -303,6 +304,26 @@ function DsLikeButton({ thread, canLike }: { thread: ThreadView; canLike: boolea
   );
 }
 
+/** Save / Saved in the v10 feed look: a plain form, so it works without client JavaScript. */
+function DsSaveButton({ thread }: { thread: ThreadView }) {
+  const saved = thread.savedByMe;
+  return (
+    <form action={saveAction}>
+      <input type="hidden" name="threadId" value={thread.id} />
+      <input type="hidden" name="intent" value={saved ? "unsave" : "save"} />
+      <button
+        type="submit"
+        data-ds="save"
+        aria-pressed={saved}
+        aria-label={saved ? copy.save.unsaveAction : copy.save.saveAction}
+      >
+        <DsSave />
+        <span>{saved ? copy.save.saved : copy.save.save}</span>
+      </button>
+    </form>
+  );
+}
+
 /**
  * A thread's poll in the v10 look. Each choice is a plain form, so voting
  * works without client JavaScript. Results (bars and percentages) show once
@@ -471,6 +492,7 @@ export function ThreadCard({
           title={thread.title}
           text={shareCopy.talkText(thread.title)}
         />
+        {canLike && <DsSaveButton thread={thread} />}
         {isAdmin && context === "feed" && (
           <PinButton
             action={adminPinAction}
