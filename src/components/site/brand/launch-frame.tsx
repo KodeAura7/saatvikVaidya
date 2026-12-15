@@ -56,8 +56,12 @@ export function LaunchFrame({
         )}
         <ol className="co-steps" aria-label={copy.launch.stepsLabel}>
           {copy.launch.steps.map((label, index) => (
-            <li key={label} aria-current={index === step - 1 ? "step" : undefined}>
-              <b>{String(index + 1).padStart(2, "0")}</b>
+            <li
+              key={label}
+              aria-current={index === step - 1 ? "step" : undefined}
+              data-state={index < step - 1 ? "completed" : index === step - 1 ? "active" : "pending"}
+            >
+              <b>{index < step - 1 ? "✓" : String(index + 1).padStart(2, "0")}</b>
               <div>
                 <strong>{label}</strong>
                 <small>{copy.launch.stepDetails[index]}</small>

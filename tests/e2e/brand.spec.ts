@@ -254,6 +254,13 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   await page.getByLabel(brand.brandStep.mrpLabel(bulk.name)).fill("150");
   await goOn.click();
   await expect(page).toHaveURL("/launch?step=3");
+  // Step 3: no hero banner, steps 1-2 completed and 3 active, scrolled to "Review and pay".
+  await expect(page.getByRole("heading", { level: 1, name: brand.launch.hero.title })).toHaveCount(0);
+  const stepItems = page.getByRole("list", { name: brand.launch.stepsLabel }).getByRole("listitem");
+  await expect(stepItems.nth(0)).toHaveAttribute("data-state", "completed");
+  await expect(stepItems.nth(1)).toHaveAttribute("data-state", "completed");
+  await expect(stepItems.nth(2)).toHaveAttribute("data-state", "active");
+  await expect(page.getByRole("heading", { name: brand.review.title })).toBeInViewport();
 
   // Step 3: the summary, an address, then the test payment.
   await expect(page.getByRole("region", { name: brand.review.packaging })).toContainText("Asha Ayurveda");

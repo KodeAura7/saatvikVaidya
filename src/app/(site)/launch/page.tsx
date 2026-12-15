@@ -14,6 +14,7 @@ import {
   saveBrandAddressAction,
   placeBrandOrderAction,
 } from "@/app/(site)/launch/actions";
+import { ScrollToDetail } from "@/components/site/brand/scroll-to-detail";
 import { BrandStep, LineMrpField } from "@/components/site/brand/brand-step";
 import { LaunchFrame, StepHeading } from "@/components/site/brand/launch-frame";
 import { LaunchCartLineControls } from "@/components/site/brand/launch-cart-line-controls";
@@ -111,7 +112,7 @@ export default async function LaunchPage({
   const step = requested;
 
   return (
-    <LaunchFrame step={step} cartCount={cart.lines.length} compact={step === 2}>
+    <LaunchFrame step={step} cartCount={cart.lines.length} compact={step >= 2}>
         {step === 1 && <ProductStep cart={cart} params={params} />}
         {step === 2 && <BrandDetailsStep cart={cart} profile={profile} />}
         {step === 3 && draft && profile && (
@@ -169,7 +170,8 @@ async function ProductStep({
   if (listing.totalEligible === 0) {
     return (
       <>
-        <StepHeading title={text.title} line={text.line} />
+        <ScrollToDetail selector="#launch-step-title" />
+      <StepHeading title={text.title} line={text.line} />
         <EmptyState
           as="h3"
           icon={<PackageSearch aria-hidden />}

@@ -153,3 +153,12 @@ a.svs-back{scroll-margin-top:10.5rem}
 .ls-mrp input[aria-invalid=true]{border-color:#b3261e}
 .ls-mrp small{font-weight:500;color:#536453;font-size:.84rem}
 .ls-mrp small.ls-error{color:#b3261e;font-weight:600}
+
+/* Steps bar states: active (dark green), completed (light green with a tick), pending (cream). */
+.co-steps li[data-state=active]{background:#174b38;border-color:#174b38;color:#fff}
+.co-steps li[data-state=active] strong,.co-steps li[data-state=active] small{color:#fff}
+.co-steps li[data-state=active] b{background:#f5d98a;color:#173f32}
+.co-steps li[data-state=completed]{background:#eaf3df;border-color:#b9d3a3}
+.co-steps li[data-state=completed] b{background:#2f7a4f;color:#fff}
+.co-steps li[data-state=pending]{opacity:.8}
+#launch-step-title{scroll-margin-top:10.5rem}

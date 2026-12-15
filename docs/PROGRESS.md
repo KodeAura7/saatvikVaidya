@@ -7837,3 +7837,8 @@ database or routes.
 ## UI v3: MRP asked on each item card
 
 - The "MRP per pack" field for each product now sits on its own card in the step 2 list (next to quantity), not at the bottom of the brand form. The field (`LineMrpField`) shares its state with the form through a context in `BrandStep`, so the one "Continue" button still saves everything and the server checks the same rules (net rate floor, maximum). Tests read the field from the page, not the form.
+
+## UI v3: Build Your Brand step 3 without the banner, steps bar states
+
+- Step 3 ("Review and pay") hides the hero banner like step 2 and scrolls to its heading on opening.
+- The steps bar shows each step as completed (light green, tick), active (dark green) or pending (cream) via `data-state` (`glue-shop.css`).
