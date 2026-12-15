@@ -182,3 +182,17 @@ test("the Resource filter lists the options and narrows the library", async ({ p
   await page.getByRole("button", { name: copy.v3.clearFilters }).click();
   await expect(resource).toHaveValue("all");
 });
+
+test("the Status filter offers All, Past batches and Proposed", async ({ page }) => {
+  await page.goto("/courses");
+  const status = page.getByLabel(copy.v3.filters.status.label, { exact: true });
+  await expect(status.locator("option")).toHaveText([
+    copy.v3.filters.status.all,
+    copy.v3.filters.status.past,
+    copy.v3.filters.status.proposed,
+  ]);
+  await status.selectOption("past");
+  await expect(page.getByRole("button", { name: copy.v3.clearFilters })).toBeVisible();
+  await page.getByRole("button", { name: copy.v3.clearFilters }).click();
+  await expect(status).toHaveValue("all");
+});

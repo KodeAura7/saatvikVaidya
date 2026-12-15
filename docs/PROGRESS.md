@@ -7752,3 +7752,7 @@ database or routes.
 - Added the v10 Resource select (All / Original prospectus / AFI course video) to the Courses filter bar, next to Status, Type and Sort; "Clear filters" resets it too.
 - Data: the filter uses fields courses already have. "AFI course video" = the course has a video link (`videoUrl`); "Original prospectus" = the course has its longer write-up (`details`). There is no separate prospectus file field yet, and no seeded course has a video link, so that option currently shows 0 until the admin adds one. Later: a real prospectus file/upload field if the client wants downloads.
 - Test: `courses.spec.ts` "the Resource filter lists the options and narrows the library".
+
+### Courses Status filter now matches v10
+
+- Status options are now All / Past batches / Proposed (replacing Enrol online / Call to enrol). A course counts as a past batch when its tile label (tag) contains "archive" or "past", and as proposed when it contains "propos". No seeded course has such a label yet, so both show 0 until the admin sets the label. Later: a proper status field on the course form if the client wants it separate from the label.

@@ -59,10 +59,17 @@ function Icon({ children }: { children: React.ReactNode }) {
   );
 }
 
+/**
+ * A course's status comes from its tile label (the "tag" the admin sets):
+ * "Archive" or "Past batch" is a past batch, "Proposed" a proposed course.
+ */
+const pastTag = /archive|past/i;
+const proposedTag = /propos/i;
+
 /** Course library in the v10 Academy layout: topic rail, filter bar, tiles. */
 export function CoursesAcademy({ courses }: { courses: CourseCardItem[] }) {
   const [topic, setTopic] = useState<CourseCategoryKey | null>(null);
-  const [price, setPrice] = useState<"all" | "paid" | "free">("all");
+  const [price, setPrice] = useState<"all" | "past" | "proposed">("all");
   const [resource, setResource] = useState<"all" | "prospectus" | "video">("all");
   const [sort, setSort] = useState<"all" | "az" | "priceUp" | "priceDown">("all");
 
@@ -70,7 +77,7 @@ export function CoursesAcademy({ courses }: { courses: CourseCardItem[] }) {
   let shown = courses
     .filter(inTopic)
     .filter((c) =>
-      price === "all" ? true : price === "paid" ? c.pricePaise !== null : c.pricePaise === null,
+      price === "all" ? true : price === "past" ? pastTag.test(c.tag) : proposedTag.test(c.tag),
     )
     .filter((c) =>
       resource === "all" ? true : resource === "video" ? c.hasVideo : c.hasProspectus,
@@ -136,8 +143,8 @@ export function CoursesAcademy({ courses }: { courses: CourseCardItem[] }) {
               onChange={(e) => setPrice(e.target.value as typeof price)}
             >
               <option value="all">{text.filters.status.all}</option>
-              <option value="paid">{text.filters.status.paid}</option>
-              <option value="free">{text.filters.status.free}</option>
+              <option value="past">{text.filters.status.past}</option>
+              <option value="proposed">{text.filters.status.proposed}</option>
             </select>
           </label>
           <label className="ac-filter">
