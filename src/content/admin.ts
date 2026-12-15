@@ -186,6 +186,7 @@ export const admin = {
     actions: {
       "export.orders": "Exported orders",
       "export.users": "Exported users",
+      "export.products": "Exported products",
       "user.create": "Created user",
       "user.update": "Edited user",
       "user.delete": "Deleted user",

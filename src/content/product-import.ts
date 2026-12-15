@@ -11,6 +11,7 @@ export const productImport = {
     "Upload a CSV, choose which column fills which field, then check and edit every row in a table before anything is added.",
   back: "Back to catalogue",
   importLink: "Import products (CSV)",
+  exportLink: "Export products (CSV)",
   steps: ["Upload file", "Match columns", "Check and edit", "Done"] as const,
 
   upload: {

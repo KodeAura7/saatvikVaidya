@@ -7935,3 +7935,9 @@ database or routes.
 - Each product is changed in its own transaction with its own audit-log entry; products from the other line in the ticked set are ignored. Max 200 at a time.
 - Code: `src/server/admin/product-bulk.ts`, `src/app/admin/catalogue/bulk-actions.ts`, `src/components/admin/product-bulk.tsx`, copy in `src/content/product-bulk.ts`. Tests: `product-bulk.test.ts` (6), `tests/e2e/product-bulk.spec.ts` (phone and desktop).
 - Gaps / later: care areas, descriptions and photos are not bulk-editable; selection doesn't carry across pages; the CSV import still needs a brand name for Build Your Brand rows because the product form requires a brand. `catalogue.spec.ts` public-shop cases still fail as before (stale, not touched).
+
+## Admin: export products to CSV
+
+- "Export products (CSV)" button on both catalogue lists downloads every product of that line (`/admin/catalogue/export?line=top|brand`, catalogue admins only, logged as `export.products`). Columns are every field the product import reads (name, brand, form, areas, pack size, MRP, professional price, GST, HSN, MOQ, description, ingredients, dosage, system, medicine type, slug, active, featured, brand terms) under headings the import's column guesser matches, plus reference columns: sortOrder, bulkTiers, brandTiers (`min:price;...`) and sizeOf. So the file can be imported on another environment (staging, production) with the existing Import page; brand, form and care-area names must exist there.
+- Gaps: photos, label specs, product sections/variants and stock levels are not in the file, and the import doesn't read tiers or sizes yet (they're for reference). Text isn't formula-guarded like the orders export so it round-trips exactly.
+- Tests: `product-export.test.ts` (export, then re-import field for field); the import e2e spec downloads the file.

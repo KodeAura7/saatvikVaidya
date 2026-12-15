@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ImagePlus, Pencil, Plus, Search, Upload } from "lucide-react";
+import { Download, ImagePlus, Pencil, Plus, Search, Upload } from "lucide-react";
 import { ActiveBadge } from "@/components/admin/badges";
 import {
   DataTable,
@@ -91,6 +91,14 @@ export async function CatalogueList({
               <Upload aria-hidden className="size-4.5" />
               {productImport.importLink}
             </Link>
+            {/* A file download, not a page: a plain link, no prefetch. */}
+            <a
+              href={`/admin/catalogue/export?line=${line}`}
+              className={buttonClasses({ variant: "secondary" })}
+            >
+              <Download aria-hidden className="size-4.5" />
+              {productImport.exportLink}
+            </a>
             <Link
               href="/admin/catalogue/brand-import"
               className={buttonClasses({ variant: "secondary" })}

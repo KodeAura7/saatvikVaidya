@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { randomInt } from "node:crypto";
 import { test, expect } from "@playwright/test";
 import { admin } from "../../src/content/admin";
@@ -79,6 +80,18 @@ test("an admin imports products from a CSV, mapping columns and editing rows", a
     [120_000, "60 tablets", false],
     [30_000, "120 g", false],
   ]);
+
+  // Export the shop's products: the file holds both and the import's headings.
+  await page.goto("/admin/catalogue");
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("link", { name: text.exportLink }).click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(/^products-top-brands-\d{4}-\d{2}-\d{2}\.csv$/);
+  const exported = (await readFile((await download.path())!, "utf8"));
+  expect(exported).toContain(nameA);
+  expect(exported).toContain(nameB);
+  expect(exported.split("\r\n")[0]).toContain("professionalPrice");
 
   // Delete one of them from the catalogue list, after confirming.
   await page.goto(`/admin/catalogue?q=${encodeURIComponent(token)}`);
