@@ -177,3 +177,6 @@ a.svs-back{scroll-margin-top:10.5rem}
 div.svs-configurator{display:grid;gap:.85rem;align-items:stretch}
 div.svs-configurator>button{justify-self:start;padding-inline:1.25rem}
 @media(max-width:560px){div.svs-configurator>button{justify-self:stretch}}
+/* The joined quantity stepper: page-level field rules (.svs-field, .co-card) must not box the number input again. */
+.qty-joined.qty-joined input[type=number]{display:block;width:100%;min-width:0;max-width:none;height:100%;min-height:0;margin:0;padding:0 .25rem;border:0;border-radius:0;background:transparent;box-shadow:none}
+.qty-joined.qty-joined input[type=number]:focus-visible{background:#eaf3e2}
