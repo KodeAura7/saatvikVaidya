@@ -63,6 +63,7 @@ function Icon({ children }: { children: React.ReactNode }) {
 export function CoursesAcademy({ courses }: { courses: CourseCardItem[] }) {
   const [topic, setTopic] = useState<CourseCategoryKey | null>(null);
   const [price, setPrice] = useState<"all" | "paid" | "free">("all");
+  const [resource, setResource] = useState<"all" | "prospectus" | "video">("all");
   const [sort, setSort] = useState<"all" | "az" | "priceUp" | "priceDown">("all");
 
   const inTopic = (c: CourseCardItem) => !topic || c.category === topic;
@@ -70,13 +71,16 @@ export function CoursesAcademy({ courses }: { courses: CourseCardItem[] }) {
     .filter(inTopic)
     .filter((c) =>
       price === "all" ? true : price === "paid" ? c.pricePaise !== null : c.pricePaise === null,
+    )
+    .filter((c) =>
+      resource === "all" ? true : resource === "video" ? c.hasVideo : c.hasProspectus,
     );
   if (sort === "az") shown = [...shown].sort((a, b) => a.title.localeCompare(b.title));
   if (sort === "priceUp")
     shown = [...shown].sort((a, b) => (a.pricePaise ?? 0) - (b.pricePaise ?? 0));
   if (sort === "priceDown")
     shown = [...shown].sort((a, b) => (b.pricePaise ?? 0) - (a.pricePaise ?? 0));
-  const filtered = price !== "all" || sort !== "all";
+  const filtered = price !== "all" || sort !== "all" || resource !== "all";
   const cat = copy.categories.items;
 
   return (
@@ -172,6 +176,23 @@ export function CoursesAcademy({ courses }: { courses: CourseCardItem[] }) {
               <option value="priceDown">{text.filters.sort.priceDown}</option>
             </select>
           </label>
+          <label className="ac-filter">
+            <Icon>
+              <path d="M7 3h7l4 4v14H7zM14 3v5h4M10 12h5m-5 3h5" />
+            </Icon>
+            <span className="ac-filter-value" aria-hidden>
+              {text.filters.resource.label}
+            </span>
+            <select
+              aria-label={text.filters.resource.label}
+              value={resource}
+              onChange={(e) => setResource(e.target.value as typeof resource)}
+            >
+              <option value="all">{text.filters.resource.all}</option>
+              <option value="prospectus">{text.filters.resource.prospectus}</option>
+              <option value="video">{text.filters.resource.video}</option>
+            </select>
+          </label>
           <button
             type="button"
             className="ac-clear"
@@ -179,6 +200,7 @@ export function CoursesAcademy({ courses }: { courses: CourseCardItem[] }) {
             onClick={() => {
               setPrice("all");
               setSort("all");
+              setResource("all");
             }}
           >
             {text.clearFilters}

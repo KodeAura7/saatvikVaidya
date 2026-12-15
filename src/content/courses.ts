@@ -25,6 +25,7 @@ export const courses = {
     filters: {
       status: { label: "Status", all: "All / default · Status", paid: "Enrol online", free: "Call to enrol" },
       type: { label: "Type", all: "All / default · Type" },
+      resource: { label: "Resource", all: "All / default · Resource", prospectus: "Original prospectus", video: "AFI course video" },
       sort: { label: "Sort", all: "All / default · Sort", az: "Title A–Z", priceUp: "Price: low to high", priceDown: "Price: high to low" },
     },
     clearFilters: "Clear filters",

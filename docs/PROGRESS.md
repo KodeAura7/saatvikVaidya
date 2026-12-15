@@ -7746,3 +7746,9 @@ database or routes.
 - My Orders hero copy matches v10 ("Purchasing desk / My Orders"); empty cart uses the v10 `svs-review` shell.
 - Tests updated (account, auth, a9-screenshots, sign-in, notifications). Full e2e: only the known unrelated failures (catalogue, traffic, one email-code flake that passes alone).
 - Not verified against v10 with real data: populated cart, checkout, payment and order detail (test database has no in-stock products). Later: field-level styling of the account forms, Build Your Brand steps 2-3, doctor course forms, Hindi for these pages.
+
+## UI v3: Courses "Resource" filter
+
+- Added the v10 Resource select (All / Original prospectus / AFI course video) to the Courses filter bar, next to Status, Type and Sort; "Clear filters" resets it too.
+- Data: the filter uses fields courses already have. "AFI course video" = the course has a video link (`videoUrl`); "Original prospectus" = the course has its longer write-up (`details`). There is no separate prospectus file field yet, and no seeded course has a video link, so that option currently shows 0 until the admin adds one. Later: a real prospectus file/upload field if the client wants downloads.
+- Test: `courses.spec.ts` "the Resource filter lists the options and narrows the library".

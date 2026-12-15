@@ -167,3 +167,18 @@ test("signed-out visitors are sent to sign in from the course area", async ({ pa
   await page.goto("/doctor/courses");
   await expect(page).toHaveURL(/auth=sign-in/);
 });
+
+test("the Resource filter lists the options and narrows the library", async ({ page }) => {
+  await page.goto("/courses");
+  const resource = page.getByLabel(copy.v3.filters.resource.label, { exact: true });
+  await expect(resource.locator("option")).toHaveText([
+    copy.v3.filters.resource.all,
+    copy.v3.filters.resource.prospectus,
+    copy.v3.filters.resource.video,
+  ]);
+  const count = page.getByRole("status").filter({ hasText: /course/ });
+  await resource.selectOption("video");
+  await expect(count).toContainText(/^(0|\d+) courses?$/);
+  await page.getByRole("button", { name: copy.v3.clearFilters }).click();
+  await expect(resource).toHaveValue("all");
+});

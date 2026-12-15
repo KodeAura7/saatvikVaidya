@@ -27,6 +27,10 @@ export type CourseCardItem = {
   pricePaise: number | null;
   /** The course page, for courses sold online. */
   href: string | null;
+  /** Has a course video link (the "AFI course video" resource). */
+  hasVideo: boolean;
+  /** Has the longer course write-up (the "Original prospectus" resource). */
+  hasProspectus: boolean;
 };
 
 export type LiveCardItem = {
@@ -83,6 +87,8 @@ async function readLearning(): Promise<{
       link: link(c.linkLabel, c.linkHref, `CourseTeaser ${c.key}`),
       pricePaise: courseForSale(c) ? c.pricePaise : null,
       href: courseForSale(c) ? courseHref(c.key) : null,
+      hasVideo: Boolean(c.videoUrl),
+      hasProspectus: Boolean(c.details),
     })),
     live: live.map((s) => ({
       key: s.key,
