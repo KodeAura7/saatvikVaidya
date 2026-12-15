@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { SCRATCH_TRIES, istDay, scratchReward } from "@/lib/scratch";
+import { SCRATCH_TRIES, WHEEL_SEGMENTS, type DailyKind, istDay, scratchReward } from "@/lib/scratch";
 import { creditScratchReward, ledgerTransaction, lockUser } from "@/server/coins/ledger";
 import { getSetting } from "@/server/content/settings";
 import { db } from "@/server/db";
@@ -22,6 +22,8 @@ export type ScratchView =
       wrongOptionIds: number[];
       triesLeft: number;
       nextReward: number;
+      /** Which of the wheel's 6 segments the pointer lands on (the wheel is for show; the question is already chosen). */
+      slot: number;
     }
   | {
       state: "over";
@@ -33,11 +35,11 @@ export type ScratchView =
     };
 
 /** Today's card for the user; creates it (picking a question) on first look. */
-export async function getScratch(userId: string | null, now = new Date()): Promise<ScratchView> {
+export async function getScratch(userId: string | null, kind: DailyKind = "scratch", now = new Date()): Promise<ScratchView> {
   if (!userId) return { state: "signed_out" };
   await closeExpiredAttempts(now);
   const day = istDay(now);
-  let play = await db.scratchPlay.findUnique({ where: { userId_day: { userId, day } } });
+  let play = await db.scratchPlay.findUnique({ where: { userId_day_kind: { userId, day, kind } } });
   if (!play) {
     const pool = await db.quizQuestion.findMany({
       where: { quiz: { attempts: { some: { userId, submittedAt: { not: null } } } } },
@@ -46,10 +48,10 @@ export async function getScratch(userId: string | null, now = new Date()): Promi
     if (pool.length === 0) return { state: "locked" };
     const pick = pool[Math.floor(Math.random() * pool.length)]!;
     try {
-      play = await db.scratchPlay.create({ data: { userId, day, questionId: pick.id, wrongOptionIds: [] } });
+      play = await db.scratchPlay.create({ data: { userId, day, kind, questionId: pick.id, wrongOptionIds: [] } });
     } catch {
       // Two tabs at once: the other one made today's card first.
-      play = await db.scratchPlay.findUnique({ where: { userId_day: { userId, day } } });
+      play = await db.scratchPlay.findUnique({ where: { userId_day_kind: { userId, day, kind } } });
       if (!play) return { state: "locked" };
     }
   }
@@ -82,6 +84,7 @@ async function viewOf(play: { questionId: number; wrongOptionIds: unknown; solve
     wrongOptionIds: wrong,
     triesLeft: SCRATCH_TRIES - wrong.length,
     nextReward: scratchReward(wrong.length),
+    slot: play.questionId % WHEEL_SEGMENTS,
   };
 }
 
@@ -91,13 +94,13 @@ export type ScratchAnswer =
   | { status: "wrong"; triesLeft: number };
 
 /** One try on today's card. The user's lock makes a double click count once. */
-export async function answerScratch(userId: string, optionId: number, now = new Date()): Promise<ScratchAnswer> {
+export async function answerScratch(userId: string, optionId: number, kind: DailyKind = "scratch", now = new Date()): Promise<ScratchAnswer> {
   const day = istDay(now);
   const rules = await getSetting("coins.rules");
   return ledgerTransaction(async (tx): Promise<ScratchAnswer> => {
     await lockUser(tx, userId);
     const play = await tx.scratchPlay.findUnique({
-      where: { userId_day: { userId, day } },
+      where: { userId_day_kind: { userId, day, kind } },
       include: { question: { select: { options: { select: { id: true, isCorrect: true } } } } },
     });
     if (!play) return { status: "invalid" };

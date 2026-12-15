@@ -57,6 +57,18 @@ describe("quiz input", () => {
     expect(quiz.questions).toEqual(questions.map((q) => ({ ...q, explanation: null })));
   });
 
+  it("keeps valid further-reading links and refuses bad ones", () => {
+    expect(form({ furtherReading: "Guide | https://example.org/a" }).furtherReading).toBe("Guide | https://example.org/a");
+    expect(form({ furtherReading: "" }).furtherReading).toBeNull();
+    const bad = quizInputSchema.safeParse({
+      title: "T",
+      passPercent: "60",
+      questions: JSON.stringify(questions),
+      furtherReading: "javascript:alert(1)",
+    });
+    expect(bad.success).toBe(false);
+  });
+
   it("reads the week as India time and needs both ends and ten questions", () => {
     const ten = Array.from({ length: 10 }, (_, i) => ({ ...questions[0], prompt: `Q${i + 1}` }));
     const ok = form({

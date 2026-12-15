@@ -7,8 +7,8 @@ import { formatDayMonth } from "@/lib/format";
 import { playerPath } from "@/lib/quiz";
 import { getSession } from "@/server/auth/session";
 import { RoundSelect } from "@/components/site/quiz/round-select";
-import { seal } from "@/components/site/quiz/scratch-game";
-import { listQuizGroups, listRounds, readRoundLeaderboard, type QuizBox } from "@/server/quiz/view";
+import { seal } from "@/components/site/quiz/daily-game";
+import { hasPractice, listQuizGroups, listRounds, readRoundLeaderboard, type QuizBox } from "@/server/quiz/view";
 import { roundOf } from "./params";
 
 export const metadata: Metadata = { title: copy.metaTitle };
@@ -26,7 +26,7 @@ export default async function QuizPage({ searchParams }: PageProps<"/quiz">) {
   const query = await searchParams;
   const session = await getSession();
   const userId = session?.user.id ?? null;
-  const [groups, rounds] = await Promise.all([listQuizGroups(userId), listRounds()]);
+  const [groups, rounds, practice] = await Promise.all([listQuizGroups(userId), listRounds(), hasPractice()]);
   const wanted = roundOf(query.round);
   const round = rounds.find((item) => item.id === wanted) ?? rounds[0] ?? null;
   const rows = round ? (await readRoundLeaderboard(round.id, userId)).slice(0, 10) : [];
@@ -50,7 +50,7 @@ export default async function QuizPage({ searchParams }: PageProps<"/quiz">) {
             <Link href="#quizzes" className="lg-btn sun">
               {text.explore}
             </Link>
-            <Link href="/quiz/scratch" className="lg-btn ghost">
+            <Link href={practice ? "/quiz/practice" : "/quiz/scratch"} className="lg-btn ghost">
               {text.boardCta}
             </Link>
           </div>

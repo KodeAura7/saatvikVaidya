@@ -115,6 +115,15 @@ export function QuizBuilder({
           optional
           className="sm:col-span-2"
         />
+        <TextAreaField
+          name="furtherReading"
+          label={form.furtherReading}
+          help={form.furtherReadingHelp}
+          values={values}
+          maxLength={2000}
+          optional
+          className="sm:col-span-2"
+        />
         <SelectField
           name="categoryId"
           label={form.category}

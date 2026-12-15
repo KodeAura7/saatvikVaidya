@@ -158,6 +158,6 @@ describe("answering", () => {
     await getScratch(fx.userId);
     await answerScratch(fx.userId, fx.right);
     const tomorrow = new Date(Date.now() + DAY);
-    expect(await getScratch(fx.userId, tomorrow)).toMatchObject({ state: "playing", triesLeft: 3 });
+    expect(await getScratch(fx.userId, "scratch", tomorrow)).toMatchObject({ state: "playing", triesLeft: 3 });
   });
 });

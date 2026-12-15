@@ -44,3 +44,44 @@
 .lg-player-stats > div + div { border-left: 1px solid var(--line); }
 .lg-wrap .lg-panel h2 { margin: 0 0 6px; }
 @media (max-width: 740px) { .lg-twocol > .min-w-0 { min-width: 0; } }
+
+/* Daily play: a real scratch-off foil and a spinning wheel */
+.lg-scratch-real{width:min(340px,100%);aspect-ratio:2.1;touch-action:none}
+.lg-foil{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair;transition:opacity .35s ease}
+.lg-foil.fading{opacity:0;pointer-events:none}
+.lg-wheel-big{width:min(260px,78%)!important;margin:.5rem 0}
+.lg-wheel-big .lg-wheel-point{transform-origin:50% 10%}
+.lg-wheel-big.ticking .lg-wheel-point{animation:lg-tick .16s ease-in-out infinite alternate}
+@keyframes lg-tick{from{transform:rotate(-9deg)}to{transform:rotate(7deg)}}
+@media(prefers-reduced-motion:reduce){.lg-wheel-big.ticking .lg-wheel-point{animation:none}}
+
+/* Independent warm-up and the round page */
+.lg-practice{overflow-wrap:anywhere;max-width:840px;margin:1.2rem auto;padding:clamp(1rem,3vw,2.2rem);background:#fff;border:1px solid #dfe5d8;border-radius:22px;color:#1f3b2e}
+.lg-practice h1{font-size:clamp(1.4rem,3vw,2.1rem);letter-spacing:-.03em;line-height:1.2;margin:.4rem 0 1.1rem}
+.lg-practice-head{display:flex;justify-content:space-between;align-items:center;gap:.6rem}
+.lg-badge{display:inline-flex;align-items:center;gap:.4rem;padding:.3rem .7rem;border-radius:100px;background:#e3efc3;color:#1b4a34;font-size:.72rem;font-weight:800;letter-spacing:.1em}
+.lg-badge:before{content:"";width:7px;height:7px;border-radius:50%;background:#2c6e46}
+.lg-practice-bar{height:3px;background:#e3e7dc;margin:1rem 0 1.4rem;border-radius:3px;overflow:hidden}
+.lg-practice-bar i{display:block;height:100%;background:#1f5a42;transition:width .3s}
+.lg-practice-options{display:grid;gap:.6rem}
+.lg-practice-option{min-width:0;display:flex;align-items:center;gap:.8rem;min-height:3.2rem;padding:.6rem .9rem;text-align:left;background:#fff;border:1px solid #d6dccf;border-radius:10px;font:inherit;font-weight:700;color:#1f3b2e;cursor:pointer}
+.lg-practice-option span{flex:none;display:grid;place-items:center;width:1.7rem;height:1.7rem;border-radius:7px;background:#eef1e8;font-size:.8rem;font-weight:800;color:#4d6455}
+.lg-practice-option:hover:not(:disabled){border-color:#2c6e46}
+.lg-practice-option.picked{border:2px solid #4c7f62;background:#f3f7ec}
+.lg-practice-option.right{border:2px solid #2c6e46;background:#e3f2dc}
+.lg-practice-option.wrong{border:2px solid #b4472b;background:#fbe9e2}
+.lg-practice-option:disabled{cursor:default}
+.lg-practice-answer{margin-top:1rem;padding:.9rem 1.1rem;border-radius:10px;background:#eef3e6;line-height:1.5}
+.lg-practice-answer p{margin:.2rem 0 0}
+.lg-round-head{margin:.5rem 0 1rem}
+.lg-round-head h1{font-size:clamp(1.8rem,4vw,2.6rem);letter-spacing:-.04em;margin:.3rem 0 0}
+.lg-chips{display:flex;flex-wrap:wrap;gap:.5rem;margin:.8rem 0 1.1rem}
+.lg-chips span{padding:.35rem .8rem;border-radius:8px;background:#e5efd7;color:#1b4a34;font-size:.85rem;font-weight:800}
+.lg-rules{margin:.2rem 0 1rem;padding-left:1.2rem;line-height:1.6}
+.lg-rules li{margin:.4rem 0}
+.lg-callout{padding:.9rem 1.1rem;border-radius:10px;background:#eef3e6;margin:1rem 0}
+.lg-reading{margin-top:1rem}
+.lg-reading summary{cursor:pointer;font-weight:800;padding:.3rem 0}
+.lg-reading ul{margin:.5rem 0 0;padding-left:1.1rem;line-height:1.7}
+.lg-reading a{color:#164632;font-weight:700;text-decoration:underline;overflow-wrap:anywhere}
+.lg-roundboard .lg-boardtable{width:100%;font-size:.9rem}

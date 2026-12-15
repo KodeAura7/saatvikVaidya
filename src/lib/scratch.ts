@@ -15,3 +15,10 @@ const IST_OFFSET_MS = 5.5 * 60 * 60 * 1000;
 export function istDay(now: Date): string {
   return new Date(now.getTime() + IST_OFFSET_MS).toISOString().slice(0, 10);
 }
+
+/** The two daily activities; each gives one card a day. */
+export type DailyKind = "scratch" | "spin";
+export const DAILY_KINDS = ["scratch", "spin"] as const;
+
+/** Segments on the Spin & Win wheel. */
+export const WHEEL_SEGMENTS = 6;

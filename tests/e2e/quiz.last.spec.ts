@@ -66,7 +66,19 @@ const box = (page: Page, title: string) => page.getByTestId("quiz-box").filter({
 const question = (page: Page, n: number) =>
   page.getByRole("group", { name: quiz.play.question(n, 10) });
 
+/** The player shows one question at a time: step with Next / Previous until question `n` is on screen. */
+async function goTo(page: Page, n: number) {
+  for (let step = 0; step < 12; step++) {
+    const counter = (await page.getByTestId("quiz-counter").textContent()) ?? "";
+    const current = Number(/Question (\d+) of/.exec(counter)?.[1]);
+    if (current === n) return;
+    await page.getByRole("button", { name: current < n ? quiz.play.next : quiz.play.previous }).click();
+    await expect(page.getByTestId("quiz-counter")).not.toHaveText(counter);
+  }
+}
+
 async function answer(page: Page, n: number, right: boolean) {
+  await goTo(page, n);
   await question(page, n)
     .getByLabel(right ? "Right answer" : "Wrong answer")
     .check();
@@ -93,7 +105,7 @@ test("play through: answers, score, coins once, explanations, leaderboard", asyn
 
   await page.getByRole("button", { name: quiz.start }).click();
   await expect(page.getByRole("timer")).toBeVisible();
-  await expect(question(page, 10)).toBeVisible();
+  await expect(question(page, 1)).toBeVisible();
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
   expect(await axeViolations(page)).toEqual([]);
 
@@ -167,7 +179,9 @@ test("a refresh keeps the answers and the timer; late answers are not counted", 
     .toBe(3);
   await page.reload();
   await expect(page.getByText(quiz.play.answered(3, 10))).toBeVisible();
+  await goTo(page, 1);
   await expect(question(page, 1).getByLabel("Right answer")).toBeChecked();
+  await goTo(page, 3);
   await expect(question(page, 3).getByLabel("Wrong answer")).toBeChecked();
   await expect(page.getByRole("timer")).toBeVisible();
 

@@ -863,25 +863,27 @@ model QuizCategory {
 }
 
 model Quiz {
-  id          Int            @id @default(autoincrement())
-  title       String         @db.VarChar(160)
-  description String?        @db.VarChar(600)
-  categoryId  Int?
-  category    QuizCategory?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  id             Int            @id @default(autoincrement())
+  title          String         @db.VarChar(160)
+  description    String?        @db.VarChar(600)
+  categoryId     Int?
+  category       QuizCategory?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   /// Short mark on the quiz's box on /quiz; blank uses the category's.
-  glyph       String?        @db.VarChar(8)
+  glyph          String?        @db.VarChar(8)
   /// Finished and ready to publish once Quiz & Win launches.
-  active      Boolean        @default(false)
+  active         Boolean        @default(false)
   /// The week it can be played (an instant). Null: not scheduled, so not
   /// playable. Scheduled quizzes have exactly 10 questions.
-  startsAt    DateTime?
-  endsAt      DateTime?
+  startsAt       DateTime?
+  endsAt         DateTime?
   /// Share of the points (0-100) needed to earn the quiz coins.
-  passPercent Int            @default(60)
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
-  questions   QuizQuestion[]
-  attempts    QuizAttempt[]
+  passPercent    Int            @default(60)
+  /// Reference links shown under "Further reading": one per line, "Label | https://...".
+  furtherReading String?        @db.Text
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  questions      QuizQuestion[]
+  attempts       QuizAttempt[]
 
   @@index([active, startsAt])
   @@index([categoryId])
@@ -947,6 +949,8 @@ model ScratchPlay {
   user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// The India-time day, "YYYY-MM-DD".
   day            String       @db.VarChar(10)
+  /// "scratch" or "spin": each is played once a day.
+  kind           String       @default("scratch") @db.VarChar(8)
   questionId     Int
   question       QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
   wrongOptionIds Json
@@ -955,7 +959,7 @@ model ScratchPlay {
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
-  @@unique([userId, day])
+  @@unique([userId, day, kind])
   @@index([questionId])
 }
 

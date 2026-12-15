@@ -9,6 +9,7 @@ import {
   rankEntries,
   type LeaderboardPeriod,
 } from "@/lib/quiz";
+import { readReferences, type ReferenceLink } from "@/lib/quiz-references";
 import { canWriteThreads } from "@/lib/threads";
 import { db } from "@/server/db";
 import { closeAttempt, closeExpiredAttempts, findNextQuiz, findOpenQuiz, readAnswers } from "./attempts";
@@ -35,7 +36,17 @@ export type QuizPageView =
   | {
       state: "ready";
       passPercent: number;
-      quiz: { id: number; title: string; description: string | null; endsAt: Date; questionCount: number };
+      quiz: {
+        id: number;
+        title: string;
+        description: string | null;
+        endsAt: Date;
+        questionCount: number;
+        /** The category's name, for the page's kicker. */
+        categoryName: string | null;
+        totalPoints: number;
+        links: ReferenceLink[];
+      };
     }
   | {
       state: "playing";
@@ -69,6 +80,9 @@ export async function getQuizPage(userId: string | null, quizId: number, now = n
       startsAt: true,
       endsAt: true,
       passPercent: true,
+      furtherReading: true,
+      category: { select: { name: true } },
+      questions: { select: { points: true } },
       _count: { select: { questions: true } },
     },
   });
@@ -83,7 +97,14 @@ export async function getQuizPage(userId: string | null, quizId: number, now = n
     return {
       state: "ready",
       passPercent: quiz.passPercent,
-      quiz: { ...about, endsAt: quiz.endsAt, questionCount: quiz._count.questions },
+      quiz: {
+        ...about,
+        endsAt: quiz.endsAt,
+        questionCount: quiz._count.questions,
+        categoryName: quiz.category?.name ?? null,
+        totalPoints: quiz.questions.reduce((sum, question) => sum + question.points, 0),
+        links: readReferences(quiz.furtherReading),
+      },
     };
   }
   const closed = attempt.submittedAt
@@ -328,6 +349,44 @@ export async function readLeaderboard(
     rows: ranked.slice(0, LEADERBOARD_SIZE),
     you: ranked.find((row) => row.isYou) ?? null,
   };
+}
+
+export type PracticeQuestion = { id: number; prompt: string; options: { id: number; text: string }[] };
+
+const PRACTICE_SIZE = 10;
+
+/**
+ * Warm-up questions for anyone, signed in or not: random questions from
+ * quizzes whose week is over. Live quizzes are never used, so nothing here
+ * gives away a scored round's answers.
+ */
+export async function listPracticeQuestions(now = new Date()): Promise<PracticeQuestion[]> {
+  const rows = await db.quizQuestion.findMany({
+    where: { quiz: { active: true, endsAt: { not: null, lte: now } } },
+    select: { id: true, prompt: true, options: { orderBy: [{ sortOrder: "asc" }, { id: "asc" }], select: { id: true, text: true } } },
+  });
+  for (let i = rows.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [rows[i], rows[j]] = [rows[j]!, rows[i]!];
+  }
+  return rows.slice(0, PRACTICE_SIZE);
+}
+
+/** Whether any warm-up question exists yet. */
+export async function hasPractice(now = new Date()): Promise<boolean> {
+  return (await db.quizQuestion.count({ where: { quiz: { active: true, endsAt: { not: null, lte: now } } }, take: 1 })) > 0;
+}
+
+export type PracticeCheck = { correctOptionId: number; explanation: string | null };
+
+/** The answer to a warm-up question, only for questions of a finished quiz. */
+export async function checkPracticeAnswer(questionId: number, now = new Date()): Promise<PracticeCheck | null> {
+  const question = await db.quizQuestion.findFirst({
+    where: { id: questionId, quiz: { active: true, endsAt: { not: null, lte: now } } },
+    select: { explanation: true, options: { where: { isCorrect: true }, select: { id: true }, take: 1 } },
+  });
+  const correct = question?.options[0];
+  return question && correct ? { correctOptionId: correct.id, explanation: question.explanation } : null;
 }
 
 export type Round = { id: number; title: string };
