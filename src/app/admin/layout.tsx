@@ -103,9 +103,9 @@ export default async function AdminLayout({
           <main
             id="admin-main"
             tabIndex={-1}
-            className="min-w-0 flex-1 px-3 py-6 focus:outline-none sm:px-5 lg:px-8 lg:py-8"
+            className="min-w-0 flex-1 px-3 py-4 focus:outline-none sm:px-5 lg:px-6 lg:py-5"
           >
-            <div className="mx-auto max-w-6xl">{children}</div>
+            <div className="mx-auto max-w-[1400px]">{children}</div>
           </main>
         </div>
       </div>

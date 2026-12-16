@@ -27,10 +27,10 @@ export function ProductPreview({
         disabled={!href}
         title={href ? undefined : text.hidden}
         aria-label={`${text.button} ${name}`}
-        className={buttonClasses({ variant: "secondary", size: "sm" })}
+        className={buttonClasses({ variant: "secondary", size: "sm", className: "md:min-h-8 md:gap-0 md:px-2" })}
       >
         <Eye aria-hidden className="size-4" />
-        {text.button}
+        <span className="md:sr-only">{text.button}</span>
       </ModalTrigger>
       {href && (
         <ModalContent

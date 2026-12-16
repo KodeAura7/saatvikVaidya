@@ -18,6 +18,8 @@ export type ConfirmDeleteProps = {
   /** Name of the item, used in the dialog title and button label. */
   name: string;
   size?: "sm" | "md";
+  /** Icon-only button from 820 px up (tables); the name stays for screen readers. */
+  compact?: boolean;
   className?: string;
 };
 
@@ -27,6 +29,7 @@ export function ConfirmDelete({
   id,
   name,
   size = "sm",
+  compact = false,
   className,
 }: ConfirmDeleteProps) {
   const [open, setOpen] = useState(false);
@@ -39,9 +42,10 @@ export function ConfirmDelete({
           size={size}
           icon={<Trash2 aria-hidden className="size-4" />}
           aria-label={`${copy.common.delete} ${name}`}
-          className={cn(dangerButtonClasses, className)}
+          title={copy.common.delete}
+          className={cn(dangerButtonClasses, compact && "md:min-h-8 md:gap-0 md:px-2", className)}
         >
-          {copy.common.delete}
+          <span className={compact ? "md:sr-only" : undefined}>{copy.common.delete}</span>
         </Button>
       </ModalTrigger>
       <ModalContent

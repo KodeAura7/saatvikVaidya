@@ -23,17 +23,17 @@ export function AdminPageHeader({
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between",
+        "flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between",
         className,
       )}
     >
       <div className="min-w-0 sm:min-w-80 sm:flex-1">
         <Eyebrow>{eyebrow}</Eyebrow>
-        <h1 className="mt-1.5 text-2xl leading-tight font-extrabold tracking-[-0.03em] break-words text-ink sm:text-3xl">
+        <h1 className="mt-1 text-xl leading-tight font-extrabold tracking-[-0.02em] break-words text-ink sm:text-2xl">
           {title}
         </h1>
         {description && (
-          <p className="mt-1.5 max-w-2xl text-sm text-muted">{description}</p>
+          <p className="mt-1 max-w-2xl text-[13px] text-muted">{description}</p>
         )}
       </div>
       {action && <div className="shrink-0 max-sm:*:w-full">{action}</div>}

@@ -96,7 +96,7 @@ export async function CatalogueList({
           <div className="flex flex-wrap gap-2 max-sm:flex-col">
             <Link
               href={`/admin/catalogue/import?line=${line}`}
-              className={buttonClasses({ variant: "secondary" })}
+              className={buttonClasses({ variant: "secondary", size: "sm", className: "md:min-h-9" })}
             >
               <Upload aria-hidden className="size-4.5" />
               {productImport.importLink}
@@ -104,33 +104,33 @@ export async function CatalogueList({
             {/* A file download, not a page: a plain link, no prefetch. */}
             <a
               href={`/admin/catalogue/export?line=${line}`}
-              className={buttonClasses({ variant: "secondary" })}
+              className={buttonClasses({ variant: "secondary", size: "sm", className: "md:min-h-9" })}
             >
               <Download aria-hidden className="size-4.5" />
               {productImport.exportLink}
             </a>
             <a
               href={`/admin/catalogue/export-images?line=${line}`}
-              className={buttonClasses({ variant: "secondary" })}
+              className={buttonClasses({ variant: "secondary", size: "sm", className: "md:min-h-9" })}
             >
               <Download aria-hidden className="size-4.5" />
               {text.exportPhotos}
             </a>
             <Link
               href="/admin/catalogue/brand-import"
-              className={buttonClasses({ variant: "secondary" })}
+              className={buttonClasses({ variant: "secondary", size: "sm", className: "md:min-h-9" })}
             >
               <Upload aria-hidden className="size-4.5" />
               {brandCopy.catalogue.importLink}
             </Link>
             <Link
               href="/admin/catalogue/photos"
-              className={buttonClasses({ variant: "secondary" })}
+              className={buttonClasses({ variant: "secondary", size: "sm", className: "md:min-h-9" })}
             >
               <ImagePlus aria-hidden className="size-4.5" />
               {text.bulkPhotos.link}
             </Link>
-            <Link href="/admin/catalogue/new" className={buttonClasses()}>
+            <Link href="/admin/catalogue/new" className={buttonClasses({ size: "sm", className: "md:min-h-9" })}>
               <Plus aria-hidden className="size-4.5" />
               {text.add}
             </Link>
@@ -143,12 +143,12 @@ export async function CatalogueList({
         method="get"
         role="search"
         aria-label={text.searchLabel}
-        className="mt-6 grid gap-3 rounded-xl border border-line bg-surface p-4 shadow-card sm:grid-cols-2 lg:grid-cols-4"
+        className="mt-4 grid gap-2 rounded-lg border border-line bg-surface p-3 shadow-card sm:grid-cols-2 lg:grid-cols-4"
       >
         <div className="flex flex-col">
           <label
             htmlFor="filter-q"
-            className="mb-1.5 text-xs font-extrabold text-ink"
+            className="mb-1 text-xs font-extrabold text-ink"
           >
             {text.searchLabel}
           </label>
@@ -164,14 +164,14 @@ export async function CatalogueList({
               defaultValue={filters.q ?? ""}
               placeholder={text.searchPlaceholder}
               maxLength={100}
-              className={cn(inputClasses, "pl-10")}
+              className={cn(inputClasses, "h-10 pl-10 text-sm")}
             />
           </span>
         </div>
         <div className="flex flex-col">
           <label
             htmlFor="filter-status"
-            className="mb-1.5 text-xs font-extrabold text-ink"
+            className="mb-1 text-xs font-extrabold text-ink"
           >
             {text.statusFilter}
           </label>
@@ -179,7 +179,7 @@ export async function CatalogueList({
             id="filter-status"
             name="status"
             defaultValue={filters.status ?? ""}
-            className={cn(inputClasses, "cursor-pointer")}
+            className={cn(inputClasses, "h-10 cursor-pointer text-sm")}
           >
             <option value="">{copy.common.all}</option>
             <option value="active">{text.statuses.active}</option>
@@ -190,7 +190,7 @@ export async function CatalogueList({
           <div className="flex flex-col">
             <label
               htmlFor="filter-brand"
-              className="mb-1.5 text-xs font-extrabold text-ink"
+              className="mb-1 text-xs font-extrabold text-ink"
             >
               {text.brandFilter}
             </label>
@@ -198,7 +198,7 @@ export async function CatalogueList({
               id="filter-brand"
               name="brand"
               defaultValue={filters.brand ?? ""}
-              className={cn(inputClasses, "cursor-pointer")}
+              className={cn(inputClasses, "h-10 cursor-pointer text-sm")}
             >
               <option value="">{copy.common.all}</option>
               {brands.map((b) => (
@@ -212,7 +212,7 @@ export async function CatalogueList({
         <div className="flex flex-col">
           <label
             htmlFor="filter-stock"
-            className="mb-1.5 text-xs font-extrabold text-ink"
+            className="mb-1 text-xs font-extrabold text-ink"
           >
             {text.stockFilter}
           </label>
@@ -220,7 +220,7 @@ export async function CatalogueList({
             id="filter-stock"
             name="stock"
             defaultValue={filters.stock ?? ""}
-            className={cn(inputClasses, "cursor-pointer")}
+            className={cn(inputClasses, "h-10 cursor-pointer text-sm")}
           >
             <option value="">{copy.common.all}</option>
             <option value="in">{text.stockOptions.in}</option>
@@ -230,7 +230,7 @@ export async function CatalogueList({
         <div className="flex flex-col">
           <label
             htmlFor="filter-images"
-            className="mb-1.5 text-xs font-extrabold text-ink"
+            className="mb-1 text-xs font-extrabold text-ink"
           >
             {text.imagesFilter}
           </label>
@@ -238,7 +238,7 @@ export async function CatalogueList({
             id="filter-images"
             name="images"
             defaultValue={filters.images ?? ""}
-            className={cn(inputClasses, "cursor-pointer")}
+            className={cn(inputClasses, "h-10 cursor-pointer text-sm")}
           >
             <option value="">{copy.common.all}</option>
             <option value="with">{text.imagesOptions.with}</option>
@@ -248,7 +248,7 @@ export async function CatalogueList({
         <div className="flex flex-col">
           <label
             htmlFor="filter-per-page"
-            className="mb-1.5 text-xs font-extrabold text-ink"
+            className="mb-1 text-xs font-extrabold text-ink"
           >
             {text.perPageLabel}
           </label>
@@ -256,7 +256,7 @@ export async function CatalogueList({
             id="filter-per-page"
             name="perPage"
             defaultValue={filters.perPage}
-            className={cn(inputClasses, "cursor-pointer")}
+            className={cn(inputClasses, "h-10 cursor-pointer text-sm")}
           >
             {ADMIN_PRODUCTS_PAGE_SIZES.map((n) => (
               <option key={n} value={n}>
@@ -286,14 +286,14 @@ export async function CatalogueList({
         <AutoSubmit />
       </form>
 
-      <p className="mt-4 text-small text-muted">{text.count(total)}</p>
+      <p className="mt-3 text-[13px] text-muted">{text.count(total)}</p>
       <BulkProvider pageIds={products.map((product) => product.id)}>
         <BulkBar
           line={line}
           brands={brands.map(({ id, name }) => ({ id, name }))}
           forms={forms.map(({ id, name }) => ({ id, name }))}
         />
-        <DataTable caption={lineText.title} className="mt-3">
+        <DataTable caption={lineText.title} className="mt-2">
           <THead>
             <Th className="w-12">
               <SelectAllCheck />
@@ -338,12 +338,12 @@ export async function CatalogueList({
                     <img
                       src={productImageSrc(product.images[0].id)}
                       alt=""
-                      className="size-10 rounded-md border border-line bg-surface-alt object-contain"
+                      className="size-8 rounded-md border border-line bg-surface-alt object-contain"
                     />
                   ) : (
                     <span
                       aria-hidden
-                      className="block size-10 rounded-md bg-brand-soft"
+                      className="block size-8 rounded-md bg-brand-soft"
                     />
                   )}
                   </Link>
@@ -399,17 +399,19 @@ export async function CatalogueList({
                   <ActiveBadge active={product.active} />
                 </Td>
                 <Td>
-                  <div className="flex flex-wrap gap-2 max-md:mt-2 max-md:*:flex-1 md:justify-end">
+                  <div className="flex flex-nowrap gap-1.5 max-md:mt-2 max-md:*:flex-1 md:justify-end">
                     <Link
                       href={`/admin/catalogue/${product.id}/edit`}
                       aria-label={`${copy.common.edit} ${product.name}`}
+                      title={copy.common.edit}
                       className={buttonClasses({
                         variant: "secondary",
                         size: "sm",
+                        className: "md:min-h-8 md:gap-0 md:px-2",
                       })}
                     >
                       <Pencil aria-hidden className="size-4" />
-                      {copy.common.edit}
+                      <span className="md:sr-only">{copy.common.edit}</span>
                     </Link>
                     <ProductPreview
                       name={product.name}
@@ -419,6 +421,7 @@ export async function CatalogueList({
                       action={deleteProductAction}
                       id={product.id}
                       name={product.name}
+                      compact
                     />
                   </div>
                 </Td>
