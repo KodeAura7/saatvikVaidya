@@ -389,6 +389,9 @@ export async function CatalogueList({
                     {product.featured && (
                       <Badge variant="gold">{text.featured}</Badge>
                     )}
+                    {product.comingSoon && (
+                      <Badge variant="soon">{text.comingSoonBadge}</Badge>
+                    )}
                     {product.isSample && (
                       <Badge variant="soon">{text.sample}</Badge>
                     )}
@@ -408,8 +411,9 @@ export async function CatalogueList({
                   </Td>
                 )}
                 <Td label={text.columns.prices} className="whitespace-nowrap">
-                  {formatPaise(product.mrpPaise)} /{" "}
-                  {formatPaise(product.professionalPricePaise)}
+                  {product.mrpPaise > 0
+                    ? `${formatPaise(product.mrpPaise)} / ${formatPaise(product.professionalPricePaise)}`
+                    : text.pricesTba}
                 </Td>
                 <Td label={text.columns.stock}>
                   <span className="block">

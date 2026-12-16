@@ -88,6 +88,9 @@ describe("addToCart", () => {
 
     const hidden = await makeProduct(db, { active: false });
     expect(await addToCart(owner, hidden.id, 1)).toEqual({ ok: false, error: { kind: "unavailable" } });
+    // Coming soon: visible on the site, but it can't be put in a cart.
+    const soon = await makeProduct(db, { comingSoon: true, mrpPaise: 0, professionalPricePaise: 0 });
+    expect(await addToCart(owner, soon.id, 1)).toEqual({ ok: false, error: { kind: "unavailable" } });
     const soldOut = await makeProduct(db, { stock: 1, moq: 2 });
     expect(await addToCart(owner, soldOut.id, 2)).toEqual({ ok: false, error: { kind: "out_of_stock" } });
     expect(await addToCart(owner, 999_999, 1)).toEqual({ ok: false, error: { kind: "unavailable" } });

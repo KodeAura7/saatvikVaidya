@@ -122,7 +122,7 @@ export default async function ProductPage({
               <p>
                 <Link href={catalogueHref({ form: product.form.key })}>{product.form.name}</Link>
                 {" · "}
-                <span style={{ fontWeight: 700 }}>{stock.label}</span>
+                <span style={{ fontWeight: 700 }}>{product.comingSoon ? copy.v3.comingSoon : stock.label}</span>
                 {product.isSample && ` · ${text.sampleBadge}`}
               </p>
               {product.sizes.length > 1 ? (
@@ -136,15 +136,21 @@ export default async function ProductPage({
 
               <PriceBox product={product} />
 
-              <AddToCart
-                productId={product.id}
-                name={product.name}
-                moq={Math.max(1, product.moq)}
-                left={product.stock.kind === "low" ? product.stock.left : null}
-                outOfStock={product.stock.kind === "out"}
-                phone={phone}
-                totalLine={{ unitPaise: product.price.unitPaise }}
-              />
+              {product.comingSoon ? (
+                <p className="svs-note" style={{ fontWeight: 700 }}>
+                  {copy.v3.comingSoonNote}
+                </p>
+              ) : (
+                <AddToCart
+                  productId={product.id}
+                  name={product.name}
+                  moq={Math.max(1, product.moq)}
+                  left={product.stock.kind === "low" ? product.stock.left : null}
+                  outOfStock={product.stock.kind === "out"}
+                  phone={phone}
+                  totalLine={{ unitPaise: product.price.unitPaise }}
+                />
+              )}
 
               {product.isSample && <SampleNote>{text.sampleNote}</SampleNote>}
               <p className="svs-note">{text.deliveryNote}</p>

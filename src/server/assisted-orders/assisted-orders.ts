@@ -123,7 +123,7 @@ export type ProductOption = {
 /** Every product on sale, for the medicine picker. */
 export async function listOrderableProducts(): Promise<ProductOption[]> {
   const products = await db.product.findMany({
-    where: { active: true },
+    where: { active: true, comingSoon: false },
     orderBy: [{ name: "asc" }, { id: "asc" }],
     take: 2_000,
     select: { id: true, name: true, packSize: true, moq: true, brand: { select: { name: true } } },
@@ -189,7 +189,7 @@ export async function createAssistedOrder(
     quantities.set(item.productId, Math.min(MAX_QUANTITY_INPUT, (quantities.get(item.productId) ?? 0) + item.quantity));
   }
   const products = await db.product.findMany({
-    where: { id: { in: [...quantities.keys()] }, active: true },
+    where: { id: { in: [...quantities.keys()] }, active: true, comingSoon: false },
     select: { id: true, name: true, moq: true },
   });
   if (products.length !== quantities.size) return { ok: false, error: "product" };

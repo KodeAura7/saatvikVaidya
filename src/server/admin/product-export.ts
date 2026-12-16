@@ -14,7 +14,7 @@ import { MAX_EXPORT_ROWS } from "./export";
 
 const HEADER = [
   "name", "brand", "form", "areas", "packSize", "mrp", "professionalPrice", "gstRate", "hsnCode", "moq",
-  "description", "ingredients", "dosage", "system", "medicineType", "slug", "active", "featured",
+  "description", "ingredients", "dosage", "system", "medicineType", "slug", "active", "featured", "comingSoon",
   "brandMinQty", "brandUnitPrice", "brandUnitLabel", "brandMaxMrp",
   "sortOrder", "bulkTiers", "brandTiers", "sizeOf",
 ] as const;
@@ -47,9 +47,9 @@ export async function productsCsv(line: ProductLine, actorId: string) {
   });
   const rows = products.map((p) => [
     p.name, p.brand?.name, p.form.name, p.practiceAreas.map((a) => a.name).join(", "), p.packSize,
-    paiseToRupeeInput(p.mrpPaise), paiseToRupeeInput(p.professionalPricePaise), p.gstRate, p.hsnCode, p.moq,
+    p.mrpPaise > 0 ? paiseToRupeeInput(p.mrpPaise) : "", p.professionalPricePaise > 0 ? paiseToRupeeInput(p.professionalPricePaise) : "", p.gstRate, p.hsnCode, p.moq,
     p.description, p.ingredients, p.dosage, p.system, p.medicineType, p.slug,
-    p.active ? "yes" : "no", p.featured ? "yes" : "no",
+    p.active ? "yes" : "no", p.featured ? "yes" : "no", p.comingSoon ? "yes" : "no",
     p.brandMinQty,
     p.brandUnitPricePaise === null ? null : paiseToRupeeInput(p.brandUnitPricePaise),
     p.brandUnitLabel,

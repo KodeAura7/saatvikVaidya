@@ -19,6 +19,7 @@ export async function makeProduct(
     stock?: number;
     moq?: number;
     active?: boolean;
+    comingSoon?: boolean;
     bulkTiers?: { minQuantity: number; pricePaise: number }[];
     /** Build Your Brand terms (P2.1); the product is then open for branding. */
     brand?: {
@@ -45,6 +46,7 @@ export async function makeProduct(
       hsnCode: "30049011",
       moq: values.moq ?? 1,
       active: values.active ?? true,
+      comingSoon: values.comingSoon ?? false,
       bulkTiers: values.bulkTiers ? { create: values.bulkTiers } : undefined,
       ...(values.brand && {
         brandEligible: true,

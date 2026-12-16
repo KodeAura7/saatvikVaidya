@@ -70,6 +70,8 @@ export type ProductCard = {
   glyph: string | null;
   packSize: string;
   isSample: boolean;
+  /** Announced, not on sale: no price, no buying. */
+  comingSoon: boolean;
   inStock: boolean;
   moq: number;
   image: ProductImageView | null;
@@ -125,6 +127,7 @@ export type ProductPage = {
   moq: number;
   stock: StockStatus;
   isSample: boolean;
+  comingSoon: boolean;
   images: ProductImageView[];
   /** The viewer's price; bulkTiers is empty unless they get bulk prices. */
   price: ViewerPrice;
@@ -209,6 +212,7 @@ const cardSelect = {
   name: true,
   packSize: true,
   isSample: true,
+  comingSoon: true,
   moq: true,
   mrpPaise: true,
   professionalPricePaise: true,
@@ -243,6 +247,7 @@ function toCard(
     glyph: row.form.glyph,
     packSize: row.packSize,
     isSample: row.isSample,
+    comingSoon: row.comingSoon,
     inStock: stock >= Math.max(1, row.moq),
     moq: row.moq,
     image: image ? { src: productImageSrc(image.id), alt: image.alt } : null,
@@ -416,6 +421,7 @@ export async function readProductPage(
     moq: row.moq,
     stock: stockStatus(stock, row.moq),
     isSample: row.isSample,
+    comingSoon: row.comingSoon,
     images: row.images.map((image) => ({
       src: productImageSrc(image.id),
       alt: image.alt,

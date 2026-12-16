@@ -33,6 +33,7 @@ import { chosenProfile, listProfiles } from "./profiles";
 /** Products that can be ordered in the buyer's packaging right now. */
 export const brandProductWhere = {
   active: true,
+  comingSoon: false,
   brandEligible: true,
   brandMinQty: { gte: 1 },
   brandUnitPricePaise: { gte: 1 },
@@ -48,6 +49,7 @@ export const brandProductSelect = {
   system: true,
   gstRate: true,
   active: true,
+  comingSoon: true,
   brandEligible: true,
   brandMinQty: true,
   brandUnitPricePaise: true,
@@ -107,7 +109,7 @@ export function toBrandProduct(
   makeable: number | null = null,
   sizes: SizeOption[] = [],
 ): BrandProduct | null {
-  const terms = row.active ? brandTermsOf(row) : null;
+  const terms = row.active && !row.comingSoon ? brandTermsOf(row) : null;
   if (!terms) return null;
   const image = row.images[0];
   return {

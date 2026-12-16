@@ -83,7 +83,9 @@ export function ProductCard({
         />
         <div className="flex flex-1 flex-col px-3 pt-3.75 sm:px-3.75">
           <div className="flex flex-wrap items-center gap-1.5">
-            {product.inStock ? (
+            {product.comingSoon ? (
+              <span className={cn(pill, "bg-orange-soft text-orange-ink")}>{copy.v3.comingSoon}</span>
+            ) : product.inStock ? (
               <span className={cn(pill, "bg-success-soft text-success")}>{copy.card.inStock}</span>
             ) : (
               <span className={cn(pill, "bg-danger-soft text-danger")}>{copy.card.outOfStock}</span>
@@ -97,18 +99,24 @@ export function ProductCard({
           </h3>
           <p className="text-xs text-muted">{meta}</p>
           <div className="mt-auto">
-            <CardPrice price={product.price} guest={product.guest} />
+            {product.comingSoon ? (
+              <p className="mt-3.5 mb-3 text-small font-bold text-muted">{copy.v3.priceTba}</p>
+            ) : (
+              <CardPrice price={product.price} guest={product.guest} />
+            )}
           </div>
         </div>
       </Link>
-      <div className="px-3 pb-3.75 sm:px-3.75">
-        <QuickAdd
-          productId={product.id}
-          name={product.name}
-          moq={product.moq}
-          outOfStock={!product.inStock}
-        />
-      </div>
+      {!product.comingSoon && (
+        <div className="px-3 pb-3.75 sm:px-3.75">
+          <QuickAdd
+            productId={product.id}
+            name={product.name}
+            moq={product.moq}
+            outOfStock={!product.inStock}
+          />
+        </div>
+      )}
     </li>
   );
 }

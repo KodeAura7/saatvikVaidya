@@ -84,11 +84,12 @@ export type CartIssue =
   | { kind: "below_moq"; moq: number }
   | { kind: "above_stock"; available: number };
 
-type StockFields = { active: boolean; stock: number; moq: number };
+type StockFields = { active: boolean; comingSoon?: boolean; stock: number; moq: number };
 
 /** The problem with buying `quantity` of a product today, or null. */
 export function lineIssue(product: StockFields, quantity: number): CartIssue | null {
-  if (!product.active) return { kind: "unavailable" };
+  // A Coming soon product can be seen but not bought.
+  if (!product.active || product.comingSoon) return { kind: "unavailable" };
   const moq = Math.max(1, product.moq);
   if (product.stock < moq) return { kind: "out_of_stock" };
   if (quantity < moq) return { kind: "below_moq", moq };
@@ -134,7 +135,7 @@ export async function addToCart(
   if (!validQuantity(quantity)) return { ok: false, error: { kind: "invalid_quantity" } };
   const row = await db.product.findUnique({
     where: { id: productId },
-    select: { active: true, moq: true },
+    select: { active: true, comingSoon: true, moq: true },
   });
   if (!row) return { ok: false, error: { kind: "unavailable" } };
   await sweepLapsedHolds();
@@ -177,7 +178,7 @@ export async function setCartQuantity(
   if (!validQuantity(quantity)) return { ok: false, error: { kind: "invalid_quantity" } };
   const item = await db.cartItem.findFirst({
     where: { productId, cart: cartWhere(owner) },
-    select: { id: true, cartId: true, product: { select: { active: true, moq: true } } },
+    select: { id: true, cartId: true, product: { select: { active: true, comingSoon: true, moq: true } } },
   });
   if (!item?.product) return { ok: false, error: { kind: "not_in_cart" } };
   await sweepLapsedHolds();
@@ -313,6 +314,7 @@ export const cartProductSelect = {
   packSize: true,
   isSample: true,
   active: true,
+  comingSoon: true,
   moq: true,
   gstRate: true,
   hsnCode: true,
