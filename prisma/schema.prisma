@@ -132,6 +132,8 @@ model User {
   threadReplies           ThreadReply[]
   threadLikes             ThreadLike[]
   threadSaves             ThreadSave[]
+  threadHides             ThreadHide[]
+  threadReports           ThreadReport[]
   threadPollVotes         ThreadPollVote[]
   /// Dr. Talk follows: the doctors this user follows, and who follows them.
   following               UserFollow[]           @relation("FollowFollower")
@@ -2059,6 +2061,8 @@ model Thread {
   likes           ThreadLike[]
   /// Members who saved the talk to read later (the feed's "Saved" pill).
   saves           ThreadSave[]
+  hides           ThreadHide[]
+  reports         ThreadReport[]
   /// Optional poll: two to six choices. The thread title is the question.
   pollOptions     ThreadPollOption[]
   pollVotes       ThreadPollVote[]
@@ -2269,4 +2273,29 @@ model PageViewDaily {
 
   @@unique([day, kind, key])
   @@index([kind, day])
+}
+
+/// A member hid a talk from their own feed ("Hide from my feed"). Others still see it.
+model ThreadHide {
+  threadId  Int
+  thread    Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  userId    String   @db.VarChar(64)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([threadId, userId])
+}
+
+/// A member reported a talk to the moderators. One report per member per talk.
+model ThreadReport {
+  id         Int      @id @default(autoincrement())
+  threadId   Int
+  thread     Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  reporterId String   @db.VarChar(64)
+  reporter   User     @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  reason     String   @db.VarChar(64)
+  createdAt  DateTime @default(now())
+
+  @@unique([threadId, reporterId])
+  @@index([createdAt])
 }

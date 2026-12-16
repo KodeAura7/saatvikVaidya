@@ -126,7 +126,13 @@ export default async function DoctorTalkPage({
                   </section>
                 ) : (
                   items.map((thread) => (
-                    <ThreadCard key={thread.id} thread={thread} canLike isAdmin={isAdmin} />
+                    <ThreadCard
+                      key={thread.id}
+                      thread={thread}
+                      canLike
+                      isAdmin={isAdmin}
+                      viewerId={session?.user.id}
+                    />
                   ))
                 )}
               </div>

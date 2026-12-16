@@ -7,7 +7,7 @@ import { ReplyForm } from "@/components/site/doctor-talk/thread-forms";
 import { signInPath } from "@/lib/auth-routes";
 import { portalPages } from "@/content/portal-pages";
 import { threads } from "@/content/threads";
-import { getSession } from "@/server/auth/session";
+import { adminAccess, getSession } from "@/server/auth/session";
 import { SignInGate } from "@/components/site/doctor-talk/sign-in-gate";
 import { ThreadCard } from "@/components/site/doctor-talk/thread-card";
 import { canWrite, previewThread, readThread } from "@/server/threads/threads";
@@ -49,7 +49,13 @@ export default async function ThreadPage({
         ← {threads.back}
       </Link>
       <div className="ds-feedlist">
-        <ThreadCard thread={thread} canLike detail />
+        <ThreadCard
+          thread={thread}
+          canLike
+          detail
+          isAdmin={adminAccess(session, "content") === "ok"}
+          viewerId={session.user.id}
+        />
       </div>
       <section aria-labelledby="replies-title" className="ds-panel ds-replies">
         <h2 id="replies-title">

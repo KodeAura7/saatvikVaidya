@@ -42,6 +42,13 @@ export function canWriteThreads(user: {
 }
 
 /** `id` opens the author's profile at /doctor-talk/people/[id] (verified doctors only). */
+export const reportReasons = [
+  "Spam or promotion",
+  "Abusive content",
+  "Patient privacy",
+  "Unsafe or misleading information",
+] as const;
+
 export type ThreadAuthor = { id: string; name: string; isDoctor: boolean };
 
 export const profilePath = (userId: string) =>
@@ -76,6 +83,8 @@ export type ThreadView = {
   likedByMe: boolean;
   /** In the viewer's "Saved" list. */
   savedByMe: boolean;
+  /** The viewer follows this talk's author. */
+  authorFollowedByMe: boolean;
   poll: PollView | null;
   /** Image ids in order; each is served by /api/thread-images/[id]. */
   images: number[];

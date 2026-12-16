@@ -210,6 +210,7 @@ async function Posts({
           canLike
           context="profile"
           canProfilePin={isMe}
+          viewerId={viewerId}
           profilePinFull={pinnedCount >= profilePinLimit}
         />
       ))}

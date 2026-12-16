@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { z } from "zod";
 import { threads as copy } from "@/content/threads";
 import { formValues, type FormState } from "@/server/admin/form";
@@ -10,6 +11,9 @@ import { adminAccess, requireUser } from "@/server/auth/session";
 import { setFollow } from "@/server/threads/follows";
 import {
   addReply,
+  deleteThread,
+  hideThread,
+  reportThread,
   setAdminPin,
   setProfilePin,
   setSaved,
@@ -109,4 +113,38 @@ export async function profilePinAction(formData: FormData): Promise<void> {
   if (!id.success || !pin.success || !(await allowed(user.id))) return;
   await setProfilePin(user.id, id.data, pin.data === "pin");
   revalidatePath("/doctor-talk", "layout");
+}
+
+/** Delete a talk. Allowed for its author and for admins; the server checks which. */
+export async function deleteThreadAction(formData: FormData): Promise<void> {
+  const session = await requireUser("/doctor-talk");
+  const id = idSchema.safeParse(formData.get("threadId"));
+  if (!id.success || !(await allowed(session.user.id))) return;
+  const isAdmin = adminAccess(session, "content") === "ok";
+  const result = await deleteThread(session.user.id, isAdmin, id.data);
+  if (!result.ok) return;
+  revalidatePath("/doctor-talk", "layout");
+  if (formData.get("from") === "detail") redirect("/doctor-talk");
+}
+
+/** Hide a talk from the signed-in member's own feed. */
+export async function hideThreadAction(formData: FormData): Promise<void> {
+  const { user } = await requireUser("/doctor-talk");
+  const id = idSchema.safeParse(formData.get("threadId"));
+  if (!id.success || !(await allowed(user.id))) return;
+  const result = await hideThread(user.id, id.data);
+  if (!result.ok) return;
+  revalidatePath("/doctor-talk", "layout");
+  if (formData.get("from") === "detail") redirect("/doctor-talk");
+}
+
+/** Report a talk to the moderators (any signed-in member). */
+export async function reportThreadAction(_: FormState, formData: FormData): Promise<FormState> {
+  const { user } = await requireUser("/doctor-talk");
+  const id = idSchema.safeParse(formData.get("threadId"));
+  if (!id.success) return { status: "error", message: copy.errors.generic };
+  if (!(await allowed(user.id))) return { status: "error", message: copy.errors.rateLimited };
+  const result = await reportThread(user.id, id.data, String(formData.get("reason") ?? ""));
+  if (!result.ok) return { status: "error", message: copy.errors.generic };
+  return { status: "success", message: copy.menu.reported };
 }
