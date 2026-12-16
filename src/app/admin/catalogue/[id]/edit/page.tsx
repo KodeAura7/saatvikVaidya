@@ -7,12 +7,12 @@ import { EditTabs, type EditTab } from "@/components/admin/edit-tabs";
 import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { Notice, parseNotice } from "@/components/admin/notice";
 import { AdminPageHeader } from "@/components/admin/page-header";
-import { ProductForm } from "@/components/admin/product-form";
+import { PRODUCT_FORM_ID, ProductForm } from "@/components/admin/product-form";
 import { ProductImages } from "@/components/admin/product-images";
 import { ProductSections } from "@/components/admin/product-sections";
 import { ProductSizes } from "@/components/admin/product-sizes";
 import { FormAlert } from "@/components/site/auth/form-alert";
-import { buttonClasses } from "@/components/ui/button";
+import { Button, buttonClasses } from "@/components/ui/button";
 import { admin as copy } from "@/content/admin";
 import { toBrandVariants } from "@/lib/brand-theme";
 import { brand as brandCopy } from "@/content/brand";
@@ -96,6 +96,19 @@ export default async function EditProductPage({
     {
       id: "details",
       label: copy.catalogue.tabs.details,
+      actions: (
+        <>
+          <Link
+            href="/admin/catalogue"
+            className={buttonClasses({ variant: "secondary", size: "sm", className: "md:min-h-9" })}
+          >
+            {copy.common.cancel}
+          </Link>
+          <Button type="submit" form={PRODUCT_FORM_ID} size="sm" className="md:min-h-9">
+            {copy.common.save}
+          </Button>
+        </>
+      ),
       content: (
         <>
           <ProductForm
