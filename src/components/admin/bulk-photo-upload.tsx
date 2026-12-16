@@ -612,21 +612,30 @@ function PhotoRow({
         {fieldError(error("file"))}
       </Td>
       <Td label={text.columns.medicine}>
-        <ProductPicker
-          label={text.product(position)}
-          products={products}
-          selected={product}
-          disabled={disabled}
-          error={error("product")}
-          onSelect={(picked) =>
-            onChange({
-              productId: picked.id,
-              variant: picked.variants.some((v) => v.key === row.variant)
-                ? row.variant
-                : "",
-            })
-          }
-        />
+        <div className="flex items-start gap-2">
+          <div className="min-w-0 flex-1">
+            <ProductPicker
+              label={text.product(position)}
+              products={products}
+              selected={product}
+              disabled={disabled}
+              error={error("product")}
+              onSelect={(picked) =>
+                onChange({
+                  productId: picked.id,
+                  variant: picked.variants.some((v) => v.key === row.variant)
+                    ? row.variant
+                    : "",
+                })
+              }
+            />
+          </div>
+          {product?.brand && (
+            <Badge variant="brand" className="mt-2 shrink-0">
+              {product.brand}
+            </Badge>
+          )}
+        </div>
       </Td>
       <Td label={text.columns.variant}>
         <select
