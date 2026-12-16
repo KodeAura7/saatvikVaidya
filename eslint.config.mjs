@@ -15,6 +15,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     "src/generated/**",
     "docs/mockup/**",
+    "docs/mockup-v2/**",
+    "docs/mockup-v3/**",
     "playwright-report/**",
     "test-results/**",
     "coverage/**",

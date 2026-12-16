@@ -11,6 +11,32 @@ export const courses = {
     view: "View course",
   },
 
+
+  /** UI v3 (client's v10 Courses page). */
+  v3: {
+    imprint: "Saatvik Vaidya Academy",
+    title: "Courses for AYUSH practice",
+    intro: "Explore courses by Ayurveda doctors and proposed topics for your practice.",
+    topicsTitle: "Topics",
+    allCourses: "All courses",
+    filterLabel: "Filter and sort courses",
+    filters: {
+      status: { label: "Status", all: "All / default · Status", past: "Past batches", proposed: "Proposed" },
+      type: { label: "Type", all: "All / default · Type" },
+      resource: { label: "Resource", all: "All / default · Resource", prospectus: "Original prospectus", video: "AFI course video" },
+      sort: { label: "Sort", all: "All / default · Sort", az: "Title A–Z", priceUp: "Price: low to high", priceDown: "Price: high to low" },
+    },
+    clearFilters: "Clear filters",
+    library: "Course library",
+    count: (n: number) => `${n} ${n === 1 ? "course" : "courses"}`,
+    viewCourse: "View course",
+    callToEnrol: "Call to enrol",
+    noMatch: "No courses match these filters.",
+    noteTitle: "About these courses",
+    noteText: "Courses are listed once the Saatvik team has reviewed them. A price means you can enrol online; otherwise call us to register your interest.",
+    liveTitle: "Saatvik Live",
+  },
+
   categories: {
     title: "Browse by topic",
     open: (label: string) => `Show ${label} courses`,
@@ -93,12 +119,6 @@ export const courses = {
     browse: "Browse courses",
     open: "Open course",
     enrolledOn: (date: string) => `Enrolled ${date}`,
-  },
-
-  teachCallout: {
-    title: "Are you an Ayurveda doctor?",
-    text: "Create your own course. Our team checks it, then it's listed here for everyone to buy.",
-    action: "Teach a course",
   },
 
   doctor: {

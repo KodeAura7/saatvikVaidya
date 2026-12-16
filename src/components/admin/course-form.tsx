@@ -110,6 +110,17 @@ export function CourseForm({ action, initial, mode }: CourseFormProps) {
           className="sm:col-span-2"
         />
       </FormSection>
+      <FormSection title={form.sectionsTitle}>
+        <p className="text-sm text-muted sm:col-span-2">{form.sectionsHelp}</p>
+        <TextAreaField name="audience" label={form.audience} values={values} maxLength={500} rows={2} optional className="sm:col-span-2" />
+        <TextAreaField name="explore" label={form.explore} help={form.exploreHelp} values={values} maxLength={1500} rows={4} optional className="sm:col-span-2" />
+        <TextAreaField name="takeaway" label={form.takeaway} values={values} maxLength={500} rows={2} optional className="sm:col-span-2" />
+        <TextAreaField name="programmeStatus" label={form.programmeStatus} values={values} maxLength={500} rows={2} optional className="sm:col-span-2" />
+        <TextField name="overviewNote" label={form.overviewNote} values={values} maxLength={300} optional className="sm:col-span-2" />
+        <TextField name="documentsNote" label={form.documentsNote} values={values} maxLength={300} optional className="sm:col-span-2" />
+        <TextField name="documentLabel" label={form.documentLabel} values={values} maxLength={60} optional />
+        <TextField name="documentUrl" label={form.documentUrl} help={form.documentUrlHelp} values={values} maxLength={300} optional />
+      </FormSection>
       <FormSection title={form.sections.card}>
         <TextField
           name="tag"

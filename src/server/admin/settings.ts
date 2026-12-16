@@ -14,11 +14,12 @@ import { blankToNull, checkbox, fieldErrorsOf, optionalLinkTarget } from "./form
 // the cached settings so the site shows the change at once. Call it from a
 // server action (updateTag only works there).
 
-export type SettingsGroup = "contact" | "announcement" | "shipping" | "discount" | "payment" | "seller" | "switches";
+export type SettingsGroup = "contact" | "announcement" | "courseSections" | "shipping" | "discount" | "payment" | "seller" | "switches";
 
 export const settingsGroups: readonly SettingsGroup[] = [
   "contact",
   "announcement",
+  "courseSections",
   "shipping",
   "discount",
   "payment",
@@ -52,6 +53,21 @@ const rupees = (max: number, message: string) =>
     .pipe(z.number().max(max, message));
 
 const forms = {
+  courseSections: z.object({
+    audienceTitle: text(60, errors.text),
+    audienceText: text(500, errors.text),
+    exploreTitle: text(60, errors.text),
+    exploreItems: lines(200, 1, 8, errors.list),
+    takeawayTitle: text(60, errors.text),
+    takeawayText: text(500, errors.text),
+    statusTitle: text(60, errors.text),
+    statusText: text(500, errors.text),
+    watchTitle: text(60, errors.text),
+    watchNote: text(300, errors.text),
+    documentsTitle: text(60, errors.text),
+    documentsNote: text(300, errors.text),
+    documentsButton: text(60, errors.text),
+  }),
   contact: z.object({
     phone: z.string({ error: errors.phone }).trim().regex(/^\+91 [6-9]\d{4} \d{5}$/, errors.phone),
     supportNote: text(300, errors.text),
@@ -133,6 +149,18 @@ export function parseSettingsForm(
       changes["contact.supportNote"] = v.supportNote;
       changes["footer.tagline"] = v.footerTagline;
       changes["search.popular"] = v.popularSearches;
+      break;
+    }
+    case "courseSections": {
+      const v = parsed.data as z.infer<typeof forms.courseSections>;
+      changes["courses.sections"] = {
+        audience: { title: v.audienceTitle, text: v.audienceText },
+        explore: { title: v.exploreTitle, items: v.exploreItems },
+        takeaway: { title: v.takeawayTitle, text: v.takeawayText },
+        status: { title: v.statusTitle, text: v.statusText },
+        watch: { title: v.watchTitle, note: v.watchNote },
+        documents: { title: v.documentsTitle, note: v.documentsNote, button: v.documentsButton },
+      };
       break;
     }
     case "announcement":
@@ -281,7 +309,7 @@ export async function readSettingHistory(take = 12) {
 
 /** Everything the settings page shows, read straight through getSetting(). */
 export async function readSettingsForAdmin() {
-  const [phone, supportNote, popular, tagline, shipping, discount, seller, announcement, checkout, coins, ebooks, maintenance, payment] =
+  const [phone, supportNote, popular, tagline, shipping, discount, seller, announcement, checkout, coins, ebooks, maintenance, payment, courseSections] =
     await Promise.all([
       getSetting("contact.phone"),
       getSetting("contact.supportNote"),
@@ -296,6 +324,7 @@ export async function readSettingsForAdmin() {
       getSetting("ebooks.downloads"),
       getSetting("site.maintenance"),
       getSetting("payment.manual"),
+      getSetting("courses.sections"),
     ]);
-  return { phone, supportNote, popular, tagline, shipping, discount, seller, announcement, checkout, coins, ebooks, maintenance, payment };
+  return { phone, supportNote, popular, tagline, shipping, discount, seller, announcement, checkout, coins, ebooks, maintenance, payment, courseSections };
 }

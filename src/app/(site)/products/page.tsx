@@ -1,19 +1,16 @@
+import { LangToggle } from "@/components/site/lang-toggle";
 import { GuestDiscountBanner } from "@/components/site/catalogue/guest-discount-banner";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { catalogueHref } from "@/lib/catalogue";
 import { PackageSearch } from "lucide-react";
 import {
   ActiveFilters,
-  activeFilterCount,
   filterParams,
 } from "@/components/site/catalogue/active-filters";
-import { CataloguePagination } from "@/components/site/catalogue/catalogue-pagination";
-import { FilterPanel } from "@/components/site/catalogue/filter-panel";
-import { FormChips } from "@/components/site/catalogue/form-chips";
-import { ProductGrid } from "@/components/site/catalogue/product-card";
-import { OrderListButton } from "@/components/site/catalogue/order-list-button";
+import { V10Grid } from "@/components/site/catalogue/v10-card";
+import { V10BrandTabs, V10FilterForm, V10FormRail, V10Toolbar } from "@/components/site/catalogue/v10-filters";
 import { SampleNote } from "@/components/site/catalogue/sample-note";
-import { PageHero } from "@/components/site/page-hero";
 import { buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { catalogue as copy } from "@/content/catalogue";
@@ -27,6 +24,7 @@ import { getSetting } from "@/server/content/settings";
 import { getPricingViewer } from "@/server/pricing";
 
 const text = copy.listing;
+const v3 = copy.v3;
 
 export const metadata: Metadata = {
   title: text.metaTitle,
@@ -42,7 +40,7 @@ export default async function ProductsPage({
     getSetting("pricing.discount"),
     currentCartOwner().then(cartCount),
   ]);
-  const listing = await listCatalogue(catalogueFiltersSchema.parse(params), viewer, discount.percent);
+  const listing = await listCatalogue(catalogueFiltersSchema.parse(params), viewer, discount.percent, true);
   const { filters, facets, products, total } = listing;
   const resultsLabel = filters.q
     ? text.resultsFor(total, filters.q)
@@ -51,70 +49,97 @@ export default async function ProductsPage({
   return (
     <>
       {viewer.kind === "guest" && <GuestDiscountBanner next="/products" />}
-      <PageHero
-        eyebrow={text.eyebrow}
-        title={text.title}
-        description={text.description}
-        note={text.note}
-      />
-      <div className="shell pt-7 pb-24 md:pt-13.5 md:pb-24">
-        <FilterPanel
-          facets={facets}
-          filters={filters}
-          activeCount={activeFilterCount(filters)}
-        />
-
-        <section aria-labelledby="catalogue-results" className="mt-5 min-w-0">
-          <div className="mb-5.5 flex flex-col items-start gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
-            <div className="min-w-0">
-              <h2 id="catalogue-results" className="font-heading text-[24px] leading-[1.1] font-extrabold tracking-[-0.035em] text-ink md:text-[28px]">
-                {text.sectionTitle}
-              </h2>
-              <p className="mt-1.5 text-small text-muted">
-                {text.sectionLine}{" "}
-                <span aria-live="polite" className="font-bold text-ink">
-                  {resultsLabel}
-                </span>
-              </p>
+      <div className="svs svs-trade" lang="en">
+        <div className="svs-wrap">
+          <header className="svs-head">
+            <svg className="svs-flower" viewBox="0 0 140 140" aria-hidden>
+              <g fill="none" stroke="currentColor" strokeWidth="1.25">
+                {Array.from({ length: 16 }, (_, n) => (
+                  <path key={n} transform={`rotate(${n * 22.5} 70 70)`} d="M70 16Q86 36 70 54Q54 36 70 16ZM70 3Q81 20 78 30" />
+                ))}
+                <circle cx="70" cy="70" r="16" />
+                <circle cx="70" cy="70" r="12" />
+              </g>
+            </svg>
+            <div className="svs-intro">
+              <span className="svs-kicker">
+                <i />
+                {v3.kicker}
+              </span>
+              <h1>{v3.title}</h1>
+              <p>{v3.intro}</p>
             </div>
-            <span className="inline-flex shrink-0 items-center rounded-sm bg-success-soft px-2.5 py-1.5 font-heading text-[11px] leading-none font-extrabold tracking-[0.04em] text-success uppercase">
-              {text.livePill}
-            </span>
-          </div>
+            <div className="svs-herotools">
+              <LangToggle hero />
+              <Link href="/cart" className="svs-btn svs-cart svs-hero-cart" aria-label={copy.listing.orderListLabel(inCart)}>
+                {v3.cart} <span className="svs-num">{inCart}</span>
+              </Link>
+            </div>
+          </header>
 
-          <div className="mb-5 flex flex-col gap-3">
-            <FormChips forms={facets.forms} filters={filters} pills />
-            <ActiveFilters filters={filters} facets={facets} />
-          </div>
+          <ol className="co-steps" aria-label={text.stepsLabel}>
+            {text.steps.map((step, index) => (
+              <li
+                key={step.title}
+                aria-current={index === 0 ? "step" : undefined}
+                data-state={index === 0 ? "active" : "pending"}
+              >
+                <b>{String(index + 1).padStart(2, "0")}</b>
+                <div>
+                  <strong>{step.title}</strong>
+                  <small>{step.detail}</small>
+                </div>
+              </li>
+            ))}
+          </ol>
 
-          {products.length > 0 ? (
-            <>
-              {products.some((product) => product.isSample) && (
-                <SampleNote className="mb-4">{copy.sampleNote}</SampleNote>
-              )}
-              <ProductGrid products={products} label={resultsLabel} />
-              <CataloguePagination
-                basePath="/products"
-                params={filterParams(filters)}
-                page={listing.page}
-                pageCount={listing.pageCount}
-              />
-            </>
-          ) : (
-            <EmptyState
-              icon={<PackageSearch aria-hidden />}
-              title={text.empty.title}
-              description={text.empty.line}
-              action={
-                <Link href="/products" className={buttonClasses({ variant: "secondary" })}>
-                  {text.empty.action}
-                </Link>
-              }
-            />
-          )}
-        </section>
+          <V10BrandTabs facets={facets} filters={filters} />
+
+          <section id="svs-catalogue" aria-labelledby="catalogue-results">
+            <V10FilterForm filters={filters} />
+            <div className="svs-workbench">
+              <V10FormRail facets={facets} filters={filters} />
+              <section className="svs-results" aria-label={text.sectionTitle}>
+                <V10Toolbar facets={facets} filters={filters} />
+                <div className="svs-resultbar">
+                  <h3 role="status" aria-live="polite" aria-atomic>
+                    {resultsLabel}
+                  </h3>
+                </div>
+                <ActiveFilters filters={filters} facets={facets} />
+                {products.length > 0 ? (
+                  <>
+                    {products.some((product) => product.isSample) && (
+                      <SampleNote className="mb-4">{copy.sampleNote}</SampleNote>
+                    )}
+                    <V10Grid products={products} label={resultsLabel} />
+                    {listing.page < listing.pageCount && (
+                      <Link
+                        href={catalogueHref({ ...filterParams(filters), page: String(listing.page + 1) })}
+                        scroll={false}
+                        className="svs-more"
+                      >
+                        {v3.showMore}
+                      </Link>
+                    )}
+                  </>
+                ) : (
+                  <EmptyState
+                    icon={<PackageSearch aria-hidden />}
+                    title={text.empty.title}
+                    description={text.empty.line}
+                    action={
+                      <Link href="/products" className={buttonClasses({ variant: "secondary" })}>
+                        {text.empty.action}
+                      </Link>
+                    }
+                  />
+                )}
+              </section>
+            </div>
+          </section>
+        </div>
       </div>
-      <OrderListButton count={inCart} />
     </>
   );
 }

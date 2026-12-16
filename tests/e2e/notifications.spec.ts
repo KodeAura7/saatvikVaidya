@@ -117,7 +117,7 @@ test("the notifications page: filters, opening one, mark all as read", async ({ 
   expect(await axeViolations(page)).toEqual([]);
 
   const filters = page.getByRole("navigation", { name: copy.filters.label });
-  await filters.getByRole("link", { name: new RegExp(`^${copy.filters.unread}`) }).click();
+  await filters.getByRole("link", { name: new RegExp(copy.filters.unread) }).click();
   await expect(page).toHaveURL(/show=unread/);
   await expect(list.getByTestId("notification")).toHaveCount(2);
   await filters.getByRole("link", { name: copy.filters.read, exact: true }).click();
@@ -179,11 +179,16 @@ test("sections with a new notification get a badge on their nav link", async ({
 
   await page.goto("/cart");
   const rail = page.getByRole("navigation", { name: "Sections" });
-  const badge = (name: RegExp) => rail.getByRole("link", { name }).getByTestId("nav-badge");
+  const desk = page.getByRole("navigation", { name: "Practice desk" });
+  const badge = (name: RegExp) =>
+    rail.getByRole("link", { name }).getByTestId("nav-badge");
+  // UI v3: Quiz & Win lives in the Practice desk row.
+  const deskBadge = (name: RegExp) =>
+    desk.getByRole("link", { name }).getByTestId("nav-badge");
   await expect(badge(/Courses/)).toHaveText("2");
   await expect(badge(/Dr\. Talk/)).toHaveText("1");
   // Phones leave Quiz & Win out of the rail (the bottom dock has it).
-  if (!isMobile) await expect(badge(/Quiz & Win/)).toHaveText("1");
+  if (!isMobile) await expect(deskBadge(/Quiz & Win/)).toHaveText("1");
   await expect(badge(/Top Brands/)).toHaveText("1");
   await expect(rail.getByRole("link", { name: /Top Brands/ })).toContainText("1 new");
   // The bell counts all five.
@@ -198,7 +203,9 @@ test("sections with a new notification get a badge on their nav link", async ({
   await bell(page).click();
   await panel(page).getByRole("link", { name: opened.title }).click();
   await expect(page).toHaveURL(opened.url);
-  await expect(badge(opened.link)).toHaveCount(0);
+  await expect(
+    (isMobile ? badge : deskBadge)(opened.link),
+  ).toHaveCount(0);
   await expect(badge(/Top Brands/)).toHaveText("1");
   expect(errors).toEqual([]);
 });

@@ -15,14 +15,15 @@ const text = copy.catalogue.sizes;
 
 type Action = (state: FormState, formData: FormData) => Promise<FormState>;
 
-
 const noticeTexts: Record<SizeNotice, string> = {
   "size-added": text.notices.added,
   "size-linked": text.notices.linked,
   "size-unlinked": text.notices.unlinked,
   "size-main": text.notices.main,
   "size-stale": text.errors.stale,
+  "size-partial": text.errors.partial,
 };
+const errorNotices: SizeNotice[] = ["size-stale", "size-partial"];
 
 /**
  * The Sizes panel on a product's edit page: the packs of this medicine (each
@@ -62,8 +63,13 @@ export function ProductSizes({
         {text.title}
       </h2>
       <p className="mt-1 text-small text-muted">{text.description}</p>
+      <p className="mt-1 text-small">
+        <Link href="/admin/inventory/b2c" className="font-bold text-brand hover:underline">
+          {text.inventoryLink}
+        </Link>
+      </p>
       {noticeText && (
-        <FormAlert tone={notice === "size-stale" ? "error" : "success"} className="mt-4">
+        <FormAlert tone={notice && errorNotices.includes(notice) ? "error" : "success"} className="mt-4">
           {noticeText}
         </FormAlert>
       )}
@@ -100,6 +106,12 @@ export function ProductSizes({
                         <dd className="font-semibold text-ink">{formatPaise(size.brandUnitPricePaise)}</dd>
                       </div>
                     )}
+                    <div className="flex gap-1">
+                      <dt>{text.columns.stock}</dt>
+                      <dd className="font-semibold text-ink">
+                        {size.stock === null ? text.noStock : size.stock.madeToOrder ? text.madeToOrder : size.stock.available}
+                      </dd>
+                    </div>
                     {size.brandMinQty !== null && (
                       <div className="flex gap-1">
                         <dt>{text.columns.min}</dt>

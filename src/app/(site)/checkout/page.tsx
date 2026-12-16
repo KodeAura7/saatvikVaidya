@@ -7,7 +7,6 @@ import { CheckoutForm } from "@/components/site/checkout/checkout-form";
 import { FormAlert } from "@/components/site/auth/form-alert";
 import { ButtonArrow, buttonClasses } from "@/components/ui/button";
 import { ComingSoon, EmptyState } from "@/components/ui/empty-state";
-import { Eyebrow } from "@/components/ui/badge";
 import { cart as cartCopy } from "@/content/cart";
 import { courses as coursesCopy } from "@/content/courses";
 import { checkout as copy } from "@/content/checkout";
@@ -92,14 +91,15 @@ export default async function CheckoutPage() {
       : null;
 
   return (
-    <div className="shell py-8 sm:py-12">
-      <Eyebrow>{copy.eyebrow}</Eyebrow>
-      <h1 className="mt-2 text-h2 text-ink">
-        {copy.title}{" "}
-        <em className="block text-orange-title not-italic">
-          {digitalOnly ? copy.digitalTitleEmphasis : copy.titleEmphasis}
-        </em>
-      </h1>
+    <section className="co-wrap ls-wrap">
+      <header className="co-hero ls-hero">
+        <span>{copy.review.eyebrow}</span>
+        <h1>{copy.review.title}</h1>
+        <p>{copy.review.line}</p>
+      </header>
+      <Link href="/cart" className="co-btn quiet">
+        {copy.summary.editCart}
+      </Link>
 
       {cart.hasIssues ? (
         <div className="mt-8 flex max-w-2xl flex-col gap-4">
@@ -112,6 +112,7 @@ export default async function CheckoutPage() {
       ) : (
         <CheckoutForm
           digitalOnly={digitalOnly}
+          sections
           addresses={addresses}
           checkoutKey={randomUUID()}
           totals={cart.totals}
@@ -159,16 +160,6 @@ export default async function CheckoutPage() {
           }
         />
       )}
-      {!cart.hasIssues && (
-        <p className="mt-6">
-          <Link
-            href="/cart"
-            className="inline-flex min-h-11 items-center text-sm font-bold text-brand hover:underline"
-          >
-            {copy.summary.editCart}
-          </Link>
-        </p>
-      )}
-    </div>
+    </section>
   );
 }

@@ -1,121 +1,86 @@
 "use client";
 
+import { Phone } from "lucide-react";
 import Link from "next/link";
-import { ChevronRight, Lock, Phone, UserRound } from "lucide-react";
 import { SiteModalButton } from "@/components/site/site-modals";
-import { buttonClasses } from "@/components/ui/button";
+import { V10Icon, type V10IconId } from "@/components/site/v10-icons";
 import { account } from "@/content/account";
 import { useRefreshOnSignIn } from "./use-refresh-on-sign-in";
 import { signInPath } from "@/lib/auth-routes";
-import { cn } from "@/lib/cn";
 import { telHref } from "@/lib/phone";
 
 const copy = account.guest;
-const cardClass = "rounded-xl border border-line bg-surface shadow-card max-sm:rounded-lg";
-const rowClass =
-  "group flex min-h-11 items-center gap-3 border-t border-line px-0.5 py-2.5 text-sm font-bold text-ink transition first:border-t-0 hover:text-brand";
 
 /**
- * The "You" page for a visitor who isn't signed in: a sign-in prompt plus the
- * parts of My account they will get, so the tab is never a dead end. Once the
- * sign-in modal succeeds the page refreshes into the real account.
+ * The "You" page for a visitor who isn't signed in, in the client's v10
+ * markup: the profile band, a sign-in panel, a mobile sign-in panel and the
+ * shortcuts. Once the sign-in modal succeeds the page refreshes into the real
+ * account.
  */
 export function GuestAccount({ phone }: { phone: string }) {
   useRefreshOnSignIn();
 
   return (
-    <div className="bg-cream pt-7 pb-19 sm:pt-9.5 md:pt-13.5 md:pb-24">
-      <div className="shell mx-auto flex max-w-2xl flex-col gap-3.25">
-        <section aria-labelledby="guest-title" className={cn(cardClass, "p-5 sm:p-6.25")}>
-          <span
-            aria-hidden
-            className="grid size-14 place-items-center rounded-[18px] bg-avatar text-white"
-          >
-            <UserRound className="size-6" />
-          </span>
-          <p className="mt-4 font-heading text-label text-orange-ink uppercase">{copy.eyebrow}</p>
-          <h1 id="guest-title" className="mt-1.5 font-heading text-h3 text-ink">
-            {copy.title}
-          </h1>
-          <p className="mt-2 text-sm text-muted">{copy.description}</p>
-          <ul className="mt-3.5 flex flex-wrap gap-2">
-            {copy.perks.map((perk) => (
-              <li
-                key={perk}
-                className="rounded-full bg-brand-soft px-3 py-1 text-small font-bold text-brand"
-              >
-                {perk}
-              </li>
-            ))}
-          </ul>
-          <SiteModalButton
-            modal="signIn"
-            className={cn(buttonClasses({ variant: "primary", size: "lg" }), "mt-5 w-full")}
-          >
-            {copy.signIn}
-          </SiteModalButton>
-        </section>
-
-        <nav aria-labelledby="guest-menu" className={cn(cardClass, "p-5 sm:p-5.25")}>
-          <h2 id="guest-menu" className="font-heading text-h4 text-ink">
-            {copy.menuTitle}
-          </h2>
-          <ul className="mt-3">
-            {copy.menu.map((item) => (
-              <li key={item.href}>
-                <Link
-                  href={item.signIn ? signInPath(item.href) : item.href}
-                  className={rowClass}
-                >
-                  <span className="min-w-0 flex-1">
-                    {item.label}
-                    <span className="block text-small font-medium text-muted">{item.help}</span>
-                  </span>
-                  {item.signIn && (
-                    <Lock aria-label={copy.menuNote} className="size-4 shrink-0 text-muted" />
-                  )}
-                  <ChevronRight aria-hidden className="size-4 shrink-0 opacity-50 group-hover:opacity-100" />
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
-
-        <section aria-labelledby="guest-explore" className={cn(cardClass, "p-5 sm:p-5.25")}>
-          <h2 id="guest-explore" className="font-heading text-h4 text-ink">
-            {copy.exploreTitle}
-          </h2>
-          <ul className="mt-3">
-            {copy.explore.map((item) => (
-              <li key={item.href}>
-                <Link href={item.href} className={rowClass}>
-                  <span className="min-w-0 flex-1">{item.label}</span>
-                  <ChevronRight aria-hidden className="size-4 shrink-0 opacity-50 group-hover:opacity-100" />
-                </Link>
-              </li>
-            ))}
-            <li>
-              <SiteModalButton modal="trackOrder" className={cn(rowClass, "w-full text-left")}>
-                <span className="min-w-0 flex-1">{copy.trackOrder}</span>
-                <ChevronRight aria-hidden className="size-4 shrink-0 opacity-50 group-hover:opacity-100" />
-              </SiteModalButton>
-            </li>
-          </ul>
-        </section>
-
-        <section aria-labelledby="guest-help" className={cn(cardClass, "p-5 sm:p-5.25")}>
-          <h2 id="guest-help" className="font-heading text-h4 text-ink">
-            {copy.helpTitle}
-          </h2>
-          <a
-            href={telHref(phone)}
-            className="mt-2 inline-flex min-h-11 items-center gap-1.5 text-sm font-bold text-brand underline-offset-4 hover:underline"
-          >
-            <Phone aria-hidden className="size-4" />
-            {copy.call(phone)}
-          </a>
-        </section>
+    <>
+      <div className="sx-desk-intro">
+        <div className="sx-wrap">
+          <span className="sx-eyebrow">{account.band.eyebrow}</span>
+          <h1 className="sx-desk-title">{copy.title}</h1>
+          <p>{account.band.intro}</p>
+        </div>
       </div>
-    </div>
+      <div className="sx-wrap sx-desk">
+        <div className="sx-desk-grid">
+          <section className="sx-desk-panel sv8-profile-access" aria-labelledby="guest-workspace">
+            <span className="sx-eyebrow">{copy.workspace.eyebrow}</span>
+            <h2 id="guest-workspace">{copy.workspace.title}</h2>
+            <p>{copy.workspace.body}</p>
+            <SiteModalButton modal="signIn" className="sx-button">
+              {copy.workspace.cta}
+            </SiteModalButton>
+          </section>
+          <section className="sx-desk-panel sx-wallet" aria-labelledby="guest-mobile">
+            <span className="sx-eyebrow">{copy.mobile.eyebrow}</span>
+            <h2 id="guest-mobile">{copy.mobile.title}</h2>
+            <p>{copy.mobile.body}</p>
+            <SiteModalButton modal="signIn" className="sx-button">
+              {copy.mobile.cta}
+            </SiteModalButton>
+          </section>
+          <section className="sx-desk-panel" aria-labelledby="guest-shortcuts">
+            <span className="sx-eyebrow">{copy.shortcutsEyebrow}</span>
+            <h2 id="guest-shortcuts">{copy.shortcutsTitle}</h2>
+            <nav className="sx-profile-links" aria-label={copy.shortcutsTitle}>
+              {copy.shortcuts.map((item) => (
+                <Link
+                  key={item.href}
+                  className="sv-side-item"
+                  href={"signIn" in item && item.signIn ? signInPath(item.href) : item.href}
+                >
+                  <span className="sv-side-icon" data-side-tone={item.tone} aria-hidden="true">
+                    <V10Icon id={item.icon as V10IconId} />
+                  </span>
+                  <span className="sv-side-label">{item.label}</span>
+                </Link>
+              ))}
+            </nav>
+          </section>
+          <section className="sx-desk-panel" aria-labelledby="guest-help">
+            <span className="sx-eyebrow">{copy.helpEyebrow}</span>
+            <h2 id="guest-help">{copy.helpTitle}</h2>
+            <p>
+              <SiteModalButton modal="trackOrder" className="sx-inline">
+                {copy.trackOrder}
+              </SiteModalButton>
+            </p>
+            <p>
+              <a href={telHref(phone)} className="sx-inline">
+                <Phone aria-hidden className="inline size-4" /> {copy.call(phone)}
+              </a>
+            </p>
+          </section>
+        </div>
+      </div>
+    </>
   );
 }

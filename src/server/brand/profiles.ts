@@ -34,6 +34,8 @@ const profileSelect = {
   marketedByName: true,
   marketedByAddress: true,
   contactPhone: true,
+  marketedByPin: true,
+  contactEmail: true,
   licenceNumbers: true,
   primaryColour: true,
   secondaryColour: true,

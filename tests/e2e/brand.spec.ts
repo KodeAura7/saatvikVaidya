@@ -99,14 +99,13 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   // page asks to sign in before it can be customised, and any later step
   // asks to sign in first.
   await page.goto("/launch");
-  await expect(page.getByRole("heading", { name: brand.launch.guest.title })).toBeVisible();
-  // The bulk discount note shows under the steps bar on every step.
-  await expect(page.getByText(brand.launch.discountNote)).toBeVisible();
+  // UI v3: the catalogue matches v10 (no guest hero); the sign-in prompt is a line above it.
+  await expect(page.getByRole("heading", { level: 1, name: brand.launch.hero.title })).toBeVisible();
+  // The bulk discount note shows under the steps bar on steps 2 and 3 (v10's catalogue step has none).
   await expect(
     page.getByRole("link", { name: brand.launch.guest.signIn }),
   ).toHaveAttribute("href", /next=%2Flaunch/);
   await page.goto(`/launch/${product.slug}`);
-  await expect(page.getByText(brand.launch.discountNote)).toBeVisible();
   await expect(page.getByRole("link", { name: brand.customise.signIn })).toHaveAttribute(
     "href",
     new RegExp(`next=%2Flaunch%2F${product.slug}`),
@@ -127,11 +126,14 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   await expect(steps.getByRole("listitem")).toHaveCount(3);
   await expect(steps.getByRole("listitem").first()).toHaveAttribute("aria-current", "step");
   await page.getByRole("searchbox", { name: brand.product.searchLabel }).fill(product.name);
-  await page.getByRole("button", { name: brand.product.search }).click();
+  await page.getByRole("searchbox", { name: brand.product.searchLabel }).press("Enter");
   const choices = page.getByRole("list", { name: brand.product.listLabel });
   await expect(choices.getByRole("listitem")).toHaveCount(1);
-  await expect(choices).toContainText(brand.product.minimum(4, "jars"));
-  await expect(choices).toContainText(brand.product.price("₹260"));
+  // The tile shows the net rate and a Select pack button, not the minimum order.
+  await expect(choices).toContainText(brand.launch.v3.tile.netRate);
+  await expect(choices).toContainText("₹260");
+  await expect(choices).not.toContainText(brand.product.minimum(4, "jars"));
+  await expect(choices.getByRole("link", { name: brand.customise.viewLabel(product.name) })).toContainText(brand.launch.v3.tile.select);
   // The brand details can't be opened yet; the empty cart shows instead.
   await page.goto("/launch?step=3");
   await expect(page).toHaveURL("/launch?step=2");
@@ -143,7 +145,7 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   await checkPage(page, errors);
   await page.getByRole("link", { name: brand.customise.viewLabel(product.name) }).click();
   await expect(page).toHaveURL(`/launch/${product.slug}`);
-  await expect(page.getByRole("heading", { name: product.name, level: 2 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: product.name, level: 1 })).toBeVisible();
   const variants = page.getByRole("radiogroup", { name: brand.customise.variantLabel });
   await expect(variants.getByRole("radio", { name: brand.customise.themes["classic-green"]! })).toBeChecked();
   await variants.getByRole("radio", { name: brand.customise.themes["royal-maroon"]! }).click();
@@ -163,13 +165,15 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   }
   await page.goto(`/launch?q=${encodeURIComponent(product.name)}`);
   await expect(choices).toContainText(brand.product.inCart);
-  const cartBar = page.getByRole("region", { name: brand.product.cartBar.label });
+  // UI v3: v10's hero Cart button carries the count and opens step 2.
+  const heroCart = page.getByRole("link", { name: brand.launch.cartLabel(3) });
   // 4 × ₹260 + 10 × ₹100 + 4 × ₹260
-  await expect(cartBar).toContainText(brand.product.cartBar.summary(3, 18, "₹3,080"));
+  await expect(heroCart).toBeVisible();
   await page.goto(`/launch?q=${encodeURIComponent(bulk.name)}`);
-  await expect(choices).toContainText(brand.product.bulkFrom(50, "packs", "₹90"));
+  // The tile shows only the net rate; bulk prices are on the product page.
+  await expect(choices).toContainText(brand.launch.v3.tile.netRate);
   await checkPage(page, errors);
-  await page.getByRole("link", { name: brand.product.cartBar.view }).click();
+  await page.getByRole("link", { name: brand.launch.cartLabel(3) }).click();
   await expect(page).toHaveURL("/launch?step=2");
 
   // Step 2: the cart is saved to the account, so it is still there after leaving.
@@ -225,25 +229,38 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   await expect(goOn).toBeDisabled();
   await expect(page.getByText(brand.brandStep.hint)).toBeVisible();
   await details.getByLabel(brand.brandStep.brandName).fill("Asha Ayurveda");
-  await details.getByLabel(brand.brandStep.mrpLabel(product.name)).fill("399");
+  await page.getByLabel(brand.brandStep.mrpLabel(product.name)).fill("399");
   // An MRP below the net rate (₹100 per pack of the bulk product) is refused.
-  await details.getByLabel(brand.brandStep.mrpLabel(bulk.name)).fill("90");
-  await details.getByLabel(brand.brandStep.address).fill("Flat 4, MG Road, Pune 411001");
+  await page.getByLabel(brand.brandStep.mrpLabel(bulk.name)).fill("90");
+  await details.getByLabel(brand.brandStep.marketedByName).fill("Asha Ayurveda Pvt Ltd");
+  await details.getByLabel(brand.brandStep.address).fill("Flat 4, MG Road, Pune");
+  await details.getByLabel(brand.brandStep.pin).fill("411001");
+  await details.getByLabel(brand.brandStep.phone).fill("9876543210");
+  await details.getByLabel(brand.brandStep.email).fill("asha@example.com");
   await details.locator('input[type="file"]').setInputFiles(pngLogo);
   await expect(page.getByRole("complementary", { name: brand.launch.preview.labelTitle })).toContainText("Asha Ayurveda");
+  // Scrolled down after filling the form, the sticky header can sit over the quantity steppers; axe counts that as a small target.
+  await page.evaluate(() => window.scrollTo(0, 0));
   await checkPage(page, errors);
   await expect(goOn).toBeEnabled();
   await goOn.click();
   await expect(page.getByText(brand.brandStep.errors.mrp.low("₹100"))).toBeVisible();
   await expect(page).toHaveURL("/launch?step=2");
   // So is one above the product's highest MRP (10 times the net rate, ₹1,000).
-  await details.getByLabel(brand.brandStep.mrpLabel(bulk.name)).fill("1001");
+  await page.getByLabel(brand.brandStep.mrpLabel(bulk.name)).fill("1001");
   await goOn.click();
   await expect(page.getByText(brand.brandStep.errors.mrp.high("₹1,000"))).toBeVisible();
   await expect(page).toHaveURL("/launch?step=2");
-  await details.getByLabel(brand.brandStep.mrpLabel(bulk.name)).fill("150");
+  await page.getByLabel(brand.brandStep.mrpLabel(bulk.name)).fill("150");
   await goOn.click();
   await expect(page).toHaveURL("/launch?step=3");
+  // Step 3: no hero banner, steps 1-2 completed and 3 active, scrolled to "Review and pay".
+  await expect(page.getByRole("heading", { level: 1, name: brand.launch.hero.title })).toHaveCount(0);
+  const stepItems = page.getByRole("list", { name: brand.launch.stepsLabel }).getByRole("listitem");
+  await expect(stepItems.nth(0)).toHaveAttribute("data-state", "completed");
+  await expect(stepItems.nth(1)).toHaveAttribute("data-state", "completed");
+  await expect(stepItems.nth(2)).toHaveAttribute("data-state", "active");
+  await expect(page.getByRole("heading", { name: brand.review.title })).toBeInViewport();
 
   // Step 3: the summary, an address, then the test payment.
   await expect(page.getByRole("region", { name: brand.review.packaging })).toContainText("Asha Ayurveda");
@@ -262,6 +279,7 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   await address.getByRole("button", { name: checkout.address.save }).click();
   await expect(page.getByRole("radio", { name: /Asha Rao/ })).toBeChecked();
   await checkPage(page, errors);
+  await page.getByLabel(brand.review.confirm).check();
   await page.getByRole("button", { name: brand.review.place }).click();
   await expect(page).toHaveURL(/\/checkout\/pay\/[A-Za-z0-9_-]{22}$/);
   const orderId = page.url().split("/").pop()!;
@@ -283,7 +301,9 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   expect(await e2eDb().brandCartItem.count({ where: { userId: buyer.id } })).toBe(0);
   expect(order.brandDetails).toMatchObject({
     brandName: "Asha Ayurveda",
-    marketedByAddress: "Flat 4, MG Road, Pune 411001",
+    marketedByAddress: "Flat 4, MG Road, Pune",
+    marketedByPin: "411001",
+    contactEmail: "asha@example.com",
   });
   // The label as approved is saved on each line, with its theme and the MRP typed for it.
   const [firstItem, secondItem] = order.items.sort((a, b) => a.id - b.id);
@@ -355,7 +375,7 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   await adminPage.getByRole("link", { name: brand.admin.viewLabel(order.number) }).click();
   await expect(adminPage).toHaveURL(`/admin/brand-orders/${orderId}`);
   await expect(adminPage.getByRole("heading", { level: 1 })).toHaveText("Asha Ayurveda");
-  await expect(adminPage.getByText("Asha Ayurveda, Flat 4, MG Road, Pune 411001")).toBeVisible();
+  await expect(adminPage.getByText("Asha Ayurveda Pvt Ltd, Flat 4, MG Road, Pune, 411001")).toBeVisible();
   const adminProducts = adminPage.getByRole("list", { name: brand.admin.detail.products });
   await expect(adminProducts).toContainText(product.name);
   await expect(adminProducts).toContainText(bulk.name);
@@ -391,7 +411,10 @@ test("a returning buyer's saved brand fills the brand details, and changing it k
       isDefault: true,
       brandName: "Ayush Herbals",
       marketedByName: "Ayush Herbals LLP",
-      marketedByAddress: "Plot 9, Station Road, Nagpur 440001",
+      marketedByAddress: "Plot 9, Station Road, Nagpur",
+      marketedByPin: "440001",
+      contactPhone: "9876543210",
+      contactEmail: "info@example.com",
       logoKey: key,
       logoName: "logo.png",
       logoContentType: "image/png",
@@ -403,14 +426,14 @@ test("a returning buyer's saved brand fills the brand details, and changing it k
   await page.goto("/launch?step=2");
   const details = page.getByRole("form", { name: brand.brandStep.detailsTitle });
   await expect(details.getByLabel(brand.brandStep.brandName)).toHaveValue("Ayush Herbals");
-  await expect(details.getByLabel(brand.brandStep.address)).toHaveValue("Plot 9, Station Road, Nagpur 440001");
-  await expect(details.getByRole("button", { name: brand.brandStep.replaceLogo })).toBeVisible();
+  await expect(details.getByLabel(brand.brandStep.address)).toHaveValue("Plot 9, Station Road, Nagpur");
+  await expect(details.locator("[data-logo-preview] img")).toBeVisible();
   const preview = page.getByRole("complementary", { name: brand.launch.preview.labelTitle });
   await expect(preview).toContainText("Ayush Herbals");
   const goOn = page.getByRole("button", { name: brand.brandStep.continue });
   // Only the MRP is missing.
   await expect(goOn).toBeDisabled();
-  await details.getByLabel(brand.brandStep.mrpLabel(tube.name)).fill("320");
+  await page.getByLabel(brand.brandStep.mrpLabel(tube.name)).fill("320");
   // The brand name can be changed; the preview follows it as it is typed.
   await details.getByLabel(brand.brandStep.brandName).fill("Ayush Wellness");
   await expect(preview).toContainText("Ayush Wellness");
@@ -486,6 +509,7 @@ test("Saatvik Coins can be used on a brand order of ₹10,000 or more", async ({
   await useCoins.check();
   await expect(page.getByText("₹10,350").first()).toBeVisible();
   await checkPage(page, errors);
+  await page.getByLabel(brand.review.confirm).check();
   await page.getByRole("button", { name: brand.review.place }).click();
   await expect(page).toHaveURL(/\/checkout\/pay\/[A-Za-z0-9_-]{22}$/);
   const orderId = page.url().split("/").pop()!;
@@ -552,7 +576,6 @@ test("a catalogue admin imports brand terms from a CSV after a preview", async (
 test("the brand catalogue filters by branded price and product type, like the store listing", async ({
   page,
   baseURL,
-  isMobile,
 }) => {
   await useFreshIp(page);
   const errors = collectErrors(page);
@@ -563,38 +586,90 @@ test("the brand catalogue filters by branded price and product type, like the st
   const choices = page.getByRole("list", { name: text.listLabel });
   const q = encodeURIComponent(product.name);
 
-  // A price range that leaves the ₹260 product out shows the empty state.
-  await page.goto(`/launch?q=${q}&maxPrice=100`);
+  // A search that matches nothing shows the empty state; Clear all goes back.
+  await page.goto("/launch?q=zzzz-no-such-product");
   await expect(page.getByText(text.empty)).toBeVisible();
   await page.getByRole("link", { name: text.clearAll }).click();
   await expect(page).toHaveURL("/launch");
 
-  // The panel: open it on a phone, raise the lowest price and apply.
+  // UI v3: search by name finds the product across both families.
   await page.goto(`/launch?q=${q}`);
-  if (isMobile) {
-    await page.getByRole("button", { name: text.filters.toggle }).click();
-  }
-  const panel = page.getByRole("form", { name: text.filters.label });
-  await expect(panel.getByRole("slider", { name: text.filters.priceMin })).toBeVisible();
-  await panel.getByRole("slider", { name: text.filters.priceMin }).fill("200");
-  await panel.getByRole("button", { name: text.filters.apply }).click();
-  await expect(page).toHaveURL(/minPrice=200/);
   await expect(choices.getByRole("listitem")).toHaveCount(1);
-  await expect(choices).toContainText(brand.launch.preview.yourBrand);
+  await expect(choices).toContainText(brand.launch.v3.tile.netRate);
   await checkPage(page, errors);
 
-  // The active chip drops just the price filter.
-  await page.getByRole("link", { name: text.filters.remove(text.filters.priceFrom("₹200")) }).click();
-  await expect(page).not.toHaveURL(/minPrice/);
-  await expect(page).toHaveURL(/q=/);
-  await expect(choices.getByRole("listitem")).toHaveCount(1);
-
-  // The product-type chips above the list, as on the store listing.
-  const types = page.getByRole("navigation", { name: text.formsLabel });
-  await expect(types.getByRole("link", { name: text.allForms })).toHaveAttribute("aria-current", "true");
-  await types.getByRole("link").nth(1).click();
+  // The form rail (v10 "Categories"): All is current, a form narrows the list.
+  const rail = page.getByRole("complementary", { name: text.formsLabel });
+  await expect(rail.getByRole("link", { name: new RegExp(`^${brand.launch.v3.all}\\b`) })).toHaveAttribute("aria-current", "true");
+  await rail.getByRole("link").nth(1).click();
   await expect(page).toHaveURL(/form=/);
-  await expect(types.getByRole("link", { name: text.allForms })).not.toHaveAttribute("aria-current", "true");
+  await expect(rail.getByRole("link", { name: new RegExp(`^${brand.launch.v3.all}\\b`) })).not.toHaveAttribute("aria-current", "true");
 
   await e2eDb().product.delete({ where: { id: product.id } });
+});
+
+test("the catalogue has the System row, pack-size chips and the disease filter like v10", async ({ page }) => {
+  await page.goto("/launch");
+  const systems = page.getByRole("navigation", { name: "System of medicine" });
+  await expect(systems.getByRole("link", { name: "Ayurveda" })).toHaveAttribute("aria-current", "true");
+  await expect(page.getByRole("heading", { name: "Classical / Ayurveda" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "All packs" })).toHaveAttribute("aria-current", "true");
+  await expect(page.getByText("For catalogue discovery, not treatment advice.")).toBeVisible();
+  await systems.getByRole("link", { name: "Unani" }).click();
+  await expect(page).toHaveURL(/system=UNANI/);
+  await expect(page.getByRole("heading", { name: "Classical / Unani" })).toBeVisible();
+  // Patent has the System row too, like v10.
+  await page.goto("/launch?type=PATENT");
+  await expect(page.getByRole("heading", { name: "Patent / Ayurveda" })).toBeVisible();
+  await systems.getByRole("link", { name: "Unani" }).click();
+  await expect(page).toHaveURL(/type=PATENT/);
+  await expect(page.getByRole("heading", { name: "Patent / Unani" })).toBeVisible();
+});
+
+test("the product page picks the quantity and the label, then step 2 shows the steps bar without the hero", async ({
+  page,
+  baseURL,
+}) => {
+  await useFreshIp(page);
+  const product = await makeBrandProduct();
+  const buyer = await signInAs(page, baseURL!, { role: "user", userType: "doctor", verificationStatus: "pending" });
+  await page.goto(`/launch/${product.slug}`);
+  // The steps bar shows with step 1 active, but not the hero.
+  const steps = page.getByRole("list", { name: brand.launch.stepsLabel });
+  await expect(steps.getByRole("listitem").first()).toHaveAttribute("aria-current", "step");
+  await expect(page.getByRole("heading", { level: 1, name: brand.launch.hero.title })).toHaveCount(0);
+  // Opening the page scrolls down to the product detail.
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(100);
+  await expect(page.getByRole("heading", { name: product.name, level: 1 })).toBeInViewport();
+  const quantity = page.getByLabel(brand.customise.quantityTitle, { exact: true });
+  await quantity.fill("8");
+  await quantity.blur();
+  await expect(page.getByText(brand.customise.batchTotal(8))).toBeVisible();
+  await page.getByRole("button", { name: brand.customise.continue }).click();
+  await expect(page).toHaveURL("/launch?step=2");
+  expect(await e2eDb().brandCartItem.findFirstOrThrow({ where: { userId: buyer.id } })).toMatchObject({ quantity: 8 });
+  // Step 2: steps bar with step 2 active, no hero banner.
+  await expect(steps.getByRole("listitem").nth(1)).toHaveAttribute("aria-current", "step");
+  await expect(page.getByRole("heading", { level: 1, name: brand.launch.hero.title })).toHaveCount(0);
+  await expect(page.getByRole("form", { name: brand.brandStep.detailsTitle })).toBeVisible();
+});
+
+test("choose your batch sets the quantity and the price", async ({ page, baseURL }) => {
+  await useFreshIp(page);
+  const bulk = await makeBrandProduct({
+    label: "Churna",
+    brandMinQty: 10,
+    brandUnitPricePaise: 10_000,
+    brandUnitLabel: "packs",
+    tiers: [{ minQuantity: 50, pricePaise: 9_000 }],
+  });
+  await signInAs(page, baseURL!, { role: "user", userType: "doctor", verificationStatus: "pending" });
+  await page.goto(`/launch/${bulk.slug}`);
+  const batches = page.getByRole("group", { name: brand.customise.batchTitle });
+  await expect(batches.getByRole("button", { name: /^10/ })).toHaveAttribute("aria-pressed", "true");
+  await batches.getByRole("button", { name: /^50/ }).click();
+  await expect(batches.getByRole("button", { name: /^50/ })).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByLabel(brand.customise.quantityTitle, { exact: true })).toHaveValue("50");
+  await expect(page.getByText(brand.customise.batchTotal(50))).toBeVisible();
+  await expect(page.getByText("₹4,500")).toBeVisible();
 });

@@ -16,6 +16,7 @@ import {
   listThreadCategories,
   listThreads,
   readThread,
+  setSaved,
   toggleLike,
   votePoll,
 } from "./threads";
@@ -540,5 +541,90 @@ describe("images", () => {
     });
     expect(await findViewableThreadImage(image.id)).toBeNull();
     expect(await findViewableThreadImage(999_999)).toBeNull();
+  });
+});
+
+describe("saved talks, search and formats", () => {
+  it("saves a talk privately for one member, and unsaves it", async () => {
+    const author = await doctor();
+    const created = await createThread(author, valid);
+    if (!created.ok) throw new Error("setup failed");
+    const member = await makeUser(db, { type: "customer" });
+    const other = await makeUser(db, { type: "customer" });
+    expect(await setSaved(member, created.id, true)).toEqual({ ok: true, saved: true });
+    // Saving twice (a double tap) keeps one save.
+    expect(await setSaved(member, created.id, true)).toEqual({ ok: true, saved: true });
+    expect(await db.threadSave.count()).toBe(1);
+    expect((await listThreads(member, { saved: true })).map((t) => t.id)).toEqual([created.id]);
+    expect((await listThreads(member))[0]?.savedByMe).toBe(true);
+    expect(await listThreads(other, { saved: true })).toEqual([]);
+    expect((await listThreads(other))[0]?.savedByMe).toBe(false);
+    expect(await setSaved(member, created.id, false)).toEqual({ ok: true, saved: false });
+    expect(await listThreads(member, { saved: true })).toEqual([]);
+  });
+
+  it("refuses unknown users, unknown talks and hidden talks", async () => {
+    const author = await doctor();
+    const created = await createThread(author, valid);
+    if (!created.ok) throw new Error("setup failed");
+    const member = await makeUser(db, { type: "customer" });
+    expect(await setSaved("no-such-user", created.id, true)).toMatchObject({
+      ok: false,
+      error: "forbidden",
+    });
+    expect(await setSaved(member, 999_999, true)).toMatchObject({
+      ok: false,
+      error: "notFound",
+    });
+    await setSaved(member, created.id, true);
+    await db.thread.update({ where: { id: created.id }, data: { hidden: true } });
+    expect(await listThreads(member, { saved: true })).toEqual([]);
+    const other = await makeUser(db, { type: "customer" });
+    expect(await setSaved(other, created.id, true)).toMatchObject({
+      ok: false,
+      error: "notFound",
+    });
+  });
+
+  it("finds words in the heading or details, ignoring case", async () => {
+    const author = await doctor();
+    const a = await createThread(author, { ...valid, title: "Kapha in winter" });
+    const b = await createThread(author, {
+      ...valid,
+      title: "Morning routine",
+      body: "Does Triphala help with KAPHA imbalance?",
+    });
+    const c = await createThread(author, { ...valid, title: "Pitta and diet" });
+    if (!a.ok || !b.ok || !c.ok) throw new Error("setup failed");
+    const found = await listThreads(author, { search: "kapha" });
+    expect(found.map((t) => t.id).sort()).toEqual([a.id, b.id].sort());
+    expect(await listThreads(author, { search: "nothing like this" })).toEqual([]);
+  });
+
+  it("filters by format: text, photo, video link or poll", async () => {
+    const author = await doctor();
+    const text = await createThread(author, valid);
+    const poll = await createThread(author, { ...valid, pollOptions: ["Yes", "No"] });
+    const photo = await createThread(author, valid);
+    const video = await createThread(author, valid);
+    if (!text.ok || !poll.ok || !photo.ok || !video.ok) throw new Error("setup failed");
+    await db.threadImage.create({
+      data: {
+        threadId: photo.id,
+        fileKey: `test/format-${photo.id}.png`,
+        contentType: "image/png",
+        position: 0,
+      },
+    });
+    await db.thread.update({
+      where: { id: video.id },
+      data: { linkUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" },
+    });
+    const ids = async (format: "text" | "photo" | "video" | "poll") =>
+      (await listThreads(author, { format })).map((t) => t.id);
+    expect(await ids("text")).toEqual([text.id]);
+    expect(await ids("poll")).toEqual([poll.id]);
+    expect(await ids("photo")).toEqual([photo.id]);
+    expect(await ids("video")).toEqual([video.id]);
   });
 });

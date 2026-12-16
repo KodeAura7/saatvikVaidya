@@ -7,8 +7,9 @@ const count = (n: number) => n.toLocaleString("en-IN");
 export const orders = {
   list: {
     metaTitle: "My orders",
-    eyebrow: "My orders",
-    title: "Your orders",
+    eyebrow: "Purchasing desk",
+    title: "My Orders",
+    intro: "Find an invoice, follow a delivery or build your next cart from a past order.",
     listLabel: "Orders",
     emptyTitle: "No orders yet",
     emptyLine: "When you place an order, it shows here and you can follow its delivery.",

@@ -1,11 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ChevronLeft, ExternalLink, Phone } from "lucide-react";
 import { CourseEnrol } from "@/components/site/courses/course-enrol";
-import { Badge, Eyebrow } from "@/components/ui/badge";
-import { buttonClasses } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { courses as copy } from "@/content/courses";
 import { signInPath } from "@/lib/auth-routes";
 import { courseHref, splitLinks } from "@/lib/courses";
@@ -40,10 +36,14 @@ export default async function CoursePage({ params }: PageProps<"/courses/[key]">
   const loaded = await load((await params).key);
   const course = loaded?.course;
   if (!course) notFound();
-  const [inCart, phone] = await Promise.all([
+  const [inCart, phone, sections] = await Promise.all([
     course.forSale && !course.enrolled && !course.awaitingPaymentOrderId ? courseInCart(await currentCartOwner(), course.id) : false,
     getSetting("contact.phone"),
+    getSetting("courses.sections"),
   ]);
+  const exploreItems = course.explore
+    ? course.explore.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
+    : [...sections.explore.items];
   const facts = [
     course.format,
     course.duration ? { label: text.duration, value: course.duration } : null,
@@ -53,128 +53,179 @@ export default async function CoursePage({ params }: PageProps<"/courses/[key]">
     { label: text.certification, value: course.certification ?? text.defaultCertification },
   ].filter((fact): fact is { label: string; value: string } => fact !== null);
 
-  return (
-    <div className="shell py-8 sm:py-12">
-      <Link href="/courses" className={buttonClasses({ variant: "link", className: "-ml-1 min-h-11 px-1" })}>
-        <ChevronLeft aria-hidden className="size-4" />
-        {text.back}
-      </Link>
+  const sym = (id: string, d: string) => (
+    <span className="sv-side-icon ac-action-mark" data-side-tone={id} aria-hidden>
+      <svg className="ac-icon" aria-hidden viewBox="0 0 24 24">
+        <path d={d} />
+      </svg>
+    </span>
+  );
+  const bookPath =
+    "M2.5 5c3.2-1.5 6.4-1.4 9.5.8 3.1-2.2 6.3-2.3 9.5-.8v14c-3.3-1.6-6.4-1.4-9.5.6-3.1-2-6.2-2.2-9.5-.6V5Zm9.5.8v13.6";
+  const facts2 = facts.map((f) => (typeof f === "string" ? { label: "", value: f } : f));
 
-      <div className="mt-4 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-10">
-        <div className="flex min-w-0 flex-col gap-5">
-          <div>
-            <Eyebrow>{course.tag}</Eyebrow>
-            <h1 className="mt-2 text-h2 break-words text-ink">{course.title}</h1>
-            {course.instructor && <p className="mt-2 text-body text-muted">{text.by(course.instructor)}</p>}
-          </div>
-          {course.preview && (
-            <p className="rounded-md bg-gold-soft px-4 py-3 text-sm font-medium text-gold-ink">{text.previewNote}</p>
-          )}
-          <p className="text-body text-ink">{course.body}</p>
-          <dl aria-label={text.facts} className="grid grid-cols-2 gap-3 sm:max-w-xl">
-            {facts.map((fact) => (
-              <div key={fact.label} className="flex flex-col border-l-2 border-orange pl-2.5">
-                <dt className="text-xs text-muted">{fact.label}</dt>
-                <dd className="text-sm font-bold text-ink">{fact.value}</dd>
-              </div>
-            ))}
-          </dl>
-          {course.details && (
-            <section aria-labelledby="course-about" className="border-t border-line pt-5">
-              <h2 id="course-about" className="text-h3 text-ink">
-                {text.about}
-              </h2>
-              <div className="mt-2 text-body whitespace-pre-line text-ink">{course.details}</div>
-            </section>
-          )}
-          {course.videoUrl && (
-            <a
-              href={course.videoUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex w-fit items-center gap-2 font-bold text-brand underline-offset-4 hover:underline"
-            >
-              {text.video}
-              <ExternalLink aria-hidden className="size-4" />
-            </a>
-          )}
+  return (
+    <div lang="en" className="academy ac-is-detail">
+      <div className="container">
+        <div className="ac-tools">
+          <Link className="ac-back" href="/courses">
+            {text.back}
+          </Link>
         </div>
 
-        <div className="flex flex-col gap-4 lg:sticky lg:top-40">
-          {course.canSeeAccess && (
-            <Card as="section" aria-labelledby="course-access">
-              {course.enrolled ? (
-                <>
-                  <Badge variant="success">{text.enrolledTitle}</Badge>
-                  <p className="mt-2 text-sm text-muted">{text.enrolledText}</p>
-                </>
-              ) : (
-                <p className="text-small text-muted">{text.authorAccessNote}</p>
-              )}
-              <h2 id="course-access" className="mt-3 text-h4 text-ink">
-                {text.accessTitle}
-              </h2>
-              <div className="mt-1 text-sm break-words whitespace-pre-line text-ink">
-                {course.accessDetails
-                  ? splitLinks(course.accessDetails).map((part, index) =>
-                      part.href ? (
-                        <a
-                          key={index}
-                          href={part.href}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-bold text-brand underline underline-offset-4"
-                        >
-                          {part.text}
-                        </a>
-                      ) : (
-                        part.text
-                      ),
-                    )
-                  : text.accessEmpty}
-              </div>
-            </Card>
-          )}
+        <div className="ac-detail" data-course={course.key}>
+          <div className="ac-main">
+            <header className="ac-head">
+              <div className="ac-eyebrow">{course.tag}</div>
+              <h1>{course.title}</h1>
+              {course.instructor && <span className="ac-pill">{text.by(course.instructor)}</span>}
+              <p className="ac-lead">{course.body}</p>
+            </header>
+            {course.preview && (
+              <section className="ac-panel">
+                <p>{text.previewNote}</p>
+              </section>
+            )}
+
+            <section className="ac-panel" aria-labelledby="course-facts">
+              <h2 id="course-facts">{text.facts}</h2>
+              <dl aria-label={text.facts} className="ac-facts">
+                {facts2.map((fact) => (
+                  <div key={fact.label || fact.value}>
+                    {fact.label && <dt>{fact.label}</dt>}
+                    <dd>{fact.value}</dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+
+            {course.details && (
+              <section aria-labelledby="course-about" className="ac-panel">
+                <h2 id="course-about">{text.about}</h2>
+                <p style={{ whiteSpace: "pre-line" }}>{course.details}</p>
+              </section>
+            )}
+
+            <section className="ac-panel" aria-labelledby="course-audience">
+              <h2 id="course-audience">{sections.audience.title}</h2>
+              <p>{course.audience ?? sections.audience.text}</p>
+            </section>
+
+            <section className="ac-panel" aria-labelledby="course-explore">
+              <h2 id="course-explore">{sections.explore.title}</h2>
+              <ol>
+                {exploreItems.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ol>
+            </section>
+
+            <section className="ac-panel" aria-labelledby="course-takeaway">
+              <h2 id="course-takeaway">{sections.takeaway.title}</h2>
+              <p>{course.takeaway ?? sections.takeaway.text}</p>
+            </section>
+
+            <section className="ac-panel" aria-labelledby="course-status">
+              <h2 id="course-status">{sections.status.title}</h2>
+              <p>{course.programmeStatus ?? sections.status.text}</p>
+            </section>
+
+            {course.videoUrl && (
+              <section className="ac-panel" id="course-video" aria-labelledby="course-video-title">
+                <h2 id="course-video-title">{sections.watch.title}</h2>
+                <p>{course.overviewNote ?? sections.watch.note}</p>
+                <div className="ac-tools">
+                  <a className="ac-btn ac-secondary" href={course.videoUrl} target="_blank" rel="noopener noreferrer">
+                    {text.video}
+                  </a>
+                </div>
+              </section>
+            )}
+
+            {course.documentUrl && (
+              <section className="ac-panel" id="course-documents" aria-labelledby="course-documents-title">
+                <h2 id="course-documents-title">{sections.documents.title}</h2>
+                <p>{course.documentsNote ?? sections.documents.note}</p>
+                <div className="ac-tools">
+                  <a className="ac-btn ac-secondary" href={course.documentUrl} target="_blank" rel="noopener noreferrer">
+                    {course.documentLabel ?? sections.documents.button}
+                  </a>
+                </div>
+              </section>
+            )}
+
+            {course.canSeeAccess && (
+              <section className="ac-panel" aria-labelledby="course-access">
+                {course.enrolled ? (
+                  <>
+                    <span className="ac-pill">{text.enrolledTitle}</span>
+                    <p>{text.enrolledText}</p>
+                  </>
+                ) : (
+                  <p>{text.authorAccessNote}</p>
+                )}
+                <h2 id="course-access">{text.accessTitle}</h2>
+                <p style={{ whiteSpace: "pre-line", overflowWrap: "anywhere" }}>
+                  {course.accessDetails
+                    ? splitLinks(course.accessDetails).map((part, index) =>
+                        part.href ? (
+                          <a key={index} href={part.href} target="_blank" rel="noopener noreferrer">
+                            {part.text}
+                          </a>
+                        ) : (
+                          part.text
+                        ),
+                      )
+                    : text.accessEmpty}
+                </p>
+              </section>
+            )}
+          </div>
 
           {!course.enrolled && (
-            <Card as="section" aria-label={text.price}>
-              {course.forSale && course.pricePaise !== null ? (
-                <>
-                  <p className="text-h3 font-extrabold text-ink">{formatPaise(course.pricePaise)}</p>
-                  <p className="mt-1 text-small text-muted">{text.priceNote}</p>
-                  {course.preview ? null : course.awaitingPaymentOrderId ? (
-                    <div className="mt-4">
-                      <p className="font-heading font-extrabold text-ink">{text.awaitingTitle}</p>
-                      <p className="mt-1 text-sm text-muted">{text.awaitingText}</p>
-                      <Link
-                        href={`/checkout/pay/${course.awaitingPaymentOrderId}`}
-                        className={buttonClasses({ className: "mt-4 w-full max-sm:w-[calc(100%-1.75rem)]" })}
-                      >
-                        {text.awaitingPay}
-                      </Link>
+            <aside className="ac-side" aria-label={text.price}>
+              <div className="ac-side-inner">
+                {course.forSale && course.pricePaise !== null ? (
+                  <>
+                    <div className="ac-eyebrow">{text.price}</div>
+                    <h2>{formatPaise(course.pricePaise)}</h2>
+                    <p>{text.priceNote}</p>
+                    {course.preview ? null : course.awaitingPaymentOrderId ? (
+                      <div className="ac-action-stack">
+                        <p>
+                          <b>{text.awaitingTitle}</b> {text.awaitingText}
+                        </p>
+                        <Link className="ac-btn ac-primary" href={`/checkout/pay/${course.awaitingPaymentOrderId}`}>
+                          {sym("clinical", bookPath)}
+                          <span className="sv-side-label">{text.awaitingPay}</span>
+                        </Link>
+                      </div>
+                    ) : loaded.signedIn ? (
+                      <CourseEnrol courseId={course.id} title={course.title} inCart={inCart} />
+                    ) : (
+                      <div className="ac-action-stack">
+                        <Link className="ac-btn ac-primary" href={signInPath(courseHref(course.key))}>
+                          {sym("clinical", bookPath)}
+                          <span className="sv-side-label">{text.signInToEnrol}</span>
+                        </Link>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <div className="ac-eyebrow">{text.notForSaleTitle}</div>
+                    <h2>{text.notForSaleTitle}</h2>
+                    <p>{text.notForSaleText}</p>
+                    <div className="ac-action-stack">
+                      <a className="ac-btn ac-primary" href={telHref(phone)}>
+                        {sym("clinical", bookPath)}
+                        <span className="sv-side-label">{text.call(phone)}</span>
+                      </a>
                     </div>
-                  ) : loaded.signedIn ? (
-                    <CourseEnrol courseId={course.id} title={course.title} inCart={inCart} className="mt-4" />
-                  ) : (
-                    <Link
-                      href={signInPath(courseHref(course.key))}
-                      className={buttonClasses({ className: "mt-4 w-full max-sm:w-[calc(100%-1.75rem)]" })}
-                    >
-                      {text.signInToEnrol}
-                    </Link>
-                  )}
-                </>
-              ) : (
-                <>
-                  <p className="font-heading font-extrabold text-ink">{text.notForSaleTitle}</p>
-                  <p className="mt-1 text-sm text-muted">{text.notForSaleText}</p>
-                  <a href={telHref(phone)} className={buttonClasses({ className: "mt-4 w-full max-sm:w-[calc(100%-1.75rem)]" })}>
-                    <Phone aria-hidden className="size-4" />
-                    {text.call(phone)}
-                  </a>
-                </>
-              )}
-            </Card>
+                  </>
+                )}
+              </div>
+            </aside>
           )}
         </div>
       </div>

@@ -1,0 +1,117 @@
+rule	file	line:column	shell	condition	selector	property	authored value	390x844 condition	1440x900 condition
+R0014	dist/styles.css	32:44	index + portal	all	.announcement	background	linear-gradient(90deg,#f36c21,#ef852b)	1	1
+R0034	dist/styles.css	53:107	index + portal	all	.profile-button>span	background	linear-gradient(145deg,var(--green),#0a7862)	1	1
+R0045	dist/styles.css	66:58	index + portal	all	.hero	background	linear-gradient(135deg,#04392f 0%,#075246 68%,#0a6656 100%)	1	1
+R0046	dist/styles.css	67:51	index + portal	all	.hero:before	background-image	radial-gradient(rgba(255,255,255,.13) 1px,transparent 1px)	1	1
+R0046	dist/styles.css	67:153	index + portal	all	.hero:before	mask-image	linear-gradient(90deg,transparent,black 50%,transparent)	1	1
+R0048	dist/styles.css	69:59	index + portal	all	.orb-one	background	radial-gradient(circle,rgba(243,186,55,.23),transparent 68%)	1	1
+R0049	dist/styles.css	70:59	index + portal	all	.orb-two	background	radial-gradient(circle,rgba(243,108,33,.16),transparent 70%)	1	1
+R0062	dist/styles.css	83:14	index + portal	all	.btn-primary	background	linear-gradient(135deg,var(--orange),#f98a31)	1	1
+R0110	dist/styles.css	132:13	index + portal	all	.quiz-panel	background	linear-gradient(145deg,#f9c345,#f4a92d)	1	1
+R0129	dist/styles.css	151:104	index + portal	all	.doctor-avatar	background	linear-gradient(145deg,var(--green),#139275)	1	1
+R0154	dist/styles.css	168:55	index + portal	all	.reel-card:after	background	linear-gradient(180deg,transparent 20%,rgba(0,0,0,.78))	1	1
+R0157	dist/styles.css	171:11	index + portal	all	.reel-one	background	linear-gradient(150deg,#0a6a57,#06352e)	1	1
+R0158	dist/styles.css	171:72	index + portal	all	.reel-two	background	linear-gradient(150deg,#f2833b,#81320b)	1	1
+R0159	dist/styles.css	171:135	index + portal	all	.reel-three	background	linear-gradient(150deg,#176784,#073346)	1	1
+R0160	dist/styles.css	171:197	index + portal	all	.reel-four	background	linear-gradient(150deg,#e4ae2e,#79570b)	1	1
+R0166	dist/styles.css	176:16	index + portal	all	.brand-section	background	linear-gradient(180deg,#edf5f0,#f8fbf8)	1	1
+R0183	dist/styles.css	189:64	index + portal	all	.bottle	background	linear-gradient(90deg,#f1f0e9,#fff,#ecebe4)	1	1
+R0184	dist/styles.css	190:47	index + portal	all	.cap	background	linear-gradient(90deg,#d8621f,#f6853c,#c94e13)	1	1
+R0185	dist/styles.css	191:68	index + portal	all	.label	background	linear-gradient(160deg,#fff3d5,#f9b53b)	1	1
+R0214	dist/styles.css	208:24	index + portal	all	.medicine-pack.saffron	background	linear-gradient(155deg,#f18638,#9c3c0a)	1	1
+R0215	dist/styles.css	208:96	index + portal	all	.medicine-pack.green	background	linear-gradient(155deg,#198468,#06463b)	1	1
+R0216	dist/styles.css	208:167	index + portal	all	.medicine-pack.blue	background	linear-gradient(155deg,#308ba6,#0c4860)	1	1
+R0237	dist/styles.css	218:48	index + portal	all	.course-art	background	linear-gradient(145deg,#063f36,#0a7962)	1	1
+R0264	dist/styles.css	223:31	index + portal	all	.coins-section	background	linear-gradient(105deg,#eea824,#f9c850)	1	1
+R0293	dist/styles.css	237:92	index + portal	all	.track-card	background	linear-gradient(135deg,#063e35,#0a5849)	1	1
+R0322	dist/styles.css	247:155	index + portal	all	.final-card	background	linear-gradient(130deg,#063f36,#095f4e)	1	1
+R0371	dist/styles.css	255:286	index + portal	all	.reel-player	background	radial-gradient(circle at 70% 20%,rgba(243,186,55,.25),transparent 35%),linear-gradient(150deg,#0a6b58,#052d27)	1	1
+R0588	dist/portal.css	5:63	portal	all	.portal-hero	background	linear-gradient(135deg,#063f36,#08715c)	1	1
+R0589	dist/portal.css	6:58	portal	all	.portal-hero:before	background-image	radial-gradient(rgba(255,255,255,.12) 1px,transparent 1px)	1	1
+R0589	dist/portal.css	6:160	portal	all	.portal-hero:before	mask-image	linear-gradient(90deg,transparent,black 56%,transparent)	1	1
+R0626	dist/portal.css	34:134	portal	all	.avatar	background	linear-gradient(145deg,#0b5b4b,#0d8b6e)	1	1
+R0707	dist/portal.css	46:250	portal	all	.catalog-label	background	linear-gradient(145deg,#0a725d,#063e35)	1	1
+R0708	dist/portal.css	46:344	portal	all	.catalog-card:nth-child(2n) .catalog-label	background	linear-gradient(145deg,#ef8a3d,#9e3e0a)	1	1
+R0709	dist/portal.css	46:438	portal	all	.catalog-card:nth-child(3n) .catalog-label	background	linear-gradient(145deg,#267c95,#0a3e52)	1	1
+R0739	dist/portal.css	49:252	portal	all	.label-option i	background	linear-gradient(160deg,#fff0cf,#f1a92c)	1	1
+R0740	dist/portal.css	49:332	portal	all	.label-option:nth-child(2) i	background	linear-gradient(160deg,#dfeee7,#0b725d)	1	1
+R0741	dist/portal.css	49:412	portal	all	.label-option:nth-child(3) i	background	linear-gradient(160deg,#f5e8da,#b94912)	1	1
+R0742	dist/portal.css	49:492	portal	all	.label-option:nth-child(4) i	background	linear-gradient(160deg,#e0eef3,#176a84)	1	1
+R0743	dist/portal.css	49:572	portal	all	.label-option:nth-child(5) i	background	linear-gradient(160deg,#efeadf,#5f533c)	1	1
+R0749	dist/portal.css	50:346	portal	all	.preview-bottle	background	linear-gradient(90deg,#eee,#fff,#e5e5df)	1	1
+R0751	dist/portal.css	50:678	portal	all	.preview-label	background	linear-gradient(160deg,#fff0cf,#f1a92c)	1	1
+R0777	dist/portal.css	54:337	portal	all	.shop-bottle	background	linear-gradient(90deg,#eee,#fff,#e1e1dc)	1	1
+R0779	dist/portal.css	54:746	portal	all	.shop-bottle:after	background	linear-gradient(155deg,#0a6d59,#063d34)	1	1
+R0780	dist/portal.css	54:892	portal	all	.shop-card:nth-child(2n) .shop-bottle:after	background	linear-gradient(155deg,#ee8a3e,#a33f0b)	1	1
+R0781	dist/portal.css	54:987	portal	all	.shop-card:nth-child(3n) .shop-bottle:after	background	linear-gradient(155deg,#338da4,#0c485c)	1	1
+R0807	dist/portal.css	57:995	portal	all	.drawer-item-mark	background	linear-gradient(145deg,#0b725d,#064338)	1	1
+R0824	dist/portal.css	60:541	portal	all	.course-cover	background	linear-gradient(145deg,#07614f,#063f36)	1	1
+R0825	dist/portal.css	60:632	portal	all	.course-card:nth-child(2) .course-cover	background	linear-gradient(145deg,#ef8739,#8c350a)	1	1
+R0826	dist/portal.css	60:723	portal	all	.course-card:nth-child(3) .course-cover	background	linear-gradient(145deg,#257d95,#0b4052)	1	1
+R0850	dist/portal.css	64:94	portal	all	.wallet-card	background	linear-gradient(145deg,#073f35,#08705c)	1	1
+R0931	dist/portal.css	74:189	portal	all	.profile-avatar	background	linear-gradient(145deg,#063f36,#0b8067)	1	1
+R0936	dist/portal.css	74:655	portal	all	.profile-progress i	background	linear-gradient(90deg,var(--green) 40%,#dfe5e1 40%)	1	1
+R1408	dist/courses-section.css	150:212	portal	all	.academy .ac-shelf-head	background	linear-gradient(112deg,#123e33 0%,#174f3d 68%,#306548 100%)	1	1
+R1409	dist/courses-section.css	151:93	portal	all	.academy .ac-shelf-head::before	background	repeating-linear-gradient(134deg,transparent 0 9px,#e9d99216 10px,transparent 11px 18px)	1	1
+R1409	dist/courses-section.css	151:193	portal	all	.academy .ac-shelf-head::before	mask-image	linear-gradient(90deg,transparent 27%,#000)	1	1
+R1458	dist/courses-section.css	200:24	portal	all	.academy .ac-cover-art	background	radial-gradient(ellipse at 65% 10%,#78916c 0%,#547263 44%,#2f5c4a 100%)	1	1
+R1459	dist/courses-section.css	201:42	portal	all	.academy [data-course=abc] .ac-cover-art	background	radial-gradient(ellipse at 52% 15%,#dfb36d 0%,#b78943 60%,#896535 100%)	1	1
+R1460	dist/courses-section.css	202:80	portal	all	.academy .ac-cover-art::before	background	repeating-linear-gradient(133deg,transparent 0 9px,#ffffeb15 10px,transparent 11px 18px)	1	1
+R1610	dist/shop-flow.css	18:224	portal	all	.svs-head	background	linear-gradient(105deg,#133e29 0%,#255331 63%,#3a6233 100%)	1	1
+R1611	dist/shop-flow.css	19:22	portal	all	.svs-build .svs-head	background	linear-gradient(107deg,#ffdf8e 2%,#f8c34d 66%,#efa42d 100%)	1	1
+R1812	dist/shop-flow.css	104:84	portal	all	.svs-build .svs-railart	background	radial-gradient(at 25% 12%,#fff9e9,var(--tile-wash) 49%,var(--tile-glow))	1	1
+R1863	dist/platform-sections.css	1:166	portal	all	.ss-surface	background	linear-gradient(180deg,#f8f0dd 0,#faf7ee 365px,#f9f7f0 100%)	1	1
+R1869	dist/platform-sections.css	5:10	portal	all	.ss-head	background	radial-gradient(ellipse at 85% 110%,#406043 0%,transparent 58%),var(--ss-forest)	1	1
+R1870	dist/platform-sections.css	6:88	portal	all	.ss-head:after	background	linear-gradient(#f2bc61,#cf803b)	1	1
+R1912	dist/platform-sections.css	13:352	portal	all	.ss-panel.warm	background	linear-gradient(155deg,#fffbef,#f7f0db)	1	1
+R1992	dist/platform-sections.css	22:702	portal	all	.po-pack	background	linear-gradient(150deg,#fff,#fbffe9)	1	1
+R1993	dist/platform-sections.css	22:798	portal	all	.po-pack:nth-child(3n+2)	background	linear-gradient(150deg,#fff,#fff1d4)	1	1
+R1994	dist/platform-sections.css	22:869	portal	all	.po-pack:nth-child(3n)	background	linear-gradient(150deg,#fff,#edf8ea)	1	1
+R2224	dist/league.css	4:236	portal	all	.lg-hero:before	background	repeating-linear-gradient(-51deg,transparent 0 26px,#ffffff07 26px 27px)	1	1
+R2236	dist/league.css	5:78	portal	all	.lg-art	background	radial-gradient(ellipse at 55% 95%,#57775988,transparent 68%)	1	1
+R2326	dist/league.css	12:507	portal	all	.lg-bonus-card	background	linear-gradient(118deg,var(--wash) 28%,var(--tone))	1	1
+R2327	dist/league.css	12:707	portal	all	.lg-bonus-card:after	background	repeating-linear-gradient(-52deg,transparent 0 14px,#fff3 14px 15px)	1	1
+R2327	dist/league.css	12:787	portal	all	.lg-bonus-card:after	mask-image	linear-gradient(95deg,transparent 45%,black)	1	1
+R2336	dist/league.css	12:1647	portal	all	.lg-wheel	background	conic-gradient(#197a58 0 60deg,#ffbf4c 60deg 120deg,#fc9969 120deg 180deg,#78c686 180deg 240deg,#f0d66b 240deg 300deg,#39a481 300deg 360deg)	1	1
+R2342	dist/league.css	12:2516	portal	all	.lg-bonus-room-head	background	linear-gradient(115deg,var(--wash),var(--tone))	1	1
+R2351	dist/league.css	12:3248	portal	all	.lg-scratch-art	background	radial-gradient(ellipse,#fff3c8,#d4972f)	1	1
+R2354	dist/league.css	12:3564	portal	all	.lg-scratch-mask i	background	repeating-linear-gradient(135deg,#f1b948 0 7px,#ffdb82 7px 9px,#edaa37 9px 16px)	1	1
+R2359	dist/league.css	12:3917	portal	all	.lg-card	background	linear-gradient(150deg,color-mix(in srgb,var(--lg-color) 79%,white),#fffcf3 72%)	1	1
+R2384	dist/discussion.css	7:187	portal	all	.dt-hero	background	linear-gradient(108deg,#fff8df,#f0e0ae)	1	1
+R2397	dist/discussion.css	20:144	portal	all	.dt-emblem	background	radial-gradient(ellipse at 30% 25%,#346a4c,#154334)	1	1
+R2437	dist/discussion.css	52:24	portal	all	.dt-live	background	linear-gradient(140deg,#174b39,#286245)	1	1
+R2474	dist/discussion.css	59:1252	portal	all	.dt-desk .dt-reel	background	linear-gradient(120deg,#0c3931,#286347)	1	1
+R2640	dist/tool-access.css	3:145	portal	all	.dtool-hero	background	radial-gradient(ellipse at 92% -45%,#83a64b 0,transparent 55%),linear-gradient(118deg,#073d31 10%,#126044 72%,#22694a)	1	1
+R2655	dist/tool-access.css	5:197	portal	all	.dtool-show	background	linear-gradient(112deg,#fff2c5 0%,#fff8e2 36%,#f0f7e9)	1	1
+R2673	dist/tool-access.css	6:202	portal	all	.dtool-plan	background	linear-gradient(#f0fae7,#fff 48%)	1	1
+R2674	dist/tool-access.css	6:309	portal	all	.dtool-plan-1	background	linear-gradient(#fff1cc,#fff 48%)	1	1
+R2676	dist/tool-access.css	6:457	portal	all	.dtool-plan-2	background	linear-gradient(#fff0df,#fff 48%)	1	1
+R2785	dist/desk-refresh.css	1:934	portal	all	.svf-cover	background	linear-gradient(125deg,#f9d784,#f8f1cd)	1	1
+R2786	dist/desk-refresh.css	1:1101	portal	all	.svf-card:nth-child(2n) .svf-cover	background	linear-gradient(125deg,#a9d9b8,#edf0c8)	1	1
+R2849	dist/experience.css	6:188	index + portal	all	.sx-cover	background	radial-gradient(ellipse at 12% 10%,#fffbed,transparent 64%),#f1dfac	1	1
+R2896	dist/experience.css	9:14	index + portal	all	.portal-hero	background	linear-gradient(110deg,#164c36,#275c3b 72%,#6a733d)	1	1
+R2964	dist/experience.css	17:36	index + portal	all	.sx-desk-intro	background	radial-gradient(ellipse at 82% -55%,#f4d688 0%,transparent 65%),#ecebd2	1	1
+R3000	dist/experience.css	23:3	index + portal	all	:root	--sx-forest-ribbon	linear-gradient(114deg,#073f35 0%,#005741 62%,#20774d 100%)	1	1
+R3000	dist/experience.css	24:3	index + portal	all	:root	--sx-gold-ribbon	linear-gradient(115deg,#fff5cb 0%,#ffe098 60%,#ffbe49 100%)	1	1
+R3000	dist/experience.css	25:3	index + portal	all	:root	--sx-mint-wash	linear-gradient(138deg,#f6fff5,#e0f2cf)	1	1
+R3000	dist/experience.css	26:3	index + portal	all	:root	--sx-sun-wash	linear-gradient(138deg,#fffaf0,#ffe4a5)	1	1
+R3000	dist/experience.css	27:3	index + portal	all	:root	--sx-peach-wash	linear-gradient(138deg,#fff9ef,#ffd5ad)	1	1
+R3001	dist/experience.css	32:3	index + portal	all	.sx-cover	background	radial-gradient(ellipse at 18% 2%,#fffce7 0%,#fff3cb 43%,transparent 76%),#ffd47a	1	1
+R3006	dist/experience.css	45:3	index + portal	all	.sx-cover .sx-cover-photo figcaption	background	var(--sx-forest-ribbon)	1	1
+R3012	dist/experience.css	56:3	index + portal	all	.sx-cat	background	linear-gradient(145deg,var(--card-top) 4%,var(--card-base) 94%)	1	1
+R3013	dist/experience.css	64:3	index + portal	all	.sx-cat::after	background	repeating-linear-gradient(135deg,transparent 0 7px,#ffffff3b 7px 8px,transparent 8px 12px)	1	1
+R3019	dist/experience.css	74:3	index + portal	all	.sx-cat:is(.sx-topic-marigold,.sx-topic-orange,.sx-topic-lime,.sx-topic-lilac)	background	linear-gradient(150deg,var(--card-top),var(--card-base) 72%)	1	1
+R3025	dist/experience.css	83:45	index + portal	all	.sx-practice-block,.sx-desk-panel.sx-wallet	background	var(--sx-forest-ribbon)	1	1
+R3029	dist/experience.css	87:23	index + portal	all	.sx-note-grid article	background	var(--sx-sun-wash)	1	1
+R3030	dist/experience.css	88:31	index + portal	all	.sx-note-grid article+article	background	var(--sx-mint-wash)	1	1
+R3031	dist/experience.css	89:11	index + portal	all	.sx-story	background	linear-gradient(115deg,#fff6d5,#ffdfa1)	1	1
+R3032	dist/experience.css	90:25	index + portal	all	.sx-desk-intro,.dt-hero	background	var(--sx-gold-ribbon)	1	1
+R3035	dist/experience.css	93:92	index + portal	all	.academy .ac-shelf-head,.academy .ac-head,.ss-surface .ss-head,.svl .svl-hero,.portal-hero	background	var(--sx-forest-ribbon)	1	1
+R3036	dist/experience.css	94:51	index + portal	all	.ss-grid>.ss-card:nth-child(3n+1),.sx-calc output	background	var(--sx-sun-wash)	1	1
+R3037	dist/experience.css	95:35	index + portal	all	.ss-grid>.ss-card:nth-child(3n+2)	background	var(--sx-mint-wash)	1	1
+R3038	dist/experience.css	96:48	index + portal	all	.ss-grid>.ss-card:nth-child(3n),.ss-panel.warm	background	var(--sx-peach-wash)	1	1
+R3042	dist/experience.css	100:19	index + portal	all	.academy .ac-tile	background	linear-gradient(180deg,#fffdfa 50%,#fff5dc)	1	1
+R3043	dist/experience.css	101:35	index + portal	all	.academy .ac-tile:nth-child(3n+2)	background	linear-gradient(180deg,#fffdfa 50%,#ebf6df)	1	1
+R3044	dist/experience.css	102:33	index + portal	all	.academy .ac-tile:nth-child(3n)	background	linear-gradient(180deg,#fffdfa 50%,#ffead3)	1	1
+R3045	dist/experience.css	103:19	index + portal	all	.dt-desk .dt-live	background	var(--sx-forest-ribbon)	1	1
+R3066	dist/sidebar.css	44:3	portal	all	.sv-side-icon	background	radial-gradient(at 25% 12%,#fffaf0,var(--wash) 50%,var(--glow))	1	1

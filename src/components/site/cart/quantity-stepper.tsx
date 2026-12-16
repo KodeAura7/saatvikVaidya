@@ -83,7 +83,7 @@ export function QuantityStepper({
     <div
       className={cn(
         joined
-          ? "grid h-11 grid-cols-[auto_minmax(1.75rem,1fr)_auto] overflow-hidden rounded-sm border border-line bg-surface"
+          ? "qty-joined grid h-11 grid-cols-[auto_minmax(1.75rem,1fr)_auto] overflow-hidden rounded-sm border border-line bg-surface"
           : "flex items-center gap-1",
         className,
       )}

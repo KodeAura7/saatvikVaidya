@@ -7,7 +7,7 @@ import { brand as copy } from "@/content/brand";
 import { checkout as checkoutCopy } from "@/content/checkout";
 import { formValues, type FormState } from "@/server/admin/form";
 import { requireUser } from "@/server/auth/session";
-import { MAX_BRAND_UNITS, packagingLimits } from "@/lib/brand";
+import { MAX_BRAND_UNITS, isContactNumber, packagingLimits } from "@/lib/brand";
 import { variantKeyPattern } from "@/lib/brand-theme";
 import { formatPaise } from "@/lib/format";
 import { MAX_BRAND_PROFILES } from "@/lib/label";
@@ -211,9 +211,10 @@ export async function deleteBrandProfileAction(
 const chooseProductSchema = z.object({
   productId: z.coerce.number().int().positive().max(2_147_483_647),
   theme: z.string().regex(variantKeyPattern),
+  quantity: z.coerce.number().int().positive().max(1_000_000).optional(),
 });
 
-/** "Continue — choose quantity" on a product's page: into the cart with the label theme, then step 2. */
+/** "Continue — select label" on a product's page: into the cart with the label theme, then step 2. */
 export async function chooseBrandProductAction(formData: FormData): Promise<void> {
   const values = formValues(formData);
   const { user } = await requireUser(`/launch`);
@@ -223,6 +224,8 @@ export async function chooseBrandProductAction(formData: FormData): Promise<void
   const result = await chooseBrandProduct(user.id, parsed.data.productId, parsed.data.theme);
   // The product can't be added (not open for branding, a full cart, too large): back to the catalogue.
   if (!result.ok) redirect("/launch");
+  // The quantity picked on the product page; a refused one keeps the line's current quantity, which step 2 shows.
+  if (parsed.data.quantity) await setBrandCartQuantity(user.id, parsed.data.productId, parsed.data.quantity);
   revalidatePath("/launch");
   redirect("/launch?step=2");
 }
@@ -234,7 +237,11 @@ const brandDetailsSchema = z.object({
     .min(1)
     .max(packagingLimits.brandName)
     .refine((text) => !/[\n\u0000-\u001f\u007f]/.test(text)),
+  marketedByName: z.string().trim().min(1).max(packagingLimits.marketedByName),
   marketedByAddress: z.string().trim().min(1).max(packagingLimits.marketedByAddress),
+  marketedByPin: z.string().trim().regex(/^[1-9]\d{5}$/),
+  contactPhone: z.string().trim().refine(isContactNumber).max(packagingLimits.contactPhone),
+  contactEmail: z.string().trim().email().max(120),
 });
 
 export type BrandDetailsResult =
@@ -261,7 +268,11 @@ export async function saveBrandDetailsAction(input: unknown): Promise<BrandDetai
     for (const issue of parsed.error.issues) {
       const field = issue.path[0];
       if (field === "brandName") fieldErrors.brandName = errors.brandName;
+      if (field === "marketedByName") fieldErrors.marketedByName = errors.marketedByName;
       if (field === "marketedByAddress") fieldErrors.marketedByAddress = errors.address;
+      if (field === "marketedByPin") fieldErrors.marketedByPin = errors.pin;
+      if (field === "contactPhone") fieldErrors.contactPhone = errors.phone;
+      if (field === "contactEmail") fieldErrors.contactEmail = errors.email;
     }
     if (Object.keys(fieldErrors).length === 0) return { ok: false, message: errors.generic };
     return { ok: false, message: copy.packaging.errors.form, fieldErrors };
@@ -269,13 +280,12 @@ export async function saveBrandDetailsAction(input: unknown): Promise<BrandDetai
   if ((await brandCartCount(user.id)) === 0) return { ok: false, message: errors.notReady };
   const [draft, profiles] = await Promise.all([readDraft(user.id), listProfiles(user.id)]);
   const profile = chosenProfile(profiles, draft);
-  const details = { brandName: parsed.data.brandName, marketedByAddress: parsed.data.marketedByAddress };
+  const details = parsed.data;
   let profileId: number;
   if (profile) {
     const result = await updateProfile(user.id, profile.id, {
       ...profileValues(profile),
       ...details,
-      marketedByName: profile.marketedByName || details.brandName,
     });
     if (!result.ok) return { ok: false, message: errors.generic };
     profileId = profile.id;
@@ -284,7 +294,6 @@ export async function saveBrandDetailsAction(input: unknown): Promise<BrandDetai
     const result = await createProfile(user.id, {
       profileName: copy.brandStep.profileName,
       ...details,
-      marketedByName: details.brandName,
     });
     if (!result.ok) {
       return { ok: false, message: result.error === "too_many" ? copy.profiles.errors.tooMany(MAX_BRAND_PROFILES) : errors.generic };

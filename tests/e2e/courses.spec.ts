@@ -167,3 +167,98 @@ test("signed-out visitors are sent to sign in from the course area", async ({ pa
   await page.goto("/doctor/courses");
   await expect(page).toHaveURL(/auth=sign-in/);
 });
+
+test("the Resource filter lists the options and narrows the library", async ({ page }) => {
+  await page.goto("/courses");
+  const resource = page.getByLabel(copy.v3.filters.resource.label, { exact: true });
+  await expect(resource.locator("option")).toHaveText([
+    copy.v3.filters.resource.all,
+    copy.v3.filters.resource.prospectus,
+    copy.v3.filters.resource.video,
+  ]);
+  const count = page.getByRole("status").filter({ hasText: /course/ });
+  await resource.selectOption("video");
+  await expect(count).toContainText(/^(0|\d+) courses?$/);
+  await page.getByRole("button", { name: copy.v3.clearFilters }).click();
+  await expect(resource).toHaveValue("all");
+});
+
+test("the Status filter offers All, Past batches and Proposed", async ({ page }) => {
+  await page.goto("/courses");
+  const status = page.getByLabel(copy.v3.filters.status.label, { exact: true });
+  await expect(status.locator("option")).toHaveText([
+    copy.v3.filters.status.all,
+    copy.v3.filters.status.past,
+    copy.v3.filters.status.proposed,
+  ]);
+  await status.selectOption("past");
+  await expect(page.getByRole("button", { name: copy.v3.clearFilters })).toBeVisible();
+  await page.getByRole("button", { name: copy.v3.clearFilters }).click();
+  await expect(status).toHaveValue("all");
+});
+
+test("every course page shows the default sections, a course's own text, and headings from Settings", async ({
+  page,
+  baseURL,
+}, testInfo) => {
+  // It changes a site-wide setting, so one project runs it (desktop and phone would race).
+  test.skip(testInfo.project.name !== "desktop", "changes a shared setting");
+  test.slow();
+  await useFreshIp(page);
+  const db = e2eDb();
+  const key = `e2e-sections-${Date.now().toString(36)}${randomInt(1000)}`;
+  await db.courseTeaser.create({
+    data: {
+      key,
+      tag: "Proposed course",
+      title: "E2E Sections Course",
+      body: "A course to check the page sections.",
+      metaLabel: "Format",
+      metaValue: "Online",
+      linkLabel: "Learn more",
+      audience: "E2E own audience text",
+      videoUrl: "https://www.youtube.com/watch?v=JAZzYH9nHeg",
+      documentUrl: "https://example.test/outline.pdf",
+      documentLabel: "Get the outline",
+    },
+  });
+  const admin = await signInAs(page, baseURL!, { role: "admin", adminRole: "super" });
+  try {
+    await page.goto(`/courses/${key}`);
+    const sections = (await import("../../src/content/settings")).settingDefaults["courses.sections"];
+    // The course's own text replaces the default; the others use the defaults.
+    await expect(page.getByRole("heading", { name: sections.audience.title })).toBeVisible();
+    await expect(page.getByText("E2E own audience text")).toBeVisible();
+    await expect(page.getByText(sections.audience.text)).toHaveCount(0);
+    await expect(page.getByRole("heading", { name: sections.explore.title })).toBeVisible();
+    await expect(page.getByText(sections.explore.items[0])).toBeVisible();
+    await expect(page.getByRole("heading", { name: sections.takeaway.title })).toBeVisible();
+    await expect(page.getByText(sections.takeaway.text)).toBeVisible();
+    await expect(page.getByRole("heading", { name: sections.status.title })).toBeVisible();
+    await expect(page.getByRole("heading", { name: sections.watch.title })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Get the outline" })).toHaveAttribute("href", "https://example.test/outline.pdf");
+
+    // An admin renames a heading in Settings; the course page follows.
+    await page.goto("/admin/settings");
+    const label = page.getByLabel("Heading: who it is for");
+    await expect(label).toHaveValue(sections.audience.title);
+    await label.fill("Who this is for");
+    await page
+      .locator("form")
+      .filter({ has: label })
+      .getByRole("button", { name: "Save" })
+      .click();
+    await expect(page.getByText("Settings saved.")).toBeVisible();
+    await page.goto(`/courses/${key}`);
+    await expect(page.getByRole("heading", { name: "Who this is for" })).toBeVisible();
+
+    // The course edit page offers its own text for every section.
+    const row = await db.courseTeaser.findUniqueOrThrow({ where: { key } });
+    await page.goto(`/admin/content/courses/${row.id}/edit`);
+    for (const name of ["Who it is for", "What you will explore", "What you take away", "Programme status", "Document link"])
+      await expect(page.getByLabel(new RegExp(`^${name}`))).toBeVisible();
+  } finally {
+    await db.setting.deleteMany({ where: { key: "courses.sections", updatedBy: admin.id } });
+    await db.courseTeaser.deleteMany({ where: { key } });
+  }
+});

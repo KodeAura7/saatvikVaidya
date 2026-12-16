@@ -1,0 +1,13 @@
+(()=>{'use strict';
+const app=document.querySelector('#portal-app'),p=new URLSearchParams(location.search);
+const aliases={'/build-your-brand':'launch-brand','/about':'why','/why-saatvik':'why','/orders':'track-order','/vaidya-tool':'dr-tool'};
+const path=location.pathname.replace(/\/$/,'');let v=p.get('view')||aliases[path]||path.slice(1);if(v==='vaidya-tool')v='dr-tool';
+const {primary,practice,hi}=window.SvDeskShell;
+const title=([...primary,...practice].find(x=>x[0]===v)||[])[hi?2:1]||({live:'Saatvik Live',why:'About Saatvik',updates:'Updates',profile:'Your profile'}[v])||'Dr. Talk';
+document.title=title+' · Saatvik Vaidya';
+const fn={'doctor-talk':()=>window.SaatvikDiscussion.render(app),courses:()=>window.SaatvikCourses.render(app),live:()=>window.SaatvikLive.render(app),'launch-brand':()=>window.SaatvikShop.render(app,'launch-brand'),'top-brands':()=>window.SaatvikShop.render(app,'top-brands'),quiz:()=>window.SaatvikLeague.render(app),coins:()=>window.SvPracticeDesk.coins(app),feedback:()=>window.SvPracticeDesk.feedback(app),profile:()=>window.SvPracticeDesk.profile(app)};
+for(const a of ['partner','why','updates','patient-orders','track-order','dr-tool'])fn[a]=()=>window.SaatvikSections.show(app,a);
+if(window.SaatvikCommerce?.orders)fn['track-order']=()=>window.SaatvikCommerce.orders(app);
+if(window.SaatvikPartner)fn.partner=()=>window.SaatvikPartner.render(app);
+if(fn[v])fn[v]();else app.innerHTML='<section class="sx-wrap sx-desk"><h1>Find a section</h1><p>This section is not available.</p><a class="sx-button" href="/">Explore Saatvik Vaidya</a></section>';
+})();

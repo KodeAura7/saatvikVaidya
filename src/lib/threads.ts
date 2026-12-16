@@ -74,6 +74,8 @@ export type ThreadView = {
   replyCount: number;
   likeCount: number;
   likedByMe: boolean;
+  /** In the viewer's "Saved" list. */
+  savedByMe: boolean;
   poll: PollView | null;
   /** Image ids in order; each is served by /api/thread-images/[id]. */
   images: number[];
@@ -204,6 +206,113 @@ export function linkHost(link: string): string {
   } catch {
     return link;
   }
+}
+
+/** The kinds of talk the feed's "All formats" drop-down filters by. */
+export const threadFormats = ["text", "photo", "video", "poll"] as const;
+export type ThreadFormat = (typeof threadFormats)[number];
+
+/** Longest "Search discussions" text the feed accepts. */
+export const threadSearchMax = 100;
+
+/** The feed's filters, as they appear in the address (/doctor-talk?feed=saved&q=…). */
+export type TalkFeedState = {
+  feed: "latest" | "following" | "saved";
+  category: string | null;
+  format: ThreadFormat | null;
+  search: string | null;
+};
+
+/** The address for a feed state; empty parts are left out. */
+export function talkFeedHref(state: TalkFeedState): string {
+  const params = new URLSearchParams();
+  if (state.feed !== "latest") params.set("feed", state.feed);
+  if (state.category) params.set("category", state.category);
+  if (state.format) params.set("format", state.format);
+  if (state.search) params.set("q", state.search);
+  const query = params.toString();
+  return query ? `/doctor-talk?${query}` : "/doctor-talk";
+}
+
+const youtubeHosts = new Set([
+  "youtube.com",
+  "www.youtube.com",
+  "m.youtube.com",
+  "music.youtube.com",
+  "youtu.be",
+  "youtube-nocookie.com",
+  "www.youtube-nocookie.com",
+]);
+const facebookHosts = new Set([
+  "facebook.com",
+  "www.facebook.com",
+  "m.facebook.com",
+  "web.facebook.com",
+  "fb.watch",
+]);
+const youtubeId = /^[A-Za-z0-9_-]{11}$/;
+
+/** "90", "1m30s" or "1h2m3s" (YouTube's t= parameter) in whole seconds. */
+function startSeconds(raw: string | null): number {
+  if (!raw) return 0;
+  if (/^\d+s?$/.test(raw)) return Number.parseInt(raw, 10);
+  const match = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/.exec(raw);
+  if (!match) return 0;
+  const [, h = "0", m = "0", sec = "0"] = match;
+  return Number(h) * 3600 + Number(m) * 60 + Number(sec);
+}
+
+/**
+ * The player address for a YouTube or Facebook video link, so the video
+ * plays inside the talk instead of sending the member away. YouTube plays
+ * from youtube-nocookie.com (no tracking cookies until the video starts).
+ * Any other link, or one that isn't a video, gives null and stays a link card.
+ */
+export function videoEmbed(
+  link: string,
+): { provider: "youtube" | "facebook"; src: string } | null {
+  let url: URL;
+  try {
+    url = new URL(link);
+  } catch {
+    return null;
+  }
+  if (url.protocol !== "https:" && url.protocol !== "http:") return null;
+  const host = url.hostname.toLowerCase();
+  if (youtubeHosts.has(host)) {
+    const id =
+      host === "youtu.be"
+        ? url.pathname.slice(1).split("/")[0]
+        : url.pathname === "/watch"
+          ? url.searchParams.get("v")
+          : /^\/(?:embed|shorts|live|v)\/([^/?#]+)/.exec(url.pathname)?.[1];
+    if (!id || !youtubeId.test(id)) return null;
+    const start = startSeconds(url.searchParams.get("t") ?? url.searchParams.get("start"));
+    const params = new URLSearchParams({ autoplay: "1", playsinline: "1", rel: "0" });
+    if (start > 0) params.set("start", String(start));
+    return {
+      provider: "youtube",
+      src: `https://www.youtube-nocookie.com/embed/${id}?${params}`,
+    };
+  }
+  if (facebookHosts.has(host)) {
+    const isVideo =
+      host === "fb.watch" ||
+      /\/(?:videos|reel|watch)(?:\/|$)/.test(url.pathname) ||
+      (url.pathname.startsWith("/watch") && url.searchParams.has("v"));
+    if (!isVideo) return null;
+    url.protocol = "https:";
+    const params = new URLSearchParams({
+      href: url.href,
+      show_text: "false",
+      autoplay: "true",
+    });
+    return {
+      provider: "facebook",
+      src: `https://www.facebook.com/plugins/video.php?${params}`,
+    };
+  }
+  return null;
 }
 
 /** How many talks one member may pin to their profile. */

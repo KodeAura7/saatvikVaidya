@@ -49,6 +49,21 @@ export default async function AdminSettingsPage() {
           maintenance: s.maintenance.enabled,
           maintenanceMessage: s.maintenance.message,
         }}
+        courseSections={{
+          audienceTitle: s.courseSections.audience.title,
+          audienceText: s.courseSections.audience.text,
+          exploreTitle: s.courseSections.explore.title,
+          exploreItems: s.courseSections.explore.items.join("\n"),
+          takeawayTitle: s.courseSections.takeaway.title,
+          takeawayText: s.courseSections.takeaway.text,
+          statusTitle: s.courseSections.status.title,
+          statusText: s.courseSections.status.text,
+          watchTitle: s.courseSections.watch.title,
+          watchNote: s.courseSections.watch.note,
+          documentsTitle: s.courseSections.documents.title,
+          documentsNote: s.courseSections.documents.note,
+          documentsButton: s.courseSections.documents.button,
+        }}
         comingSoon={isComingSoon()}
       />
       <section aria-labelledby="settings-history" className="mt-10 max-w-4xl">

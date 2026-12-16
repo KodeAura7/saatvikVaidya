@@ -9,53 +9,52 @@ import {
   useId,
   useRef,
   useState,
-  type ClipboardEvent,
   type FormEvent,
   type ReactNode,
 } from "react";
 import { useRouter } from "next/navigation";
-import { ImagePlus, Link2, ListChecks, X } from "lucide-react";
-import { Avatar } from "@/components/ui/avatar";
+import { X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { inputClasses } from "@/components/ui/field";
-import { IconButton } from "@/components/ui/icon-button";
 import { idleForm } from "@/server/admin/form";
 import {
   linkMaxLength,
   pollLimits,
   threadImageUpload,
   threadLimits,
+  videoEmbed,
   type ThreadCategoryView,
 } from "@/lib/threads";
 import { threads as copy } from "@/content/threads";
+import { DsPeople, DsPhoto, DsPoll, DsVideo, VerifiedBadge } from "./ds-icons";
 import { replyAction } from "@/app/(site)/doctor-talk/actions";
 
 const textareaClasses = `${inputClasses} h-auto min-h-28 resize-y py-3`;
 const imageAccept = Object.keys(threadImageUpload.types).join(",");
-const imagesHint = copy.form.imagesHint(
-  threadImageUpload.maxCount,
-  threadImageUpload.maxBytes,
-);
 
-type ChosenImage = { file: File; url: string };
+/** What the doctor is posting; each mode asks only for what it needs. */
+type ComposeMode = "text" | "photo" | "video" | "poll";
 
-/** The errors with the images message set, or cleared when `message` is undefined. */
-function imagesError(
-  errors: Record<string, string>,
-  message: string | undefined,
-): Record<string, string> {
-  const next = { ...errors };
-  if (message) next.images = message;
-  else delete next.images;
-  return next;
+/** How many poll boxes the modal shows (the first two are needed). */
+const pollBoxes = 4;
+
+/** A field's error line under it, linked to the field by id. */
+function FieldError({ id, message }: { id: string; message?: string }) {
+  if (!message) return null;
+  return (
+    <span id={id} role="alert" className="ds-error">
+      {message}
+    </span>
+  );
 }
 
 /**
- * The Dr. Talk composer, shaped like a social feed's "What's on your mind?"
- * box: the doctor's avatar, a prompt that opens the new-thread form in place,
- * and Photo and Poll buttons beside it. `categories` are the active Dr. Talk
- * categories, in admin order; `authorName` is the signed-in doctor.
+ * The Dr. Talk composer in the client's v10 look: a "What's on your mind?"
+ * box with Photo, Video link and Poll buttons. Each opens a "Create a post"
+ * modal that asks for a heading, the details and a topic, plus only what
+ * that kind of post needs (an image, a Facebook or YouTube link, or poll
+ * options). After publishing, the modal closes and the new talk shows at
+ * the top of the feed. `categories` are the active topics, in admin order.
  */
 export function ThreadComposer({
   categories,
@@ -65,110 +64,55 @@ export function ThreadComposer({
   authorName: string;
 }) {
   const router = useRouter();
-  const [open, setOpen] = useState(false);
+  const dialog = useRef<HTMLDialogElement>(null);
+  const form = useRef<HTMLFormElement>(null);
+  const [mode, setMode] = useState<ComposeMode | null>(null);
+  // A new key each time the modal opens, so it starts empty.
+  const [formKey, setFormKey] = useState(0);
   const [pending, setPending] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
-  const [pollOpen, setPollOpen] = useState(false);
-  // A link replaces images: its thumbnail is the talk's picture.
-  const [linkOpen, setLinkOpen] = useState(false);
-  const [choices, setChoices] = useState<number>(pollLimits.min);
-  const [images, setImages] = useState<ChosenImage[]>([]);
-  const fileInput = useRef<HTMLInputElement>(null);
-  const photoButton = useRef<HTMLButtonElement>(null);
-  const promptButton = useRef<HTMLButtonElement>(null);
-  const imagesHelpId = useId();
-  const imagesErrorId = useId();
+  const ids = useId();
+  const defaultTopic =
+    categories.find((category) => category.key === "general")?.id ?? categories[0]?.id;
 
-  // Free the preview URLs when images are removed or the form goes away.
-  const imagesRef = useRef(images);
-  useEffect(() => {
-    imagesRef.current = images;
-  }, [images]);
-  useEffect(
-    () => () =>
-      imagesRef.current.forEach((image) => URL.revokeObjectURL(image.url)),
-    [],
-  );
-
-  const addImages = (files: File[]) => {
-    let error: string | undefined;
-    const accepted: ChosenImage[] = [];
-    for (const file of files) {
-      if (!(file.type in threadImageUpload.types))
-        error = copy.errors.imageType;
-      else if (file.size > threadImageUpload.maxBytes)
-        error = copy.errors.imageTooLarge;
-      else if (images.length + accepted.length >= threadImageUpload.maxCount)
-        error = copy.errors.imageCount;
-      else accepted.push({ file, url: URL.createObjectURL(file) });
-    }
-    setImages((current) => [...current, ...accepted]);
-    setErrors((current) => imagesError(current, error));
-  };
-
-  const removeImage = (index: number) => {
-    const image = images[index];
-    if (image) URL.revokeObjectURL(image.url);
-    setImages((current) => current.filter((_, i) => i !== index));
-    setErrors((current) => imagesError(current, undefined));
-    photoButton.current?.focus();
-  };
-
-  const pickPhotos = () => fileInput.current?.click();
-
-  const openLink = () => {
-    setOpen(true);
-    setLinkOpen(true);
-  };
-
-  const openPoll = () => {
-    setOpen(true);
-    setPollOpen(true);
-  };
-
-  // Cancel drops the draft (its images and poll) and returns to the prompt.
-  const cancel = () => {
-    images.forEach((image) => URL.revokeObjectURL(image.url));
-    setImages([]);
-    setPollOpen(false);
-    setLinkOpen(false);
-    setChoices(pollLimits.min);
+  const open = (next: ComposeMode) => {
+    setMode(next);
     setErrors({});
     setFormError(null);
-    setOpen(false);
+    setFormKey((key) => key + 1);
   };
 
-  // Focus the prompt again after Cancel, but not on the first render.
-  const wasOpen = useRef(false);
+  // Show the modal once the chosen mode has rendered into it.
   useEffect(() => {
-    if (wasOpen.current && !open) promptButton.current?.focus();
-    wasOpen.current = open;
-  }, [open]);
+    const element = dialog.current;
+    if (mode && element && !element.open) element.showModal();
+  }, [mode, formKey]);
 
-  // A pasted image (a screenshot, or one copied from another app) is added
-  // to the images; pasted text and links go into Details as usual.
-  const pasteImages = (event: ClipboardEvent<HTMLTextAreaElement>) => {
-    const files = Array.from(event.clipboardData.files).filter((file) =>
-      file.type.startsWith("image/"),
-    );
-    if (files.length === 0) return;
-    if (!event.clipboardData.getData("text/plain")) event.preventDefault();
-    addImages(files);
-  };
+  const close = () => dialog.current?.close();
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    form.delete("images");
-    for (const image of images) form.append("images", image.file);
+    const data = new FormData(event.currentTarget);
+    const found: Record<string, string> = {};
+    if (mode === "photo") {
+      const files = data.getAll("images").filter((file): file is File => file instanceof File && file.size > 0);
+      if (files.length === 0) found.images = copy.errors.imageMissing;
+      else if (files.length > threadImageUpload.maxCount) found.images = copy.errors.imageCount;
+      else if (files.some((file) => !(file.type in threadImageUpload.types))) found.images = copy.errors.imageType;
+      else if (files.some((file) => file.size > threadImageUpload.maxBytes)) found.images = copy.errors.imageTooLarge;
+    }
+    if (mode === "video" && !videoEmbed(String(data.get("link") ?? "").trim()))
+      found.link = copy.errors.videoLink;
+    if (Object.keys(found).length > 0) {
+      setErrors(found);
+      return;
+    }
+    setErrors({});
     setFormError(null);
     setPending(true);
     try {
-      const response = await fetch("/api/threads", {
-        method: "POST",
-        body: form,
-      });
+      const response = await fetch("/api/threads", { method: "POST", body: data });
       const result = (await response.json().catch(() => null)) as {
         ok?: boolean;
         id?: number;
@@ -176,322 +120,207 @@ export function ThreadComposer({
         fieldErrors?: Record<string, string>;
       } | null;
       if (response.ok && result?.ok && result.id) {
-        router.push(`/doctor-talk/${result.id}`);
-        return;
+        close();
+        router.refresh();
+      } else {
+        setErrors(result?.fieldErrors ?? {});
+        if (!result?.fieldErrors) setFormError(result?.message ?? copy.errors.generic);
       }
-      setErrors(result?.fieldErrors ?? {});
-      if (!result?.fieldErrors)
-        setFormError(result?.message ?? copy.errors.generic);
     } catch {
       setFormError(copy.errors.network);
     }
     setPending(false);
   };
 
-  // The file input stays mounted while the composer is closed, so the Photo
-  // button beside the prompt can open the picker straight away.
-  const imagesInput = (
-    <input
-      ref={fileInput}
-      type="file"
-      accept={imageAccept}
-      multiple
-      tabIndex={-1}
-      aria-label={copy.form.images}
-      disabled={linkOpen || images.length >= threadImageUpload.maxCount}
-      onChange={(event) => {
-        addImages(Array.from(event.target.files ?? []));
-        event.target.value = "";
-        setOpen(true);
-      }}
-      aria-invalid={errors.images ? true : undefined}
-      aria-describedby={errors.images ? imagesErrorId : imagesHelpId}
-      className="sr-only"
-    />
-  );
+  const field = (name: string) => ({
+    "aria-invalid": errors[name] ? true : undefined,
+    "aria-describedby": errors[name] ? `${ids}-${name}` : undefined,
+  });
 
-  const photoAction = (
-    <IconButton
-      ref={photoButton}
-      label={copy.composer.photo}
-      shape="round"
-      onClick={pickPhotos}
-      disabled={linkOpen || images.length >= threadImageUpload.maxCount}
-      className="[&_svg]:text-success"
-    >
-      <ImagePlus aria-hidden />
-    </IconButton>
-  );
-
-  const linkAction = (
-    <IconButton
-      label={copy.composer.addLink}
-      shape="round"
-      onClick={openLink}
-      disabled={linkOpen || images.length > 0}
-      className="[&_svg]:text-brand"
-    >
-      <Link2 aria-hidden />
-    </IconButton>
-  );
-
-  if (!open) {
-    return (
-      <section
-        aria-label={copy.ask}
-        className="mb-5 flex min-w-0 items-center gap-2 rounded-xl border border-line bg-surface p-3 shadow-card sm:gap-2.5 sm:p-4"
-      >
-        <Avatar
-          name={authorName}
-          size="md"
-          decorative
-          className="sm:size-12 sm:rounded-[14px] sm:text-base"
-        />
-        <button
-          ref={promptButton}
-          type="button"
-          onClick={() => setOpen(true)}
-          aria-expanded={false}
-          className="min-h-11 min-w-0 flex-1 cursor-pointer truncate rounded-full border border-line bg-surface-alt px-3.5 text-left text-sm font-semibold text-muted transition hover:bg-brand-soft hover:text-brand sm:px-4"
-        >
-          {copy.composer.prompt}
-        </button>
-        {imagesInput}
-        {photoAction}
-        {linkAction}
-        <IconButton
-          label={copy.poll.add}
-          shape="round"
-          onClick={openPoll}
-          className="[&_svg]:text-orange"
-        >
-          <ListChecks aria-hidden />
-        </IconButton>
-      </section>
-    );
-  }
   return (
-    <form
-      onSubmit={submit}
-      aria-label={copy.ask}
-      className="mb-5 grid w-full min-w-0 gap-4 rounded-xl border border-line bg-surface p-4 shadow-card sm:p-5"
-    >
-      <div className="flex min-w-0 items-center gap-2.5">
-        <Avatar name={authorName} size="lg" decorative />
-        <div className="min-w-0">
-          <p className="truncate text-sm font-extrabold text-ink">
-            {authorName}
-          </p>
-          <p className="text-xs text-muted">{copy.composer.heading}</p>
-        </div>
-      </div>
-      <Input
-        name="title"
-        label={copy.form.title}
-        help={copy.form.titleHint}
-        error={errors.title}
-        maxLength={threadLimits.title}
-        required
-        autoFocus={!pollOpen && images.length === 0}
-      />
-      <div className="grid gap-1.5">
-        <label
-          htmlFor="thread-body"
-          className="text-xs font-extrabold text-ink"
-        >
-          {copy.form.body}
-        </label>
-        <textarea
-          id="thread-body"
-          name="body"
-          maxLength={threadLimits.body}
-          rows={5}
-          required
-          onPaste={pasteImages}
-          placeholder={copy.composer.prompt}
-          aria-invalid={errors.body ? true : undefined}
-          aria-describedby="thread-body-help"
-          className={textareaClasses}
-        />
-        <p id="thread-body-help" className="text-xs text-muted">
-          {errors.body ? (
-            <span className="font-bold text-danger">{errors.body}</span>
-          ) : (
-            copy.form.bodyHint
-          )}
-        </p>
-      </div>
-      <div className="grid gap-1.5">
-        <label
-          htmlFor="thread-category"
-          className="text-xs font-extrabold text-ink"
-        >
-          {copy.form.category}
-        </label>
-        <select
-          id="thread-category"
-          name="categoryId"
-          defaultValue=""
-          required
-          aria-invalid={errors.categoryId ? true : undefined}
-          aria-describedby={
-            errors.categoryId ? "thread-category-error" : undefined
-          }
-          className={inputClasses}
-        >
-          <option value="" disabled>
-            {copy.form.categoryPlaceholder}
-          </option>
-          {categories.map((category) => (
-            <option key={category.id} value={category.id}>
-              {category.name}
-            </option>
-          ))}
-        </select>
-        {errors.categoryId && (
-          <p
-            id="thread-category-error"
-            className="text-xs font-bold text-danger"
-          >
-            {errors.categoryId}
-          </p>
-        )}
-      </div>
-      {images.length > 0 && (
-        <ul
-          aria-label={copy.imagesLabel}
-          className="grid grid-cols-2 gap-2 sm:grid-cols-4"
-        >
-          {images.map((image, index) => (
-            <li
-              key={image.url}
-              className="relative aspect-square overflow-hidden rounded-md border border-line bg-surface-alt"
-            >
-              {/* A local preview (blob: URL), so next/image doesn't apply. */}
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={image.url}
-                alt={copy.form.imagePreview(index + 1)}
-                className="size-full object-cover"
-              />
-              <IconButton
-                label={copy.form.removeImage(index + 1)}
-                variant="outline"
-                shape="round"
-                onClick={() => removeImage(index)}
-                className="absolute top-1.5 right-1.5"
-              >
-                <X aria-hidden />
-              </IconButton>
-            </li>
-          ))}
-        </ul>
-      )}
-      {linkOpen && (
-        <div className="grid gap-1.5">
-          <Input
-            name="link"
-            inputMode="url"
-            label={copy.form.link}
-            help={copy.form.linkHint}
-            placeholder={copy.form.linkPlaceholder}
-            error={errors.link}
-            maxLength={linkMaxLength}
-            autoFocus
-          />
-          <div>
-            <Button variant="link" size="sm" onClick={() => setLinkOpen(false)}>
-              {copy.composer.removeLink}
-            </Button>
+    <section aria-label={copy.ask} className="ds-compose ds-panel">
+      <div className="ds-compose-main">
+        <span className="ds-avatar" title={authorName}>
+          <DsPeople />
+        </span>
+        <div className="ds-compose-inner">
+          <div className="ds-mini">
+            <b>{copy.composer.label}</b>
           </div>
-        </div>
-      )}
-      {pollOpen && (
-        <fieldset className="grid min-w-0 gap-3 rounded-lg border border-line p-4">
-          <legend className="px-1 text-xs font-extrabold text-ink">
-            {copy.poll.legend}
-          </legend>
-          <input type="hidden" name="poll" value="on" />
-          <p className="text-xs text-muted">{copy.poll.help}</p>
-          {Array.from({ length: choices }, (_, i) => (
-            <Input
-              key={i}
-              name={`pollOption${i + 1}`}
-              label={copy.poll.option(i + 1)}
-              maxLength={pollLimits.option}
-              required={i < pollLimits.min}
-              autoFocus={i === 0 && images.length === 0}
-            />
-          ))}
-          {errors.pollOptions && (
-            <p role="alert" className="text-xs font-bold text-danger">
-              {errors.pollOptions}
-            </p>
-          )}
-          <div className="flex flex-wrap gap-2.5">
-            {choices < pollLimits.max && (
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={() => setChoices(choices + 1)}
-              >
-                {copy.poll.addOption}
-              </Button>
-            )}
-            <Button variant="link" size="sm" onClick={() => setPollOpen(false)}>
-              {copy.poll.remove}
-            </Button>
-          </div>
-        </fieldset>
-      )}
-      <div className="grid gap-1.5">
-        <div className="flex min-w-0 items-center gap-1 rounded-lg border border-line px-3 py-1">
-          <p className="mr-auto min-w-0 truncate text-sm font-bold text-ink">
-            {copy.composer.addToPost}
-          </p>
-          {imagesInput}
-          {photoAction}
-          {linkAction}
-          {!pollOpen && (
-            <IconButton
-              label={copy.poll.add}
-              shape="round"
-              onClick={() => setPollOpen(true)}
-              className="[&_svg]:text-orange"
-            >
-              <ListChecks aria-hidden />
-            </IconButton>
-          )}
-        </div>
-        {errors.images ? (
-          <p
-            id={imagesErrorId}
-            role="alert"
-            className="text-xs font-bold text-danger"
+          <button
+            type="button"
+            className="ds-prompt"
+            aria-haspopup="dialog"
+            onClick={() => open("text")}
           >
-            {errors.images}
-          </p>
-        ) : (
-          <p id={imagesHelpId} className="text-xs text-muted">
-            {linkOpen ? copy.form.linkOnlyNote : imagesHint}
-          </p>
+            {copy.composer.prompt}
+          </button>
+        </div>
+      </div>
+      <div className="ds-compose-actions">
+        <button
+          type="button"
+          className="ds-mode ds-mode-image"
+          aria-haspopup="dialog"
+          aria-label={copy.composer.photo}
+          onClick={() => open("photo")}
+        >
+          <DsPhoto />
+          {copy.composer.photoShort}
+        </button>
+        <button
+          type="button"
+          className="ds-mode ds-mode-video"
+          aria-haspopup="dialog"
+          aria-label={copy.composer.addLink}
+          onClick={() => open("video")}
+        >
+          <DsVideo />
+          {copy.composer.linkShort}
+        </button>
+        <button
+          type="button"
+          className="ds-mode ds-mode-poll"
+          aria-haspopup="dialog"
+          aria-label={copy.poll.add}
+          onClick={() => open("poll")}
+        >
+          <DsPoll />
+          {copy.composer.pollShort}
+        </button>
+      </div>
+
+      <dialog
+        ref={dialog}
+        className="ds-dialog"
+        aria-labelledby={`${ids}-heading`}
+        onClose={() => setMode(null)}
+      >
+        {mode && (
+          <>
+            <div className="ds-modalhead">
+              <h2 id={`${ids}-heading`}>{copy.modal.title}</h2>
+              <button type="button" className="ds-x" aria-label={copy.modal.close} onClick={close}>
+                <X aria-hidden className="size-4" />
+              </button>
+            </div>
+            <form key={formKey} ref={form} onSubmit={submit}>
+              <div className="ds-by ds-modal-author">
+                <span className="ds-avatar" aria-hidden>
+                  {initials(authorName)}
+                </span>
+                <b>
+                  {authorName}
+                  <VerifiedBadge label={copy.doctorBadge} />
+                </b>
+              </div>
+              <label>
+                {copy.modal.heading}
+                <input
+                  name="title"
+                  required
+                  minLength={3}
+                  maxLength={threadLimits.title}
+                  autoFocus
+                  {...field("title")}
+                />
+                <FieldError id={`${ids}-title`} message={errors.title} />
+              </label>
+              <label>
+                {copy.composer.prompt}
+                <textarea
+                  name="body"
+                  required
+                  minLength={10}
+                  rows={3}
+                  maxLength={threadLimits.body}
+                  {...field("body")}
+                />
+                <FieldError id={`${ids}-body`} message={errors.body} />
+              </label>
+              <label>
+                {copy.v3.topic}
+                <select name="categoryId" required defaultValue={defaultTopic} {...field("categoryId")}>
+                  {categories.map((category) => (
+                    <option key={category.id} value={category.id}>
+                      {category.name}
+                    </option>
+                  ))}
+                </select>
+                <FieldError id={`${ids}-categoryId`} message={errors.categoryId} />
+              </label>
+              {mode === "photo" && (
+                <label>
+                  {copy.modal.chooseImage}
+                  <input
+                    name="images"
+                    type="file"
+                    accept={imageAccept}
+                    multiple
+                    required
+                    {...field("images")}
+                  />
+                  <FieldError id={`${ids}-images`} message={errors.images} />
+                </label>
+              )}
+              {mode === "video" && (
+                <label>
+                  {copy.modal.videoLink}
+                  <input
+                    name="link"
+                    type="url"
+                    inputMode="url"
+                    required
+                    maxLength={linkMaxLength}
+                    placeholder="https://…"
+                    {...field("link")}
+                  />
+                  <FieldError id={`${ids}-link`} message={errors.link} />
+                </label>
+              )}
+              {mode === "poll" && (
+                <fieldset aria-describedby={errors.pollOptions ? `${ids}-pollOptions` : undefined}>
+                  <legend>{copy.modal.pollOptions}</legend>
+                  <input type="hidden" name="poll" value="on" />
+                  {Array.from({ length: pollBoxes }, (_, i) => (
+                    <input
+                      key={i}
+                      name={`pollOption${i + 1}`}
+                      aria-label={copy.modal.option(i + 1)}
+                      placeholder={copy.modal.option(i + 1)}
+                      maxLength={pollLimits.option}
+                      required={i < pollLimits.min}
+                    />
+                  ))}
+                  <FieldError id={`${ids}-pollOptions`} message={errors.pollOptions} />
+                </fieldset>
+              )}
+              <small>{copy.modal.privacy}</small>
+              {formError && (
+                <p role="alert" className="ds-error">
+                  {formError}
+                </p>
+              )}
+              <button type="submit" className="ds-primary" disabled={pending}>
+                {pending ? copy.form.posting : copy.modal.publish}
+              </button>
+            </form>
+          </>
         )}
-      </div>
-      {formError && (
-        <p role="alert" className="text-small font-bold text-danger">
-          {formError}
-        </p>
-      )}
-      <div className="flex flex-wrap gap-2.5">
-        <Button type="submit" loading={pending}>
-          {pending ? copy.form.posting : copy.form.submit}
-        </Button>
-        <Button variant="secondary" onClick={cancel}>
-          {copy.form.cancel}
-        </Button>
-      </div>
-    </form>
+      </dialog>
+    </section>
   );
+}
+
+/** "Dr. Abhishek Kumar" → "AK" for the avatar circle. */
+function initials(name: string): string {
+  return name
+    .replace(/\b(dr|ayurvedacharya|vaidya)\.?\s/gi, "")
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join("");
 }
 
 type ReplyFormProps = {

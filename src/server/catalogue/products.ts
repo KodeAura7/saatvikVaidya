@@ -9,6 +9,7 @@ import {
   productSlugPattern,
   type CatalogueSort,
 } from "@/lib/catalogue";
+import { brandCareAreas, brandFormGroups, packLabel } from "@/lib/brand";
 import { db } from "@/server/db";
 import { sellableByProduct, sellableOf, sweepLapsedHolds } from "@/server/inventory/availability";
 import { listedSizeWhere, sizeOptionsFor, type SizeOption } from "./sizes";
@@ -44,6 +45,10 @@ export const catalogueFiltersSchema = z.object({
   form: keyParam,
   area: keyParam,
   brand: keyParam,
+  pack: z
+    .preprocess(first, z.string().trim().max(40).optional())
+    .transform((value) => value || undefined)
+    .catch(undefined),
   system: z.preprocess(first, z.enum(productSystems).optional()).catch(undefined),
   sort: z.preprocess(first, z.enum(catalogueSorts)).catch("featured"),
   page: z.preprocess(first, z.coerce.number().int().min(1).max(10_000)).catch(1),
@@ -81,6 +86,12 @@ export type CatalogueFacets = {
   forms: FacetOption[];
   areas: FacetOption[];
   brands: FacetOption[];
+  /** The Top Brands rail: broad form groups (Tablets & capsules...) with counts. */
+  formGroups: (FacetOption & { count: number })[];
+  /** The care-area select, named as in v10; only areas that have products. */
+  careAreas: FacetOption[];
+  /** Pack chips (v10 labels such as "60 tablets", "1 L"), most common first. */
+  packs: string[];
 };
 
 export type CatalogueListing = {
@@ -130,7 +141,7 @@ const shopVisible = { active: true } satisfies Prisma.ProductWhereInput;
 const byOrder = [{ sortOrder: "asc" as const }, { id: "asc" as const }];
 
 /** Active forms, practice areas and brands, for the filter choices. */
-export async function readFacets(): Promise<CatalogueFacets> {
+export async function readFacets(): Promise<Pick<CatalogueFacets, "forms" | "areas" | "brands">> {
   const [categories, brands] = await Promise.all([
     db.category.findMany({
       where: { active: true },
@@ -251,23 +262,69 @@ export async function listCatalogue(
   viewer: PricingViewer,
   /** Site-wide discount percent (setting "pricing.discount"). */
   discountPercent = 0,
+  /** Show every page up to the current one, for a "Show more products" button. */
+  cumulative = false,
 ): Promise<CatalogueListing> {
-  const facets = await readFacets();
+  const base = await readFacets();
   const known = (options: FacetOption[], key: string | undefined) =>
     key && options.some((option) => option.key === key) ? key : undefined;
+
+  // The rail, care areas and pack chips are counted over the chosen brand and system.
+  const scope: Prisma.ProductWhereInput = {
+    ...shopVisible,
+    ...(input.brand && { brand: { is: { key: input.brand } } }),
+    ...(input.system && { system: input.system }),
+    ...listedSizeWhere(shopVisible),
+  };
+  const scoped = await db.product.findMany({
+    where: scope,
+    select: {
+      packSize: true,
+      form: { select: { key: true } },
+      practiceAreas: { where: { active: true }, select: { key: true } },
+    },
+  });
+  const formGroups = brandFormGroups.flatMap((group) => {
+    const count = scoped.filter((row) => (group.forms as readonly string[]).includes(row.form.key)).length;
+    return count > 0 ? [{ key: group.key, name: group.label, count }] : [];
+  });
+  const areaKeys = new Set(scoped.flatMap((row) => row.practiceAreas.map((area) => area.key)));
+  const careAreas = brandCareAreas
+    .filter((area) => areaKeys.has(area.key))
+    .map(({ key, label }) => ({ key, name: label }));
+  const packCounts = new Map<string, number>();
+  for (const row of scoped) {
+    const label = packLabel(row.packSize);
+    packCounts.set(label, (packCounts.get(label) ?? 0) + 1);
+  }
+  const packs = [...packCounts.entries()]
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+    .map(([pack]) => pack);
+  const facets: CatalogueFacets = { ...base, formGroups, careAreas, packs };
+
+  // `form` is a rail group key or (older links) one form category key.
+  const group = brandFormGroups.find((g) => g.key === input.form);
   const filters: CatalogueFilters = {
     ...input,
-    form: known(facets.forms, input.form),
+    form: group ? group.key : known(facets.forms, input.form),
     area: known(facets.areas, input.area),
     brand: known(facets.brands, input.brand),
+    pack: input.pack && packs.includes(input.pack) ? input.pack : undefined,
   };
+  const rawPacks = filters.pack
+    ? [...new Set(scoped.map((row) => row.packSize))].filter((raw) => packLabel(raw) === filters.pack)
+    : [];
 
   const where: Prisma.ProductWhereInput = {
     active: true,
-    ...(filters.form && { form: { is: { key: filters.form } } }),
+    ...(filters.form &&
+      (group
+        ? { form: { is: { key: { in: [...group.forms] } } } }
+        : { form: { is: { key: filters.form } } })),
     ...(filters.brand && { brand: { is: { key: filters.brand } } }),
     ...(filters.system && { system: filters.system }),
     ...(filters.area && { practiceAreas: { some: { key: filters.area } } }),
+    ...(filters.pack && { packSize: { in: rawPacks } }),
     ...searchWhere(filters.q),
     // One card per product: other sizes are picked on its page.
     ...listedSizeWhere(shopVisible),
@@ -279,8 +336,8 @@ export async function listCatalogue(
   const rows = await db.product.findMany({
     where,
     orderBy: orderFor(filters.sort, viewer),
-    skip: (page - 1) * CATALOGUE_PAGE_SIZE,
-    take: CATALOGUE_PAGE_SIZE,
+    skip: cumulative ? 0 : (page - 1) * CATALOGUE_PAGE_SIZE,
+    take: cumulative ? page * CATALOGUE_PAGE_SIZE : CATALOGUE_PAGE_SIZE,
     select: cardSelect,
   });
 

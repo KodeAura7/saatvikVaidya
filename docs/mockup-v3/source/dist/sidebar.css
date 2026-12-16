@@ -1,0 +1,94 @@
+/* Category rails use one pattern across Learning, Top Brands and Build Your Brand.
+   Navigation in other side panels reuses its icons and labels; informational cards do not. */
+.svs .svs-workbench,.academy .ac-shop {
+  grid-template-columns:clamp(10.25rem,17vw,13.25rem) minmax(0,1fr);
+}
+.svs .svs-rail,.academy .ac-topic-rail {
+  padding:.48rem .35rem;background:#fffdf7;border:1px solid #e4d9c5;border-radius:.8rem;
+}
+.svs .svs-rail h3,.academy .ac-topic-rail h2 {
+  margin:0;padding:.65rem .64rem .8rem;font:800 .78rem/1.25 "DM Sans",system-ui,sans-serif;
+  letter-spacing:.085em;text-transform:uppercase;color:#000;
+}
+.svs .svs-rail>div,.academy .ac-topics,.sx-profile-links {
+  display:grid;gap:.14rem;justify-items:stretch;
+}
+.portal-body :is(.svs-rail,.ac-topics,.sx-profile-links) .sv-side-item,
+.academy .ac-action-stack .ac-btn {
+  display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.5rem;
+  min-height:3rem;width:100%;padding:.3rem .42rem;border:1px solid transparent;border-radius:.55rem;
+  background:transparent;color:#000;font:700 .9rem/1.27 "DM Sans",system-ui,sans-serif;
+  text-decoration:none;text-align:start;
+}
+.svs .svs-railbtn>.sv-side-label,.sv-side-label {
+  min-width:0;font-size:inherit;line-height:inherit;font-weight:700;color:inherit;
+  overflow-wrap:anywhere;text-wrap:pretty;
+}
+:is(.svs-rail,.ac-topics) .sv-side-item .sv-side-count {
+  display:block;color:#000;font-weight:700;font-size:.78rem;font-variant-numeric:tabular-nums;
+}
+.portal-body :is(.svs-rail,.ac-topics,.sx-profile-links) .sv-side-item:hover,
+.academy .ac-action-stack .ac-btn:hover {background:#fff3de;color:#000}
+.portal-body :is(.svs-rail,.ac-topics) .sv-side-item[aria-pressed="true"],
+.academy .ac-action-stack .ac-primary {
+  border-color:#d4a878;background:#ffefdc;color:#000;box-shadow:inset 3px 0 #b44b12;
+}
+:is(.svs-rail,.ac-topics,.sx-profile-links) .sv-side-item:focus-visible,
+.academy .ac-action-stack .ac-btn:focus-visible {
+  outline:2px solid #124c39;outline-offset:-2px;
+}
+.sv-side-icon {
+  --ink:#75430b;--wash:#ffeab2;--glow:#ffcf6b;
+  width:2.24rem;height:2.24rem;display:inline-grid;place-items:center;flex:none;
+  border-radius:50%;border:1px solid var(--glow);color:var(--ink);
+  background:radial-gradient(at 25% 12%,#fffaf0,var(--wash) 50%,var(--glow));
+  box-shadow:inset 0 1px 1px #ffffffba;
+}
+.sv-side-icon:is([data-side-tone="tabs"],[data-side-tone="clinical"],[data-side-tone="courses"]) {
+  --ink:#135b4c;--wash:#bbf2da;--glow:#63d7b3;
+}
+.sv-side-icon:is([data-side-tone="liquids"],[data-side-tone="business"],[data-side-tone="track-order"]) {
+  --ink:#853910;--wash:#ffe2bd;--glow:#ffab61;
+}
+.sv-side-icon:is([data-side-tone="powder"],[data-side-tone="therapy"],[data-side-tone="coins"]) {
+  --ink:#745113;--wash:#ffefa5;--glow:#f4ca55;
+}
+.sv-side-icon[data-side-tone="oil"] {--ink:#77500e;--wash:#ffedac;--glow:#ffbd48}
+.sv-side-icon:is([data-side-tone="paste"],[data-side-tone="renal"],[data-side-tone="patient-orders"]) {
+  --ink:#7f344c;--wash:#ffe0db;--glow:#f49995;
+}
+.sv-side-icon:is([data-side-tone="tea"],[data-side-tone="nutrition"]) {
+  --ink:#35572a;--wash:#dff6be;--glow:#a5d85d;
+}
+.sv-side-icon:is([data-side-tone="care"],[data-side-tone="quality"]) {
+  --ink:#24576b;--wash:#d5eef8;--glow:#8cccdf;
+}
+.sv-side-icon:is([data-side-tone="sets"],[data-side-tone="quiz"]) {
+  --ink:#553b78;--wash:#efe0fa;--glow:#cdb1e5;
+}
+.svs .sv-side-icon svg,.academy .sv-side-icon svg,.sx-profile-links .sv-side-icon svg {
+  width:1.25rem;height:1.25rem;stroke:currentColor;stroke-width:1.7;fill:none;
+  stroke-linecap:round;stroke-linejoin:round;
+}
+.svs .sv-side-icon svg {fill:var(--glow)}
+.academy .ac-mobile .ac-action-mark {display:none}
+.academy .ac-action-stack .ac-btn,.portal-body .sx-profile-links .sv-side-item {grid-template-columns:auto minmax(0,1fr)}
+@media screen and (max-width:820px) {
+  .svs .svs-workbench,.academy .ac-shop {grid-template-columns:clamp(4.5rem,19vw,5.35rem) minmax(0,1fr);gap:clamp(.32rem,1.5vw,.65rem)}
+  .svs .svs-rail,.academy .ac-topic-rail {padding:.34rem .12rem}
+  .svs .svs-rail h3,.academy .ac-topic-rail h2 {padding:.45rem 0 .55rem;text-align:center;letter-spacing:0;font-size:.75rem}
+  .portal-body :is(.svs-rail,.ac-topics) .sv-side-item {
+    position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:.24rem;
+    padding:.4rem .15rem;min-height:4.25rem;text-align:center;font-size:.8125rem;
+  }
+  :is(.svs-rail,.ac-topics) .sv-side-icon {width:2rem;height:2rem}
+  :is(.svs-rail,.ac-topics) .sv-side-item .sv-side-count {
+    position:absolute;inset-block-start:.14rem;inset-inline-end:.08rem;
+    background:#fffdf7;border:1px solid #e4d9c5;border-radius:.4rem;
+    min-width:.95rem;padding:0 .13rem;font-size:.69rem;line-height:1.22;text-align:center;
+  }
+}
+@media(forced-colors:active) {
+  .portal-body :is(.svs-rail,.ac-topics) .sv-side-item[aria-pressed="true"] {border:2px solid Highlight}
+}
+@media print {.academy .ac-shop {display:block}}

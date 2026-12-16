@@ -1,0 +1,667 @@
+exact value	occurrences	rule IDs and properties
+-.15rem .05rem 0 .2rem	1	R1442 margin
+-13px	6	R0497 margin-right | R0518 margin-right | R1016 margin-right | R1024 margin-right | R1027 margin-right | R1036 margin-right
+-8px	1	R0259 margin-right
+.14rem	1	R3059 gap
+.15em 0 .45em	1	R2052 margin
+.15rem	2	R1130 margin-block | R2463 gap
+.15rem .38rem	1	R1533 padding
+.15rem 0	1	R1157 margin
+.16rem	2	R1170 gap | R1497 gap
+.16rem .48rem	1	R1329 padding
+.16rem 0 .3rem	1	R1518 padding
+.17rem	2	R1428 gap | R2537 margin-top
+.17rem .56rem	1	R1465 padding
+.18rem	4	R1070 margin-top | R1845 gap | R2072 gap | R2613 gap
+.18rem .6rem	1	R2413 padding
+.18rem 0 .35rem	2	R1511 padding | R1753 margin
+.1rem	3	R1298 gap | R1521 margin-left | R2547 padding
+.22rem	2	R1180 gap | R2536 gap
+.22rem 0 .47rem	1	R1511 margin
+.22rem 0 .68rem	1	R2404 margin
+.23rem 0 .5rem	1	R2555 margin
+.24rem	2	R1498 gap | R3082 gap
+.24rem 0	1	R1857 margin
+.25rem	7	R1504 column-gap | R1542 gap | R1715 gap | R2093 margin-top | R2509 gap | R2596 gap | R2608 margin-top
+.25rem .2rem	1	R1674 padding
+.25rem .35rem	1	R1792 padding
+.25rem .45rem	1	R2422 gap
+.25rem .52rem	1	R1507 padding
+.25rem .53rem	1	R1512 padding
+.25rem 0	2	R1102 margin | R2369 margin
+.25rem 0 .45rem	1	R1578 margin
+.25rem auto 0	1	R1805 margin
+.26rem	1	R1469 gap
+.26rem 0 .42rem	1	R1516 margin
+.27rem	1	R1519 gap
+.28rem	3	R1518 gap | R2025 gap | R2459 gap
+.28rem .08rem	1	R1498 padding
+.28rem 0 .4rem	1	R1615 margin
+.28rem 0 .65rem	1	R1421 padding
+.2rem	6	R1511 gap | R2026 margin-bottom | R2457 gap | R2509 margin-bottom | R2562 gap | R2618 gap
+.2rem .45rem	1	R2741 gap
+.2rem .6rem	1	R2103 padding
+.2rem 0	1	R1337 padding
+.30rem .65rem	1	R1333 padding
+.32em 0 .1em	1	R2144 margin
+.32rem	4	R1119 gap | R1543 gap | R1830 margin-top | R2422 padding-top
+.32rem .57rem	1	R1780 padding
+.32rem .5rem	1	R2612 padding
+.32rem 0	1	R2085 margin
+.32rem 0 .33rem	1	R1505 margin
+.32rem 0 .45rem	1	R2387 margin
+.33rem	1	R1502 gap
+.33rem .65rem	1	R1335 gap
+.34rem	1	R1530 gap
+.34rem .08rem	1	R1515 padding
+.34rem .12rem	1	R3080 padding
+.34rem .35rem	1	R2530 padding
+.34rem .4rem	1	R2563 padding
+.35rem	15	R1120 gap | R1143 gap | R1337 gap | R1575 gap | R2119 gap | R2405 gap | R2406 gap | R2426 gap | R2432 margin-top | R2482 gap | R2563 gap | R2575 gap | R2598 gap | R2611 gap | R2760 gap
+.35rem .15rem	1	R1845 padding
+.35rem .52rem	1	R1519 padding
+.35rem .55rem	1	R1448 padding
+.35rem .5rem	1	R1447 padding
+.35rem .65rem	2	R1106 padding | R1716 padding
+.35rem .75rem	1	R1664 padding
+.35rem 0	3	R1077 margin | R2343 margin | R2557 margin
+.35rem 0 .9rem	1	R1706 margin
+.35rem 0 1rem	1	R1311 padding
+.35rem 1rem .65rem	1	R2622 padding
+.36rem	1	R1514 gap
+.37rem	1	R1534 padding-top
+.38rem	3	R1304 margin-bottom | R2521 gap | R2778 gap
+.38rem .55rem	1	R2605 padding
+.38rem .7rem	1	R1441 padding
+.39rem	1	R1441 gap
+.3rem	13	R1181 gap | R1664 gap | R1765 gap | R1838 margin-right | R1852 gap | R2371 gap | R2422 margin-top | R2444 gap | R2473 margin-top | R2525 gap | R2562 padding-top | R2584 margin-left | R2625 padding
+.3rem .05rem .5rem	1	R1496 margin
+.3rem .17rem	1	R2613 padding
+.3rem .2rem .45rem .42rem	1	R1781 padding
+.3rem .35rem	2	R2423 padding | R2426 padding
+.3rem .42rem	1	R3060 padding
+.3rem .5rem	1	R1311 gap
+.3rem .5rem .75rem	1	R1427 margin
+.3rem .62rem	1	R1759 padding
+.3rem 0	3	R1152 margin | R2328 margin | R2370 margin
+.3rem 0 .3rem .7rem	1	R1720 padding
+.3rem 0 .8rem	1	R2090 margin
+.42rem	3	R1342 gap | R1525 gap | R2441 margin-top
+.43rem .48rem	1	R1429 padding
+.45rem	16	R1073 padding | R1109 margin-left | R1131 gap | R1160 padding | R1181 padding | R1330 gap | R1449 gap | R1503 padding-top | R1559 gap | R1623 gap | R1636 gap | R1851 padding-bottom | R2056 gap | R2385 gap | R2391 gap | R2405 margin-bottom
+.45rem .65rem	3	R1186 padding | R2557 padding | R2573 padding
+.45rem .85rem	1	R1480 gap
+.45rem .8rem	1	R1415 padding
+.45rem .95rem	1	R1636 padding
+.45rem 0	4	R1473 margin | R2080 margin | R2084 margin | R2356 margin
+.45rem 0 .55rem	1	R3081 padding
+.45rem 0 0	2	R1469 margin | R2431 margin
+.45rem 0 1.1rem	1	R2081 margin
+.45rem 1.4rem	1	R1302 gap
+.46rem	1	R1627 gap
+.46rem .8rem	1	R2523 padding
+.48rem	2	R1354 margin-top | R1440 gap
+.48rem .35rem	1	R3057 padding
+.48rem .36rem	1	R1544 padding
+.48rem .65rem	1	R1102 padding
+.4rem	10	R1422 gap | R1464 gap | R1508 gap | R1582 margin-bottom | R1830 padding-top | R1843 margin-bottom | R2357 gap | R2513 gap | R2552 gap | R2730 gap
+.4rem .15rem	1	R3082 padding
+.4rem .1rem	1	R1162 padding
+.4rem .22rem	1	R1495 padding
+.4rem .62rem	1	R2540 padding
+.4rem .6rem	2	R1546 padding | R1717 padding
+.4rem .74rem	1	R2406 padding
+.4rem .85rem	1	R1312 padding
+.4rem .9rem	1	R1643 padding
+.4rem 0	2	R1584 padding | R2569 margin
+.4rem 0 .85rem	1	R1084 margin
+.4rem 0 .8rem	1	R2436 margin
+.4rem 0 .9rem	1	R2602 margin
+.4rem 1px .55rem	1	R1440 padding
+.55rem	13	R1340 gap | R1387 gap | R1411 gap | R1421 gap | R1619 gap | R1640 gap | R1768 padding-inline | R1800 padding-inline | R2101 margin-top | R2389 gap | R2412 gap | R2498 gap | R2528 padding-top
+.55rem .25rem	1	R1483 padding
+.55rem .55rem .8rem	1	R1653 padding
+.55rem .65rem	2	R2093 padding | R2576 padding
+.55rem .7rem	1	R2484 padding
+.55rem .95rem	1	R1627 padding
+.55rem .9rem	1	R2061 padding
+.56rem .45rem	1	R1120 padding
+.56rem .48rem .49rem	1	R1530 padding
+.56rem 0 .62rem	1	R1413 margin
+.57rem .85rem	1	R2511 padding
+.57rem .87rem	1	R2391 padding
+.58rem	1	R2557 gap
+.5rem	24	R1103 gap | R1132 gap | R1146 gap | R1149 gap | R1165 gap | R1170 padding-top | R1283 margin-bottom | R1284 margin-bottom | R1373 padding | R1797 padding | R1858 margin-right | R2041 gap | R2096 gap | R2109 gap | R2479 padding | R2528 margin-top | R2533 gap | R2543 gap | R2571 gap | R2580 gap | R2586 margin-top | R2591 gap | R2602 gap | R3060 gap
+.5rem .35rem .25rem 0	1	R2105 margin
+.5rem .75rem	1	R2120 padding
+.5rem .7rem	1	R2116 padding
+.5rem .85rem	1	R2731 padding
+.5rem .9rem	1	R1585 padding
+.5rem 0	4	R1141 margin | R2041 margin | R2347 margin | R2624 padding
+.5rem 0 .6rem	1	R1742 padding
+.5rem 0 .7rem	1	R2482 margin
+.5rem 0 .85rem	1	R2594 margin
+.5rem 0 .8rem	1	R2789 margin
+.5rem 0 0	1	R1837 margin
+.5rem 0 1.1rem	1	R1353 margin
+.5rem!important	1	R2754 margin-top
+.62rem 0 0	1	R1469 padding
+.63rem	1	R3052 margin-top
+.63rem 1.12rem	1	R2498 padding
+.64rem	1	R1536 gap
+.65rem	15	R1066 gap | R1067 gap | R1145 padding | R1170 margin-top | R1298 padding-inline-start | R1429 gap | R1483 gap | R1714 gap | R1739 padding-bottom | R2363 gap | R2460 padding-inline | R2534 gap | R2569 padding-top | R2595 gap | R2598 padding
+.65rem .45rem	1	R1668 padding-inline
+.65rem .64rem .8rem	1	R3058 padding
+.65rem .75rem	1	R1132 padding
+.65rem .9rem	1	R1088 padding
+.65rem 0	4	R1094 padding | R1309 margin | R2548 margin | R2571 margin
+.65rem 0 .1rem	1	R1142 margin
+.65rem 0 .25rem	1	R1168 margin
+.65rem 0 .85rem	1	R2740 margin
+.65rem 1.1rem	1	R1558 gap
+.65rem 1rem	2	R1175 padding | R1342 padding
+.65rem auto 2.5rem	1	R2449 margin
+.65rem max(1rem,env(safe-area-inset-right)) max(.65rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left))	1	R1387 padding
+.65rem!important	1	R2340 margin-top
+.68rem 0 .45rem	1	R2415 margin
+.68rem 1rem	1	R2442 padding
+.6rem	16	R1071 gap | R1098 gap | R1105 padding | R1105 margin-top | R1163 padding | R1183 gap | R1336 padding-top | R2114 gap | R2326 gap | R2366 margin-top | R2372 padding | R2474 gap | R2476 gap | R2484 gap | R2604 padding | R2749 gap
+.6rem .05rem .48rem	1	R1522 margin
+.6rem .35rem	1	R2623 padding
+.6rem .75rem	1	R1071 padding
+.6rem .7rem	2	R1374 padding | R1862 padding
+.6rem .85rem	1	R2577 padding
+.6rem 0 .35rem	1	R2419 margin
+.6rem 0 .8rem	1	R2728 margin
+.6rem 0 0	1	R2556 margin
+.6rem 0 1.1rem	1	R1421 margin
+.6rem 1rem	1	R2728 gap
+.72rem	1	R1490 padding-top
+.75rem	7	R1100 gap | R1116 margin-top | R1712 gap | R1735 gap | R2481 margin-top | R2504 gap | R2615 padding
+.75rem 0	1	R1366 margin
+.75rem 1rem	2	R1139 padding | R1393 gap
+.78rem	1	R2603 margin-bottom
+.7rem	12	R1117 margin-bottom | R1140 gap | R1155 gap | R1159 gap | R1188 padding | R1491 gap | R1587 gap | R2076 gap | R2373 padding-top | R2575 margin-top | R2591 margin-bottom | R2749 margin-top
+.7rem .85rem	3	R1835 padding | R1852 padding | R2110 padding
+.7rem 0	4	R1071 margin | R1191 margin | R2040 margin | R2587 margin
+.7rem 0 0	1	R2749 padding
+.7rem 0 1rem	1	R2744 margin
+.7rem 1.1rem	1	R2089 padding
+.82rem	1	R2617 padding
+.84rem	1	R1536 padding
+.85rem	12	R1067 padding | R1154 padding | R1285 margin-bottom | R1475 gap | R1562 gap | R1629 padding-inline | R1840 gap | R2091 gap | R2118 padding | R2346 gap | R2410 margin-bottom | R2447 gap
+.85rem .8rem	1	R1504 padding
+.85rem 0 .35rem	1	R3023 margin
+.85rem 0 .3rem	4	R2462 margin | R2542 margin | R2550 margin | R2553 margin
+.88rem 1rem	1	R2429 padding
+.8rem	11	R1087 padding | R1093 gap | R1172 padding | R1282 margin-bottom | R2064 gap | R2065 gap | R2100 gap | R2403 gap | R2433 gap | R2456 margin-top | R2562 margin-top
+.8rem .5rem	1	R1426 padding
+.8rem 0	3	R2472 margin | R2474 margin | R2549 margin
+.8rem 0 .2rem	1	R2738 margin
+.8rem 1rem	2	R2472 padding | R2520 padding
+.9rem	5	R1767 padding-inline | R2076 padding-bottom | R2471 margin-bottom | R2498 margin-top | R2553 padding
+.9rem 0	1	R2056 margin
+.9rem 0 1rem	1	R1361 margin
+.9rem 1rem 1rem	1	R1575 padding
+0	121	R0004 margin | R0033 padding | R0102 margin | R0103 margin | R0123 margin | R0137 padding | R0173 margin | R0191 margin | R0223 margin | R0233 margin-left | R0244 margin | R0272 margin | R0282 margin | R0295 margin | R0320 margin | R0327 margin | R0335 padding | R0369 padding | R0375 margin | R0405 padding | R0540 margin-left | R0595 margin | R0606 margin | R0615 padding | R0634 margin | R0638 padding | R0649 margin | R0697 margin-bottom | R0724 padding | R0724 margin | R0785 margin | R0834 margin | R0846 margin | R0853 margin | R0863 margin | R0867 margin | R0910 margin | R0919 margin | R0920 padding | R0933 margin | R0945 margin | R1046 padding | R1051 margin | R1063 margin | R1066 padding | R1080 margin | R1108 padding | R1108 margin | R1113 padding-bottom | R1122 gap | R1131 padding | R1148 margin | R1160 margin | R1169 margin | R1173 padding | R1190 margin-top | R1196 padding | R1267 padding | R1281 margin-top | R1303 margin-bottom | R1307 margin | R1310 margin | R1331 margin | R1352 margin-bottom | R1387 margin | R1400 padding | R1414 margin | R1450 margin | R1452 margin | R1467 margin | R1478 margin | R1480 padding | R1482 margin | R1554 margin | R1570 padding | R1598 margin | R1650 padding | R1722 padding | R1738 gap | R1842 padding | R1842 margin | R1876 margin | R1900 margin | R1914 margin-bottom | R1952 margin-top | R1961 padding-right | R1987 margin | R2033 padding-right | R2042 margin | R2054 margin-bottom | R2079 margin | R2112 gap | R2124 margin | R2194 padding | R2202 gap | R2216 margin | R2257 margin | R2263 margin-top | R2379 margin | R2430 margin | R2482 padding | R2534 padding | R2606 margin | R2628 padding | R2632 margin | R2666 padding | R2707 margin | R2715 padding | R2727 padding | R2733 margin | R2736 gap | R2746 margin | R2752 margin | R2777 margin | R2797 margin | R2839 margin | R2857 margin | R2870 margin | R2910 margin-right | R3024 margin | R3058 margin
+0 .13rem	1	R3084 padding
+0 0 .2rem	1	R1477 margin
+0 0 .35rem	1	R1762 padding
+0 0 .3rem	1	R1481 margin
+0 0 .55rem	1	R1339 margin
+0 0 .62rem	1	R1293 margin
+0 0 .6rem	1	R1074 margin
+0 0 .75rem	1	R1155 margin
+0 0 .95rem	1	R1634 padding
+0 0 .95rem 1.7rem	1	R1109 padding
+0 0 100px	1	R0292 padding
+0 0 12px!important	1	R0121 margin
+0 0 14px	3	R0594 margin | R0726 margin | R2841 margin
+0 0 16px	1	R1216 margin
+0 0 19px	1	R0958 margin
+0 0 1rem	2	R1350 margin | R1357 margin
+0 0 20px	1	R0368 margin
+0 0 25px	1	R0055 margin
+0 0 30px	1	R0057 margin
+0 0 35px	1	R0284 margin
+0 0 5px	1	R0725 margin
+0 0 6px	1	R0909 margin
+0 0 8px	3	R0367 margin | R0428 padding | R0771 margin
+0 0 9px	2	R0294 margin | R0957 margin
+0 10px 10px	1	R2932 margin
+0 11px	1	R1648 padding
+0 12px	8	R0349 padding | R0350 padding | R0517 padding | R0690 padding | R0693 padding | R0960 padding | R3105 padding | R3105 scroll-padding
+0 13px	1	R0028 padding
+0 14px	1	R0021 padding
+0 15px	2	R0067 padding | R0613 padding
+0 16px	1	R0614 padding
+0 17px	1	R0796 padding
+0 20px	1	R0059 padding
+0 26px	1	R0068 padding
+0 32px 9px 0	1	R1050 margin
+0 4px	2	R1631 padding | R1810 padding
+0 9px 9px	1	R3048 margin
+0 auto	6	R1277 margin | R1597 margin | R2121 margin | R2210 margin | R2578 margin | R2630 margin
+0 auto 15px	1	R0343 margin
+0 auto 18px	1	R0769 margin
+0 auto 20px	2	R0366 margin | R0772 margin
+0 auto 25px	1	R0346 margin
+0 auto 3px	1	R0754 margin
+0 auto 48px	1	R0311 margin
+0 auto 9px	1	R0888 margin
+0!important	1	R1194 margin
+1.03rem 1.1rem .85rem	1	R2504 padding
+1.05rem	1	R2583 padding
+1.05rem .85rem	1	R1540 padding
+1.05rem 0	1	R2088 margin
+1.12rem	1	R1302 margin-bottom
+1.15rem	3	R1081 gap | R1380 padding-top | R1590 padding-top
+1.1rem	2	R2065 padding | R2774 padding-top
+1.1rem 0	1	R2064 margin
+1.1rem 1.35rem	1	R1475 padding
+1.24rem	1	R2431 padding-left
+1.25rem	4	R1353 padding-inline-start | R1408 column-gap | R1841 padding-inline | R2589 padding
+1.25rem 1.35rem	1	R1580 padding
+1.2rem	3	R2455 margin-top | R2474 padding | R2587 padding
+1.2rem 0	2	R1341 margin | R2470 margin
+1.2rem 0 .7rem	1	R1558 margin
+1.2rem 1.4rem 1.5rem	1	R2788 padding
+1.2rem 1rem	1	R2450 padding
+1.3rem	2	R2084 padding-left | R2580 padding
+1.3rem 1.15rem	1	R1492 padding
+1.45rem auto 3.5rem	1	R2377 margin
+1.4rem	1	R2082 gap
+1.4rem 0	1	R1590 margin
+1.4rem 1.2rem	1	R1392 padding
+1.4rem!important	1	R2345 margin-top
+1.55rem	2	R1479 padding | R1671 padding-right
+1.55rem 0 0	1	R1297 margin
+1.5rem	1	R1381 padding
+1.5rem 0	1	R2368 margin
+1.5rem 0 4.5rem	1	R1406 padding
+1.65rem	1	R2401 margin-top
+1.65rem 0 .45rem	1	R1553 padding
+1.6rem 0	1	R1475 margin
+1.8rem	1	R2365 margin-bottom
+1.8rem 0 2.3rem	1	R2322 margin
+100px 0	1	R0100 padding
+10px	58	R0025 gap | R0026 padding | R0059 gap | R0078 gap | R0147 margin-top | R0333 gap | R0447 padding-left | R0513 padding | R0565 padding | R0640 gap | R0641 gap | R0680 gap | R0727 gap | R0756 gap | R0763 padding-top | R0763 margin-top | R0764 padding | R0806 gap | R0868 gap | R0875 gap | R1055 gap | R1060 padding | R1225 gap | R1229 gap | R1254 padding | R1269 padding | R1749 padding-top | R1750 gap | R1850 gap | R1931 gap | R1955 gap | R1970 gap | R1978 padding | R1991 gap | R2004 gap | R2131 gap | R2159 margin-top | R2203 gap | R2219 gap | R2230 gap | R2252 gap | R2290 gap | R2648 gap | R2763 gap | R2768 padding | R2772 padding | R2804 padding | R2827 gap | R2847 padding | R2858 gap | R2890 padding | R2924 gap | R2934 padding | R2960 gap | R2975 padding | R2985 gap | R2994 gap | R3094 gap
+10px 0	5	R1252 margin | R1256 margin | R1921 padding | R1941 margin | R2972 margin
+10px 0 0	3	R1064 margin | R1722 margin | R2837 margin
+10px 0 14px	1	R0326 margin
+10px 0 15px	2	R1052 margin | R2699 margin
+10px 0 18px	1	R2680 margin
+10px 0 8px	1	R2928 margin
+10px 10px 100px	1	R1264 padding
+10px 10px 7px	1	R1694 padding
+10px 12px	3	R1941 padding | R1976 padding | R2271 padding
+10px 13px	2	R0660 padding | R0820 padding
+10px 15px	2	R1053 padding | R2811 padding
+10px 16px	2	R2231 padding | R2649 padding
+10px 7px	1	R0751 padding
+10px 8px	1	R2310 padding
+10rem 7rem	1	R1287 scroll-margin-block
+112px	1	R0442 scroll-padding-top
+115px	1	R2759 scroll-margin-top
+11px	7	R0194 margin-bottom | R0246 padding-left | R0625 gap | R0641 padding | R0720 margin-top | R1057 gap | R2150 margin-bottom
+11px 0	1	R1932 padding
+11px 0 4px	1	R0784 margin
+11px 12px	2	R0731 padding | R1010 padding
+11px 13px	1	R1012 padding
+11px 14px	1	R0363 padding
+11px 15px	1	R1238 padding
+11px 16px	1	R0376 padding
+11px 18px	1	R2859 padding
+11px 7px	1	R0505 padding
+120px	1	R2713 scroll-margin-top
+121px	1	R0396 scroll-padding-top
+125px	1	R2747 scroll-margin-top
+12px	55	R0021 gap | R0058 gap | R0079 gap | R0093 gap | R0200 gap | R0201 padding | R0245 gap | R0257 gap | R0285 gap | R0354 margin-top | R0467 padding | R0576 gap | R0635 margin-top | R0660 gap | R0705 gap | R0859 gap | R0874 gap | R0894 gap | R0961 padding | R1006 gap | R1009 gap | R1221 padding | R1250 margin-top | R1257 padding | R1262 padding | R1594 --svs-rail-space | R1723 gap | R1835 gap | R1853 gap | R1921 gap | R1986 gap | R1992 padding | R2132 margin-bottom | R2171 margin-top | R2184 gap | R2184 margin-top | R2272 padding | R2285 gap | R2314 padding | R2702 gap | R2717 margin-top | R2755 margin-top | R2764 gap | R2764 padding | R2776 gap | R2811 gap | R2829 margin-right | R2844 padding | R2845 margin-top | R2868 gap | R2871 gap | R2925 padding-top | R2944 gap | R2986 padding-left | R3006 column-gap
+12px 0	7	R1723 padding | R2006 padding | R2006 margin | R2194 margin | R2268 margin | R2272 margin | R2663 margin
+12px 0 0	2	R0192 padding | R1925 margin
+12px 0 18px	2	R0140 margin | R0576 margin
+12px 0 20px	1	R2287 margin
+12px 0 3px	1	R0222 margin
+12px 0 6px	1	R0852 margin
+12px 12px 12px 0	1	R2862 margin
+12px 13px 22px	1	R2940 padding
+12px 14px	1	R1751 padding
+12px 15px	1	R2169 padding
+12px 16px	1	R0576 padding
+12px 17px	2	R0672 padding | R0678 padding
+12px 18px	1	R2295 padding
+132px	1	R0003 scroll-padding-top
+13px	27	R0096 gap | R0128 gap | R0278 gap | R0469 padding | R0490 padding | R0502 gap | R0509 padding | R0592 margin-bottom | R0623 gap | R0637 padding-top | R0669 margin-top | R0702 margin-bottom | R0764 margin-top | R0774 gap | R0893 padding | R0911 margin-top | R0940 gap | R1884 margin-top | R1917 margin-bottom | R1944 padding | R2002 margin-top | R2219 margin-bottom | R2251 gap | R2720 padding | R2930 margin-top | R2978 padding | R3096 padding-inline
+13px 0	4	R0961 margin | R2179 margin | R2266 margin | R2270 margin
+13px 0 20px	1	R2688 margin
+13px 0 2px	1	R2678 margin
+13px 0 32px	1	R2240 margin
+13px 10px	1	R1971 margin-block
+13px 16px	1	R1031 padding
+13px 17px	1	R1899 padding
+13px 2px	1	R0938 padding
+13px auto	1	R2992 margin
+14px	31	R0136 gap | R0171 gap | R0205 margin-top | R0212 padding | R0461 margin-bottom | R0582 margin-top | R0713 padding | R0817 margin-bottom | R0840 gap | R0854 gap | R0947 margin-top | R0964 gap | R1220 gap | R1634 gap | R1729 gap | R1794 gap | R1871 padding-right | R1904 gap | R1905 margin-top | R1924 margin-top | R1982 padding | R2009 margin-block | R2032 padding-right | R2032 column-gap | R2152 gap | R2262 margin-top | R2658 margin-top | R2693 margin-top | R2703 padding | R2719 gap | R2973 gap
+14px 0	5	R1257 margin | R1885 margin | R1938 margin | R2264 margin | R2854 margin
+14px 0 0	2	R2278 margin | R2666 margin
+14px 0 12px	1	R0786 margin
+14px 0 18px	1	R2248 margin
+14px 0 5px	1	R0862 margin
+14px 0 6px	1	R1927 margin
+14px 0 8px	1	R0711 margin
+14px 10px	1	R0213 padding
+14px 12px	1	R0544 padding
+14px 14px 14px 0	1	R3004 margin
+14px 20px	1	R2864 padding
+14px 24px	1	R0868 padding
+14px 25px	1	R0806 padding
+14px 40px	1	R1959 padding-block
+14px 5px 1px	1	R0093 padding
+150px	2	R1242 scroll-margin-top | R2672 scroll-margin-top
+15px	22	R0152 gap | R0200 margin-top | R0266 gap | R0314 gap | R0419 gap | R0493 padding | R0707 padding | R0760 padding-top | R0782 padding | R0822 gap | R0842 margin-right | R0903 gap | R0914 gap | R0934 padding | R1646 gap | R1721 gap | R1728 margin-top | R2167 padding-top | R2176 padding | R2293 padding | R2960 padding | R2988 margin-bottom
+15px 0	3	R0835 margin | R2293 margin | R2295 margin
+15px 0 11px	1	R2228 margin
+15px 0 22px	2	R1904 margin | R2148 margin
+15px 0 25px	1	R2763 margin
+15px 0 3px	1	R0932 margin
+15px 0 7px	1	R0347 margin
+15px 0 9px	1	R1990 margin
+15px 10px	1	R0185 padding
+15px 12px 30px	1	R2201 padding
+15px 17px	1	R0680 padding
+15px 20px	1	R0894 padding
+15px 8px	1	R0477 padding
+15px clamp(7px,1.8vw,24px)	1	R2241 padding
+16px	13	R0273 gap | R0637 margin-top | R0647 padding | R1004 padding | R1230 padding | R1905 gap | R1913 margin-bottom | R1938 padding | R2297 padding-top | R2693 padding | R2719 padding | R2868 margin-bottom | R2892 gap
+16px 20px	1	R1736 padding
+16px auto 0	1	R1702 margin
+16px!important	1	R2692 margin-top
+17px	13	R0128 padding | R0170 gap | R0501 padding | R0647 margin-top | R0689 margin-bottom | R0908 padding | R0946 margin-top | R1244 padding | R1969 padding | R2154 padding | R2252 padding | R2274 margin-top | R2859 gap
+17px 0 7px	1	R0633 margin
+17px 0 8px	1	R0302 margin
+17px 0 9px	1	R1981 margin
+17px 14px 32px	1	R2872 padding
+18px	42	R0051 margin-bottom | R0070 gap | R0073 padding | R0079 padding | R0177 padding-bottom | R0193 padding | R0211 gap | R0296 padding | R0383 gap | R0462 margin-bottom | R0466 margin-top | R0596 padding | R0637 gap | R0694 gap | R0695 padding | R0696 margin-bottom | R0748 gap | R0831 padding | R0847 padding-top | R0877 margin-top | R0879 padding-bottom | R0920 margin-top | R0955 margin-bottom | R1001 padding | R1023 padding | R1034 padding | R1206 margin-bottom | R1229 margin-bottom | R1260 margin-top | R2142 gap | R2172 gap | R2185 padding-top | R2260 gap | R2289 margin-top | R2724 padding | R2781 gap | R2785 padding | R2792 gap | R2878 margin-bottom | R2903 gap | R2946 padding | R2973 margin-block
+18px 0	1	R1243 margin
+18px 0 2px	1	R0120 margin
+18px clamp(12px,3vw,36px) 64px	1	R1203 padding
+19px	1	R0551 margin-top
+19px 0 12px	1	R1883 margin
+1px	2	R0450 gap | R2913 gap
+1px 0	1	R2196 margin
+1px 5px	1	R1690 padding
+1rem	25	R1092 margin-top | R1143 padding | R1150 margin-bottom | R1306 gap | R1317 margin-top | R1318 margin-bottom | R1358 margin-bottom | R1580 gap | R1589 padding | R1597 gap | R2076 margin-bottom | R2087 padding | R2088 padding-top | R2323 gap | R2331 margin-top | R2345 padding-top | R2368 gap | R2390 margin-top | R2429 margin-top | R2458 padding | R2481 padding | R2501 margin-bottom | R2579 margin-bottom | R2776 margin-bottom | R2793 padding
+1rem .8rem	1	R1137 gap
+1rem 0	10	R1066 margin | R1083 margin | R1097 margin | R1103 margin | R1154 margin | R1362 padding | R1536 margin | R2075 margin | R2096 margin | R2099 padding
+1rem 0 .82rem	1	R1449 margin
+1rem 0 0	3	R1131 margin | R1480 margin | R1580 margin
+1rem 0 5rem	1	R2047 padding
+1rem auto	2	R1115 margin | R2341 margin
+1rem clamp(.8rem,3vw,2.15rem) 6.5rem	1	R1075 padding
+2.25rem 0	1	R1553 margin
+2.3rem	1	R1718 padding-right
+2.5rem 0 5rem	1	R1277 padding
+20px	25	R0137 margin-top | R0138 padding | R0153 padding | R0235 gap | R0336 padding-top | R0338 padding | R0351 margin-bottom | R0605 gap | R0609 margin-bottom | R0773 margin-bottom | R0824 padding | R0900 margin-bottom | R0950 padding | R1007 padding | R1610 gap | R1926 margin-top | R2167 column-gap | R2230 margin-top | R2266 padding-left | R2648 margin-top | R2659 padding | R2839 padding | R2944 padding | R2968 gap | R2970 margin-top
+20px 0	3	R0365 padding | R2011 margin | R2995 padding
+20px 0 10px	1	R1055 margin
+20px 0 25px	1	R0358 margin
+20px 0 26px	1	R0655 margin
+20px 0 28px	1	R0169 margin
+20px 12px	1	R0388 padding
+20px 18px 16px	1	R3047 padding
+20px 19px	1	R2927 padding
+20px 23px	1	R2645 padding
+20px 5%	1	R2955 padding
+20px auto 0	1	R0313 margin
+21px	8	R0624 padding | R0666 padding | R0723 padding-bottom | R0723 margin-bottom | R0767 padding | R0860 padding | R0941 padding | R2858 margin-top
+21px 0 7px	1	R0918 margin
+21px 13px	1	R0925 padding
+21px 24px	1	R0866 padding
+22px	18	R0107 gap | R0484 margin-bottom | R0486 padding | R0494 margin-top | R0605 margin-bottom | R0663 margin-top | R0721 gap | R0819 margin-bottom | R0841 padding | R0849 gap | R0865 margin-top | R0921 margin-top | R0924 margin-top | R0929 gap | R1207 margin-bottom | R2302 margin-bottom | R2834 gap | R2848 padding-top
+22px 0	3	R0934 margin | R2167 margin | R2204 margin
+22px 0 32px	1	R2655 margin
+22px 0 9px	1	R1227 margin
+22px 25px	1	R0813 padding
+23px	1	R1029 padding
+23px 18px	1	R2308 padding
+24px	12	R0070 margin-top | R0237 padding | R0278 margin-top | R0488 margin-top | R0601 gap | R0650 gap | R0722 padding | R0745 padding | R0766 gap | R2640 gap | R2698 padding-right | R2937 margin-top
+24px 0	1	R2948 padding
+24px 0 16px	1	R2245 margin
+24px 17px	1	R1960 padding
+24px 18px	1	R1043 padding
+24px 24px	1	R0096 padding
+24px 48px	1	R2967 padding-block
+25px	10	R0176 padding | R0373 margin-top | R0432 gap | R0525 padding | R0527 padding | R0679 margin-bottom | R0802 padding | R0915 padding | R0930 padding | R2893 padding
+25px 0	1	R0245 margin
+25px 0 13px	1	R1901 margin
+26px	4	R0015 gap | R0016 padding-left | R0604 padding | R0765 padding
+26px 0 7px	1	R0319 margin
+26px auto 0	1	R0232 margin
+27px	2	R0182 gap | R0315 padding
+27px 20px	2	R0542 padding | R0566 padding
+27px 6px	1	R0182 padding
+28px	10	R0104 margin-bottom | R0424 padding | R0436 gap | R0874 padding | R0877 padding | R0921 padding | R0999 padding-top | R1035 margin-top | R2696 padding | R2955 margin-top
+28px 0	2	R0502 padding | R0854 margin
+28px 0 15px	1	R0125 margin
+28px 0 20px	1	R0138 margin
+2px	22	R0038 gap | R0228 margin-top | R0300 margin-top | R0645 margin-top | R0685 margin-top | R0719 margin-top | R0759 margin-top | R0789 margin-top | R0790 margin-top | R0838 margin-top | R0882 margin-top | R1269 gap | R1587 scroll-padding-inline | R1807 padding | R1830 gap | R2526 padding | R2645 gap | R2715 margin-top | R2916 gap | R3099 gap | R3100 gap | R3112 gap
+2px 0	2	R1236 margin | R2895 padding
+2px 0 12px	1	R2733 padding
+2px 0 13px	1	R1646 padding
+2px 0 9px	1	R1769 padding
+2px 1px .65rem	1	R1567 padding
+2px 1px .75rem	1	R1587 padding
+2px 1px .7rem	1	R2405 padding
+2px 4px calc(2px + env(safe-area-inset-bottom))	1	R3107 padding
+2px 7px	1	R2020 gap
+2rem	1	R2384 gap
+2rem 0 0	1	R1479 margin
+2rem 1rem	1	R1471 padding
+30px	9	R0322 gap | R0355 padding | R0419 margin-bottom | R0460 gap | R0651 padding | R0850 padding | R0953 padding | R2886 gap | R2886 padding
+30px 0	3	R0170 margin | R0257 margin | R2149 margin
+30px clamp(16px,3.4vw,48px) 80px	1	R2210 padding
+31px 23px	1	R0536 padding
+32px	4	R0019 gap | R0117 margin-top | R0249 padding | R2807 gap
+32px 0 30px	1	R2964 padding
+34px	2	R0108 padding | R0242 padding
+34px 0	1	R2833 padding
+35px	6	R0265 gap | R0341 padding | R0371 padding | R0427 gap | R0560 margin-top | R0591 gap
+35px 0	2	R0748 padding | R0995 padding
+35px 25px	2	R0553 padding | R0557 gap
+36px	2	R0499 gap | R2867 margin-top
+38px	3	R0385 gap | R0389 gap | R0460 padding-bottom
+38px 0 20px	1	R0883 margin
+38px 0 75px	1	R0979 padding
+3px	35	R0032 margin-top | R0036 margin-top | R0043 margin-right | R0146 margin-top | R0175 margin-top | R0203 margin-top | R0208 margin-top | R0227 margin-top | R0248 margin-top | R0262 margin-top | R0276 margin-top | R0289 margin-top | R0562 gap | R0629 margin-top | R0630 margin-left | R0810 margin-top | R0871 margin-top | R0892 margin-top | R0897 margin-top | R1635 gap | R1635 padding | R1642 padding | R1647 margin-bottom | R1654 gap | R1694 gap | R1778 padding | R1792 gap | R1839 padding | R1944 gap | R1992 gap | R2845 gap | R2912 gap | R2919 gap | R2920 gap | R3006 row-gap
+3px 0	4	R0271 margin | R1940 margin | R2013 margin | R2916 padding
+3px 0 0	1	R0091 margin
+3px 12px	1	R2003 gap
+3px 3px 16px	1	R2781 padding
+3px 7px	2	R1247 padding | R2291 padding
+3px 8px	2	R1893 padding | R2687 padding
+4.5rem	1	R1380 padding-bottom
+40px	3	R0293 gap | R0293 padding | R0411 gap
+42px	2	R0101 margin-bottom | R0528 margin-top
+42px 0	2	R0529 padding | R0975 padding
+44px	1	R0459 padding-top
+45px	3	R0336 margin-top | R0425 gap | R0456 padding-right
+45px 17px 20px	1	R2035 padding
+48px	4	R0282 padding | R0411 padding-bottom | R0439 padding | R2848 padding-bottom
+4px	27	R0017 margin-left | R0090 margin-top | R0180 margin-top | R0510 gap | R0669 gap | R0755 margin-top | R0928 margin-top | R1018 gap | R1059 gap | R1216 padding-bottom | R1253 gap | R1743 gap | R1762 gap | R1778 gap | R1822 padding | R1929 gap | R1973 gap | R2187 gap | R2683 margin-left | R2753 gap | R2820 padding-block | R2827 padding-block | R2864 gap | R2908 padding-block | R2915 padding | R3108 gap | R3115 padding
+4px .5rem	1	R1624 padding
+4px 0	3	R0845 margin | R2005 margin | R2884 margin
+4px 0 0	3	R0804 margin | R1903 margin | R2031 margin
+4px 0 10px	1	R1208 margin
+4px 1px	2	R2917 padding | R2920 padding
+4px 2px	1	R1741 padding
+4px 4px 15px	1	R0075 padding
+4px 4px 3px 15px	1	R0220 padding
+4px 7px	1	R0024 padding
+4px 8px	2	R1234 padding | R1699 padding
+4px 9px	2	R1881 padding | R2160 padding
+50px	1	R0101 gap
+50px 0 12px	1	R0255 margin
+50px 0 35px	1	R0556 padding
+50px 20px	1	R0768 padding
+50px 25px	1	R0812 padding
+54px	1	R0539 margin-left
+54px 0	2	R0264 padding | R0588 padding
+54px 0 95px	1	R0587 padding
+58px	3	R0410 padding-top | R0496 padding-top | R0496 padding-bottom
+58px 64px	1	R0322 padding
+5mm 0	1	R1197 margin
+5px	31	R0040 gap | R0125 gap | R0130 gap | R0149 gap | R0181 gap | R0253 margin-right | R0290 gap | R0617 gap | R0738 padding | R0779 padding | R1230 gap | R1259 padding | R1642 gap | R1662 padding | R1672 gap | R1844 gap | R1892 padding-inline | R2028 padding | R2181 margin-top | R2192 margin | R2198 gap | R2247 margin-top | R2318 gap | R2663 gap | R2721 margin-left | R2820 gap | R2843 gap | R3092 padding | R3095 gap | R3111 padding | R3116 padding
+5px .78rem	1	R1763 padding
+5px 0	4	R0700 padding | R2141 padding | R2267 margin | R2883 margin
+5px 0 0	2	R0668 margin | R2869 margin
+5px 0 10px	1	R2695 margin
+5px 0 9px	1	R0715 margin
+5px 10px	2	R2265 padding | R2525 padding
+5px 11px	1	R1887 padding
+5px 12px	2	R2139 padding | R2286 padding
+5px 1px	1	R1672 padding
+5px 4px max(5px,env(safe-area-inset-bottom))	1	R2919 padding
+5px 6px	2	R1655 padding | R2913 padding
+5px 7px	2	R0221 padding | R0636 padding
+5px 8px	1	R3087 padding
+5px 9px	1	R2835 padding
+6.5rem	1	R1385 padding-bottom
+60px	1	R0408 padding-right
+62px	1	R0541 padding-bottom
+62px 0	2	R0480 padding | R0552 padding
+65px	2	R0329 gap | R0962 padding-bottom
+65px 0 95px	1	R0328 padding
+6px	39	R0071 gap | R0076 gap | R0113 gap | R0224 gap | R0598 margin-top | R0609 gap | R0635 gap | R0648 margin-bottom | R0699 gap | R0728 gap | R0734 gap | R0900 gap | R0947 gap | R1249 margin-top | R1662 gap | R1699 gap | R1774 gap | R1784 gap | R1796 gap | R1806 gap | R1823 padding | R1887 gap | R1945 gap | R1971 gap | R2134 gap | R2207 gap | R2264 gap | R2271 margin-top | R2282 gap | R2295 gap | R2684 gap | R2689 gap | R2708 margin-top | R2715 gap | R2773 padding | R2889 gap | R2974 gap | R3087 gap | R3102 gap
+6px 0	1	R0833 margin
+6px 0 0	1	R0607 margin
+6px 0 12px	2	R2958 margin | R2971 margin
+6px 0 16px	1	R1212 margin
+6px 0 5px	1	R0944 margin
+6px 0 8px	1	R2709 margin
+6px 10px	1	R3094 padding
+6px 12px	2	R2226 padding | R2830 padding
+6px 1px	1	R1776 padding
+6px 3px	1	R1743 padding
+6px 8px	4	R0161 padding | R0301 padding | R0646 padding | R0907 padding
+6px 9px	3	R0617 padding | R0670 padding | R2319 padding
+70px	3	R0050 gap | R0167 gap | R0281 gap
+72px	1	R0444 padding-bottom
+76px	1	R0050 padding-bottom
+78px	1	R2922 padding-bottom
+78px 0	1	R0418 padding
+7px	32	R0197 gap | R0318 margin-top | R0351 gap | R0468 gap | R0477 gap | R0512 gap | R0535 gap | R0560 gap | R0599 gap | R0672 gap | R0737 gap | R0791 gap | R0819 gap | R0835 gap | R1268 gap | R1655 gap | R1757 gap | R1757 margin-top | R1978 gap | R2176 gap | R2197 gap | R2226 gap | R2231 gap | R2248 gap | R2687 margin-top | R2717 gap | R2771 gap | R2772 gap | R2816 gap | R2908 gap | R2910 padding | R2979 gap
+7px 0	5	R0584 padding | R1224 margin | R2689 margin | R2957 margin | R2966 margin
+7px 0 9px	1	R0135 margin
+7px 10px	3	R0113 padding | R0409 padding | R1972 padding
+7px 11px	1	R2292 padding
+7px 16px	1	R2161 padding
+7px 4px	1	R2904 padding
+7px 6px 6px	1	R1788 padding
+7px 8px 7px 15px	1	R1729 padding
+7px 8px calc(7px + env(safe-area-inset-bottom))	1	R0561 padding
+7px 9px	5	R0181 padding | R0899 padding | R0948 padding | R1930 padding | R2664 padding
+7rem	1	R2115 scroll-margin-top
+85px	2	R0148 padding-top | R0148 padding-bottom
+86px 0 0	1	R0045 padding
+8px	54	R0028 gap | R0137 gap | R0142 gap | R0143 padding-right | R0165 margin-top | R0232 gap | R0334 margin-bottom | R0362 gap | R0376 gap | R0446 gap | R0448 gap | R0451 padding | R0492 gap | R0533 gap | R0592 gap | R0599 margin-bottom | R0690 gap | R0761 margin-bottom | R0814 margin-bottom | R0836 padding-left | R0959 gap | R0990 padding-bottom | R1002 gap | R1216 gap | R1232 margin-bottom | R1252 gap | R1769 gap | R1804 margin-top | R1882 gap | R1890 gap | R1943 gap | R2000 margin-bottom | R2007 gap | R2016 gap | R2133 gap | R2241 gap | R2253 gap | R2268 gap | R2313 gap | R2314 gap | R2649 gap | R2667 gap | R2670 padding | R2671 margin-right | R2748 margin-top | R2807 padding-block | R2814 gap | R2818 padding | R2851 gap | R2939 gap | R2941 margin-bottom | R2976 gap | R2978 gap | R2988 gap
+8px 0	6	R0374 margin | R0753 margin | R2197 margin | R2276 margin | R2667 padding | R2710 margin
+8px 0 0	1	R0818 margin
+8px 0 10px	2	R2656 margin | R2965 margin
+8px 0 12px	1	R1910 margin
+8px 0 20px	2	R0361 margin | R0658 margin
+8px 0 5px	1	R2156 margin
+8px 10px	7	R0231 padding | R0357 padding | R0654 padding | R1239 padding | R1988 padding | R2718 padding | R3091 padding
+8px 11px	5	R0040 padding | R0126 padding | R0901 padding | R2208 padding | R2816 padding
+8px 12px	5	R0150 padding | R2249 padding | R2290 padding | R3049 padding | R3106 padding
+8px 14px	1	R1890 padding
+8px 15px	1	R2134 padding
+8px 1px	1	R1951 padding
+8px 2px	1	R2221 padding
+8px 3px	1	R2279 padding
+8px 4px 4px	1	R1806 padding
+8px 5px	1	R1652 padding
+9.2rem	1	R1547 padding-bottom
+90px 0	1	R0321 padding
+9px	28	R0033 gap | R0051 gap | R0466 gap | R0469 gap | R0612 gap | R0659 gap | R0689 gap | R0698 margin-bottom | R0716 padding-top | R0773 gap | R0796 gap | R0936 margin-top | R1044 padding | R1648 gap | R1704 margin-bottom | R1739 gap | R1740 gap | R1873 gap | R1927 gap | R1983 margin-bottom | R2014 gap | R2017 padding | R2155 gap | R2190 gap | R2193 margin-top | R2289 gap | R2890 gap | R2945 gap
+9px 0	6	R0190 margin | R1929 margin | R2012 padding | R2182 margin | R2195 padding | R2642 margin
+9px 0 10px	1	R0345 margin
+9px 0 12px	1	R0243 margin
+9px 0 4px	1	R2661 margin
+9px 0 8px	1	R1875 margin
+9px 12px	5	R0577 padding | R0610 padding | R2010 padding | R2188 padding | R2931 padding
+9px 14px	1	R1217 padding
+9px 16px	1	R2989 padding
+9px 2px 0	1	R0209 margin
+9px 7px	1	R1962 margin-block
+9rem	1	R2075 scroll-margin-top
+auto	39	R0011 margin-inline | R0021 margin-inline | R0183 margin | R0290 margin-left | R0581 margin-left | R0632 margin-left | R0646 margin-left | R0749 margin | R0813 margin-top | R0898 margin-left | R1075 margin | R1147 margin-right | R1203 margin | R1237 margin-top | R1245 margin | R1261 margin-left | R1336 margin-top | R1469 margin-top | R1579 margin-top | R1711 margin | R1864 margin-inline | R1911 margin-top | R2001 margin-top | R2027 margin | R2049 margin | R2258 margin-top | R2284 margin | R2480 margin | R2525 margin-left | R2547 margin-left | R2559 margin-left | R2588 margin | R2626 margin-left | R2696 margin | R2801 margin-inline | R2811 margin-right | R2812 margin-left | R2891 margin-left | R2910 margin-left
+auto 0	2	R0187 margin | R0218 margin
+auto 0 12px	1	R0224 margin
+auto 10px 9px	1	R1699 margin
+auto 6px 6px	1	R1792 margin
+calc(78px + env(safe-area-inset-bottom))	1	R3114 padding-bottom
+calc(82px + env(safe-area-inset-bottom))	1	R1734 --svs-rail-space
+calc(90px + env(safe-area-inset-bottom))	1	R1734 padding-bottom
+calc(var(--ac-sticky) + 3.9rem)	1	R1449 scroll-margin-top
+calc(var(--sv-shell-height) + 8px)	1	R2796 scroll-padding-top
+clamp(.32rem,1.5vw,.65rem)	1	R3079 gap
+clamp(.65rem,1.5vw,1.1rem)	1	R1452 gap
+clamp(.65rem,3vw,2rem)	1	R1176 padding
+clamp(.73rem,1.4vw,1.05rem)	1	R1464 padding
+clamp(.85rem,1.4vw,1.3rem)	1	R3012 padding
+clamp(.85rem,2vw,1.45rem)	1	R1318 gap
+clamp(.85rem,3vw,2.3rem)	1	R2463 padding
+clamp(.8rem,2.15vw,1.6rem)	1	R1425 gap
+clamp(.8rem,2vw,1.5rem)	1	R1164 padding
+clamp(.8rem,3vw,2.4rem)	1	R1297 gap
+clamp(.95rem,2vw,1.45rem)	1	R2532 padding
+clamp(.95rem,2vw,1.6rem)	1	R2736 padding
+clamp(1.15rem,2.25vw,1.7rem)	1	R2409 padding
+clamp(1.15rem,2.5vw,1.85rem)	1	R1350 padding
+clamp(1.25rem,3vw,2rem)	1	R2342 padding
+clamp(1.35rem,3.4vw,2.65rem) clamp(1.3rem,4vw,3.25rem)	1	R1408 padding
+clamp(1.35rem,3.4vw,3rem) clamp(1.4rem,4vw,3.5rem)	1	R2384 padding
+clamp(1.35rem,4vw,3rem)	1	R2050 padding
+clamp(1.4rem,4vw,2.75rem)	1	R1076 padding
+clamp(1.5rem,4.5vw,3.2rem)	1	R1315 margin-block
+clamp(1.65rem,4.5vw,3.7rem)	1	R1289 padding
+clamp(10px,1.2vw,19px)	1	R3006 padding
+clamp(10px,1.45vw,18px)	1	R2733 --dt-gap
+clamp(12px,1.75vw,24px)	1	R1651 gap
+clamp(12px,2vw,28px) clamp(12px,3vw,34px) 70px	1	R2630 padding
+clamp(14px,2vw,28px) 0 4rem	1	R1594 padding
+clamp(14px,3vw,36px)	1	R2121 padding
+clamp(15px,3.5vw,38px)	1	R1709 padding
+clamp(16px,2.3vw,26px)	1	R2673 padding
+clamp(16px,3vw,30px)	1	R1703 padding
+clamp(17px,2.5vw,29px)	1	R1907 padding
+clamp(17px,3vw,30px)	1	R1219 padding
+clamp(18px,2.5vw,34px)	1	R2969 padding
+clamp(18px,3vw,32px)	1	R2261 padding
+clamp(19px,2.3vw,30px) clamp(20px,3.2vw,40px)	1	R1610 padding
+clamp(19px,3vw,38px) clamp(52px,7vw,96px)	1	R1864 padding-block
+clamp(1rem,2.4vw,1.9rem)	1	R2401 gap
+clamp(1rem,2.5vw,1.6rem)	1	R1083 padding
+clamp(1rem,2.5vw,1.7rem)	1	R2326 padding
+clamp(1rem,2.5vw,1.8rem)	1	R2075 padding
+clamp(1rem,2.5vw,2rem)	1	R1347 gap
+clamp(1rem,2vw,1.35rem)	1	R1330 padding
+clamp(1rem,3.2vw,2.2rem) 0 1.15rem	1	R1305 padding
+clamp(1rem,3vw,2rem)	2	R2344 padding | R2368 padding
+clamp(20px,2.6vw,40px)	1	R3002 padding
+clamp(20px,4vw,46px)	1	R2655 padding
+clamp(20px,4vw,55px)	2	R1710 gap | R2955 gap
+clamp(20px,4vw,60px)	1	R2655 gap
+clamp(22px,3vw,38px) 0	1	R2726 margin
+clamp(22px,4vw,44px)	1	R2142 padding
+clamp(22px,4vw,48px)	1	R1206 padding
+clamp(22px,5vw,34px)	1	R1048 padding
+clamp(24px,4vw,45px) clamp(23px,4.6vw,54px)	1	R1869 padding
+clamp(24px,4vw,52px)	1	R2640 padding
+clamp(25px,4vw,52px)	1	R2225 padding
+clamp(28px,3.9vw,62px)	1	R2850 padding
+clamp(2rem,4.5vw,3.6rem)	1	R1301 margin-top
+clamp(8px,1vw,13px)	1	R1675 gap
+clamp(8px,1vw,15px)	1	R3011 gap
+var(--ac-sticky) 4.5rem	1	R1425 scroll-margin-block
+var(--dt-gap)	1	R2733 gap

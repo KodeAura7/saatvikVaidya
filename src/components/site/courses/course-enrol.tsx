@@ -5,7 +5,6 @@ import Link from "next/link";
 import { CircleCheck } from "lucide-react";
 import { addCourseToCartAction, type CartActionResult } from "@/app/(site)/cart/actions";
 import { FormAlert } from "@/components/site/auth/form-alert";
-import { Button, buttonClasses } from "@/components/ui/button";
 import { courses as copy } from "@/content/courses";
 import { cn } from "@/lib/cn";
 
@@ -37,26 +36,27 @@ export function CourseEnrol({
     });
 
   return (
-    <div className={cn("flex flex-col gap-3", className)}>
+    <div className={cn("ac-action-stack", className)}>
       {added ? (
-        <Link href="/cart" className={buttonClasses({ className: "max-sm:w-full sm:w-fit" })}>
-          {text.goToCart}
+        <Link href="/cart" className="ac-btn ac-primary">
+          <span className="sv-side-label">{text.goToCart}</span>
         </Link>
       ) : (
-        <Button
-          loading={pending}
+        <button
+          type="button"
+          className="ac-btn ac-primary"
+          disabled={pending}
           onClick={add}
-          className="max-sm:w-full sm:w-fit"
           aria-label={`${text.enrol}: ${title}`}
         >
-          {text.enrol}
-        </Button>
+          <span className="sv-side-label">{text.enrol}</span>
+        </button>
       )}
       <div aria-live="polite">
         {added && (
-          <p className="flex items-start gap-2 rounded-lg bg-brand-soft px-3.5 py-3 text-sm font-medium text-brand-dark">
-            <CircleCheck aria-hidden className="mt-0.5 size-4.5 shrink-0" />
-            <span>{result?.ok ? text.addedLine(title) : text.inCart}</span>
+          <p>
+            <CircleCheck aria-hidden className="ac-icon" style={{ display: "inline", width: 16, height: 16, marginRight: 6 }} />
+            {result?.ok ? text.addedLine(title) : text.inCart}
           </p>
         )}
       </div>

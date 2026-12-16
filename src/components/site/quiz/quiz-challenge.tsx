@@ -32,12 +32,14 @@ function ChallengeHead({ time, progress }: { time?: string; progress: number }) 
   );
 }
 
-export const quizCardClass = "rounded-xl border border-line bg-surface p-5 shadow-card max-sm:rounded-lg sm:p-7.5";
+export const quizCardClass = "lg-panel";
 const cardClass = quizCardClass;
 
 type QuizChallengeProps = {
   view: QuizPageView;
   signedIn: boolean;
+  /** Warm-up questions exist, so guests are offered the practice. */
+  hasPractice?: boolean;
   /** The quiz coins rule, for the "score 60% to earn" line. */
   rules: { enabled: boolean; quizReward: number };
 };
@@ -47,7 +49,7 @@ type QuizChallengeProps = {
  * play, finished with its answers, or not open (yet / any more). The quiz
  * title is the page's h1.
  */
-export function QuizChallenge({ view, signedIn, rules }: QuizChallengeProps) {
+export function QuizChallenge({ view, signedIn, rules, hasPractice = false }: QuizChallengeProps) {
   const signInHref = signInPath(`/quiz/${view.quiz.id}`);
   return (
     <>
@@ -85,62 +87,66 @@ export function QuizChallenge({ view, signedIn, rules }: QuizChallengeProps) {
       )}
 
       {view.state === "ready" && (
-        <section aria-labelledby="quiz-title" className={cardClass}>
-          <ChallengeHead time={clock(QUIZ_SECONDS)} progress={0} />
-          <p className="text-small text-muted uppercase">
-            {copy.facts(view.quiz.questionCount, MINUTES)}
-          </p>
-          <h1
-            id="quiz-title"
-            className="mt-2 font-heading text-[20px] leading-[1.35] font-extrabold tracking-[-0.025em] text-ink sm:text-[24px]"
-          >
-            {view.quiz.title}
-          </h1>
-          {view.quiz.description && <p className="mt-2 text-body text-muted">{view.quiz.description}</p>}
-          <p className="mt-1 text-small text-muted">{copy.endsOn(formatDateTime(view.quiz.endsAt))}</p>
-          <ul className="mt-5 flex flex-col gap-2.25">
-            {copy.rules.map((rule, index) => (
-              <li
-                key={rule}
-                className="flex min-h-13 items-center gap-3 rounded-md border border-line px-3.25 py-2.5 text-sm font-semibold text-ink"
-              >
-                <span
-                  aria-hidden
-                  className="grid size-7 shrink-0 place-items-center rounded-sm bg-surface-alt font-heading text-small font-extrabold text-muted"
-                >
-                  {index + 1}
-                </span>
-                {rule}
-              </li>
+        <section aria-labelledby="quiz-rules" className={cardClass}>
+          <span className="lg-eyebrow">{copy.round.beforeKicker}</span>
+          <h2 id="quiz-rules" className="mt-1 font-heading text-[26px] font-extrabold tracking-[-0.03em] text-ink">
+            {copy.round.rulesTitle}
+          </h2>
+          <div className="lg-chips">
+            <span>{copy.round.chips.questions(view.quiz.questionCount)}</span>
+            <span>{copy.round.chips.minutes(MINUTES)}</span>
+            <span>{copy.round.chips.marks(view.quiz.totalPoints)}</span>
+          </div>
+          {view.quiz.description && <p className="mb-3 text-body text-muted">{view.quiz.description}</p>}
+          <ul className="lg-rules">
+            {copy.round.bullets.map((rule) => (
+              <li key={rule}>{rule}</li>
             ))}
-            {rules.enabled && rules.quizReward > 0 && (
-              <li className="flex min-h-13 items-center gap-3 rounded-md border border-brand/30 bg-brand-soft px-3.25 py-2.5 text-sm font-semibold text-ink">
-                <Star aria-hidden className="size-7 shrink-0 rounded-sm bg-surface p-1.5 text-brand" />
-                {copy.coinsLine(rules.quizReward, view.passPercent)}
-              </li>
-            )}
           </ul>
-          <div className="mt-5.5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            {signedIn ? (
-              <>
-                <p className="text-small text-muted">{copy.rules[2]}</p>
-                <form action={startQuizAction}>
-                  <input type="hidden" name="quizId" value={view.quiz.id} />
-                  <Button type="submit" arrow className="w-full sm:w-auto">
-                    {copy.start}
-                  </Button>
-                </form>
-              </>
-            ) : (
-              <>
-                <p className="text-small text-muted">{copy.signInNote}</p>
-                <Link href={signInHref} className={buttonClasses({ className: "shrink-0 max-sm:w-full" })}>
+          <p className="text-small text-muted">{copy.endsOn(formatDateTime(view.quiz.endsAt))}</p>
+          {rules.enabled && rules.quizReward > 0 && (
+            <p className="lg-callout flex items-center gap-2 text-sm font-semibold text-ink">
+              <Star aria-hidden className="size-5 shrink-0 text-brand" />
+              {copy.coinsLine(rules.quizReward, view.passPercent)}
+            </p>
+          )}
+          {signedIn ? (
+            <form action={startQuizAction} className="mt-4">
+              <input type="hidden" name="quizId" value={view.quiz.id} />
+              <Button type="submit" arrow className="w-full sm:w-auto">
+                {copy.start}
+              </Button>
+            </form>
+          ) : (
+            <>
+              <p className="lg-callout text-sm">{hasPractice ? copy.round.guestNote : copy.signInNote}</p>
+              <div className="flex flex-wrap gap-3">
+                <Link href={signInHref} className={buttonClasses({ className: "max-sm:w-full" })}>
                   {copy.signIn}
                   <ButtonArrow />
                 </Link>
-              </>
-            )}
-          </div>
+                {hasPractice && (
+                  <Link href="/quiz/practice" className={buttonClasses({ variant: "secondary", className: "max-sm:w-full" })}>
+                    {copy.round.guestPractice}
+                  </Link>
+                )}
+              </div>
+            </>
+          )}
+          {view.quiz.links.length > 0 && (
+            <details className="lg-reading" data-testid="further-reading">
+              <summary>{copy.round.furtherReading}</summary>
+              <ul>
+                {view.quiz.links.map((link) => (
+                  <li key={link.url}>
+                    <a href={link.url} target="_blank" rel="noopener noreferrer nofollow">
+                      {link.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          )}
         </section>
       )}
 

@@ -120,9 +120,9 @@ test("a guest's cart moves into their account, and checkout ends in a paid order
   );
   await signInAs(page, baseURL!, { role: "user" });
   await page.goto("/checkout");
-  const orderSummary = page.getByRole("region", { name: checkout.summary.title });
-  await expect(orderSummary).toContainText(product.name);
-  await expect(orderSummary).toContainText(checkout.summary.quantity(2));
+  const cartCard = page.getByRole("region", { name: checkout.review.cartTitle });
+  await expect(cartCard).toContainText(product.name);
+  await expect(cartCard).toContainText(checkout.summary.quantity(2));
 
   // A PIN code from another state is refused; then the address saves and is picked.
   const form = await fillAddress(page, { state: "Delhi", pincode: "411001" });

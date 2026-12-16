@@ -12,6 +12,18 @@ export type SettingValues = {
   /** One line under the logo in the footer. */
   "footer.tagline": string;
   /**
+   * The sections every course page shows: their headings and the text used
+   * when a course has none of its own. Editable in /admin/settings.
+   */
+  "courses.sections": {
+    audience: { title: string; text: string };
+    explore: { title: string; items: readonly string[] };
+    takeaway: { title: string; text: string };
+    status: { title: string; text: string };
+    watch: { title: string; note: string };
+    documents: { title: string; note: string; button: string };
+  };
+  /**
    * Delivery charge added at checkout, in paise (prices include GST), and
    * the order value from which delivery is free (null: never free).
    */
@@ -113,7 +125,38 @@ export const settingDefaults: SettingValues = {
     "Build Your Brand",
   ],
   "footer.tagline":
-    "A B2B Ayurveda platform for products, professional learning and practice growth.",
+    "The professional home for AYUSH practice.",
+  "courses.sections": {
+    audience: {
+      title: "Who it is for",
+      text: "Ayurveda doctors, clinic teams and students who want a practical, structured programme.",
+    },
+    explore: {
+      title: "What you will explore",
+      items: [
+        "The core ideas of the programme, step by step.",
+        "How to apply them in your own clinic or practice.",
+        "A worked scenario you can practise and adapt.",
+      ],
+    },
+    takeaway: {
+      title: "What you take away",
+      text: "Clear notes, a checklist you can use in practice and a certificate where the course offers one.",
+    },
+    status: {
+      title: "Programme status",
+      text: "Faculty, format, fees and dates are confirmed by the Saatvik team. Call us to check availability before you plan.",
+    },
+    watch: {
+      title: "Watch overview",
+      note: "A short overview of the programme. It is not a recording of a class.",
+    },
+    documents: {
+      title: "Course documents",
+      note: "The outline or prospectus for this programme.",
+      button: "Download outline",
+    },
+  },
   // Placeholder amounts until the client confirms them (₹80, free from ₹999).
   "checkout.shipping": { feePaise: 8_000, freeFromPaise: 99_900 },
   // Placeholders until the client sends the firm's registered details

@@ -42,12 +42,12 @@ test.describe("guest account page", () => {
     const errors = collectErrors(page);
     await page.goto("/account");
     expect(new URL(page.url()).pathname).toBe("/account");
-    await expect(page.getByRole("heading", { name: "Sign in to your account" })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Orders & Requests/ })).toHaveAttribute(
+    await expect(page.getByRole("heading", { name: "Your Saatvik profile" })).toBeVisible();
+    await expect(page.locator("main#main").getByRole("link", { name: "My Orders" })).toHaveAttribute(
       "href",
       /auth=sign-in/,
     );
-    await page.locator("main#main").getByRole("button", { name: "Sign in / Register" }).click();
+    await page.locator("main#main").getByRole("button", { name: "Member or demo sign in" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     expect(errors).toEqual([]);
   });
@@ -58,7 +58,7 @@ test.describe("guest account page", () => {
     const errors = collectErrors(page);
     await page.goto("/account");
     // A client-side navigation: the site layout stays mounted.
-    await page.getByRole("link", { name: /Orders & Requests/ }).click();
+    await page.locator("main#main").getByRole("link", { name: "My Orders" }).click();
     await expect(page).toHaveURL(/auth=sign-in/);
     await expect(page.getByRole("dialog")).toBeVisible();
     // Closing it, going back and clicking again opens it again.
@@ -66,7 +66,7 @@ test.describe("guest account page", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await page.goBack();
     await expect(page).toHaveURL(/\/account$/);
-    await page.getByRole("link", { name: /Orders & Requests/ }).click();
+    await page.locator("main#main").getByRole("link", { name: "My Orders" }).click();
     await expect(page.getByRole("dialog")).toBeVisible();
     expect(errors).toEqual([]);
   });

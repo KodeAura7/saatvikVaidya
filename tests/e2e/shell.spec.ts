@@ -3,7 +3,6 @@ import {
   policyPages,
   type PolicyPageCopy,
 } from "../../src/content/pages";
-import { account } from "../../src/content/account";
 import { brand } from "../../src/content/brand";
 import { cart } from "../../src/content/cart";
 import { catalogue } from "../../src/content/catalogue";
@@ -30,6 +29,8 @@ const policyCopy: Record<string, PolicyPageCopy> = {
 const header = (page: Page) => page.getByRole("banner");
 const rail = (page: Page) =>
   page.getByRole("navigation", { name: shell.nav.label });
+const deskNav = (page: Page) =>
+  page.getByRole("navigation", { name: shell.nav.deskLabel });
 const dock = (page: Page) =>
   page.getByRole("navigation", { name: shell.dock.label });
 const footer = (page: Page) => page.getByRole("contentinfo");
@@ -63,28 +64,16 @@ test.describe("header", () => {
     // Coins live in the orange bar above the header, so the only Coins link
     // in the header is the nav rail's; the bar has no coin pill.
     await expect(bar.getByRole("link", { name: /Coins/ })).toHaveCount(
-      await rail(page).getByRole("link", { name: /Coins/ }).count(),
+      (await rail(page).getByRole("link", { name: /Coins/ }).count()) +
+        (await deskNav(page).getByRole("link", { name: /Coins/ }).count()),
     );
-    // Phones have no profile trigger in the bar: the dock's "You" tab
-    // (/account) signs in instead.
-    if (isMobile) {
-      await expect(
-        bar.getByRole("button", { name: shell.header.profileTitle }),
-      ).toBeHidden();
-      await expect(
-        dock(page).getByRole("link", { name: shell.dock.you }),
-      ).toHaveAttribute("href", "/account");
-    } else {
-      await expect(
-        bar.getByRole("button", { name: shell.header.profileTitle }),
-      ).toBeVisible();
-    }
+    // UI v3 (v10): the "You" button is in the header on phones too.
+    await expect(
+      bar.getByRole("button", { name: shell.header.profileTitle }),
+    ).toBeVisible();
 
-    const searchbox = bar.getByRole("searchbox", { name: shell.search.label });
-    const searchIcon = bar.getByRole("link", {
-      name: shell.search.openSearch,
-      exact: true,
-    });
+    // UI v3 (v10): search is one button on every width; it opens the finder dialog.
+    const searchButton = bar.getByRole("button", { name: shell.search.openSearch, exact: true });
     const bag = bar.getByRole("link", { name: shell.header.bag(0) });
 
     // v2 (U.4): Track Order lives in the nav rail and the phone number in
@@ -93,22 +82,10 @@ test.describe("header", () => {
       bar.getByRole("button", { name: shell.header.trackOrder }),
     ).toHaveCount(0);
 
-    if (isMobile) {
-      // Phones: search is an icon.
-      await expect(searchIcon).toBeVisible();
-      await expect(searchbox).toBeHidden();
-      await expect(bag).toBeVisible();
-      await expect(bag).toHaveAttribute("href", "/cart");
-    } else {
-      await expect(searchbox).toBeVisible();
-      await expect(searchbox).toHaveAttribute(
-        "placeholder",
-        shell.search.placeholder,
-      );
-      await expect(searchIcon).toBeHidden();
-      await expect(bag).toBeVisible();
-      await expect(bag).toHaveAttribute("href", "/cart");
-    }
+    await expect(searchButton).toBeVisible();
+    await expect(bag).toBeVisible();
+    await expect(bag).toHaveAttribute("href", "/cart");
+    if (!isMobile) await expect(searchButton).toContainText(shell.search.placeholder);
 
     // The header stays stuck to the top while the page scrolls.
     await page.evaluate(() => window.scrollTo(0, 1500));
@@ -117,68 +94,60 @@ test.describe("header", () => {
     expect(errors).toEqual([]);
   });
 
-  test("search offers popular searches and goes to /search", async ({
-    page,
-    isMobile,
-  }) => {
+  test("the Hindi button switches the shell to Hindi and back", async ({ page }) => {
     await page.goto("/");
     const bar = header(page);
+    await bar.getByRole("button", { name: shell.nav.hindiLabel }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "hi");
+    await expect(page.locator(".sx-mainnav").getByRole("link", { name: "कोर्स" })).toBeVisible();
+    // It stays Hindi on another page.
+    await page.goto("/courses");
+    await expect(page.locator(".sx-mainnav").getByRole("link", { name: "कोर्स" })).toBeVisible();
+    await bar.getByRole("button", { name: shell.nav.englishLabel }).click();
+    await expect(page.locator("html")).toHaveAttribute("lang", "en");
+    await expect(page.locator(".sx-mainnav").getByRole("link", { name: "Courses" })).toBeVisible();
+  });
 
-    if (isMobile) {
-      await bar
-        .getByRole("link", { name: shell.search.openSearch, exact: true })
-        .click();
-      await expect(page).toHaveURL("/search");
-      await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-        catalogue.search.title,
-      );
-      // Phones have no header field, so the page has its own.
-      await expect(
-        page.getByRole("main").getByRole("searchbox", { name: catalogue.search.label }),
-      ).toBeVisible();
-      return;
-    }
+  test("search opens the finder dialog, lists sections and goes to /search", async ({ page }) => {
+    await page.goto("/");
+    const bar = header(page);
+    await bar.getByRole("button", { name: shell.search.openSearch, exact: true }).click();
+    const finder = page.getByRole("dialog", { name: shell.search.dialogTitle });
+    await expect(finder).toBeVisible();
+    const field = finder.getByRole("searchbox", { name: shell.search.fieldLabel });
+    await expect(field).toBeFocused();
+    await expect(field).toHaveAttribute("placeholder", shell.search.dialogPlaceholder);
+    // The section list filters as you type.
+    await expect(finder.getByRole("link", { name: "Courses" })).toBeVisible();
+    await field.fill("quiz");
+    await expect(finder.getByRole("link", { name: "Quiz & Win" })).toBeVisible();
+    await expect(finder.getByRole("link", { name: "Courses" })).toHaveCount(0);
+    // Escape closes it.
+    await page.keyboard.press("Escape");
+    await expect(finder).toBeHidden();
 
-    const searchbox = bar.getByRole("searchbox", { name: shell.search.label });
-    const popular = bar.getByRole("list", { name: shell.search.popularTitle });
-
-    // ⌘K / Ctrl+K focuses the field, which opens the popover.
+    // ⌘K / Ctrl+K opens it; Enter searches the whole site.
     await page.keyboard.press("ControlOrMeta+k");
-    await expect(searchbox).toBeFocused();
-    await expect(popular).toBeVisible();
-    // The saved setting, which an admin may have changed from the default.
+    await expect(finder).toBeVisible();
+    // The saved popular searches, which an admin may have changed from the default.
     const db = e2eDb();
     const stored = await db.setting.findUnique({ where: { key: "search.popular" } });
     await db.$disconnect();
     const terms = (stored?.value as string[] | undefined) ?? settingDefaults["search.popular"];
-    await expect(popular.getByRole("link")).toHaveText([...terms]);
-
-    // Escape closes it and keeps focus in the field.
-    await page.keyboard.press("Escape");
-    await expect(popular).toBeHidden();
-    await expect(searchbox).toBeFocused();
-
-    // Typing hides it; Enter submits to /search with the query.
-    await searchbox.fill("Ashwagandha");
-    await expect(popular).toBeHidden();
-    await searchbox.press("Enter");
+    await expect(finder.getByRole("list", { name: shell.search.popularTitle }).getByRole("link")).toHaveText([...terms]);
+    await field.fill("Ashwagandha");
+    await field.press("Enter");
     await expect(page).toHaveURL("/search?q=Ashwagandha");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      catalogue.search.title,
-    );
-    // Real results (P1.3): the sample products with Ashwagandha in them.
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(catalogue.search.title);
     await expect(
       page.getByRole("main").getByRole("list", { name: /products? for “Ashwagandha”/ }),
     ).toBeVisible();
 
     // A popular search is a link to its results.
     await page.goto("/");
-    await searchbox.focus();
-    await popular.getByRole("link", { name: terms[0] }).click();
+    await bar.getByRole("button", { name: shell.search.openSearch, exact: true }).click();
+    await finder.getByRole("link", { name: terms[0] }).click();
     await expect(page).toHaveURL(/\/search\?q=/);
-    await expect(
-      page.getByRole("heading", { name: new RegExp(`for “${terms[0]}”`) }),
-    ).toBeVisible();
   });
 
   test("the bag leads to the cart", async ({ page }) => {
@@ -201,64 +170,41 @@ test.describe("nav rail", () => {
   }) => {
     await page.goto("/");
     const nav = rail(page);
-    const scroller = nav.locator("> div");
-    const last = siteNav[siteNav.length - 1];
-    const lastLink = nav.getByRole("link", { name: last.label });
 
     // No Home link: the logo is the way home (client, 31 Oct 2026).
     await expect(nav.getByRole("link", { name: /^home$/i })).toHaveCount(0);
     for (const link of siteNav) {
       const navLink = nav.getByRole("link", { name: link.label, exact: true });
-      // Quiz & Win, Saatvik Coins and Track Order are left off on phones,
-      // where the bottom dock has them.
-      if (isMobile && link.wideOnly) await expect(navLink).toBeHidden();
-      else {
-        await expect(navLink).toBeVisible();
-        await expect(navLink).toHaveAttribute("href", link.href);
-      }
+      await expect(navLink).toBeVisible();
+      await expect(navLink).toHaveAttribute("href", link.href);
     }
 
-    // The client's order (30 Oct 2026), phone and desktop.
+    // The client's v10 order, phone and desktop.
     const shown = await nav
       .getByRole("link")
-      .evaluateAll((links) =>
-        links
-          .filter((a) => (a as HTMLElement).offsetParent !== null)
-          .map((a) => a.textContent?.trim()),
-      );
-    expect(shown).toEqual(
-      isMobile
-        ? [
-            "Dr. Talk",
-            "Courses",
-            "Build Your Brand",
-            "Top Brands",
-            "Real Feedback",
-            "Partner & Grow",
-            "Why Saatvik",
-          ]
-        : [
-            "Dr. Talk",
-            "Courses",
-            "Quiz & Win",
-            "Build Your Brand",
-            "Top Brands",
-            "Saatvik Coins",
-            "Track Order",
-            "Real Feedback",
-            "Partner & Grow",
-            "Why Saatvik",
-          ],
-    );
+      .evaluateAll((links) => links.map((a) => a.textContent?.trim()));
+    expect(shown).toEqual([
+      "Dr. Talk",
+      "Courses",
+      "Build Your Brand",
+      "Top Brands",
+      "Partner & Grow",
+      "Real Feedback",
+    ]);
 
-    if (isMobile) {
-      // The links don't fit on a phone, so the rail scrolls sideways.
-      const { scrollWidth, clientWidth } = await scroller.evaluate((el) => ({
-        scrollWidth: el.scrollWidth,
-        clientWidth: el.clientWidth,
-      }));
-      expect(scrollWidth).toBeGreaterThan(clientWidth);
-      await expect(lastLink).not.toBeInViewport();
+    // The Practice desk row (desktop); phones use the dock instead.
+    const desk = page.getByRole("navigation", { name: shell.nav.deskLabel });
+    if (isMobile) await expect(desk).toBeHidden();
+    else {
+      for (const name of ["Coins", "Quiz & Win", "My Orders"]) {
+        await expect(
+          desk.getByRole("link", { name, exact: true }),
+        ).toBeVisible();
+      }
+      await expect(desk.getByRole("link", { name: /Dr\. Tool/ })).toHaveAttribute(
+        "href",
+        "/dr-tool",
+      );
     }
 
     // A rail link opens its page and becomes the current one.
@@ -295,11 +241,6 @@ test.describe("nav rail", () => {
     await launch.click();
     await onLaunchPage();
     await expect(launch).toHaveAttribute("aria-current", "page");
-
-    // The footer link.
-    await page.goto("/");
-    await footer(page).getByRole("link", { name: "Build Your Brand" }).click();
-    await onLaunchPage();
   });
 });
 
@@ -314,13 +255,9 @@ test.describe("mobile dock", () => {
     }
 
     await expect(bar).toBeVisible();
-    for (const label of [
-      shell.dock.coins,
-      shell.dock.updates,
-      shell.dock.quiz,
-      shell.dock.orders,
-      shell.dock.you,
-    ])
+    for (const label of ["Coins", "Quiz & Win", "My Orders"])
+      await expect(bar.getByRole("link", { name: label })).toBeVisible();
+    for (const label of ["Patient Orders", "Dr. Tool"])
       await expect(bar.getByRole("link", { name: label })).toBeVisible();
     await expect(bar.getByRole("button")).toHaveCount(0);
     await expect(bar.getByRole("link")).toHaveCount(5);
@@ -350,46 +287,32 @@ test.describe("mobile dock", () => {
       })
       .toBeLessThanOrEqual(dockBox.y);
 
-    // Dock links go to their pages and mark themselves current. Orders,
-    // Updates and You need sign-in, so they are checked by link only.
-    const hrefs = {
-      [shell.dock.updates]: "/notifications",
-      [shell.dock.orders]: "/orders",
-      [shell.dock.you]: "/account",
-    };
-    for (const [label, href] of Object.entries(hrefs))
-      await expect(bar.getByRole("link", { name: label })).toHaveAttribute("href", href);
-    await bar.getByRole("link", { name: shell.dock.quiz }).click();
+    // Dock links go to their pages and mark themselves current.
+    await expect(bar.getByRole("link", { name: "My Orders" })).toHaveAttribute(
+      "href",
+      "/orders",
+    );
+    await bar.getByRole("link", { name: "Quiz & Win" }).click();
     await expect(page).toHaveURL("/quiz");
     await expect(
-      bar.getByRole("link", { name: shell.dock.quiz }),
+      bar.getByRole("link", { name: "Quiz & Win" }),
     ).toHaveAttribute("aria-current", "page");
   });
 });
 
-/**
- * The sign-in trigger for this width: the header's profile button, or on
- * phones the "Sign in / Register" button on the dock's "You" page.
- */
-async function signInTrigger(page: Page, isMobile: boolean) {
-  if (!isMobile) {
-    await page.goto("/");
-    return header(page).getByRole("button", { name: shell.header.profileTitle });
-  }
+/** The sign-in trigger: the header's "You" button (phones too, UI v3). */
+async function signInTrigger(page: Page) {
   await page.goto("/");
-  await dock(page).getByRole("link", { name: shell.dock.you }).click();
-  await expect(page).toHaveURL(/\/account$/);
-  return page.getByRole("main").getByRole("button", { name: account.guest.signIn });
+  return header(page).getByRole("button", { name: shell.header.profileTitle });
 }
 
 test.describe("modals", () => {
   test("sign-in opens from the profile trigger and closes with Escape", async ({
     page,
-    isMobile,
   }) => {
     const dialog = await openAndEscape(
       page,
-      await signInTrigger(page, isMobile),
+      await signInTrigger(page),
       signIn.title,
     );
     await expect(dialog).toHaveCount(0);
@@ -397,9 +320,8 @@ test.describe("modals", () => {
 
   test("sign-in starts in the email field and closes from its close button", async ({
     page,
-    isMobile,
   }) => {
-    const trigger = await signInTrigger(page, isMobile);
+    const trigger = await signInTrigger(page);
     await trigger.click();
     const dialog = page.getByRole("dialog", { name: signIn.title });
     await expect(dialog).toHaveAccessibleDescription(signIn.description);
@@ -443,9 +365,9 @@ test.describe("modals", () => {
     await expect(footerTrigger).toBeFocused();
   });
 
-  test("have no WCAG A/AA violations when open", async ({ page, isMobile }) => {
+  test("have no WCAG A/AA violations when open", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
-    await (await signInTrigger(page, isMobile)).click();
+    await (await signInTrigger(page)).click();
     await expect(
       page.getByRole("dialog", { name: signIn.title }),
     ).toBeVisible();
@@ -473,25 +395,22 @@ test.describe("pages", () => {
     await expect(page.locator("#main")).toBeFocused();
   });
 
-  test("the side Feedback and WhatsApp buttons stay off the cart and checkout", async ({ page }) => {
-    const quickContact = page.getByRole("complementary", { name: shell.sticky.label });
-    await page.goto("/");
-    await expect(quickContact.getByRole("link", { name: shell.sticky.feedback })).toBeVisible();
-    // Prices sit at the right edge there, where the buttons would cover them.
-    await page.goto("/cart");
-    await expect(quickContact).toHaveCount(0);
-    await page.goto("/products");
-    await expect(quickContact).toBeVisible();
+  test("there are no floating Feedback / WhatsApp buttons (the client's v10 has none)", async ({ page }) => {
+    for (const path of ["/", "/products", "/cart"]) {
+      await page.goto(path);
+      await expect(
+        page.getByRole("complementary", { name: shell.sticky.label }),
+      ).toHaveCount(0);
+    }
   });
 
   test("/coins explains the rules to a signed-out visitor", async ({ page }) => {
     const errors = collectErrors(page);
     await page.goto("/coins");
     await expect(page).toHaveTitle(new RegExp(`^${coinsCopy.metaTitle} · `));
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(coinsCopy.title);
-    await expect(page.getByText(coinsCopy.signedOutLine)).toBeVisible();
-    await expect(page.getByRole("heading", { name: coinsCopy.earn.title })).toBeVisible();
-    await expect(page.getByRole("heading", { name: coinsCopy.use.title })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(coinsCopy.title2);
+    await expect(page.getByText(coinsCopy.v3.wallet.signedOut)).toBeVisible();
+    await expect(page.getByRole("heading", { name: coinsCopy.v3.rulesTitle })).toBeVisible();
     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
     expect(errors).toEqual([]);
   });

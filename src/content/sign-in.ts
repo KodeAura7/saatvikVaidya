@@ -3,10 +3,9 @@
 // user-facing text here so Hindi can be added later.
 
 export const signIn = {
-  eyebrow: "Welcome to Saatvik Vaidya",
-  title: "One profile. Every opportunity.",
-  description:
-    "Sign in or create an account with your email to save products, track orders, access courses and earn Saatvik Coins.",
+  eyebrow: "SAATVIK VAIDYA · MEMBER ACCESS",
+  title: "Sign in to Saatvik",
+  description: "Use your member account for your learning and practice.",
   tabs: {
     label: "Sign in with",
     mobile: "Mobile",

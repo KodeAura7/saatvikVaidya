@@ -1,0 +1,23 @@
+added lines	deleted lines	source path
+4	0	DEVELOPER-HANDOFF.md
+1	1	FINAL-LAYOUT.html
+4	3	dist/course-catalogue.js
+2	1	dist/desk.js
+2	2	dist/discussion.js
+14	5	dist/experience.css
+9	0	dist/platform-sections.css
+11	6	dist/platform-sections.js
+2	1	dist/portal.html
+1	1	dist/practice-home.js
+5	5	dist/shop-flow.js
+94	0	dist/sidebar.css
+11	8	dist/tool-access.js
+2	0	live-server/DR-TOOL-OPERATIONS.md
+7	0	live-server/discussion.test.mjs
+4	2	live-server/tool-access.mjs
+22	3	live-server/tool-access.test.mjs
+15	0	scripts/catalogue.test.mjs
+11	0	scripts/home.test.mjs
+16	1	scripts/patient-orders.test.mjs
+44	0	scripts/sidebars.test.mjs
+14	1	scripts/tool-prices.test.mjs

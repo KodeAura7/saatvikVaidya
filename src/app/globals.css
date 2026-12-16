@@ -1,4 +1,26 @@
 @import "tailwindcss";
+/* UI v3: the client's v10 stylesheet, verbatim (see the file header). */
+/* Order matters: this is v10's own stylesheet order (portal.html); experience.css (shell) overrides most of the others. */
+@import "../styles/v10-doctor-talk.css";
+@import "../styles/v10-member-v8.css";
+@import "../styles/v10-commerce.css";
+@import "../styles/v10-classroom.css";
+@import "../styles/v10-courses.css";
+@import "../styles/v10-media.css";
+@import "../styles/v10-shop-flow.css";
+@import "../styles/v10-platform-sections.css";
+@import "../styles/v10-partner.css";
+@import "../styles/v10-live-room.css";
+@import "../styles/v10-league.css";
+@import "../styles/v10-tool-access.css";
+@import "../styles/v10-desk-refresh.css";
+@import "../styles/v10-shell.css";
+@import "../styles/v10-sidebar.css";
+@import "../styles/glue-courses.css";
+@import "../styles/glue-shop.css";
+@import "../styles/glue-partner-feedback.css";
+@import "../styles/glue-quiz.css";
+@import "../styles/glue-pages.css";
 
 /*
  * Design tokens from docs/DESIGN.md (client UI v2, docs/mockup-v2/). This file
@@ -77,11 +99,11 @@
   --text-display: clamp(44px, 6vw, 82px);
   --text-display--line-height: 1;
   --text-display--letter-spacing: -0.045em;
-  --text-display--font-weight: 800;
+  --text-display--font-weight: 500;
   --text-h1: clamp(36px, 5vw, 64px);
   --text-h1--line-height: 1.02;
   --text-h1--letter-spacing: -0.045em;
-  --text-h1--font-weight: 800;
+  --text-h1--font-weight: 500;
   /* Inner-page hero titles: kept below the home hero title (24 -> 44 px). */
   --text-page-title: clamp(24px, 1.6vw + 18px, 36px);
   --text-page-title--line-height: 1.08;
@@ -109,6 +131,17 @@
   --text-label--line-height: 1.2;
   --text-label--letter-spacing: 0.14em;
   --text-label--font-weight: 800;
+
+  /* UI v3 serif sizes (client's v10 mockup): home hero, section titles, desk. */
+  --text-serif-hero: clamp(42px, 4.2vw, 70px);
+  --text-serif-hero--line-height: 1.02;
+  --text-serif-hero--letter-spacing: -0.045em;
+  --text-serif-xl: clamp(40px, 4vw, 68px);
+  --text-serif-xl--line-height: 1.05;
+  --text-serif-xl--letter-spacing: -0.045em;
+  --text-serif-title: clamp(30px, 3vw, 40px);
+  --text-serif-title--line-height: 1.12;
+  --text-serif-title--letter-spacing: -0.045em;
 
   /* Radius */
   --radius-sm: 8px;
@@ -204,6 +237,9 @@
   --font-heading:
     var(--font-manrope), var(--font-noto-sans-devanagari), system-ui,
     "Segoe UI", Arial, sans-serif;
+  /* UI v3: large page and section titles use a serif (client's v10 mockup). */
+  --font-display:
+    Georgia, "Times New Roman", var(--font-noto-serif-devanagari), serif;
   --font-sans: var(--font-body);
   --font-serif-hindi: var(--font-noto-serif-devanagari), serif;
 }
@@ -215,6 +251,37 @@
 /* Home hero: dark forest green. */
 @utility bg-hero {
   background: linear-gradient(135deg, #04392f 0%, #075246 68%, #0a6656 100%);
+}
+/* UI v3 light home hero and warm cards: soft gold wash into cream. */
+@utility bg-hero-light {
+  background: linear-gradient(
+    135deg,
+    var(--color-gold-soft) 0%,
+    var(--color-cream) 55%,
+    var(--color-gold-soft) 100%
+  );
+}
+/* UI v3 gold inner-page hero (Dr. Talk, Real Feedback, Build Your Brand). */
+@utility bg-page-hero-gold {
+  background: linear-gradient(
+    120deg,
+    var(--color-gold-soft) 0%,
+    #ffe3a0 60%,
+    var(--color-gold) 120%
+  );
+}
+/* UI v3 tinted tiles. */
+@utility bg-wash-gold {
+  background: linear-gradient(150deg, var(--color-paper), var(--color-gold-soft));
+}
+@utility bg-wash-orange {
+  background: linear-gradient(150deg, var(--color-paper), var(--color-orange-soft));
+}
+@utility bg-wash-green {
+  background: linear-gradient(150deg, var(--color-paper), var(--color-brand-soft));
+}
+@utility bg-wash-blue {
+  background: linear-gradient(150deg, var(--color-paper), var(--color-blue-soft));
 }
 /* Inner-page hero (PageHero). */
 @utility bg-page-hero {
@@ -320,7 +387,7 @@
  * at most 720 px wide; under 560 px 26 px of gutter.
  */
 @utility shell {
-  width: min(1180px, calc(100% - 40px));
+  width: min(1232px, calc(100% - 48px));
   margin-inline: auto;
   @media (width < 820px) {
     width: min(calc(100% - 30px), 720px);
@@ -348,14 +415,58 @@
   }
 }
 
+/*
+ * UI v3 serif titles (client's v10 mockup): the home and editorial pages use a
+ * serif; commerce and learning pages keep the bold sans. `text-display` and
+ * `text-h1` are always serif; anything else opts in with `.title-serif`.
+ * Unlayered on purpose, so it wins over `font-heading` and the size tokens.
+ */
+.text-display,
+.text-h1,
+.title-serif,
+.text-serif-hero,
+.text-serif-xl,
+.text-serif-title {
+  font-family: var(--font-display);
+}
+.title-serif,
+.text-serif-hero,
+.text-serif-xl,
+.text-serif-title {
+  font-weight: 500;
+}
+
+/*
+ * UI v3 sans (client's v10 mockup): v10 asks for DM Sans / Manrope but loads
+ * no web font, so what the client sees is the system sans (Segoe UI on
+ * Windows, Arial on Mac). The public site matches that. The marker element
+ * `data-site-shell` is only rendered by the normal (site) layout, so the
+ * coming-soon / maintenance page and the admin keep their own fonts.
+ */
+body:has([data-site-shell]) {
+  --font-manrope: "Segoe UI", Arial, "Helvetica Neue", sans-serif;
+  --font-dm-sans: "Segoe UI", Arial, "Helvetica Neue", sans-serif;
+  font-family:
+    var(--font-dm-sans), var(--font-noto-sans-devanagari), system-ui,
+    sans-serif;
+}
+:where(body:has([data-site-shell])) :is(h1, h2, h3, h4, h5, h6) {
+  font-family:
+    var(--font-manrope), var(--font-noto-sans-devanagari), system-ui,
+    sans-serif;
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
     /* Nothing should push the page sideways (BUG-008); clip keeps sticky working. */
     overflow-x: clip;
     /* Section links land below the sticky header (bar + nav rail). */
-    scroll-padding-top: 150px;
+    scroll-padding-top: 194px;
     @media (width < 820px) {
+      scroll-padding-top: 169px;
+    }
+    @media (width < 560px) {
       scroll-padding-top: 125px;
     }
   }
@@ -388,7 +499,8 @@
     -webkit-user-drag: auto;
   }
   body {
-    background: var(--color-paper);
+    /* UI v3: the v10 page colour (#f7f5e9). */
+    background: #f7f5e9;
     color: var(--color-ink);
     font-family: var(--font-body);
     font-size: var(--text-body);
@@ -436,4 +548,211 @@
   html:not(:has([data-admin-area])) {
     display: none !important;
   }
+}
+
+/*
+ * UI v3 glue around the verbatim v10 stylesheet (src/styles/v10-shell.css):
+ * page colours and text, and the few places where v10's static markup meets
+ * our live components (search field, buttons used as nav links).
+ */
+body:has([data-site-shell]) {
+  background: #f7f5e9;
+  color: var(--sx-ink);
+}
+.sx-search-wrap {
+  position: relative;
+  margin-right: auto;
+  width: 36%;
+  min-width: 225px;
+}
+.sx-search-wrap .sx-search-trigger {
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+.sx-search-trigger input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+  outline: none;
+  font: inherit;
+  color: inherit;
+}
+.sx-search-trigger input::-webkit-search-cancel-button {
+  display: none;
+}
+.sx-search-link {
+  display: none;
+}
+button.sx-link {
+  border: 0;
+  background: transparent;
+  font-family: inherit;
+  cursor: pointer;
+}
+.sx-link {
+  position: relative;
+}
+.sx-link .sx-count {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: #b34c10;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+}
+.sx-soon {
+  border-radius: 5px;
+  background: #fff2c5;
+  color: #5c4300;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 1;
+  padding: 3px 5px;
+}
+span.sx-link[aria-disabled="true"] {
+  cursor: default;
+}
+span.sx-link[aria-disabled="true"]:not(.sx-green) {
+  color: #5b6646;
+}
+span.sx-link.sx-green[aria-disabled="true"] .sx-soon {
+  background: #ffe9a6;
+}
+@media (max-width: 760px) {
+  .sx-search-wrap {
+    margin: 0 0 0 auto;
+    width: auto;
+    min-width: 0;
+  }
+  .sx-search-form {
+    display: none;
+  }
+  .sx-search-link {
+    display: flex;
+    margin-left: auto;
+  }
+}
+.sx-foot-button {
+  border: 0;
+  background: transparent;
+  padding: 0;
+  font: inherit;
+  font-size: 13px;
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+.sx-lang[aria-disabled="true"] {
+  cursor: default;
+}
+
+/*
+ * The v10 mockup was written against browser defaults, but Tailwind's reset
+ * (preflight) removes heading sizes and weights and paragraph and figure
+ * margins. Restore them inside the v10 regions only; :where() keeps this at
+ * zero specificity so every rule in v10-shell.css still wins.
+ */
+:where(.sx-home-wrap, .sx-header, .sx-footer, .sx-dock)
+  :where(h1, h2, h3, h4, h5, h6, p, figure) {
+  margin: revert;
+}
+:where(.sx-home-wrap, .sx-header, .sx-footer, .sx-dock)
+  :where(h1, h2, h3, h4, h5, h6) {
+  font-size: revert;
+  font-weight: revert;
+}
+:where(.sx-home-wrap, .sx-header, .sx-footer, .sx-dock) :where(img, svg) {
+  display: revert;
+  max-width: revert;
+}
+.sx-foot-legal {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid #ffffff26;
+}
+.sx-foot-legal p,
+.sx-foot-legal nav a,
+.sx-foot-legal .sx-foot-button {
+  font-size: 12px;
+  margin: 0;
+}
+.sx-practice-block nav a[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.8;
+}
+.sx-button[aria-disabled="true"] {
+  cursor: default;
+}
+/* v10 sets its page text on `body` (16px, normal line height); our body is 15px. */
+.sx-home-wrap,
+.sx-header,
+.sx-footer,
+.sx-dock {
+  font-size: 16px;
+  line-height: normal;
+}
+
+/* Dr. Talk (v10 discussion.css): glue for our links and forms. */
+.ds-tools form,
+.ds-poll form {
+  display: contents;
+}
+.ds-tools .ds-tool-link {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0.34rem 0.4rem;
+  border-radius: 6px;
+  font: 650 0.84rem/1.3 system-ui;
+  color: #384639;
+}
+.ds-tools .ds-tool-link:hover {
+  background: #eef3e9;
+}
+.ds-tools button:disabled {
+  cursor: default;
+}
+a.ds-author,
+a.ds-read,
+.dt-btn,
+.ds-card h2 a {
+  text-decoration: none;
+  color: inherit;
+}
+a.ds-read {
+  text-decoration: underline;
+}
+a.ds-primary {
+  display: inline-block;
+}
+.ds-chip {
+  cursor: pointer;
+}
+@media (max-width: 600px) {
+  .ds-tools .ds-tool-link {
+    font-size: 0.76rem;
+    padding: 0.3rem 0.17rem;
+    gap: 0.18rem;
+  }
+  .ds-tools .ds-tool-link svg {
+    width: 1.02rem;
+    height: 1.02rem;
+  }
+}
+.dt-desk.dt-embed {
+  width: 100%;
+  margin: 0;
 }

@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import { BadgeCheck, MessagesSquare, Users } from "lucide-react";
+import { MessagesSquare, Users } from "lucide-react";
+import { VerifiedBadge } from "@/components/site/doctor-talk/ds-icons";
 import { FollowButton } from "@/components/site/doctor-talk/follow-button";
 import { ThreadCard } from "@/components/site/doctor-talk/thread-card";
 import {
@@ -50,8 +51,16 @@ export default async function ProfilePage({
 
   const tabItems: { key: Tab; label: string; count: number }[] = [
     { key: "posts", label: copy.tabPosts, count: profile.postCount },
-    { key: "followers", label: copy.tabFollowers, count: profile.followerCount },
-    { key: "following", label: copy.tabFollowing, count: profile.followingCount },
+    {
+      key: "followers",
+      label: copy.tabFollowers,
+      count: profile.followerCount,
+    },
+    {
+      key: "following",
+      label: copy.tabFollowing,
+      count: profile.followingCount,
+    },
   ];
 
   return (
@@ -69,35 +78,51 @@ export default async function ProfilePage({
           className={cn(portalCardClasses, "p-6 max-sm:p-4")}
         >
           <div className="flex items-center gap-4 max-sm:items-start">
-            <Avatar name={profile.name} size="lg" decorative className="size-18 rounded-[20px] text-h3 max-sm:size-14 max-sm:rounded-[16px]" />
+            <Avatar
+              name={profile.name}
+              size="lg"
+              decorative
+              className="size-18 rounded-[20px] text-h3 max-sm:size-14 max-sm:rounded-[16px]"
+            />
             <div className="min-w-0 flex-1">
-              <h1 id="profile-name" className="flex items-center gap-2 text-h3 text-ink">
+              <h1
+                id="profile-name"
+                className="flex items-center gap-2 text-h3 text-ink"
+              >
                 <span className="break-words">{profile.name}</span>
-                <BadgeCheck
-                  aria-label={threads.doctorBadge}
-                  role="img"
-                  className="size-5 shrink-0 fill-orange-strong text-orange-strong [&_path:last-child]:stroke-surface"
-                />
+                <VerifiedBadge label={threads.doctorBadge} large />
               </h1>
               <p className="mt-0.5 text-small text-muted">
-                {copy.role} · {copy.memberSince(formatDate(new Date(profile.memberSince)))}
+                {copy.role} ·{" "}
+                {copy.memberSince(formatDate(new Date(profile.memberSince)))}
               </p>
               <p className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-small text-ink">
                 <Link href={base} className="hover:text-brand hover:underline">
-                  <strong>{profile.postCount}</strong> {copy.postsWord(profile.postCount)}
+                  <strong>{profile.postCount}</strong>{" "}
+                  {copy.postsWord(profile.postCount)}
                 </Link>
-                <Link href={`${base}?tab=followers`} className="hover:text-brand hover:underline">
+                <Link
+                  href={`${base}?tab=followers`}
+                  className="hover:text-brand hover:underline"
+                >
                   <strong>{profile.followerCount}</strong>{" "}
                   {copy.followersWord(profile.followerCount)}
                 </Link>
-                <Link href={`${base}?tab=following`} className="hover:text-brand hover:underline">
+                <Link
+                  href={`${base}?tab=following`}
+                  className="hover:text-brand hover:underline"
+                >
                   <strong>{profile.followingCount}</strong> {copy.followingWord}
                 </Link>
               </p>
             </div>
             {!profile.isMe && (
               <div className="shrink-0 max-sm:hidden">
-                <FollowButton userId={profile.id} name={profile.name} following={profile.followedByMe} />
+                <FollowButton
+                  userId={profile.id}
+                  name={profile.name}
+                  following={profile.followedByMe}
+                />
               </div>
             )}
           </div>
@@ -105,7 +130,11 @@ export default async function ProfilePage({
             <p className="mt-4 text-small text-muted">{copy.editHint}</p>
           ) : (
             <div className="mt-4 sm:hidden [&_button]:w-full">
-              <FollowButton userId={profile.id} name={profile.name} following={profile.followedByMe} />
+              <FollowButton
+                userId={profile.id}
+                name={profile.name}
+                following={profile.followedByMe}
+              />
             </div>
           )}
           {!profile.isMe && !profile.followedByMe && (
@@ -113,7 +142,10 @@ export default async function ProfilePage({
           )}
         </section>
 
-        <nav aria-label={copy.tabsLabel} className="scrollbar-none my-5 flex gap-1.5 overflow-x-auto">
+        <nav
+          aria-label={copy.tabsLabel}
+          className="my-5 scrollbar-none flex gap-1.5 overflow-x-auto"
+        >
           {tabItems.map((item) => (
             <Link
               key={item.key}
@@ -127,13 +159,21 @@ export default async function ProfilePage({
         </nav>
 
         {tab === "posts" ? (
-          <Posts viewerId={session.user.id} authorId={profile.id} isMe={profile.isMe} />
+          <Posts
+            viewerId={session.user.id}
+            authorId={profile.id}
+            isMe={profile.isMe}
+          />
         ) : (
           <People
             viewerId={session.user.id}
             profileId={profile.id}
             list={tab}
-            label={tab === "followers" ? copy.followersOf(profile.name) : copy.followingOf(profile.name)}
+            label={
+              tab === "followers"
+                ? copy.followersOf(profile.name)
+                : copy.followingOf(profile.name)
+            }
           />
         )}
       </div>
@@ -162,19 +202,18 @@ async function Posts({
   }
   const pinnedCount = items.filter((thread) => thread.profilePinned).length;
   return (
-    <ul className="grid gap-3.5">
+    <div className="dt-desk ds-desk dt-embed ds-feedlist">
       {items.map((thread) => (
-        <li key={thread.id}>
-          <ThreadCard
-            thread={thread}
-            canLike
-            context="profile"
-            canProfilePin={isMe}
-            profilePinFull={pinnedCount >= profilePinLimit}
-          />
-        </li>
+        <ThreadCard
+          key={thread.id}
+          thread={thread}
+          canLike
+          context="profile"
+          canProfilePin={isMe}
+          profilePinFull={pinnedCount >= profilePinLimit}
+        />
       ))}
-    </ul>
+    </div>
   );
 }
 
@@ -200,7 +239,10 @@ async function People({
     );
   }
   return (
-    <ul aria-label={label} className={cn(portalCardClasses, "divide-y divide-line")}>
+    <ul
+      aria-label={label}
+      className={cn(portalCardClasses, "divide-y divide-line")}
+    >
       {people.map((person) => (
         <li key={person.id}>
           <PersonRow person={person} viewerId={viewerId} />
@@ -210,16 +252,18 @@ async function People({
   );
 }
 
-function PersonRow({ person, viewerId }: { person: PersonView; viewerId: string }) {
+function PersonRow({
+  person,
+  viewerId,
+}: {
+  person: PersonView;
+  viewerId: string;
+}) {
   const name = (
     <span className="flex min-w-0 items-center gap-1.5 font-extrabold text-ink">
       <span className="truncate">{person.name}</span>
       {person.isDoctor && (
-        <BadgeCheck
-          aria-label={threads.doctorBadge}
-          role="img"
-          className="size-4 shrink-0 fill-orange-strong text-orange-strong [&_path:last-child]:stroke-surface"
-        />
+        <VerifiedBadge label={threads.doctorBadge} />
       )}
     </span>
   );
@@ -228,18 +272,30 @@ function PersonRow({ person, viewerId }: { person: PersonView; viewerId: string 
       <Avatar name={person.name} size="md" decorative />
       <div className="min-w-0 flex-1 text-small">
         {person.isDoctor ? (
-          <Link href={profilePath(person.id)} className="block hover:[&_span]:text-brand">
+          <Link
+            href={profilePath(person.id)}
+            className="block hover:[&_span]:text-brand"
+          >
             {name}
           </Link>
         ) : (
           name
         )}
         <p className="text-xs text-muted">
-          {person.id === viewerId ? copy.youLabel : person.isDoctor ? copy.role : copy.member}
+          {person.id === viewerId
+            ? copy.youLabel
+            : person.isDoctor
+              ? copy.role
+              : copy.member}
         </p>
       </div>
       {person.isDoctor && person.id !== viewerId && (
-        <FollowButton userId={person.id} name={person.name} following={person.followedByMe} size="sm" />
+        <FollowButton
+          userId={person.id}
+          name={person.name}
+          following={person.followedByMe}
+          size="sm"
+        />
       )}
     </div>
   );

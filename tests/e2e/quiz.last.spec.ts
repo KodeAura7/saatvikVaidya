@@ -2,7 +2,6 @@ import { randomBytes } from "node:crypto";
 import { test, expect, type Browser, type BrowserContextOptions, type Page } from "@playwright/test";
 import { admin } from "../../src/content/admin";
 import { coins } from "../../src/content/coins";
-import { home } from "../../src/content/home";
 import { quiz } from "../../src/content/quiz";
 import { E2E_EMAIL_DOMAIN, E2E_QUIZ_PREFIX, e2eDb, signInAs } from "./auth-helpers";
 import { axeViolations, collectErrors, horizontalOverflow } from "./helpers";
@@ -67,7 +66,19 @@ const box = (page: Page, title: string) => page.getByTestId("quiz-box").filter({
 const question = (page: Page, n: number) =>
   page.getByRole("group", { name: quiz.play.question(n, 10) });
 
+/** The player shows one question at a time: step with Next / Previous until question `n` is on screen. */
+async function goTo(page: Page, n: number) {
+  for (let step = 0; step < 12; step++) {
+    const counter = (await page.getByTestId("quiz-counter").textContent()) ?? "";
+    const current = Number(/Question (\d+) of/.exec(counter)?.[1]);
+    if (current === n) return;
+    await page.getByRole("button", { name: current < n ? quiz.play.next : quiz.play.previous }).click();
+    await expect(page.getByTestId("quiz-counter")).not.toHaveText(counter);
+  }
+}
+
 async function answer(page: Page, n: number, right: boolean) {
+  await goTo(page, n);
   await question(page, n)
     .getByLabel(right ? "Right answer" : "Wrong answer")
     .check();
@@ -78,11 +89,9 @@ test("play through: answers, score, coins once, explanations, leaderboard", asyn
   const open = await openQuiz();
   const user = await signInAs(page, baseURL!, { role: "user", name: "Meera Kulkarni" });
 
-  // The homepage shows the live quiz.
+  // UI v3: the homepage no longer has a quiz card; the League card leads to the quiz boxes.
   await page.goto("/");
-  const section = page.locator("#quiz");
-  await expect(section.getByText(home.community.quiz.leadOpen(open.title))).toBeVisible();
-  await section.getByRole("link", { name: home.community.quiz.start }).click();
+  await page.locator(".sx-note-grid article").filter({ hasText: "Saatvik 20:20 League" }).getByRole("link", { name: "Choose a quiz" }).click();
 
   // It lands on the boxes; the quiz's box opens its page.
   await expect(page).toHaveURL(/\/quiz$/);
@@ -96,7 +105,7 @@ test("play through: answers, score, coins once, explanations, leaderboard", asyn
 
   await page.getByRole("button", { name: quiz.start }).click();
   await expect(page.getByRole("timer")).toBeVisible();
-  await expect(question(page, 10)).toBeVisible();
+  await expect(question(page, 1)).toBeVisible();
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
   expect(await axeViolations(page)).toEqual([]);
 
@@ -170,7 +179,9 @@ test("a refresh keeps the answers and the timer; late answers are not counted", 
     .toBe(3);
   await page.reload();
   await expect(page.getByText(quiz.play.answered(3, 10))).toBeVisible();
+  await goTo(page, 1);
   await expect(question(page, 1).getByLabel("Right answer")).toBeChecked();
+  await goTo(page, 3);
   await expect(question(page, 3).getByLabel("Wrong answer")).toBeChecked();
   await expect(page.getByRole("timer")).toBeVisible();
 
@@ -224,9 +235,6 @@ test("signed out: the quiz can be read but needs sign-in; a coming quiz shows wh
 
   await e2eDb().quiz.deleteMany({ where: { title: { startsWith: E2E_QUIZ_PREFIX } } });
   const coming = await openQuiz({ startsInDays: 3 });
-  await page.goto("/");
-  await expect(page.locator("#quiz").getByText(/^Opens /)).toBeVisible();
-  await expect(page.locator("#quiz").getByRole("link", { name: home.community.quiz.start })).toHaveCount(0);
   await page.goto("/quiz");
   await expect(box(page, coming.title)).toContainText(/Opens /);
   await box(page, coming.title).click();
@@ -248,35 +256,23 @@ test("the boxes are grouped under their category, open ones first", async ({ pag
   const coming = await openQuiz({ startsInDays: 2, categoryId: category.id });
   const open = await openQuiz({ categoryId: category.id });
   await page.goto("/quiz");
-  const group = page.getByRole("region", { name: category.name });
-  await expect(group.getByRole("heading", { level: 2, name: category.name })).toBeVisible();
-  const boxes = group.getByTestId("quiz-box");
+  // UI v3: category chips filter one card grid; the category's quizzes come open first.
+  const chips = page.getByTestId("quiz-view-all");
+  await expect(chips.first()).toHaveText(category.name);
+  await page.goto(`/quiz?view=e2e-${suffix}#quizzes`);
+  const boxes = page.getByTestId("quiz-box");
   await expect(boxes).toHaveCount(2);
   await expect(boxes.nth(0)).toContainText(open.title);
   await expect(boxes.nth(0)).toContainText(/Open till /);
   await expect(boxes.nth(1)).toContainText(coming.title);
   await expect(boxes.nth(1)).toContainText(/Opens /);
-  // Its sort order puts it before every other group.
-  await expect(page.locator("#quizzes h2").first()).toHaveText(category.name);
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
-  expect(await axeViolations(page)).toEqual([]);
-
-  // The boxes sit in one row that scrolls sideways, with a View all link.
-  await expect(group.getByTestId("quiz-row")).toHaveCSS("overflow-x", "auto");
-  await group.getByRole("link", { name: quiz.grid.viewAllLabel(category.name) }).click();
-  await expect(page).toHaveURL(new RegExp(`view=e2e-${suffix}`));
-  await expect(page.locator("#quizzes h2")).toHaveText([category.name]);
-  await expect(page.getByTestId("quiz-box")).toHaveCount(2);
-  await expect(page.getByTestId("quiz-row")).toHaveCount(0);
-  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
-  // The link jumps to #quizzes; scrolled there, the sticky header sits over
-  // the hero's link and axe counts that as a small target.
   await page.evaluate(() => window.scrollTo(0, 0));
   expect(await axeViolations(page)).toEqual([]);
-  await page.getByRole("link", { name: quiz.grid.backToRows }).click();
-  await expect(page.getByTestId("quiz-view-all").first()).toBeVisible();
+  await page.getByRole("link", { name: quiz.v3.allGroups, exact: true }).click();
+  await expect(chips.first()).toBeVisible();
 
-  await boxes.nth(0).click();
+  await box(page, open.title).click();
   await expect(page.getByRole("heading", { level: 1, name: open.title })).toBeVisible();
   await page.getByRole("link", { name: quiz.back }).click();
   await expect(page).toHaveURL(/\/quiz$/);
@@ -344,11 +340,9 @@ test("leaderboards: ranked by score then time, short names, own rank", async ({ 
   await expect(page.locator("main")).not.toContainText("Deshpande");
   // The column headings show; the attempt time has its own column on wide screens.
   const columns = quiz.leaderboard.columns;
-  for (const heading of [columns.rank, columns.photo, columns.name, columns.score, columns.time]) {
+  for (const heading of [columns.rank, columns.name, columns.score, columns.time, columns.attempted]) {
     await expect(page.getByRole("columnheader", { name: heading, exact: true })).toBeVisible();
   }
-  const wide = (page.viewportSize()?.width ?? 0) >= 640;
-  await expect(page.getByRole("columnheader", { name: columns.attempted, exact: true })).toBeVisible({ visible: wide });
   await expect(rows.nth(0)).toContainText("AD"); // the initials photo
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
   expect(await axeViolations(page)).toEqual([]);

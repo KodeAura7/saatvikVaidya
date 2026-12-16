@@ -163,6 +163,12 @@ describe("eligible products", () => {
     // The seeded samples are open too (sample values until the client's sheet).
     expect(listing.products.some((product) => product.slug === "vasavaleha")).toBe(true);
     expect(listing.forms.length).toBeGreaterThan(0);
+    // "Show more": the cumulative listing keeps the earlier pages.
+    const first = await listBrandProducts({}, { pageSize: 1 });
+    const more = await listBrandProducts({ page: 2 }, { pageSize: 1, cumulative: true });
+    expect(first.products).toHaveLength(1);
+    expect(more.products.map((product) => product.id).slice(0, 1)).toEqual(first.products.map((product) => product.id));
+    expect(more.products).toHaveLength(Math.min(2, more.total));
 
     const searched = await listBrandProducts({ q: "Vasavaleha" });
     expect(searched.products.map((product) => product.slug)).toEqual(["vasavaleha"]);

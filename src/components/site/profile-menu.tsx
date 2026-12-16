@@ -4,7 +4,6 @@ import { useRef } from "react";
 import Link from "next/link";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import {
-  ChevronDown,
   LayoutDashboard,
   LifeBuoy,
   LogOut,
@@ -13,6 +12,7 @@ import {
   UserRound,
 } from "lucide-react";
 import { Avatar } from "@/components/ui/avatar";
+import { V10Icon } from "./v10-icons";
 import { shell } from "@/content/shell";
 import { signIn as copy } from "@/content/sign-in";
 import { useAuthSession, type AuthUser } from "@/lib/auth-client";
@@ -40,14 +40,10 @@ const itemClasses =
  */
 export function ProfileMenu({
   className,
-  variant = "header",
 }: {
   className?: string;
-  /** "dock" is the phone bottom bar's "You" item: icon over label, menu opens upward. */
-  variant?: "header" | "dock";
 }) {
-  const dock = variant === "dock";
-  const focusKey = dock ? "profile-dock" : "profile-header";
+  const focusKey = "profile-header";
   const { data } = useAuthSession();
   const user = data?.user;
   const ref = useRef<HTMLButtonElement>(null);
@@ -63,33 +59,11 @@ export function ProfileMenu({
         ref={ref}
         modal="signUp"
         data-focus-key={focusKey}
-        className={cn(className, dock ? "text-muted" : "text-ink")}
+        aria-label={shell.header.profileTitle}
+        className={cn("sx-link", className)}
       >
-        {dock ? (
-          <>
-            <UserRound aria-hidden />
-            <span className="text-[11px] leading-tight font-bold">
-              {shell.dock.you}
-            </span>
-          </>
-        ) : (
-          <>
-            <span
-              aria-hidden
-              className="grid size-8.5 place-items-center rounded-[10px] text-white bg-avatar sm:size-10 sm:rounded-md lg:size-9.5"
-            >
-              <UserRound className="size-4.5 sm:size-5" />
-            </span>
-            <span className="flex flex-col items-start leading-[1.05] max-lg:sr-only">
-              <span className="text-xs font-bold whitespace-nowrap">
-                {shell.header.profileTitle}
-              </span>{" "}
-              <span className="mt-0.75 text-[11px] font-medium text-muted">
-                {shell.header.profileSubtitle}
-              </span>
-            </span>
-          </>
-        )}
+        <V10Icon id="user" />
+        <span aria-hidden>{shell.dock.you}</span>
       </SiteModalButton>
     );
   }
@@ -103,49 +77,16 @@ export function ProfileMenu({
           type="button"
           data-focus-key={focusKey}
           aria-label={copy.menu.trigger(user.name)}
-          className={cn(className, dock ? "text-muted" : "text-ink")}
+          className={cn("sx-link", className)}
         >
-          {dock ? (
-            <>
-              <Avatar
-                name={user.name}
-                decorative
-                className="size-5.5 text-[9px]"
-              />
-              <span aria-hidden className="text-[11px] leading-tight font-bold">
-                {shell.dock.you}
-              </span>
-            </>
-          ) : (
-            <>
-              <Avatar
-                name={user.name}
-                decorative
-                className="size-8.5 rounded-[10px] text-[11px] sm:size-10 sm:rounded-md lg:size-9.5"
-              />
-              <span
-                aria-hidden
-                className="flex max-w-32 flex-col items-start leading-none max-lg:hidden"
-              >
-                <span className="w-full truncate text-left text-xs font-bold">
-                  {user.name}
-                </span>
-                <span className="mt-0.75 text-[11px] font-medium text-muted">
-                  {copy.menu.subtitle}
-                </span>
-              </span>
-              <ChevronDown
-                aria-hidden
-                className="size-4.25 text-muted max-lg:hidden"
-              />
-            </>
-          )}
+          <V10Icon id="user" />
+          <span aria-hidden>{shell.dock.you}</span>
         </button>
       </Menu.Trigger>
       <Menu.Portal>
         <Menu.Content
-          align={dock ? "center" : "end"}
-          side={dock ? "top" : "bottom"}
+          align="end"
+          side="bottom"
           sideOffset={8}
           collisionPadding={12}
           onCloseAutoFocus={(event) => {

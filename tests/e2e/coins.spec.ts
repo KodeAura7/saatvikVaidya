@@ -77,7 +77,7 @@ test("coins are used at checkout within the limits, shown on /coins, and returne
   await giveCoins(buyer.id, 1_000);
 
   await page.goto("/coins");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(coins.title);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(coins.title2);
   await expect(page.getByText(coins.balance.coins(1_000), { exact: true })).toBeVisible();
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
   expect(await axeViolations(page)).toEqual([]);
@@ -166,7 +166,7 @@ test("checkout offers no coin option without a balance, and /coins explains the 
   baseURL,
 }) => {
   await page.goto("/coins");
-  await expect(page.getByText(coins.signedOutLine)).toBeVisible();
+  await expect(page.getByText(coins.v3.wallet.signedOut)).toBeVisible();
   expect(await axeViolations(page)).toEqual([]);
 
   const product = await makeProduct();

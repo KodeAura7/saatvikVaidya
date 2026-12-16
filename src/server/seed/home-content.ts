@@ -705,3 +705,35 @@ export const whyStepSeed: Seed<Prisma.WhyStepCreateInput>[] = [
     body: "Reorder, learn, participate and earn rewards from one profile.",
   },
 ];
+
+// SAMPLE links for "Ebooks & resources" on /courses (public government
+// sources). Admins replace or add more at /admin/content/resources.
+export const learningResourceSeed: Seed<Prisma.LearningResourceCreateInput>[] = [
+  {
+    key: "ministry-of-ayush",
+    sortOrder: 10,
+    title: "Ministry of AYUSH",
+    description: "Notices, guidelines and publications from the Government of India's Ministry of AYUSH.",
+    url: "https://ayush.gov.in",
+    resourceType: "link",
+    topic: "Guidelines",
+  },
+  {
+    key: "ccras-publications",
+    sortOrder: 20,
+    title: "CCRAS research and publications",
+    description: "Research reports and books from the Central Council for Research in Ayurvedic Sciences.",
+    url: "https://ccras.nic.in",
+    resourceType: "article",
+    topic: "Research",
+  },
+  {
+    key: "pcim-h-pharmacopoeia",
+    sortOrder: 30,
+    title: "Ayurvedic Pharmacopoeia (PCIM&H)",
+    description: "Pharmacopoeia and formulary standards from the Pharmacopoeia Commission for Indian Medicine & Homoeopathy.",
+    url: "https://pcimh.gov.in",
+    resourceType: "link",
+    topic: "Formulations",
+  },
+];

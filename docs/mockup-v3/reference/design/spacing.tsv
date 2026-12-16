@@ -1,0 +1,1877 @@
+rule	file	line:column	shell	condition	selector	property	authored value	390x844 condition	1440x900 condition
+R0003	dist/styles.css	20:29	index + portal	all	html	scroll-padding-top	132px	1	1
+R0004	dist/styles.css	21:6	index + portal	all	body	margin	0	1	1
+R0011	dist/styles.css	28:48	index + portal	all	.container	margin-inline	auto	1	1
+R0015	dist/styles.css	33:88	index + portal	all	.announcement-inner	gap	26px	1	1
+R0016	dist/styles.css	34:77	index + portal	all	.announcement a	padding-left	26px	1	1
+R0017	dist/styles.css	35:22	index + portal	all	.announcement a span	margin-left	4px	1	1
+R0019	dist/styles.css	38:109	index + portal	all	.header-main	gap	32px	1	1
+R0021	dist/styles.css	40:60	index + portal	all	.header-search	gap	12px	1	1
+R0021	dist/styles.css	40:69	index + portal	all	.header-search	padding	0 14px	1	1
+R0021	dist/styles.css	40:178	index + portal	all	.header-search	margin-inline	auto	1	1
+R0024	dist/styles.css	43:117	index + portal	all	.header-search kbd	padding	4px 7px	1	1
+R0025	dist/styles.css	44:49	index + portal	all	.header-actions	gap	10px	1	1
+R0026	dist/styles.css	45:46	index + portal	all	.icon-button	padding	10px	1	1
+R0028	dist/styles.css	47:44	index + portal	all	.coin-pill	gap	8px	1	1
+R0028	dist/styles.css	47:64	index + portal	all	.coin-pill	padding	0 13px	1	1
+R0032	dist/styles.css	51:32	index + portal	all	.coin-pill small	margin-top	3px	1	1
+R0033	dist/styles.css	52:61	index + portal	all	.profile-button	gap	9px	1	1
+R0033	dist/styles.css	52:117	index + portal	all	.profile-button	padding	0	1	1
+R0036	dist/styles.css	55:57	index + portal	all	.profile-button small	margin-top	3px	1	1
+R0038	dist/styles.css	58:57	index + portal	all	.nav-scroll	gap	2px	1	1
+R0040	dist/styles.css	60:43	index + portal	all	.nav-link	gap	5px	1	1
+R0040	dist/styles.css	60:65	index + portal	all	.nav-link	padding	8px 11px	1	1
+R0043	dist/styles.css	63:55	index + portal	all	.nav-link.priority	margin-right	3px	1	1
+R0045	dist/styles.css	66:41	index + portal	all	.hero	padding	86px 0 0	1	1
+R0050	dist/styles.css	71:78	index + portal	all	.hero-grid	gap	70px	1	1
+R0050	dist/styles.css	71:106	index + portal	all	.hero-grid	padding-bottom	76px	1	1
+R0051	dist/styles.css	72:42	index + portal	all	.eyebrow	gap	9px	1	1
+R0051	dist/styles.css	72:141	index + portal	all	.eyebrow	margin-bottom	18px	1	1
+R0055	dist/styles.css	76:57	index + portal	all	.hero h1	margin	0 0 25px	1	1
+R0057	dist/styles.css	78:76	index + portal	all	.hero-copy>p	margin	0 0 30px	1	1
+R0058	dist/styles.css	79:28	index + portal	all	.hero-actions	gap	12px	1	1
+R0059	dist/styles.css	80:50	index + portal	all	.btn	padding	0 20px	1	1
+R0059	dist/styles.css	80:127	index + portal	all	.btn	gap	10px	1	1
+R0067	dist/styles.css	88:28	index + portal	all	.btn.small	padding	0 15px	1	1
+R0068	dist/styles.css	89:28	index + portal	all	.btn.large	padding	0 26px	1	1
+R0070	dist/styles.css	91:26	index + portal	all	.hero-trust	gap	18px	1	1
+R0070	dist/styles.css	91:50	index + portal	all	.hero-trust	margin-top	24px	1	1
+R0071	dist/styles.css	92:50	index + portal	all	.hero-trust span	gap	6px	1	1
+R0073	dist/styles.css	95:33	index + portal	all	.hero-console	padding	18px	1	1
+R0075	dist/styles.css	97:76	index + portal	all	.console-top	padding	4px 4px 15px	1	1
+R0076	dist/styles.css	98:43	index + portal	all	.live-dot	gap	6px	1	1
+R0078	dist/styles.css	100:58	index + portal	all	.journey-grid	gap	10px	1	1
+R0079	dist/styles.css	101:69	index + portal	all	.journey-card	padding	18px	1	1
+R0079	dist/styles.css	101:150	index + portal	all	.journey-card	gap	12px	1	1
+R0090	dist/styles.css	109:41	index + portal	all	.journey-card b	margin-top	4px	1	1
+R0091	dist/styles.css	110:32	index + portal	all	.journey-card p	margin	3px 0 0	1	1
+R0093	dist/styles.css	112:47	index + portal	all	.console-note	gap	12px	1	1
+R0093	dist/styles.css	112:56	index + portal	all	.console-note	padding	14px 5px 1px	1	1
+R0096	dist/styles.css	116:50	index + portal	all	.proof-strip div	gap	13px	1	1
+R0096	dist/styles.css	116:59	index + portal	all	.proof-strip div	padding	24px 24px	1	1
+R0100	dist/styles.css	121:10	index + portal	all	.section	padding	100px 0	1	1
+R0101	dist/styles.css	122:74	index + portal	all	.section-head	gap	50px	1	1
+R0101	dist/styles.css	122:83	index + portal	all	.section-head	margin-bottom	42px	1	1
+R0102	dist/styles.css	123:135	index + portal	all	.section-head h2,.brand-copy h2,.feedback-copy h2,.why-intro h2	margin	0	1	1
+R0103	dist/styles.css	124:33	index + portal	all	.section-head>p	margin	0	1	1
+R0104	dist/styles.css	125:42	index + portal	all	.section-head.compact	margin-bottom	28px	1	1
+R0107	dist/styles.css	129:58	index + portal	all	.lead-grid	gap	22px	1	1
+R0108	dist/styles.css	130:34	index + portal	all	.feature-panel	padding	34px	1	1
+R0113	dist/styles.css	135:57	index + portal	all	.verified,.reward-badge	gap	6px	1	1
+R0113	dist/styles.css	135:65	index + portal	all	.verified,.reward-badge	padding	7px 10px	1	1
+R0117	dist/styles.css	139:89	index + portal	all	.feature-icon	margin-top	32px	1	1
+R0120	dist/styles.css	142:65	index + portal	all	.feature-panel h3	margin	18px 0 2px	1	1
+R0121	dist/styles.css	143:69	index + portal	all	.panel-lead	margin	0 0 12px!important	1	1
+R0123	dist/styles.css	145:85	index + portal	all	.feature-panel>p	margin	0	1	1
+R0125	dist/styles.css	147:25	index + portal	all	.talk-tabs	gap	5px	1	1
+R0125	dist/styles.css	147:33	index + portal	all	.talk-tabs	margin	28px 0 15px	1	1
+R0126	dist/styles.css	148:65	index + portal	all	.talk-tabs button	padding	8px 11px	1	1
+R0128	dist/styles.css	150:31	index + portal	all	.discussion-card	gap	13px	1	1
+R0128	dist/styles.css	150:40	index + portal	all	.discussion-card	padding	17px	1	1
+R0130	dist/styles.css	152:46	index + portal	all	.doctor-line	gap	5px	1	1
+R0135	dist/styles.css	155:52	index + portal	all	.discussion-card p	margin	7px 0 9px	1	1
+R0136	dist/styles.css	156:31	index + portal	all	.discussion-meta	gap	14px	1	1
+R0137	dist/styles.css	157:53	index + portal	all	.text-action	gap	8px	1	1
+R0137	dist/styles.css	157:61	index + portal	all	.text-action	margin-top	20px	1	1
+R0137	dist/styles.css	157:77	index + portal	all	.text-action	padding	0	1	1
+R0138	dist/styles.css	158:15	index + portal	all	.quiz-preview	margin	28px 0 20px	1	1
+R0138	dist/styles.css	158:34	index + portal	all	.quiz-preview	padding	20px	1	1
+R0140	dist/styles.css	160:22	index + portal	all	.progress	margin	12px 0 18px	1	1
+R0142	dist/styles.css	161:61	index + portal	all	.quiz-rank	gap	8px	1	1
+R0143	dist/styles.css	161:119	index + portal	all	.quiz-rank>div	padding-right	8px	1	1
+R0146	dist/styles.css	161:288	index + portal	all	.quiz-rank b	margin-top	3px	1	1
+R0147	dist/styles.css	162:58	index + portal	all	.once-note	margin-top	10px	1	1
+R0148	dist/styles.css	164:16	index + portal	all	.reels-section	padding-top	85px	1	1
+R0148	dist/styles.css	164:33	index + portal	all	.reels-section	padding-bottom	85px	1	1
+R0149	dist/styles.css	165:28	index + portal	all	.filter-pills	gap	5px	1	1
+R0150	dist/styles.css	165:102	index + portal	all	.filter-pills button	padding	8px 12px	1	1
+R0152	dist/styles.css	166:62	index + portal	all	.reel-track	gap	15px	1	1
+R0153	dist/styles.css	167:91	index + portal	all	.reel-card	padding	20px	1	1
+R0161	dist/styles.css	172:50	index + portal	all	.reel-label	padding	6px 8px	1	1
+R0165	dist/styles.css	174:75	index + portal	all	.reel-card small	margin-top	8px	1	1
+R0167	dist/styles.css	177:61	index + portal	all	.brand-grid	gap	70px	1	1
+R0169	dist/styles.css	179:95	index + portal	all	.brand-copy>p,.feedback-copy>p,.why-intro>p	margin	20px 0 28px	1	1
+R0170	dist/styles.css	180:50	index + portal	all	.simple-steps	gap	17px	1	1
+R0170	dist/styles.css	180:59	index + portal	all	.simple-steps	margin	30px 0	1	1
+R0171	dist/styles.css	181:51	index + portal	all	.simple-steps>div	gap	14px	1	1
+R0173	dist/styles.css	183:52	index + portal	all	.simple-steps p	margin	0	1	1
+R0175	dist/styles.css	183:146	index + portal	all	.simple-steps small	margin-top	3px	1	1
+R0176	dist/styles.css	184:87	index + portal	all	.product-studio	padding	25px	1	1
+R0177	dist/styles.css	185:78	index + portal	all	.studio-header	padding-bottom	18px	1	1
+R0180	dist/styles.css	186:180	index + portal	all	.studio-header b	margin-top	4px	1	1
+R0181	dist/styles.css	187:53	index + portal	all	.studio-header .gmp	gap	5px	1	1
+R0181	dist/styles.css	187:99	index + portal	all	.studio-header .gmp	padding	7px 9px	1	1
+R0182	dist/styles.css	188:62	index + portal	all	.product-visual	gap	27px	1	1
+R0182	dist/styles.css	188:90	index + portal	all	.product-visual	padding	27px 6px	1	1
+R0183	dist/styles.css	189:52	index + portal	all	.bottle	margin	auto	1	1
+R0185	dist/styles.css	191:138	index + portal	all	.label	padding	15px 10px	1	1
+R0187	dist/styles.css	192:87	index + portal	all	.label b	margin	auto 0	1	1
+R0190	dist/styles.css	194:69	index + portal	all	.product-info h4	margin	9px 0	1	1
+R0191	dist/styles.css	195:68	index + portal	all	.product-info p	margin	0	1	1
+R0192	dist/styles.css	196:44	index + portal	all	.mini-link	padding	12px 0 0	1	1
+R0193	dist/styles.css	197:65	index + portal	all	.quantity-block	padding	18px	1	1
+R0194	dist/styles.css	198:57	index + portal	all	.field-label	margin-bottom	11px	1	1
+R0197	dist/styles.css	199:68	index + portal	all	.quantity-options	gap	7px	1	1
+R0200	dist/styles.css	200:54	index + portal	all	.rate-row	gap	12px	1	1
+R0200	dist/styles.css	200:63	index + portal	all	.rate-row	margin-top	15px	1	1
+R0201	dist/styles.css	200:93	index + portal	all	.rate-row>div	padding	12px	1	1
+R0203	dist/styles.css	200:264	index + portal	all	.rate-row b	margin-top	3px	1	1
+R0205	dist/styles.css	201:76	index + portal	all	.request-row	margin-top	14px	1	1
+R0208	dist/styles.css	201:227	index + portal	all	.request-row small	margin-top	3px	1	1
+R0209	dist/styles.css	202:60	index + portal	all	.studio-footnote	margin	9px 2px 0	1	1
+R0211	dist/styles.css	205:63	index + portal	all	.brand-cards	gap	18px	1	1
+R0212	dist/styles.css	206:109	index + portal	all	.medicine-card	padding	14px	1	1
+R0213	dist/styles.css	207:52	index + portal	all	.medicine-pack	padding	14px 10px	1	1
+R0218	dist/styles.css	209:90	index + portal	all	.medicine-pack b	margin	auto 0	1	1
+R0220	dist/styles.css	210:16	index + portal	all	.medicine-body	padding	4px 4px 3px 15px	1	1
+R0221	dist/styles.css	210:138	index + portal	all	.stock	padding	5px 7px	1	1
+R0222	dist/styles.css	210:244	index + portal	all	.medicine-body h3	margin	12px 0 3px	1	1
+R0223	dist/styles.css	210:312	index + portal	all	.medicine-body>p	margin	0	1	1
+R0224	dist/styles.css	211:58	index + portal	all	.price-line	gap	6px	1	1
+R0224	dist/styles.css	211:66	index + portal	all	.price-line	margin	auto 0 12px	1	1
+R0227	dist/styles.css	211:219	index + portal	all	.price-line del	margin-top	3px	1	1
+R0228	dist/styles.css	211:291	index + portal	all	.price-line b	margin-top	2px	1	1
+R0231	dist/styles.css	212:209	index + portal	all	.card-action button	padding	8px 10px	1	1
+R0232	dist/styles.css	213:43	index + portal	all	.view-all	gap	8px	1	1
+R0232	dist/styles.css	213:51	index + portal	all	.view-all	margin	26px auto 0	1	1
+R0233	dist/styles.css	213:167	index + portal	all	.view-all.left	margin-left	0	1	1
+R0235	dist/styles.css	216:62	index + portal	all	.learning-grid	gap	20px	1	1
+R0237	dist/styles.css	218:110	index + portal	all	.course-art	padding	24px	1	1
+R0242	dist/styles.css	220:14	index + portal	all	.course-body	padding	34px	1	1
+R0243	dist/styles.css	220:151	index + portal	all	.course-body h3	margin	9px 0 12px	1	1
+R0244	dist/styles.css	220:234	index + portal	all	.course-body>p	margin	0	1	1
+R0245	dist/styles.css	220:302	index + portal	all	.course-details	gap	12px	1	1
+R0245	dist/styles.css	220:311	index + portal	all	.course-details	margin	25px 0	1	1
+R0246	dist/styles.css	220:417	index + portal	all	.course-details span	padding-left	11px	1	1
+R0248	dist/styles.css	220:523	index + portal	all	.course-details small	margin-top	3px	1	1
+R0249	dist/styles.css	221:33	index + portal	all	.live-feature	padding	32px	1	1
+R0253	dist/styles.css	221:527	index + portal	all	.live-head i	margin-right	5px	1	1
+R0255	dist/styles.css	221:716	index + portal	all	.live-feature h3	margin	50px 0 12px	1	1
+R0257	dist/styles.css	221:877	index + portal	all	.speaker-row	gap	12px	1	1
+R0257	dist/styles.css	221:886	index + portal	all	.speaker-row	margin	30px 0	1	1
+R0259	dist/styles.css	221:1003	index + portal	all	.speaker-stack span	margin-right	-8px	1	1
+R0262	dist/styles.css	221:1262	index + portal	all	.speaker-row small	margin-top	3px	1	1
+R0264	dist/styles.css	223:16	index + portal	all	.coins-section	padding	54px 0	1	1
+R0265	dist/styles.css	224:62	index + portal	all	.coin-grid	gap	35px	1	1
+R0266	dist/styles.css	225:44	index + portal	all	.coin-copy	gap	15px	1	1
+R0271	dist/styles.css	225:387	index + portal	all	.coin-copy h2	margin	3px 0	1	1
+R0272	dist/styles.css	225:428	index + portal	all	.coin-copy p	margin	0	1	1
+R0273	dist/styles.css	226:67	index + portal	all	.coin-math	gap	16px	1	1
+R0276	dist/styles.css	226:226	index + portal	all	.coin-math small	margin-top	3px	1	1
+R0278	dist/styles.css	227:67	index + portal	all	.coin-note	gap	13px	1	1
+R0278	dist/styles.css	227:76	index + portal	all	.coin-note	margin-top	24px	1	1
+R0281	dist/styles.css	230:64	index + portal	all	.feedback-grid	gap	70px	1	1
+R0282	dist/styles.css	231:34	index + portal	all	.feedback-card	margin	0	1	1
+R0282	dist/styles.css	231:43	index + portal	all	.feedback-card	padding	48px	1	1
+R0284	dist/styles.css	233:88	index + portal	all	.feedback-card>p	margin	0 0 35px	1	1
+R0285	dist/styles.css	234:55	index + portal	all	.feedback-card footer	gap	12px	1	1
+R0289	dist/styles.css	234:390	index + portal	all	.feedback-card footer small	margin-top	3px	1	1
+R0290	dist/styles.css	234:416	index + portal	all	.authentic	margin-left	auto	1	1
+R0290	dist/styles.css	234:465	index + portal	all	.authentic	gap	5px	1	1
+R0292	dist/styles.css	236:16	index + portal	all	.track-section	padding	0 0 100px	1	1
+R0293	dist/styles.css	237:64	index + portal	all	.track-card	gap	40px	1	1
+R0293	dist/styles.css	237:154	index + portal	all	.track-card	padding	40px	1	1
+R0294	dist/styles.css	238:66	index + portal	all	.track-card h2	margin	0 0 9px	1	1
+R0295	dist/styles.css	238:156	index + portal	all	.track-card>div:first-child>p	margin	0	1	1
+R0296	dist/styles.css	238:181	index + portal	all	.order-progress	padding	18px	1	1
+R0300	dist/styles.css	238:490	index + portal	all	.order-label small	margin-top	2px	1	1
+R0301	dist/styles.css	238:521	index + portal	all	.current-status	padding	6px 8px	1	1
+R0302	dist/styles.css	239:62	index + portal	all	.track-line	margin	17px 0 8px	1	1
+R0311	dist/styles.css	242:46	index + portal	all	.why-intro	margin	0 auto 48px	1	1
+R0313	dist/styles.css	242:137	index + portal	all	.why-intro>p	margin	20px auto 0	1	1
+R0314	dist/styles.css	243:60	index + portal	all	.why-grid	gap	15px	1	1
+R0315	dist/styles.css	244:46	index + portal	all	.why-card	padding	27px	1	1
+R0318	dist/styles.css	244:412	index + portal	all	.why-card>svg	margin-top	7px	1	1
+R0319	dist/styles.css	244:464	index + portal	all	.why-card h3	margin	26px 0 7px	1	1
+R0320	dist/styles.css	244:545	index + portal	all	.why-card p	margin	0	1	1
+R0321	dist/styles.css	246:12	index + portal	all	.final-cta	padding	90px 0	1	1
+R0322	dist/styles.css	247:109	index + portal	all	.final-card	gap	30px	1	1
+R0322	dist/styles.css	247:118	index + portal	all	.final-card	padding	58px 64px	1	1
+R0326	dist/styles.css	247:550	index + portal	all	.final-card h2	margin	10px 0 14px	1	1
+R0327	dist/styles.css	247:612	index + portal	all	.final-card p	margin	0	1	1
+R0328	dist/styles.css	249:9	index + portal	all	.footer	padding	65px 0 95px	1	1
+R0329	dist/styles.css	250:69	index + portal	all	.footer-grid	gap	65px	1	1
+R0333	dist/styles.css	250:378	index + portal	all	.footer-grid>div:not(.footer-brand)	gap	10px	1	1
+R0334	dist/styles.css	250:426	index + portal	all	.footer-grid b	margin-bottom	8px	1	1
+R0335	dist/styles.css	250:556	index + portal	all	.footer-grid a,.footer-grid button	padding	0	1	1
+R0336	dist/styles.css	250:624	index + portal	all	.footer-bottom	margin-top	45px	1	1
+R0336	dist/styles.css	250:640	index + portal	all	.footer-bottom	padding-top	20px	1	1
+R0338	dist/styles.css	253:98	index + portal	all	.modal	padding	20px	1	1
+R0341	dist/styles.css	253:374	index + portal	all	.modal-card	padding	35px	1	1
+R0343	dist/styles.css	253:672	index + portal	all	.modal-brand img	margin	0 auto 15px	1	1
+R0345	dist/styles.css	253:884	index + portal	all	.modal-card h2	margin	9px 0 10px	1	1
+R0346	dist/styles.css	253:985	index + portal	all	.modal-card>p	margin	0 auto 25px	1	1
+R0347	dist/styles.css	253:1083	index + portal	all	.modal-card label	margin	15px 0 7px	1	1
+R0349	dist/styles.css	253:1243	index + portal	all	.phone-field span	padding	0 12px	1	1
+R0350	dist/styles.css	253:1408	index + portal	all	.phone-field input	padding	0 12px	1	1
+R0351	dist/styles.css	253:1495	index + portal	all	.role-options	gap	7px	1	1
+R0351	dist/styles.css	253:1503	index + portal	all	.role-options	margin-bottom	20px	1	1
+R0354	dist/styles.css	253:1837	index + portal	all	.profile-modal>small	margin-top	12px	1	1
+R0355	dist/styles.css	254:13	index + portal	all	.quiz-modal	padding	30px	1	1
+R0357	dist/styles.css	254:218	index + portal	all	.quiz-modal-top span:last-child	padding	8px 10px	1	1
+R0358	dist/styles.css	254:362	index + portal	all	.quiz-progress	margin	20px 0 25px	1	1
+R0361	dist/styles.css	254:607	index + portal	all	.question-title	margin	8px 0 20px	1	1
+R0362	dist/styles.css	254:673	index + portal	all	.answer-list	gap	8px	1	1
+R0363	dist/styles.css	254:797	index + portal	all	.answer-list button	padding	11px 14px	1	1
+R0365	dist/styles.css	254:962	index + portal	all	.quiz-result	padding	20px 0	1	1
+R0366	dist/styles.css	254:1015	index + portal	all	.result-ring	margin	0 auto 20px	1	1
+R0367	dist/styles.css	254:1222	index + portal	all	.quiz-result h3	margin	0 0 8px	1	1
+R0368	dist/styles.css	254:1286	index + portal	all	.quiz-result p	margin	0 0 20px	1	1
+R0369	dist/styles.css	255:13	index + portal	all	.reel-modal	padding	0	1	1
+R0371	dist/styles.css	255:273	index + portal	all	.reel-player	padding	35px	1	1
+R0373	dist/styles.css	255:551	index + portal	all	.reel-player>span	margin-top	25px	1	1
+R0374	dist/styles.css	255:594	index + portal	all	.reel-player h2	margin	8px 0	1	1
+R0375	dist/styles.css	255:654	index + portal	all	.reel-player p	margin	0	1	1
+R0376	dist/styles.css	256:88	index + portal	all	.toast	gap	8px	1	1
+R0376	dist/styles.css	256:126	index + portal	all	.toast	padding	11px 16px	1	1
+R0383	dist/styles.css	262:53	index + portal	@media (max-width:1050px)	.header-main	gap	18px	1	0
+R0385	dist/styles.css	263:14	index + portal	@media (max-width:1050px)	.hero-grid	gap	38px	1	0
+R0388	dist/styles.css	263:95	index + portal	@media (max-width:1050px)	.proof-strip div	padding	20px 12px	1	0
+R0389	dist/styles.css	264:15	index + portal	@media (max-width:1050px)	.brand-grid	gap	38px	1	0
+R0396	dist/styles.css	269:8	index + portal	@media (max-width:820px)	html	scroll-padding-top	121px	1	0
+R0405	dist/styles.css	271:220	index + portal	@media (max-width:820px)	.coin-pill	padding	0	1	0
+R0408	dist/styles.css	272:27	index + portal	@media (max-width:820px)	.nav-scroll	padding-right	60px	1	0
+R0409	dist/styles.css	272:71	index + portal	@media (max-width:820px)	.nav-link	padding	7px 10px	1	0
+R0410	dist/styles.css	273:9	index + portal	@media (max-width:820px)	.hero	padding-top	58px	1	0
+R0411	dist/styles.css	273:63	index + portal	@media (max-width:820px)	.hero-grid	gap	40px	1	0
+R0411	dist/styles.css	273:72	index + portal	@media (max-width:820px)	.hero-grid	padding-bottom	48px	1	0
+R0418	dist/styles.css	274:12	index + portal	@media (max-width:820px)	.section	padding	78px 0	1	0
+R0419	dist/styles.css	274:81	index + portal	@media (max-width:820px)	.section-head	gap	15px	1	0
+R0419	dist/styles.css	274:90	index + portal	@media (max-width:820px)	.section-head	margin-bottom	30px	1	0
+R0424	dist/styles.css	275:82	index + portal	@media (max-width:820px)	.feature-panel	padding	28px	1	0
+R0425	dist/styles.css	275:107	index + portal	@media (max-width:820px)	.brand-grid	gap	45px	1	0
+R0427	dist/styles.css	275:163	index + portal	@media (max-width:820px)	.feedback-grid	gap	35px	1	0
+R0428	dist/styles.css	276:71	index + portal	@media (max-width:820px)	.reel-track	padding	0 0 8px	1	0
+R0432	dist/styles.css	277:112	index + portal	@media (max-width:820px)	.coin-grid	gap	25px	1	0
+R0436	dist/styles.css	277:289	index + portal	@media (max-width:820px)	.track-card	gap	28px	1	0
+R0439	dist/styles.css	277:384	index + portal	@media (max-width:820px)	.final-card	padding	48px	1	0
+R0442	dist/styles.css	281:8	index + portal	@media (max-width:560px)	html	scroll-padding-top	112px	1	0
+R0444	dist/styles.css	281:73	index + portal	@media (max-width:560px)	body	padding-bottom	72px	1	0
+R0446	dist/styles.css	282:64	index + portal	@media (max-width:560px)	.announcement-inner	gap	8px	1	0
+R0447	dist/styles.css	282:88	index + portal	@media (max-width:560px)	.announcement a	padding-left	10px	1	0
+R0448	dist/styles.css	283:65	index + portal	@media (max-width:560px)	.header-main	gap	8px	1	0
+R0450	dist/styles.css	283:124	index + portal	@media (max-width:560px)	.header-actions	gap	1px	1	0
+R0451	dist/styles.css	283:145	index + portal	@media (max-width:560px)	.icon-button	padding	8px	1	0
+R0456	dist/styles.css	284:26	index + portal	@media (max-width:560px)	.nav-scroll	padding-right	45px	1	0
+R0459	dist/styles.css	285:9	index + portal	@media (max-width:560px)	.hero	padding-top	44px	1	0
+R0460	dist/styles.css	285:37	index + portal	@media (max-width:560px)	.hero-grid	gap	30px	1	0
+R0460	dist/styles.css	285:46	index + portal	@media (max-width:560px)	.hero-grid	padding-bottom	38px	1	0
+R0461	dist/styles.css	285:89	index + portal	@media (max-width:560px)	.eyebrow	margin-bottom	14px	1	0
+R0462	dist/styles.css	285:149	index + portal	@media (max-width:560px)	.hero h1	margin-bottom	18px	1	0
+R0466	dist/styles.css	285:291	index + portal	@media (max-width:560px)	.hero-trust	gap	9px	1	0
+R0466	dist/styles.css	285:321	index + portal	@media (max-width:560px)	.hero-trust	margin-top	18px	1	0
+R0467	dist/styles.css	286:17	index + portal	@media (max-width:560px)	.hero-console	padding	12px	1	0
+R0468	dist/styles.css	286:93	index + portal	@media (max-width:560px)	.journey-grid	gap	7px	1	0
+R0469	dist/styles.css	286:132	index + portal	@media (max-width:560px)	.journey-card	padding	13px	1	0
+R0469	dist/styles.css	286:145	index + portal	@media (max-width:560px)	.journey-card	gap	9px	1	0
+R0477	dist/styles.css	286:437	index + portal	@media (max-width:560px)	.proof-strip div	padding	15px 8px	1	0
+R0477	dist/styles.css	286:454	index + portal	@media (max-width:560px)	.proof-strip div	gap	7px	1	0
+R0480	dist/styles.css	287:12	index + portal	@media (max-width:560px)	.section	padding	62px 0	1	0
+R0484	dist/styles.css	287:216	index + portal	@media (max-width:560px)	.section-head.compact	margin-bottom	22px	1	0
+R0486	dist/styles.css	288:18	index + portal	@media (max-width:560px)	.feature-panel	padding	22px	1	0
+R0488	dist/styles.css	288:97	index + portal	@media (max-width:560px)	.feature-icon	margin-top	24px	1	0
+R0490	dist/styles.css	288:185	index + portal	@media (max-width:560px)	.discussion-card	padding	13px	1	0
+R0492	dist/styles.css	288:249	index + portal	@media (max-width:560px)	.discussion-meta	gap	8px	1	0
+R0493	dist/styles.css	288:285	index + portal	@media (max-width:560px)	.quiz-preview	padding	15px	1	0
+R0494	dist/styles.css	288:309	index + portal	@media (max-width:560px)	.talk-tabs	margin-top	22px	1	0
+R0496	dist/styles.css	289:18	index + portal	@media (max-width:560px)	.reels-section	padding-top	58px	1	0
+R0496	dist/styles.css	289:35	index + portal	@media (max-width:560px)	.reels-section	padding-bottom	58px	1	0
+R0497	dist/styles.css	289:67	index + portal	@media (max-width:560px)	.reel-track	margin-right	-13px	1	0
+R0499	dist/styles.css	290:15	index + portal	@media (max-width:560px)	.brand-grid	gap	36px	1	0
+R0501	dist/styles.css	290:99	index + portal	@media (max-width:560px)	.product-studio	padding	17px	1	0
+R0502	dist/styles.css	290:179	index + portal	@media (max-width:560px)	.product-visual	gap	13px	1	0
+R0502	dist/styles.css	290:188	index + portal	@media (max-width:560px)	.product-visual	padding	28px 0	1	0
+R0505	dist/styles.css	290:290	index + portal	@media (max-width:560px)	.label	padding	11px 7px	1	0
+R0509	dist/styles.css	290:409	index + portal	@media (max-width:560px)	.quantity-block	padding	13px	1	0
+R0510	dist/styles.css	290:440	index + portal	@media (max-width:560px)	.quantity-options	gap	4px	1	0
+R0512	dist/styles.css	290:509	index + portal	@media (max-width:560px)	.rate-row	gap	7px	1	0
+R0513	dist/styles.css	290:531	index + portal	@media (max-width:560px)	.rate-row>div	padding	10px	1	0
+R0517	dist/styles.css	290:658	index + portal	@media (max-width:560px)	.request-row .btn	padding	0 12px	1	0
+R0518	dist/styles.css	291:93	index + portal	@media (max-width:560px)	.marketplace-section .brand-cards	margin-right	-13px	1	0
+R0525	dist/styles.css	292:123	index + portal	@media (max-width:560px)	.course-body	padding	25px	1	0
+R0527	dist/styles.css	292:198	index + portal	@media (max-width:560px)	.live-feature	padding	25px	1	0
+R0528	dist/styles.css	292:243	index + portal	@media (max-width:560px)	.live-feature h3	margin-top	42px	1	0
+R0529	dist/styles.css	293:18	index + portal	@media (max-width:560px)	.coins-section	padding	42px 0	1	0
+R0533	dist/styles.css	293:147	index + portal	@media (max-width:560px)	.coin-math	gap	8px	1	0
+R0535	dist/styles.css	293:208	index + portal	@media (max-width:560px)	.coin-note	gap	7px	1	0
+R0536	dist/styles.css	294:18	index + portal	@media (max-width:560px)	.feedback-card	padding	31px 23px	1	0
+R0539	dist/styles.css	294:116	index + portal	@media (max-width:560px)	.authentic	margin-left	54px	1	0
+R0540	dist/styles.css	294:148	index + portal	@media (max-width:560px)	.view-all.left	margin-left	0	1	0
+R0541	dist/styles.css	295:18	index + portal	@media (max-width:560px)	.track-section	padding-bottom	62px	1	0
+R0542	dist/styles.css	295:50	index + portal	@media (max-width:560px)	.track-card	padding	27px 20px	1	0
+R0544	dist/styles.css	295:133	index + portal	@media (max-width:560px)	.order-progress	padding	14px 12px	1	0
+R0551	dist/styles.css	296:153	index + portal	@media (max-width:560px)	.why-card h3	margin-top	19px	1	0
+R0552	dist/styles.css	297:14	index + portal	@media (max-width:560px)	.final-cta	padding	62px 0	1	0
+R0553	dist/styles.css	297:41	index + portal	@media (max-width:560px)	.final-card	padding	35px 25px	1	0
+R0556	dist/styles.css	298:11	index + portal	@media (max-width:560px)	.footer	padding	50px 0 35px	1	0
+R0557	dist/styles.css	298:74	index + portal	@media (max-width:560px)	.footer-grid	gap	35px 25px	1	0
+R0560	dist/styles.css	298:201	index + portal	@media (max-width:560px)	.footer-bottom	gap	7px	1	0
+R0560	dist/styles.css	298:209	index + portal	@media (max-width:560px)	.footer-bottom	margin-top	35px	1	0
+R0561	dist/styles.css	299:127	index + portal	@media (max-width:560px)	.mobile-dock	padding	7px 8px calc(7px + env(safe-area-inset-bottom))	1	0
+R0562	dist/styles.css	299:430	index + portal	@media (max-width:560px)	.mobile-dock a,.mobile-dock button	gap	3px	1	0
+R0565	dist/styles.css	300:10	index + portal	@media (max-width:560px)	.modal	padding	10px	1	0
+R0566	dist/styles.css	300:90	index + portal	@media (max-width:560px)	.modal-card	padding	27px 20px	1	0
+R0576	dist/portal.css	2:66	portal	all	.talk-live-entry	gap	12px	1	1
+R0576	dist/portal.css	2:75	portal	all	.talk-live-entry	margin	12px 0 18px	1	1
+R0576	dist/portal.css	2:94	portal	all	.talk-live-entry	padding	12px 16px	1	1
+R0577	dist/portal.css	2:288	portal	all	.talk-live-entry .talk-play	padding	9px 12px	1	1
+R0581	dist/portal.css	2:538	portal	all	.talk-live-entry>span:last-child	margin-left	auto	1	1
+R0582	dist/portal.css	2:566	portal	all	.talk-side	margin-top	14px	1	1
+R0584	dist/portal.css	2:663	portal	all	.talk-side a	padding	7px 0	1	1
+R0587	dist/portal.css	4:15	portal	all	.portal-shell	padding	54px 0 95px	1	1
+R0588	dist/portal.css	5:48	portal	all	.portal-hero	padding	54px 0	1	1
+R0591	dist/portal.css	8:102	portal	all	.portal-hero .container	gap	35px	1	1
+R0592	dist/portal.css	9:48	portal	all	.portal-kicker	gap	8px	1	1
+R0592	dist/portal.css	9:115	portal	all	.portal-kicker	margin-bottom	13px	1	1
+R0594	dist/portal.css	11:85	portal	all	.portal-hero h1	margin	0 0 14px	1	1
+R0595	dist/portal.css	12:32	portal	all	.portal-hero p	margin	0	1	1
+R0596	dist/portal.css	13:32	portal	all	.hero-side-note	padding	18px	1	1
+R0598	dist/portal.css	14:103	portal	all	.hero-side-note span	margin-top	6px	1	1
+R0599	dist/portal.css	15:62	portal	all	.hero-side-note .status-line	gap	7px	1	1
+R0599	dist/portal.css	15:70	portal	all	.hero-side-note .status-line	margin-bottom	8px	1	1
+R0601	dist/portal.css	17:71	portal	all	.portal-layout	gap	24px	1	1
+R0604	dist/portal.css	20:18	portal	all	.portal-card.pad	padding	26px	1	1
+R0605	dist/portal.css	21:82	portal	all	.portal-section-title	gap	20px	1	1
+R0605	dist/portal.css	21:91	portal	all	.portal-section-title	margin-bottom	22px	1	1
+R0606	dist/portal.css	22:77	portal	all	.portal-section-title h2	margin	0	1	1
+R0607	dist/portal.css	22:144	portal	all	.portal-section-title p	margin	6px 0 0	1	1
+R0609	dist/portal.css	23:27	portal	all	.portal-tabs	gap	6px	1	1
+R0609	dist/portal.css	23:72	portal	all	.portal-tabs	margin-bottom	20px	1	1
+R0610	dist/portal.css	23:203	portal	all	.portal-tabs button	padding	9px 12px	1	1
+R0612	dist/portal.css	24:30	portal	all	.portal-actions	gap	9px	1	1
+R0613	dist/portal.css	25:110	portal	all	.soft-btn	padding	0 15px	1	1
+R0614	dist/portal.css	26:93	portal	all	.orange-btn	padding	0 16px	1	1
+R0615	dist/portal.css	27:95	portal	all	.plain-link	padding	0	1	1
+R0617	dist/portal.css	29:46	portal	all	.pill	gap	5px	1	1
+R0617	dist/portal.css	29:74	portal	all	.pill	padding	6px 9px	1	1
+R0623	dist/portal.css	32:53	portal	all	.discussion-feed	gap	13px	1	1
+R0624	dist/portal.css	33:12	portal	all	.post-card	padding	21px	1	1
+R0625	dist/portal.css	34:43	portal	all	.post-top	gap	11px	1	1
+R0629	dist/portal.css	34:357	portal	all	.post-author small	margin-top	3px	1	1
+R0630	dist/portal.css	34:495	portal	all	.verify-mark	margin-left	3px	1	1
+R0632	dist/portal.css	34:553	portal	all	.post-type	margin-left	auto	1	1
+R0633	dist/portal.css	34:634	portal	all	.post-card h3	margin	17px 0 7px	1	1
+R0634	dist/portal.css	34:710	portal	all	.post-card>p	margin	0	1	1
+R0635	dist/portal.css	34:743	portal	all	.post-tags	gap	6px	1	1
+R0635	dist/portal.css	34:751	portal	all	.post-tags	margin-top	12px	1	1
+R0636	dist/portal.css	34:798	portal	all	.post-tags span	padding	5px 7px	1	1
+R0637	dist/portal.css	34:906	portal	all	.post-actions	gap	18px	1	1
+R0637	dist/portal.css	34:915	portal	all	.post-actions	margin-top	16px	1	1
+R0637	dist/portal.css	34:931	portal	all	.post-actions	padding-top	13px	1	1
+R0638	dist/portal.css	34:1074	portal	all	.post-actions button	padding	0	1	1
+R0640	dist/portal.css	35:51	portal	all	.verified-list	gap	10px	1	1
+R0641	dist/portal.css	35:109	portal	all	.verified-person	gap	10px	1	1
+R0641	dist/portal.css	35:118	portal	all	.verified-person	padding	11px	1	1
+R0645	dist/portal.css	35:392	portal	all	.verified-person small	margin-top	2px	1	1
+R0646	dist/portal.css	35:431	portal	all	.verified-person button	margin-left	auto	1	1
+R0646	dist/portal.css	35:513	portal	all	.verified-person button	padding	6px 8px	1	1
+R0647	dist/portal.css	36:18	portal	all	.community-rules	margin-top	17px	1	1
+R0647	dist/portal.css	36:34	portal	all	.community-rules	padding	16px	1	1
+R0648	dist/portal.css	36:172	portal	all	.community-rules b	margin-bottom	6px	1	1
+R0649	dist/portal.css	36:254	portal	all	.community-rules p	margin	0	1	1
+R0650	dist/portal.css	39:59	portal	all	.quiz-layout	gap	24px	1	1
+R0651	dist/portal.css	39:97	portal	all	.quiz-card	padding	30px	1	1
+R0654	dist/portal.css	39:287	portal	all	.quiz-timer	padding	8px 10px	1	1
+R0655	dist/portal.css	39:454	portal	all	.quiz-bar	margin	20px 0 26px	1	1
+R0658	dist/portal.css	39:684	portal	all	.quiz-question h2	margin	8px 0 20px	1	1
+R0659	dist/portal.css	39:751	portal	all	.quiz-answers	gap	9px	1	1
+R0660	dist/portal.css	39:804	portal	all	.quiz-answer	gap	12px	1	1
+R0660	dist/portal.css	39:893	portal	all	.quiz-answer	padding	10px 13px	1	1
+R0663	dist/portal.css	39:1271	portal	all	.quiz-bottom	margin-top	22px	1	1
+R0666	dist/portal.css	40:43	portal	all	.leader-head	padding	21px	1	1
+R0668	dist/portal.css	40:207	portal	all	.leader-head h3	margin	5px 0 0	1	1
+R0669	dist/portal.css	40:248	portal	all	.leader-tabs	gap	4px	1	1
+R0669	dist/portal.css	40:256	portal	all	.leader-tabs	margin-top	13px	1	1
+R0670	dist/portal.css	40:386	portal	all	.leader-tabs button	padding	6px 9px	1	1
+R0672	dist/portal.css	40:579	portal	all	.leader-row	gap	7px	1	1
+R0672	dist/portal.css	40:587	portal	all	.leader-row	padding	12px 17px	1	1
+R0678	dist/portal.css	40:903	portal	all	.leader-note	padding	12px 17px	1	1
+R0679	dist/portal.css	43:59	portal	all	.stepper	margin-bottom	25px	1	1
+R0680	dist/portal.css	43:196	portal	all	.step	gap	10px	1	1
+R0680	dist/portal.css	43:205	portal	all	.step	padding	15px 17px	1	1
+R0685	dist/portal.css	43:523	portal	all	.step small	margin-top	2px	1	1
+R0689	dist/portal.css	44:67	portal	all	.catalog-toolbar	gap	9px	1	1
+R0689	dist/portal.css	44:75	portal	all	.catalog-toolbar	margin-bottom	17px	1	1
+R0690	dist/portal.css	44:153	portal	all	.portal-search	gap	8px	1	1
+R0690	dist/portal.css	44:161	portal	all	.portal-search	padding	0 12px	1	1
+R0693	dist/portal.css	44:454	portal	all	.select-control	padding	0 12px	1	1
+R0694	dist/portal.css	45:62	portal	all	.catalog-layout	gap	18px	1	1
+R0695	dist/portal.css	45:85	portal	all	.filter-panel	padding	18px	1	1
+R0696	dist/portal.css	45:112	portal	all	.filter-group	margin-bottom	18px	1	1
+R0697	dist/portal.css	45:156	portal	all	.filter-group:last-child	margin-bottom	0	1	1
+R0698	dist/portal.css	45:216	portal	all	.filter-group b	margin-bottom	9px	1	1
+R0699	dist/portal.css	45:282	portal	all	.filter-list	gap	6px	1	1
+R0700	dist/portal.css	45:358	portal	all	.filter-list button	padding	5px 0	1	1
+R0702	dist/portal.css	45:539	portal	all	.product-count	margin-bottom	13px	1	1
+R0705	dist/portal.css	46:64	portal	all	.product-grid	gap	12px	1	1
+R0707	dist/portal.css	46:131	portal	all	.catalog-label	padding	15px	1	1
+R0711	dist/portal.css	46:598	portal	all	.catalog-label b	margin	14px 0 8px	1	1
+R0713	dist/portal.css	46:676	portal	all	.catalog-info	padding	14px	1	1
+R0715	dist/portal.css	46:799	portal	all	.catalog-info h3	margin	5px 0 9px	1	1
+R0716	dist/portal.css	46:873	portal	all	.catalog-rate	padding-top	9px	1	1
+R0719	dist/portal.css	46:1056	portal	all	.catalog-rate b	margin-top	2px	1	1
+R0720	dist/portal.css	46:1115	portal	all	.catalog-info button	margin-top	11px	1	1
+R0721	dist/portal.css	47:60	portal	all	.customize-grid	gap	22px	1	1
+R0722	dist/portal.css	47:80	portal	all	.form-card	padding	24px	1	1
+R0723	dist/portal.css	47:107	portal	all	.form-section	padding-bottom	21px	1	1
+R0723	dist/portal.css	47:127	portal	all	.form-section	margin-bottom	21px	1	1
+R0724	dist/portal.css	47:216	portal	all	.form-section:last-child	padding	0	1	1
+R0724	dist/portal.css	47:226	portal	all	.form-section:last-child	margin	0	1	1
+R0725	dist/portal.css	47:276	portal	all	.form-section h3	margin	0 0 5px	1	1
+R0726	dist/portal.css	47:340	portal	all	.form-section>p	margin	0 0 14px	1	1
+R0727	dist/portal.css	47:411	portal	all	.field-grid	gap	10px	1	1
+R0728	dist/portal.css	47:462	portal	all	.field	gap	6px	1	1
+R0731	dist/portal.css	47:663	portal	all	.field input,.field textarea,.field select	padding	11px 12px	1	1
+R0734	dist/portal.css	48:63	portal	all	.moq-options	gap	6px	1	1
+R0737	dist/portal.css	49:64	portal	all	.label-picker	gap	7px	1	1
+R0738	dist/portal.css	49:150	portal	all	.label-option	padding	5px	1	1
+R0745	dist/portal.css	50:41	portal	all	.preview-card	padding	24px	1	1
+R0748	dist/portal.css	50:232	portal	all	.brand-preview	gap	18px	1	1
+R0748	dist/portal.css	50:260	portal	all	.brand-preview	padding	35px 0	1	1
+R0749	dist/portal.css	50:334	portal	all	.preview-bottle	margin	auto	1	1
+R0751	dist/portal.css	50:751	portal	all	.preview-label	padding	10px 7px	1	1
+R0753	dist/portal.css	50:939	portal	all	.preview-label b	margin	8px 0	1	1
+R0754	dist/portal.css	50:1013	portal	all	.preview-label img	margin	0 auto 3px	1	1
+R0755	dist/portal.css	50:1062	portal	all	.preview-label #preview-market	margin-top	4px	1	1
+R0756	dist/portal.css	50:1198	portal	all	.preview-meta	gap	10px	1	1
+R0759	dist/portal.css	50:1344	portal	all	.preview-meta b	margin-top	2px	1	1
+R0760	dist/portal.css	50:1406	portal	all	.summary-list	padding-top	15px	1	1
+R0761	dist/portal.css	50:1479	portal	all	.summary-row	margin-bottom	8px	1	1
+R0763	dist/portal.css	50:1567	portal	all	.summary-row.total	padding-top	10px	1	1
+R0763	dist/portal.css	50:1584	portal	all	.summary-row.total	margin-top	10px	1	1
+R0764	dist/portal.css	50:1677	portal	all	.no-pay-note	margin-top	13px	1	1
+R0764	dist/portal.css	50:1693	portal	all	.no-pay-note	padding	10px	1	1
+R0765	dist/portal.css	51:14	portal	all	.review-card	padding	26px	1	1
+R0766	dist/portal.css	51:85	portal	all	.review-grid	gap	24px	1	1
+R0767	dist/portal.css	51:110	portal	all	.review-summary	padding	21px	1	1
+R0768	dist/portal.css	51:194	portal	all	.success-state	padding	50px 20px	1	1
+R0769	dist/portal.css	51:249	portal	all	.success-icon	margin	0 auto 18px	1	1
+R0771	dist/portal.css	51:434	portal	all	.success-state h2	margin	0 0 8px	1	1
+R0772	dist/portal.css	51:482	portal	all	.success-state p	margin	0 auto 20px	1	1
+R0773	dist/portal.css	54:60	portal	all	.shop-bar	gap	9px	1	1
+R0773	dist/portal.css	54:68	portal	all	.shop-bar	margin-bottom	20px	1	1
+R0774	dist/portal.css	54:147	portal	all	.shop-grid	gap	13px	1	1
+R0779	dist/portal.css	54:836	portal	all	.shop-bottle:after	padding	5px	1	1
+R0782	dist/portal.css	55:12	portal	all	.shop-info	padding	15px	1	1
+R0784	dist/portal.css	55:121	portal	all	.shop-info h3	margin	11px 0 4px	1	1
+R0785	dist/portal.css	55:185	portal	all	.shop-info>p	margin	0	1	1
+R0786	dist/portal.css	55:249	portal	all	.shop-price	margin	14px 0 12px	1	1
+R0789	dist/portal.css	55:400	portal	all	.shop-price b	margin-top	2px	1	1
+R0790	dist/portal.css	55:446	portal	all	.shop-price del	margin-top	2px	1	1
+R0791	dist/portal.css	55:515	portal	all	.qty-add	gap	7px	1	1
+R0796	dist/portal.css	56:141	portal	all	.order-fab	padding	0 17px	1	1
+R0796	dist/portal.css	56:188	portal	all	.order-fab	gap	9px	1	1
+R0802	dist/portal.css	57:505	portal	all	.drawer-head	padding	25px	1	1
+R0804	dist/portal.css	57:677	portal	all	.drawer-head h2	margin	4px 0 0	1	1
+R0806	dist/portal.css	57:858	portal	all	.drawer-item	gap	10px	1	1
+R0806	dist/portal.css	57:886	portal	all	.drawer-item	padding	14px 25px	1	1
+R0810	dist/portal.css	57:1255	portal	all	.drawer-item small	margin-top	3px	1	1
+R0812	dist/portal.css	57:1319	portal	all	.drawer-empty	padding	50px 25px	1	1
+R0813	dist/portal.css	57:1402	portal	all	.drawer-foot	margin-top	auto	1	1
+R0813	dist/portal.css	57:1418	portal	all	.drawer-foot	padding	22px 25px	1	1
+R0814	dist/portal.css	57:1529	portal	all	.drawer-foot>div	margin-bottom	8px	1	1
+R0817	dist/portal.css	57:1719	portal	all	.drawer-foot>small	margin-bottom	14px	1	1
+R0818	dist/portal.css	57:1799	portal	all	.drawer-foot p	margin	8px 0 0	1	1
+R0819	dist/portal.css	60:30	portal	all	.course-filters	gap	7px	1	1
+R0819	dist/portal.css	60:73	portal	all	.course-filters	margin-bottom	22px	1	1
+R0820	dist/portal.css	60:193	portal	all	.course-filters button	padding	10px 13px	1	1
+R0822	dist/portal.css	60:369	portal	all	.courses-grid	gap	15px	1	1
+R0824	dist/portal.css	60:452	portal	all	.course-cover	padding	20px	1	1
+R0831	dist/portal.css	60:1140	portal	all	.course-info	padding	18px	1	1
+R0833	dist/portal.css	60:1279	portal	all	.course-info h3	margin	6px 0	1	1
+R0834	dist/portal.css	60:1356	portal	all	.course-info>p	margin	0	1	1
+R0835	dist/portal.css	60:1421	portal	all	.course-meta	gap	7px	1	1
+R0835	dist/portal.css	60:1429	portal	all	.course-meta	margin	15px 0	1	1
+R0836	dist/portal.css	60:1496	portal	all	.course-meta span	padding-left	8px	1	1
+R0838	dist/portal.css	60:1624	portal	all	.course-meta b	margin-top	2px	1	1
+R0840	dist/portal.css	61:55	portal	all	.live-list	gap	14px	1	1
+R0841	dist/portal.css	61:75	portal	all	.live-card	padding	22px	1	1
+R0842	dist/portal.css	61:262	portal	all	.live-date	margin-right	15px	1	1
+R0845	dist/portal.css	61:386	portal	all	.live-card h3	margin	4px 0	1	1
+R0846	dist/portal.css	61:461	portal	all	.live-card>p	margin	0	1	1
+R0847	dist/portal.css	61:499	portal	all	.live-card footer	padding-top	18px	1	1
+R0849	dist/portal.css	64:59	portal	all	.wallet-grid	gap	22px	1	1
+R0850	dist/portal.css	64:81	portal	all	.wallet-card	padding	30px	1	1
+R0852	dist/portal.css	64:272	portal	all	.wallet-card h2	margin	12px 0 6px	1	1
+R0853	dist/portal.css	64:334	portal	all	.wallet-card>p	margin	0	1	1
+R0854	dist/portal.css	64:389	portal	all	.coin-formula	gap	14px	1	1
+R0854	dist/portal.css	64:398	portal	all	.coin-formula	margin	28px 0	1	1
+R0859	dist/portal.css	64:739	portal	all	.coin-rules	gap	12px	1	1
+R0860	dist/portal.css	64:759	portal	all	.coin-rule	padding	21px	1	1
+R0862	dist/portal.css	64:963	portal	all	.coin-rule h3	margin	14px 0 5px	1	1
+R0863	dist/portal.css	64:1044	portal	all	.coin-rule p	margin	0	1	1
+R0865	dist/portal.css	64:1099	portal	all	.coin-history	margin-top	22px	1	1
+R0866	dist/portal.css	64:1145	portal	all	.history-head	padding	21px 24px	1	1
+R0867	dist/portal.css	64:1283	portal	all	.history-head h3	margin	0	1	1
+R0868	dist/portal.css	64:1356	portal	all	.history-row	gap	10px	1	1
+R0868	dist/portal.css	64:1365	portal	all	.history-row	padding	14px 24px	1	1
+R0871	dist/portal.css	64:1568	portal	all	.history-row small	margin-top	3px	1	1
+R0874	dist/portal.css	67:20	portal	all	.track-search-card	padding	28px	1	1
+R0874	dist/portal.css	67:77	portal	all	.track-search-card	gap	12px	1	1
+R0875	dist/portal.css	67:175	portal	all	.track-search-card .field-row	gap	10px	1	1
+R0877	dist/portal.css	67:236	portal	all	.track-result	margin-top	18px	1	1
+R0877	dist/portal.css	67:252	portal	all	.track-result	padding	28px	1	1
+R0879	dist/portal.css	67:380	portal	all	.track-result-head	padding-bottom	18px	1	1
+R0882	dist/portal.css	67:597	portal	all	.track-result-head b	margin-top	2px	1	1
+R0883	dist/portal.css	67:674	portal	all	.track-steps	margin	38px 0 20px	1	1
+R0888	dist/portal.css	67:1023	portal	all	.track-dot	margin	0 auto 9px	1	1
+R0892	dist/portal.css	67:1416	portal	all	.track-step small	margin-top	3px	1	1
+R0893	dist/portal.css	67:1446	portal	all	.track-message	padding	13px	1	1
+R0894	dist/portal.css	67:1569	portal	all	.past-order	gap	12px	1	1
+R0894	dist/portal.css	67:1578	portal	all	.past-order	padding	15px 20px	1	1
+R0897	dist/portal.css	67:1762	portal	all	.past-order small	margin-top	3px	1	1
+R0898	dist/portal.css	67:1794	portal	all	.past-order>span	margin-left	auto	1	1
+R0899	dist/portal.css	67:1925	portal	all	.past-order button	padding	7px 9px	1	1
+R0900	dist/portal.css	70:31	portal	all	.feedback-filter	gap	6px	1	1
+R0900	dist/portal.css	70:39	portal	all	.feedback-filter	margin-bottom	20px	1	1
+R0901	dist/portal.css	70:145	portal	all	.feedback-filter button	padding	8px 11px	1	1
+R0903	dist/portal.css	70:325	portal	all	.feedback-gallery	gap	15px	1	1
+R0907	dist/portal.css	70:638	portal	all	.feedback-badge	padding	6px 8px	1	1
+R0908	dist/portal.css	70:699	portal	all	.feedback-info	padding	17px	1	1
+R0909	dist/portal.css	70:754	portal	all	.feedback-info h3	margin	0 0 6px	1	1
+R0910	dist/portal.css	70:835	portal	all	.feedback-info p	margin	0	1	1
+R0911	dist/portal.css	70:928	portal	all	.feedback-info footer	margin-top	13px	1	1
+R0914	dist/portal.css	73:78	portal	all	.partner-grid,.purpose-grid	gap	15px	1	1
+R0915	dist/portal.css	73:115	portal	all	.partner-card,.purpose-card	padding	25px	1	1
+R0918	dist/portal.css	73:377	portal	all	.partner-card h3,.purpose-card h3	margin	21px 0 7px	1	1
+R0919	dist/portal.css	73:477	portal	all	.partner-card p,.purpose-card p	margin	0	1	1
+R0920	dist/portal.css	73:507	portal	all	.partner-card button	margin-top	18px	1	1
+R0920	dist/portal.css	73:604	portal	all	.partner-card button	padding	0	1	1
+R0921	dist/portal.css	73:628	portal	all	.partner-form	margin-top	22px	1	1
+R0921	dist/portal.css	73:644	portal	all	.partner-form	padding	28px	1	1
+R0924	dist/portal.css	73:862	portal	all	.trust-band	margin-top	22px	1	1
+R0925	dist/portal.css	73:964	portal	all	.trust-band div	padding	21px 13px	1	1
+R0928	dist/portal.css	73:1178	portal	all	.trust-band span	margin-top	4px	1	1
+R0929	dist/portal.css	74:60	portal	all	.profile-grid	gap	22px	1	1
+R0930	dist/portal.css	74:86	portal	all	.profile-summary	padding	25px	1	1
+R0932	dist/portal.css	74:319	portal	all	.profile-summary h2	margin	15px 0 3px	1	1
+R0933	dist/portal.css	74:389	portal	all	.profile-summary>p	margin	0	1	1
+R0934	dist/portal.css	74:416	portal	all	.profile-progress	margin	22px 0	1	1
+R0934	dist/portal.css	74:430	portal	all	.profile-progress	padding	15px	1	1
+R0936	dist/portal.css	74:621	portal	all	.profile-progress i	margin-top	9px	1	1
+R0938	dist/portal.css	74:869	portal	all	.profile-menu button	padding	13px 2px	1	1
+R0940	dist/portal.css	74:1039	portal	all	.profile-dashboard	gap	13px	1	1
+R0941	dist/portal.css	74:1064	portal	all	.dashboard-card	padding	21px	1	1
+R0944	dist/portal.css	74:1242	portal	all	.dashboard-card h3	margin	6px 0 5px	1	1
+R0945	dist/portal.css	74:1326	portal	all	.dashboard-card>p	margin	0	1	1
+R0946	dist/portal.css	74:1375	portal	all	.dashboard-stat	margin-top	17px	1	1
+R0947	dist/portal.css	74:1439	portal	all	.interest-chips	gap	6px	1	1
+R0947	dist/portal.css	74:1462	portal	all	.interest-chips	margin-top	14px	1	1
+R0948	dist/portal.css	74:1566	portal	all	.interest-chips button	padding	7px 9px	1	1
+R0950	dist/portal.css	77:105	portal	all	.portal-modal	padding	20px	1	1
+R0953	dist/portal.css	77:392	portal	all	.portal-dialog	padding	30px	1	1
+R0955	dist/portal.css	77:704	portal	all	.modal-icon	margin-bottom	18px	1	1
+R0957	dist/portal.css	77:823	portal	all	.portal-dialog h2	margin	0 0 9px	1	1
+R0958	dist/portal.css	77:910	portal	all	.portal-dialog>div>p	margin	0 0 19px	1	1
+R0959	dist/portal.css	77:948	portal	all	.otp-row	gap	8px	1	1
+R0960	dist/portal.css	77:1038	portal	all	.otp-row input	padding	0 12px	1	1
+R0961	dist/portal.css	77:1078	portal	all	.portal-notice	padding	12px	1	1
+R0961	dist/portal.css	77:1173	portal	all	.portal-notice	margin	13px 0	1	1
+R0962	dist/portal.css	78:16	portal	all	.portal-footer	padding-bottom	65px	1	1
+R0964	dist/portal.css	81:103	portal	@media(max-width:1000px)	.portal-sidebar	gap	14px	1	0
+R0975	dist/portal.css	85:16	portal	@media(max-width:760px)	.portal-hero	padding	42px 0	1	0
+R0979	dist/portal.css	86:17	portal	@media(max-width:760px)	.portal-shell	padding	38px 0 75px	1	0
+R0990	dist/portal.css	86:488	portal	@media(max-width:760px)	.track-steps	padding-bottom	8px	1	0
+R0995	dist/portal.css	90:16	portal	@media(max-width:560px)	.portal-hero	padding	35px 0	1	0
+R0999	dist/portal.css	90:135	portal	@media(max-width:560px)	.portal-shell	padding-top	28px	1	0
+R1001	dist/portal.css	90:201	portal	@media(max-width:560px)	.portal-card.pad	padding	18px	1	0
+R1002	dist/portal.css	90:276	portal	@media(max-width:560px)	.portal-section-title	gap	8px	1	0
+R1004	dist/portal.css	91:14	portal	@media(max-width:560px)	.post-card	padding	16px	1	0
+R1006	dist/portal.css	91:70	portal	@media(max-width:560px)	.post-actions	gap	12px	1	0
+R1007	dist/portal.css	91:90	portal	@media(max-width:560px)	.quiz-card	padding	20px	1	0
+R1009	dist/portal.css	91:194	portal	@media(max-width:560px)	.quiz-bottom	gap	12px	1	0
+R1010	dist/portal.css	91:256	portal	@media(max-width:560px)	.leader-row	padding	11px 12px	1	0
+R1012	dist/portal.css	92:95	portal	@media(max-width:560px)	.step	padding	11px 13px	1	0
+R1016	dist/portal.css	92:340	portal	@media(max-width:560px)	.product-grid	margin-right	-13px	1	0
+R1018	dist/portal.css	92:425	portal	@media(max-width:560px)	.moq-options	gap	4px	1	0
+R1023	dist/portal.css	92:594	portal	@media(max-width:560px)	.review-card	padding	18px	1	0
+R1024	dist/portal.css	93:70	portal	@media(max-width:560px)	.shop-grid	margin-right	-13px	1	0
+R1027	dist/portal.css	93:243	portal	@media(max-width:560px)	.courses-grid	margin-right	-13px	1	0
+R1029	dist/portal.css	93:327	portal	@media(max-width:560px)	.wallet-card	padding	23px	1	0
+R1031	dist/portal.css	93:422	portal	@media(max-width:560px)	.history-row	padding	13px 16px	1	0
+R1034	dist/portal.css	93:539	portal	@media(max-width:560px)	.track-result	padding	18px	1	0
+R1035	dist/portal.css	93:565	portal	@media(max-width:560px)	.track-steps	margin-top	28px	1	0
+R1036	dist/portal.css	93:655	portal	@media(max-width:560px)	.feedback-gallery	margin-right	-13px	1	0
+R1043	dist/portal.css	93:967	portal	@media(max-width:560px)	.portal-dialog	padding	24px 18px	1	0
+R1044	dist/portal.css	93:1054	portal	@media(max-width:560px)	.portal-modal	padding	9px	1	0
+R1046	dist/member-v8.css	1:142	portal	all	.sv8-member	padding	0	1	1
+R1048	dist/member-v8.css	3:19	portal	all	.sv8-member-inner	padding	clamp(22px,5vw,34px)	1	1
+R1050	dist/member-v8.css	5:82	portal	all	.sv8-member-kicker	margin	0 32px 9px 0	1	1
+R1051	dist/member-v8.css	6:60	portal	all	.sv8-member h2	margin	0	1	1
+R1052	dist/member-v8.css	7:79	portal	all	.sv8-member-sub,.sv8-member-help,.sv8-member-msg	margin	10px 0 15px	1	1
+R1053	dist/member-v8.css	8:133	portal	all	.sv8-member-native,.sv8-member-form button	padding	10px 15px	1	1
+R1055	dist/member-v8.css	10:53	portal	all	.sv8-member-divider	gap	10px	1	1
+R1055	dist/member-v8.css	10:94	portal	all	.sv8-member-divider	margin	20px 0 10px	1	1
+R1057	dist/member-v8.css	12:31	portal	all	.sv8-member-form	gap	11px	1	1
+R1059	dist/member-v8.css	13:37	portal	all	.sv8-member-form label	gap	4px	1	1
+R1060	dist/member-v8.css	14:98	portal	all	.sv8-member-form input	padding	10px	1	1
+R1063	dist/member-v8.css	17:33	portal	all	.sv8-member-help	margin	0	1	1
+R1064	dist/member-v8.css	18:17	portal	all	.sv8-member-msg	margin	10px 0 0	1	1
+R1066	dist/commerce-v8.css	1:70	portal	all	.co-steps	padding	0	1	1
+R1066	dist/commerce-v8.css	1:80	portal	all	.co-steps	gap	.65rem	1	1
+R1066	dist/commerce-v8.css	1:91	portal	all	.co-steps	margin	1rem 0	1	1
+R1067	dist/commerce-v8.css	1:147	portal	all	.co-steps li	gap	.65rem	1	1
+R1067	dist/commerce-v8.css	1:177	portal	all	.co-steps li	padding	.85rem	1	1
+R1070	dist/commerce-v8.css	1:460	portal	all	.co-steps small	margin-top	.18rem	1	1
+R1071	dist/commerce-v8.css	1:534	portal	all	.co-topic	gap	.6rem	1	1
+R1071	dist/commerce-v8.css	1:559	portal	all	.co-topic	margin	.7rem 0	1	1
+R1071	dist/commerce-v8.css	1:574	portal	all	.co-topic	padding	.6rem .75rem	1	1
+R1073	dist/commerce-v8.css	1:775	portal	all	.co-topic select	padding	.45rem	1	1
+R1074	dist/commerce-v8.css	1:826	portal	all	.co-min	margin	0 0 .6rem	1	1
+R1075	dist/commerce-v8.css	1:883	portal	all	.co-wrap	margin	auto	1	1
+R1075	dist/commerce-v8.css	1:895	portal	all	.co-wrap	padding	1rem clamp(.8rem,3vw,2.15rem) 6.5rem	1	1
+R1076	dist/commerce-v8.css	1:1014	portal	all	.co-hero	padding	clamp(1.4rem,4vw,2.75rem)	1	1
+R1077	dist/commerce-v8.css	1:1126	portal	all	.co-hero h1	margin	.35rem 0	1	1
+R1080	dist/commerce-v8.css	1:1365	portal	all	.co-hero p	margin	0	1	1
+R1081	dist/commerce-v8.css	1:1452	portal	all	.co-grid	gap	1.15rem	1	1
+R1083	dist/commerce-v8.css	1:1558	portal	all	.co-card	padding	clamp(1rem,2.5vw,1.6rem)	1	1
+R1083	dist/commerce-v8.css	1:1610	portal	all	.co-card	margin	1rem 0	1	1
+R1084	dist/commerce-v8.css	1:1705	portal	all	.co-card h2	margin	.4rem 0 .85rem	1	1
+R1087	dist/commerce-v8.css	1:1861	portal	all	.co-note	padding	.8rem	1	1
+R1088	dist/commerce-v8.css	1:2075	portal	all	.co-btn,.co-filter button	padding	.65rem .9rem	1	1
+R1092	dist/commerce-v8.css	1:2378	portal	all	.co-wrap>.co-btn	margin-top	1rem	1	1
+R1093	dist/commerce-v8.css	1:2485	portal	all	.co-row,.co-order,.co-filter	gap	.8rem	1	1
+R1094	dist/commerce-v8.css	1:2535	portal	all	.co-row	padding	.65rem 0	1	1
+R1097	dist/commerce-v8.css	1:2687	portal	all	.co-filter	margin	1rem 0	1	1
+R1098	dist/commerce-v8.css	1:2760	portal	all	.co-order>div:last-of-type	gap	.6rem	1	1
+R1100	dist/commerce-v8.css	1:2919	portal	all	.co-fields	gap	.75rem	1	1
+R1102	dist/commerce-v8.css	1:3116	portal	all	.co-card input:not([type=checkbox])	padding	.48rem .65rem	1	1
+R1102	dist/commerce-v8.css	1:3182	portal	all	.co-card input:not([type=checkbox])	margin	.25rem 0	1	1
+R1103	dist/commerce-v8.css	1:3240	portal	all	.co-check	gap	.5rem	1	1
+R1103	dist/commerce-v8.css	1:3250	portal	all	.co-check	margin	1rem 0	1	1
+R1105	dist/commerce-v8.css	1:3400	portal	all	.co-card [data-actionmsg]:not(:empty),.co-card [data-msg]:not(:empty)	padding	.6rem	1	1
+R1105	dist/commerce-v8.css	1:3414	portal	all	.co-card [data-actionmsg]:not(:empty),.co-card [data-msg]:not(:empty)	margin-top	.6rem	1	1
+R1106	dist/commerce-v8.css	1:3560	portal	all	.co-pill	padding	.35rem .65rem	1	1
+R1108	dist/commerce-v8.css	1:3709	portal	all	.co-timeline	padding	0	1	1
+R1108	dist/commerce-v8.css	1:3719	portal	all	.co-timeline	margin	0	1	1
+R1109	dist/commerce-v8.css	1:3762	portal	all	.co-timeline li	padding	0 0 .95rem 1.7rem	1	1
+R1109	dist/commerce-v8.css	1:3818	portal	all	.co-timeline li	margin-left	.45rem	1	1
+R1113	dist/commerce-v8.css	1:4123	portal	all	.co-timeline li:last-child	padding-bottom	0	1	1
+R1115	dist/commerce-v8.css	1:4277	portal	all	.co-qr	margin	1rem auto	1	1
+R1116	dist/commerce-v8.css	1:4327	portal	all	.co-card a+.co-btn	margin-top	.75rem	1	1
+R1117	dist/commerce-v8.css	1:4370	portal	all	.co-card[data-ops] label	margin-bottom	.7rem	1	1
+R1119	dist/commerce-v8.css	1:4524	portal	@media(max-width:710px)	.co-steps	gap	.32rem	1	0
+R1120	dist/commerce-v8.css	1:4588	portal	@media(max-width:710px)	.co-steps li	padding	.56rem .45rem	1	0
+R1120	dist/commerce-v8.css	1:4627	portal	@media(max-width:710px)	.co-steps li	gap	.35rem	1	0
+R1122	dist/commerce-v8.css	1:4733	portal	@media(max-width:710px)	.co-grid	gap	0	1	0
+R1130	dist/commerce-v8.css	2:175	portal	all	.ls-wrap>button,.ls-wrap button,.ls-proof-dialog button	margin-block	.15rem	1	1
+R1131	dist/commerce-v8.css	2:296	portal	all	.ls-steps	padding	0	1	1
+R1131	dist/commerce-v8.css	2:306	portal	all	.ls-steps	gap	.45rem	1	1
+R1131	dist/commerce-v8.css	2:317	portal	all	.ls-steps	margin	1rem 0 0	1	1
+R1132	dist/commerce-v8.css	2:378	portal	all	.ls-steps li	gap	.5rem	1	1
+R1132	dist/commerce-v8.css	2:459	portal	all	.ls-steps li	padding	.65rem .75rem	1	1
+R1137	dist/commerce-v8.css	2:879	portal	all	.ls-editor .co-fields	gap	1rem .8rem	1	1
+R1139	dist/commerce-v8.css	2:1044	portal	all	.ls-logo-field	padding	.75rem 1rem	1	1
+R1140	dist/commerce-v8.css	2:1112	portal	all	.ls-logo-field [data-logo-preview]	gap	.7rem	1	1
+R1141	dist/commerce-v8.css	2:1323	portal	all	.ls-logo-field [data-logo-preview] img	margin	.5rem 0	1	1
+R1142	dist/commerce-v8.css	2:1363	portal	all	.ls-logo-field .co-check	margin	.65rem 0 .1rem	1	1
+R1143	dist/commerce-v8.css	2:1410	portal	all	.ls-demo-id	gap	.35rem	1	1
+R1143	dist/commerce-v8.css	2:1461	portal	all	.ls-demo-id	padding	1rem	1	1
+R1145	dist/commerce-v8.css	2:1524	portal	all	.ls-message:not(:empty)	padding	.65rem	1	1
+R1146	dist/commerce-v8.css	2:1649	portal	all	.ls-confirmed	gap	.5rem	1	1
+R1147	dist/commerce-v8.css	2:1677	portal	all	.ls-confirmed div	margin-right	auto	1	1
+R1148	dist/commerce-v8.css	2:1712	portal	all	.ls-confirmed h2	margin	0	1	1
+R1149	dist/commerce-v8.css	2:1799	portal	all	.ls-proof-actions,.ls-toolbar,.ls-toolbar>div	gap	.5rem	1	1
+R1150	dist/commerce-v8.css	2:1867	portal	all	.ls-proof-actions	margin-bottom	1rem	1	1
+R1152	dist/commerce-v8.css	2:2056	portal	all	.ls-proof-head h2,.ls-proof-dialog h2	margin	.3rem 0	1	1
+R1154	dist/commerce-v8.css	2:2212	portal	all	.ls-sheet	margin	1rem 0	1	1
+R1154	dist/commerce-v8.css	2:2226	portal	all	.ls-sheet	padding	.85rem	1	1
+R1155	dist/commerce-v8.css	2:2464	portal	all	.ls-sheet header	gap	.7rem	1	1
+R1155	dist/commerce-v8.css	2:2474	portal	all	.ls-sheet header	margin	0 0 .75rem	1	1
+R1157	dist/commerce-v8.css	2:2584	portal	all	.ls-sheet header h3	margin	.15rem 0	1	1
+R1159	dist/commerce-v8.css	2:2756	portal	all	.ls-sheet-grid	gap	.7rem	1	1
+R1160	dist/commerce-v8.css	2:2794	portal	all	.ls-ref	margin	0	1	1
+R1160	dist/commerce-v8.css	2:2880	portal	all	.ls-ref	padding	.45rem	1	1
+R1162	dist/commerce-v8.css	2:3111	portal	all	.ls-ref figcaption	padding	.4rem .1rem	1	1
+R1163	dist/commerce-v8.css	2:3158	portal	all	.ls-noref	padding	.6rem	1	1
+R1164	dist/commerce-v8.css	2:3331	portal	all	.ls-label	padding	clamp(.8rem,2vw,1.5rem)	1	1
+R1165	dist/commerce-v8.css	2:3472	portal	all	.ls-wordmark	gap	.5rem	1	1
+R1168	dist/commerce-v8.css	2:3743	portal	all	.ls-label h4	margin	.65rem 0 .25rem	1	1
+R1169	dist/commerce-v8.css	2:3802	portal	all	.ls-label .ls-size	margin	0	1	1
+R1170	dist/commerce-v8.css	2:3863	portal	all	.ls-mark	gap	.16rem	1	1
+R1170	dist/commerce-v8.css	2:3874	portal	all	.ls-mark	margin-top	.65rem	1	1
+R1170	dist/commerce-v8.css	2:3892	portal	all	.ls-mark	padding-top	.5rem	1	1
+R1172	dist/commerce-v8.css	2:4077	portal	all	.ls-approve	padding	.8rem	1	1
+R1173	dist/commerce-v8.css	2:4232	portal	all	.ls-proof-dialog	padding	0	1	1
+R1175	dist/commerce-v8.css	2:4435	portal	all	.ls-toolbar	padding	.65rem 1rem	1	1
+R1176	dist/commerce-v8.css	2:4553	portal	all	.ls-print	padding	clamp(.65rem,3vw,2rem)	1	1
+R1180	dist/commerce-v8.css	3:35	portal	@media(max-width:500px)	.ls-steps	gap	.22rem	1	0
+R1181	dist/commerce-v8.css	3:104	portal	@media(max-width:500px)	.ls-steps li	gap	.3rem	1	0
+R1181	dist/commerce-v8.css	3:114	portal	@media(max-width:500px)	.ls-steps li	padding	.45rem	1	0
+R1183	dist/commerce-v8.css	3:214	portal	@media(max-width:500px)	.ls-ref	gap	.6rem	1	0
+R1186	dist/commerce-v8.css	3:354	portal	@media(max-width:500px)	.ls-toolbar	padding	.45rem .65rem	1	0
+R1188	dist/commerce-v8.css	3:486	portal	@media(max-width:500px)	.ls-print	padding	.7rem	1	0
+R1190	dist/commerce-v8.css	3:539	portal	@media(max-width:500px)	.ls-summary	margin-top	0	1	0
+R1191	dist/commerce-v8.css	3:580	portal	@media(max-width:500px)	.ls-steps+.co-grid .co-card	margin	.7rem 0	1	0
+R1194	dist/commerce-v8.css	4:462	portal	@media print	.ls-proof-dialog[open]	margin	0!important	0	0
+R1196	dist/commerce-v8.css	4:581	portal	@media print	.ls-print	padding	0	0	0
+R1197	dist/commerce-v8.css	4:654	portal	@media print	.ls-print .ls-sheet	margin	5mm 0	0	0
+R1203	dist/classroom-v8.css	1:115	portal	all	.cl8	margin	auto	1	1
+R1203	dist/classroom-v8.css	1:127	portal	all	.cl8	padding	18px clamp(12px,3vw,36px) 64px	1	1
+R1206	dist/classroom-v8.css	2:119	portal	all	.cl8-hero	padding	clamp(22px,4vw,48px)	1	1
+R1206	dist/classroom-v8.css	2:148	portal	all	.cl8-hero	margin-bottom	18px	1	1
+R1207	dist/classroom-v8.css	2:264	portal	all	.cl8-hero a	margin-bottom	22px	1	1
+R1208	dist/classroom-v8.css	2:346	portal	all	.cl8 h1,.cl8 h2,.cl8 h3,.cl8 h4	margin	4px 0 10px	1	1
+R1212	dist/classroom-v8.css	2:504	portal	all	.cl8-hero p,.cl8-panel p,.cl8-course p	margin	6px 0 16px	1	1
+R1216	dist/classroom-v8.css	3:29	portal	all	.cl8-classlist	gap	8px	1	1
+R1216	dist/classroom-v8.css	3:72	portal	all	.cl8-classlist	margin	0 0 16px	1	1
+R1216	dist/classroom-v8.css	3:88	portal	all	.cl8-classlist	padding-bottom	4px	1	1
+R1217	dist/classroom-v8.css	3:241	portal	all	.cl8-classlist a	padding	9px 14px	1	1
+R1219	dist/classroom-v8.css	3:401	portal	all	.cl8-course,.cl8-panel	padding	clamp(17px,3vw,30px)	1	1
+R1220	dist/classroom-v8.css	3:520	portal	all	.cl8-course	gap	14px	1	1
+R1221	dist/classroom-v8.css	3:578	portal	all	.cl8-meter	padding	12px	1	1
+R1224	dist/classroom-v8.css	3:781	portal	all	.cl8-meter progress	margin	7px 0	1	1
+R1225	dist/classroom-v8.css	3:880	portal	all	.cl8-titles,.cl8-tiletop,.cl8-device,.cl8-tileactions	gap	10px	1	1
+R1227	dist/classroom-v8.css	3:956	portal	all	.cl8-titles	margin	22px 0 9px	1	1
+R1229	dist/classroom-v8.css	3:1127	portal	all	.cl8-grid	gap	10px	1	1
+R1229	dist/classroom-v8.css	3:1136	portal	all	.cl8-grid	margin-bottom	18px	1	1
+R1230	dist/classroom-v8.css	3:1194	portal	all	.cl8-tile	padding	16px	1	1
+R1230	dist/classroom-v8.css	3:1289	portal	all	.cl8-tile	gap	5px	1	1
+R1232	dist/classroom-v8.css	3:1381	portal	all	.cl8-tiletop	margin-bottom	8px	1	1
+R1234	dist/classroom-v8.css	3:1588	portal	all	.cl8-tiletop span	padding	4px 8px	1	1
+R1236	dist/classroom-v8.css	3:1698	portal	all	.cl8-tile p	margin	2px 0	1	1
+R1237	dist/classroom-v8.css	3:1728	portal	all	.cl8-tileactions	margin-top	auto	1	1
+R1238	dist/classroom-v8.css	3:2003	portal	all	.cl8-btn,.cl8-tileactions button,.cl8 a.cl8-btn	padding	11px 15px	1	1
+R1239	dist/classroom-v8.css	3:2077	portal	all	.cl8-tileactions button	padding	8px 10px	1	1
+R1242	dist/classroom-v8.css	3:2276	portal	all	.cl8-stage	scroll-margin-top	150px	1	1
+R1243	dist/classroom-v8.css	3:2323	portal	all	.cl8-stage:not(:empty)	margin	18px 0	1	1
+R1244	dist/classroom-v8.css	3:2380	portal	all	.cl8-player	padding	17px	1	1
+R1245	dist/classroom-v8.css	3:2456	portal	all	.cl8-film	margin	auto	1	1
+R1247	dist/classroom-v8.css	3:2657	portal	all	.cl8-mark	padding	3px 7px	1	1
+R1249	dist/classroom-v8.css	3:2748	portal	all	.cl8-panel h3	margin-top	6px	1	1
+R1250	dist/classroom-v8.css	3:2775	portal	all	.cl8-author	margin-top	12px	1	1
+R1252	dist/classroom-v8.css	3:2888	portal	all	.cl8-author form	gap	8px	1	1
+R1252	dist/classroom-v8.css	3:2896	portal	all	.cl8-author form	margin	10px 0	1	1
+R1253	dist/classroom-v8.css	3:2958	portal	all	.cl8-author label	gap	4px	1	1
+R1254	dist/classroom-v8.css	3:3047	portal	all	.cl8-author input:not([type=checkbox]),.cl8-author select	padding	10px	1	1
+R1256	dist/classroom-v8.css	3:3192	portal	all	.cl8-author details	margin	10px 0	1	1
+R1257	dist/classroom-v8.css	3:3225	portal	all	.cl8-exam fieldset	margin	14px 0	1	1
+R1257	dist/classroom-v8.css	3:3268	portal	all	.cl8-exam fieldset	padding	12px	1	1
+R1259	dist/classroom-v8.css	3:3378	portal	all	.cl8-exam label	padding	5px	1	1
+R1260	dist/classroom-v8.css	3:3402	portal	all	.cl8-device	margin-top	18px	1	1
+R1261	dist/classroom-v8.css	3:3510	portal	all	.cl8-device .cl8-btn	margin-left	auto	1	1
+R1262	dist/classroom-v8.css	3:3589	portal	all	.cl8-status:not(:empty)	padding	12px	1	1
+R1264	dist/classroom-v8.css	4:30	portal	@media(max-width:580px)	.cl8	padding	10px 10px 100px	1	0
+R1267	dist/classroom-v8.css	4:141	portal	@media(max-width:580px)	.cl8-meter	padding	0	1	0
+R1268	dist/classroom-v8.css	4:223	portal	@media(max-width:580px)	.cl8-grid	gap	7px	1	0
+R1269	dist/classroom-v8.css	4:241	portal	@media(max-width:580px)	.cl8-tile	padding	10px	1	0
+R1269	dist/classroom-v8.css	4:254	portal	@media(max-width:580px)	.cl8-tile	gap	2px	1	0
+R1277	dist/courses-section.css	2:192	portal	all	.academy	margin	0 auto	1	1
+R1277	dist/courses-section.css	2:242	portal	all	.academy	padding	2.5rem 0 5rem	1	1
+R1281	dist/courses-section.css	6:32	portal	all	.academy :where(h1,h2,h3,h4,p)	margin-top	0	1	1
+R1282	dist/courses-section.css	7:51	portal	all	.academy h1	margin-bottom	.8rem	1	1
+R1283	dist/courses-section.css	8:49	portal	all	.academy h2	margin-bottom	.5rem	1	1
+R1284	dist/courses-section.css	9:52	portal	all	.academy h3	margin-bottom	.5rem	1	1
+R1285	dist/courses-section.css	10:12	portal	all	.academy p	margin-bottom	.85rem	1	1
+R1287	dist/courses-section.css	12:62	portal	all	.academy :where(a,button,summary,input,select,textarea,[id])	scroll-margin-block	10rem 7rem	1	1
+R1289	dist/courses-section.css	14:148	portal	all	.academy .ac-head	padding	clamp(1.65rem,4.5vw,3.7rem)	1	1
+R1293	dist/courses-section.css	18:43	portal	all	.academy .ac-eyebrow	margin	0 0 .62rem	1	1
+R1297	dist/courses-section.css	22:33	portal	all	.academy .ac-facts	gap	clamp(.8rem,3vw,2.4rem)	1	1
+R1297	dist/courses-section.css	22:99	portal	all	.academy .ac-facts	margin	1.55rem 0 0	1	1
+R1298	dist/courses-section.css	23:38	portal	all	.academy .ac-facts>span	gap	.1rem	1	1
+R1298	dist/courses-section.css	23:86	portal	all	.academy .ac-facts>span	padding-inline-start	.65rem	1	1
+R1301	dist/courses-section.css	26:22	portal	all	.academy .ac-section	margin-top	clamp(2rem,4.5vw,3.6rem)	1	1
+R1302	dist/courses-section.css	27:101	portal	all	.academy .ac-section-head	gap	.45rem 1.4rem	1	1
+R1302	dist/courses-section.css	27:119	portal	all	.academy .ac-section-head	margin-bottom	1.12rem	1	1
+R1303	dist/courses-section.css	28:66	portal	all	.academy .ac-section-head p	margin-bottom	0	1	1
+R1304	dist/courses-section.css	29:61	portal	all	.academy .ac-section-head p.ac-eyebrow	margin-bottom	.38rem	1	1
+R1305	dist/courses-section.css	30:29	portal	all	.academy .ac-catalogue-head	padding	clamp(1rem,3.2vw,2.2rem) 0 1.15rem	1	1
+R1306	dist/courses-section.css	31:83	portal	all	.academy .ac-idline	gap	1rem	1	1
+R1307	dist/courses-section.css	32:33	portal	all	.academy .ac-idline .ac-eyebrow	margin	0	1	1
+R1309	dist/courses-section.css	34:47	portal	all	.academy .ac-catalogue-head h1	margin	.65rem 0	1	1
+R1310	dist/courses-section.css	35:68	portal	all	.academy .ac-catalogue-head p	margin	0	1	1
+R1311	dist/courses-section.css	36:47	portal	all	.academy .ac-jump	gap	.3rem .5rem	1	1
+R1311	dist/courses-section.css	36:63	portal	all	.academy .ac-jump	padding	.35rem 0 1rem	1	1
+R1312	dist/courses-section.css	37:170	portal	all	.academy .ac-jump a	padding	.4rem .85rem	1	1
+R1315	dist/courses-section.css	40:22	portal	all	.academy .ac-archive	margin-block	clamp(1.5rem,4.5vw,3.2rem)	1	1
+R1317	dist/courses-section.css	42:30	portal	all	.academy .ac-jump+.ac-detail	margin-top	1rem	1	1
+R1318	dist/courses-section.css	43:78	portal	all	.academy .ac-grid	gap	clamp(.85rem,2vw,1.45rem)	1	1
+R1318	dist/courses-section.css	43:128	portal	all	.academy .ac-grid	margin-bottom	1rem	1	1
+R1329	dist/courses-section.css	54:81	portal	all	.academy .ac-art-label	padding	.16rem .48rem	1	1
+R1330	dist/courses-section.css	55:96	portal	all	.academy .ac-copy	padding	clamp(1rem,2vw,1.35rem)	1	1
+R1330	dist/courses-section.css	55:128	portal	all	.academy .ac-copy	gap	.45rem	1	1
+R1331	dist/courses-section.css	56:42	portal	all	.academy .ac-copy h3,.academy .ac-copy p	margin	0	1	1
+R1333	dist/courses-section.css	58:210	portal	all	.academy .ac-pill,.academy .ac-tag	padding	.30rem .65rem	1	1
+R1335	dist/courses-section.css	60:32	portal	all	.academy .ac-meta	gap	.33rem .65rem	1	1
+R1336	dist/courses-section.css	61:28	portal	all	.academy .ac-copy .ac-meta	margin-top	auto	1	1
+R1336	dist/courses-section.css	61:44	portal	all	.academy .ac-copy .ac-meta	padding-top	.6rem	1	1
+R1337	dist/courses-section.css	62:100	portal	all	.academy .ac-a,.academy .ac-back	gap	.35rem	1	1
+R1337	dist/courses-section.css	62:183	portal	all	.academy .ac-a,.academy .ac-back	padding	.2rem 0	1	1
+R1339	dist/courses-section.css	64:19	portal	all	.academy .ac-back	margin	0 0 .55rem	1	1
+R1340	dist/courses-section.css	65:78	portal	all	.academy .ac-tools,.academy .ac-action-stack	gap	.55rem	1	1
+R1341	dist/courses-section.css	66:20	portal	all	.academy .ac-tools	margin	1.2rem 0	1	1
+R1342	dist/courses-section.css	67:122	portal	all	.academy .ac-btn,.academy .ac-more>summary	gap	.42rem	1	1
+R1342	dist/courses-section.css	67:220	portal	all	.academy .ac-btn,.academy .ac-more>summary	padding	.65rem 1rem	1	1
+R1347	dist/courses-section.css	72:92	portal	all	.academy .ac-detail	gap	clamp(1rem,2.5vw,2rem)	1	1
+R1350	dist/courses-section.css	75:111	portal	all	.academy .ac-panel,.academy .ac-side-inner	padding	clamp(1.15rem,2.5vw,1.85rem)	1	1
+R1350	dist/courses-section.css	75:148	portal	all	.academy .ac-panel,.academy .ac-side-inner	margin	0 0 1rem	1	1
+R1352	dist/courses-section.css	77:68	portal	all	.academy .ac-panel>:last-child,.academy .ac-side-inner>:last-child	margin-bottom	0	1	1
+R1353	dist/courses-section.css	78:43	portal	all	.academy .ac-main ul,.academy .ac-main ol	margin	.5rem 0 1.1rem	1	1
+R1353	dist/courses-section.css	78:65	portal	all	.academy .ac-main ul,.academy .ac-main ol	padding-inline-start	1.25rem	1	1
+R1354	dist/courses-section.css	79:25	portal	all	.academy .ac-main li+li	margin-top	.48rem	1	1
+R1357	dist/courses-section.css	82:76	portal	all	.academy .ac-detail-art	margin	0 0 1rem	1	1
+R1358	dist/courses-section.css	83:28	portal	all	.academy .ac-panel .ac-art	margin-bottom	1rem	1	1
+R1361	dist/courses-section.css	86:46	portal	all	.academy .ac-main>.ac-art	margin	.9rem 0 1rem	1	1
+R1362	dist/courses-section.css	87:26	portal	all	.academy .ac-player-slot	padding	1rem 0	1	1
+R1366	dist/courses-section.css	91:69	portal	all	.academy .ac-action-stack	margin	.75rem 0	1	1
+R1373	dist/courses-section.css	98:127	portal	all	.academy .ac-mobile-menu	padding	.5rem	1	1
+R1374	dist/courses-section.css	99:107	portal	all	.academy .ac-mobile-menu :where(button,a)	padding	.6rem .7rem	1	1
+R1380	dist/courses-section.css	108:35	portal	@media(max-width:750px)	.academy	padding-top	1.15rem	1	0
+R1380	dist/courses-section.css	108:55	portal	@media(max-width:750px)	.academy	padding-bottom	4.5rem	1	0
+R1381	dist/courses-section.css	109:20	portal	@media(max-width:750px)	.academy .ac-head	padding	1.5rem	1	0
+R1385	dist/courses-section.css	113:47	portal	@media(max-width:750px)	.academy .ac-is-detail,.academy.ac-is-detail	padding-bottom	6.5rem	1	0
+R1387	dist/courses-section.css	115:158	portal	@media(max-width:750px)	body.sv-course-detail .academy .ac-mobile,.academy.ac-is-detail .ac-mobile	gap	.55rem	1	0
+R1387	dist/courses-section.css	115:193	portal	@media(max-width:750px)	body.sv-course-detail .academy .ac-mobile,.academy.ac-is-detail .ac-mobile	margin	0	1	0
+R1387	dist/courses-section.css	115:202	portal	@media(max-width:750px)	body.sv-course-detail .academy .ac-mobile,.academy.ac-is-detail .ac-mobile	padding	.65rem max(1rem,env(safe-area-inset-right)) max(.65rem,env(safe-area-inset-bottom)) max(1rem,env(safe-area-inset-left))	1	0
+R1392	dist/courses-section.css	122:20	portal	@media(max-width:575px)	.academy .ac-head	padding	1.4rem 1.2rem	1	0
+R1393	dist/courses-section.css	123:21	portal	@media(max-width:575px)	.academy .ac-facts	gap	.75rem 1rem	1	0
+R1400	dist/courses-section.css	138:22	portal	@media print	.academy	padding	0	0	0
+R1406	dist/courses-section.css	148:196	portal	all	.academy:not(.ac-is-detail)	padding	1.5rem 0 4.5rem	1	1
+R1408	dist/courses-section.css	150:149	portal	all	.academy .ac-shelf-head	column-gap	1.25rem	1	1
+R1408	dist/courses-section.css	150:315	portal	all	.academy .ac-shelf-head	padding	clamp(1.35rem,3.4vw,2.65rem) clamp(1.3rem,4vw,3.25rem)	1	1
+R1411	dist/courses-section.css	153:54	portal	all	.academy .ac-imprint	gap	.55rem	1	1
+R1413	dist/courses-section.css	155:120	portal	all	.academy .ac-shelf-head h1	margin	.56rem 0 .62rem	1	1
+R1414	dist/courses-section.css	156:88	portal	all	.academy .ac-shelf-head p	margin	0	1	1
+R1415	dist/courses-section.css	157:153	portal	all	.academy .ac-shelf-head>.ac-btn	padding	.45rem .8rem	1	1
+R1421	dist/courses-section.css	163:71	portal	all	.academy .ac-jump	gap	.55rem	1	1
+R1421	dist/courses-section.css	163:82	portal	all	.academy .ac-jump	margin	.6rem 0 1.1rem	1	1
+R1421	dist/courses-section.css	163:104	portal	all	.academy .ac-jump	padding	.28rem 0 .65rem	1	1
+R1422	dist/courses-section.css	164:40	portal	all	.academy .ac-jump a	gap	.4rem	1	1
+R1425	dist/courses-section.css	167:96	portal	all	.academy .ac-shop	gap	clamp(.8rem,2.15vw,1.6rem)	1	1
+R1425	dist/courses-section.css	167:145	portal	all	.academy .ac-shop	scroll-margin-block	var(--ac-sticky) 4.5rem	1	1
+R1426	dist/courses-section.css	168:353	portal	all	.academy .ac-topic-rail	padding	.8rem .5rem	1	1
+R1427	dist/courses-section.css	169:28	portal	all	.academy .ac-topic-rail h2	margin	.3rem .5rem .75rem	1	1
+R1428	dist/courses-section.css	170:34	portal	all	.academy .ac-topics	gap	.17rem	1	1
+R1429	dist/courses-section.css	171:59	portal	all	.academy .ac-topics button	gap	.65rem	1	1
+R1429	dist/courses-section.css	171:107	portal	all	.academy .ac-topics button	padding	.43rem .48rem	1	1
+R1440	dist/courses-section.css	182:104	portal	all	.academy .ac-filter-bar	gap	.48rem	1	1
+R1440	dist/courses-section.css	182:161	portal	all	.academy .ac-filter-bar	padding	.4rem 1px .55rem	1	1
+R1441	dist/courses-section.css	183:92	portal	all	.academy .ac-filter	gap	.39rem	1	1
+R1441	dist/courses-section.css	183:168	portal	all	.academy .ac-filter	padding	.38rem .7rem	1	1
+R1442	dist/courses-section.css	184:60	portal	all	.academy .ac-filter::after	margin	-.15rem .05rem 0 .2rem	1	1
+R1447	dist/courses-section.css	189:255	portal	all	.academy .ac-clear	padding	.35rem .5rem	1	1
+R1448	dist/courses-section.css	190:95	portal	all	.academy .ac-search-query	padding	.35rem .55rem	1	1
+R1449	dist/courses-section.css	191:90	portal	all	.academy .ac-result-line	gap	.45rem	1	1
+R1449	dist/courses-section.css	191:101	portal	all	.academy .ac-result-line	margin	1rem 0 .82rem	1	1
+R1449	dist/courses-section.css	191:122	portal	all	.academy .ac-result-line	scroll-margin-top	calc(var(--ac-sticky) + 3.9rem)	1	1
+R1450	dist/courses-section.css	192:29	portal	all	.academy .ac-result-line h2	margin	0	1	1
+R1452	dist/courses-section.css	194:70	portal	all	.academy .ac-tile-grid	gap	clamp(.65rem,1.5vw,1.1rem)	1	1
+R1452	dist/courses-section.css	194:101	portal	all	.academy .ac-tile-grid	margin	0	1	1
+R1464	dist/courses-section.css	206:101	portal	all	.academy .ac-tile-copy	padding	clamp(.73rem,1.4vw,1.05rem)	1	1
+R1464	dist/courses-section.css	206:137	portal	all	.academy .ac-tile-copy	gap	.4rem	1	1
+R1465	dist/courses-section.css	207:117	portal	all	.academy .ac-tile-status	padding	.17rem .56rem	1	1
+R1467	dist/courses-section.css	209:27	portal	all	.academy .ac-tile-copy h3	margin	0	1	1
+R1469	dist/courses-section.css	211:88	portal	all	.academy .ac-tile-bottom	gap	.26rem	1	1
+R1469	dist/courses-section.css	211:147	portal	all	.academy .ac-tile-bottom	padding	.62rem 0 0	1	1
+R1469	dist/courses-section.css	211:166	portal	all	.academy .ac-tile-bottom	margin	.45rem 0 0	1	1
+R1469	dist/courses-section.css	211:184	portal	all	.academy .ac-tile-bottom	margin-top	auto	1	1
+R1471	dist/courses-section.css	213:81	portal	all	.academy .ac-empty	padding	2rem 1rem	1	1
+R1473	dist/courses-section.css	214:88	portal	all	.academy .ac-empty h3	margin	.45rem 0	1	1
+R1475	dist/courses-section.css	215:38	portal	all	.academy .ac-shelf-note	gap	.85rem	1	1
+R1475	dist/courses-section.css	215:131	portal	all	.academy .ac-shelf-note	padding	1.1rem 1.35rem	1	1
+R1475	dist/courses-section.css	215:154	portal	all	.academy .ac-shelf-note	margin	1.6rem 0	1	1
+R1477	dist/courses-section.css	217:28	portal	all	.academy .ac-shelf-note h2	margin	0 0 .2rem	1	1
+R1478	dist/courses-section.css	217:88	portal	all	.academy .ac-shelf-note p	margin	0	1	1
+R1479	dist/courses-section.css	218:32	portal	all	.academy .ac-library-resources	margin	2rem 0 0	1	1
+R1479	dist/courses-section.css	218:48	portal	all	.academy .ac-library-resources	padding	1.55rem	1	1
+R1480	dist/courses-section.css	219:51	portal	all	.academy .ac-library-resources ul	padding	0	1	1
+R1480	dist/courses-section.css	219:61	portal	all	.academy .ac-library-resources ul	margin	1rem 0 0	1	1
+R1480	dist/courses-section.css	219:136	portal	all	.academy .ac-library-resources ul	gap	.45rem .85rem	1	1
+R1481	dist/courses-section.css	220:31	portal	all	.academy .ac-library-intro h2	margin	0 0 .3rem	1	1
+R1482	dist/courses-section.css	220:77	portal	all	.academy .ac-library-intro p	margin	0	1	1
+R1483	dist/courses-section.css	221:84	portal	all	.academy .ac-library-resources a	gap	.65rem	1	1
+R1483	dist/courses-section.css	221:124	portal	all	.academy .ac-library-resources a	padding	.55rem .25rem	1	1
+R1490	dist/courses-section.css	227:56	portal	@media(max-width:800px)	.academy:not(.ac-is-detail)	padding-top	.72rem	1	0
+R1491	dist/courses-section.css	228:61	portal	@media(max-width:800px)	.academy .ac-shop	gap	.7rem	1	0
+R1492	dist/courses-section.css	229:45	portal	@media(max-width:800px)	.academy .ac-shelf-head	padding	1.3rem 1.15rem	1	0
+R1495	dist/courses-section.css	232:26	portal	@media(max-width:800px)	.academy .ac-topic-rail	padding	.4rem .22rem	1	0
+R1496	dist/courses-section.css	233:47	portal	@media(max-width:800px)	.academy .ac-topic-rail h2	margin	.3rem .05rem .5rem	1	0
+R1497	dist/courses-section.css	234:22	portal	@media(max-width:800px)	.academy .ac-topics	gap	.16rem	1	0
+R1498	dist/courses-section.css	235:74	portal	@media(max-width:800px)	.academy .ac-topics button	gap	.24rem	1	0
+R1498	dist/courses-section.css	235:104	portal	@media(max-width:800px)	.academy .ac-topics button	padding	.28rem .08rem	1	0
+R1502	dist/courses-section.css	239:26	portal	@media(max-width:800px)	.academy .ac-filter-bar	gap	.33rem	1	0
+R1503	dist/courses-section.css	242:56	portal	@media(max-width:550px)	.academy:not(.ac-is-detail)	padding-top	.45rem	1	0
+R1504	dist/courses-section.css	243:67	portal	@media(max-width:550px)	.academy .ac-shelf-head	column-gap	.25rem	1	0
+R1504	dist/courses-section.css	243:85	portal	@media(max-width:550px)	.academy .ac-shelf-head	padding	.85rem .8rem	1	0
+R1505	dist/courses-section.css	244:107	portal	@media(max-width:550px)	.academy .ac-shelf-head h1	margin	.32rem 0 .33rem	1	0
+R1507	dist/courses-section.css	246:71	portal	@media(max-width:550px)	.academy .ac-shelf-head>.ac-btn	padding	.25rem .52rem	1	0
+R1508	dist/courses-section.css	247:61	portal	@media(max-width:550px)	.academy .ac-imprint	gap	.4rem	1	0
+R1511	dist/courses-section.css	250:20	portal	@media(max-width:550px)	.academy .ac-jump	gap	.2rem	1	0
+R1511	dist/courses-section.css	250:30	portal	@media(max-width:550px)	.academy .ac-jump	margin	.22rem 0 .47rem	1	0
+R1511	dist/courses-section.css	250:53	portal	@media(max-width:550px)	.academy .ac-jump	padding	.18rem 0 .35rem	1	0
+R1512	dist/courses-section.css	251:38	portal	@media(max-width:550px)	.academy .ac-jump a	padding	.25rem .53rem	1	0
+R1514	dist/courses-section.css	253:84	portal	@media(max-width:550px)	.academy .ac-shop	gap	.36rem	1	0
+R1515	dist/courses-section.css	254:61	portal	@media(max-width:550px)	.academy .ac-topic-rail	padding	.34rem .08rem	1	0
+R1516	dist/courses-section.css	255:63	portal	@media(max-width:550px)	.academy .ac-topic-rail h2	margin	.26rem 0 .42rem	1	0
+R1518	dist/courses-section.css	257:26	portal	@media(max-width:550px)	.academy .ac-filter-bar	padding	.16rem 0 .3rem	1	0
+R1518	dist/courses-section.css	257:49	portal	@media(max-width:550px)	.academy .ac-filter-bar	gap	.28rem	1	0
+R1519	dist/courses-section.css	258:62	portal	@media(max-width:550px)	.academy .ac-filter	padding	.35rem .52rem	1	0
+R1519	dist/courses-section.css	258:84	portal	@media(max-width:550px)	.academy .ac-filter	gap	.27rem	1	0
+R1521	dist/courses-section.css	260:50	portal	@media(max-width:550px)	.academy .ac-filter::after	margin-left	.1rem	1	0
+R1522	dist/courses-section.css	261:27	portal	@media(max-width:550px)	.academy .ac-result-line	margin	.6rem .05rem .48rem	1	0
+R1525	dist/courses-section.css	263:25	portal	@media(max-width:550px)	.academy .ac-tile-grid	gap	.42rem	1	0
+R1530	dist/courses-section.css	268:25	portal	@media(max-width:550px)	.academy .ac-tile-copy	padding	.56rem .48rem .49rem	1	0
+R1530	dist/courses-section.css	268:54	portal	@media(max-width:550px)	.academy .ac-tile-copy	gap	.34rem	1	0
+R1533	dist/courses-section.css	271:61	portal	@media(max-width:550px)	.academy .ac-tile-status	padding	.15rem .38rem	1	0
+R1534	dist/courses-section.css	272:63	portal	@media(max-width:550px)	.academy .ac-tile-bottom	padding-top	.37rem	1	0
+R1536	dist/courses-section.css	274:26	portal	@media(max-width:550px)	.academy .ac-shelf-note	gap	.64rem	1	0
+R1536	dist/courses-section.css	274:37	portal	@media(max-width:550px)	.academy .ac-shelf-note	margin	1rem 0	1	0
+R1536	dist/courses-section.css	274:51	portal	@media(max-width:550px)	.academy .ac-shelf-note	padding	.84rem	1	0
+R1540	dist/courses-section.css	276:33	portal	@media(max-width:550px)	.academy .ac-library-resources	padding	1.05rem .85rem	1	0
+R1542	dist/courses-section.css	278:87	portal	@media(max-width:355px)	.academy .ac-shop	gap	.25rem	0	0
+R1543	dist/courses-section.css	278:121	portal	@media(max-width:355px)	.academy .ac-tile-grid	gap	.32rem	0	0
+R1544	dist/courses-section.css	278:155	portal	@media(max-width:355px)	.academy .ac-tile-copy	padding	.48rem .36rem	0	0
+R1546	dist/courses-section.css	279:183	portal	@media(max-width:750px) and (min-height:621px)	body.sv-course-detail:has(.sx-dock) .academy .ac-mobile	padding	.4rem .6rem	1	0
+R1547	dist/courses-section.css	279:280	portal	@media(max-width:750px) and (min-height:621px)	body.sv-course-detail:has(.sx-dock) .academy.ac-is-detail	padding-bottom	9.2rem	1	0
+R1553	dist/saatvik-media.css	1:43	portal	all	.svm-section	margin	2.25rem 0	1	1
+R1553	dist/saatvik-media.css	1:60	portal	all	.svm-section	padding	1.65rem 0 .45rem	1	1
+R1554	dist/saatvik-media.css	2:49	portal	all	.svm-section h2,.svm-section h3,.svm-section h4	margin	0	1	1
+R1558	dist/saatvik-media.css	6:89	portal	all	.svm-section .svm-subhead	gap	.65rem 1.1rem	1	1
+R1558	dist/saatvik-media.css	6:122	portal	all	.svm-section .svm-subhead	margin	1.2rem 0 .7rem	1	1
+R1559	dist/saatvik-media.css	7:52	portal	all	.svm-toggle	gap	.45rem	1	1
+R1562	dist/saatvik-media.css	10:70	portal	all	.svm-rail	gap	.85rem	1	1
+R1567	dist/saatvik-media.css	15:69	portal	all	.svm-voices	padding	2px 1px .65rem	1	1
+R1570	dist/saatvik-media.css	18:55	portal	all	.svm-stage .svm-open	padding	0	1	1
+R1575	dist/saatvik-media.css	23:16	portal	all	.svm-card-copy	padding	.9rem 1rem 1rem	1	1
+R1575	dist/saatvik-media.css	23:98	portal	all	.svm-card-copy	gap	.35rem	1	1
+R1578	dist/saatvik-media.css	26:97	portal	all	.svm-section .svm-card-copy p,.svm-section .svm-feedback-copy p	margin	.25rem 0 .45rem	1	1
+R1579	dist/saatvik-media.css	27:31	portal	all	.svm-section .svm-card-copy a	margin-top	auto	1	1
+R1580	dist/saatvik-media.css	28:77	portal	all	.svm-feedback	gap	1rem	1	1
+R1580	dist/saatvik-media.css	28:86	portal	all	.svm-feedback	margin	1rem 0 0	1	1
+R1580	dist/saatvik-media.css	28:102	portal	all	.svm-feedback	padding	1.25rem 1.35rem	1	1
+R1582	dist/saatvik-media.css	30:27	portal	all	.svm-feedback .svm-kicker	margin-bottom	.4rem	1	1
+R1584	dist/saatvik-media.css	32:73	portal	all	.svm-feedback summary	padding	.4rem 0	1	1
+R1585	dist/saatvik-media.css	33:120	portal	all	.svm-section .svm-share	padding	.5rem .9rem	1	1
+R1587	dist/saatvik-media.css	36:70	portal	@media(max-width:740px)	.svm-rail	scroll-padding-inline	2px	1	0
+R1587	dist/saatvik-media.css	36:96	portal	@media(max-width:740px)	.svm-rail	padding	2px 1px .75rem	1	0
+R1587	dist/saatvik-media.css	36:119	portal	@media(max-width:740px)	.svm-rail	gap	.7rem	1	0
+R1589	dist/saatvik-media.css	38:49	portal	@media(max-width:740px)	.svm-feedback	padding	1rem	1	0
+R1590	dist/saatvik-media.css	39:15	portal	@media(max-width:740px)	.svm-section	margin	1.4rem 0	1	0
+R1590	dist/saatvik-media.css	39:31	portal	@media(max-width:740px)	.svm-section	padding-top	1.15rem	1	0
+R1594	dist/shop-flow.css	6:53	portal	all	.svs	--svs-rail-space	12px	1	1
+R1594	dist/shop-flow.css	7:39	portal	all	.svs	padding	clamp(14px,2vw,28px) 0 4rem	1	1
+R1597	dist/shop-flow.css	11:76	portal	all	.svs-wrap	margin	0 auto	1	1
+R1597	dist/shop-flow.css	11:125	portal	all	.svs-wrap	gap	1rem	1	1
+R1598	dist/shop-flow.css	12:22	portal	all	.svs :is(h1,h2,h3,p)	margin	0	1	1
+R1610	dist/shop-flow.css	18:125	portal	all	.svs-head	gap	20px	1	1
+R1610	dist/shop-flow.css	18:151	portal	all	.svs-head	padding	clamp(19px,2.3vw,30px) clamp(20px,3.2vw,40px)	1	1
+R1615	dist/shop-flow.css	22:51	portal	all	.svs-intro h1	margin	.28rem 0 .4rem	1	1
+R1619	dist/shop-flow.css	24:52	portal	all	.svs-kicker	gap	.55rem	1	1
+R1623	dist/shop-flow.css	26:29	portal	all	.svs-herotools	gap	.45rem	1	1
+R1624	dist/shop-flow.css	26:177	portal	all	.svs .svs-lang	padding	4px .5rem	1	1
+R1627	dist/shop-flow.css	28:100	portal	all	.svs-btn,.svs-remove	padding	.55rem .95rem	1	1
+R1627	dist/shop-flow.css	28:122	portal	all	.svs-btn,.svs-remove	gap	.46rem	1	1
+R1629	dist/shop-flow.css	29:68	portal	all	.svs .svs-cart	padding-inline	.85rem	1	1
+R1631	dist/shop-flow.css	30:73	portal	all	.svs-num	padding	0 4px	1	1
+R1634	dist/shop-flow.css	32:60	portal	all	.svs-picker	gap	14px	1	1
+R1634	dist/shop-flow.css	32:69	portal	all	.svs-picker	padding	0 0 .95rem	1	1
+R1635	dist/shop-flow.css	33:47	portal	all	.svs-tablist	gap	3px	1	1
+R1635	dist/shop-flow.css	33:119	portal	all	.svs-tablist	padding	3px	1	1
+R1636	dist/shop-flow.css	34:86	portal	all	.svs-tablist button	gap	.45rem	1	1
+R1636	dist/shop-flow.css	34:166	portal	all	.svs-tablist button	padding	.45rem .95rem	1	1
+R1640	dist/shop-flow.css	36:46	portal	all	.svs-systems	gap	.55rem	1	1
+R1642	dist/shop-flow.css	37:59	portal	all	.svs-systems .svs-tablist	gap	5px	1	1
+R1642	dist/shop-flow.css	37:67	portal	all	.svs-systems .svs-tablist	padding	3px	1	1
+R1643	dist/shop-flow.css	37:186	portal	all	.svs-systems button	padding	.4rem .9rem	1	1
+R1646	dist/shop-flow.css	39:109	portal	all	.svs-directoryhead	gap	15px	1	1
+R1646	dist/shop-flow.css	39:118	portal	all	.svs-directoryhead	padding	2px 0 13px	1	1
+R1647	dist/shop-flow.css	40:40	portal	all	.svs-directoryhead small	margin-bottom	3px	1	1
+R1648	dist/shop-flow.css	41:45	portal	all	.svs-search	gap	9px	1	1
+R1648	dist/shop-flow.css	41:90	portal	all	.svs-search	padding	0 11px	1	1
+R1650	dist/shop-flow.css	42:170	portal	all	.svs-search input	padding	0	1	1
+R1651	dist/shop-flow.css	43:107	portal	all	.svs-workbench	gap	clamp(12px,1.75vw,24px)	1	1
+R1652	dist/shop-flow.css	44:364	portal	all	.svs-rail	padding	8px 5px	1	1
+R1653	dist/shop-flow.css	45:14	portal	all	.svs-rail h3	padding	.55rem .55rem .8rem	1	1
+R1654	dist/shop-flow.css	45:104	portal	all	.svs-rail>div	gap	3px	1	1
+R1655	dist/shop-flow.css	45:214	portal	all	.svs-railbtn	gap	7px	1	1
+R1655	dist/shop-flow.css	45:338	portal	all	.svs-railbtn	padding	5px 6px	1	1
+R1662	dist/shop-flow.css	48:132	portal	all	.svs-strip	gap	6px	1	1
+R1662	dist/shop-flow.css	48:151	portal	all	.svs-strip	padding	5px	1	1
+R1664	dist/shop-flow.css	49:84	portal	all	.svs-strip button,.svs-sort	gap	.3rem	1	1
+R1664	dist/shop-flow.css	49:110	portal	all	.svs-strip button,.svs-sort	padding	.35rem .75rem	1	1
+R1668	dist/shop-flow.css	51:29	portal	all	.svs-sort	padding-inline	.65rem .45rem	1	1
+R1671	dist/shop-flow.css	52:352	portal	all	.svs select	padding-right	1.55rem	1	1
+R1672	dist/shop-flow.css	53:32	portal	all	.svs-resultbar	padding	5px 1px	1	1
+R1672	dist/shop-flow.css	53:110	portal	all	.svs-resultbar	gap	5px	1	1
+R1674	dist/shop-flow.css	53:236	portal	all	.svs .svs-clear	padding	.25rem .2rem	1	1
+R1675	dist/shop-flow.css	54:92	portal	all	.svs-grid	gap	clamp(8px,1vw,13px)	1	1
+R1690	dist/shop-flow.css	60:111	portal	all	.svs-art .svs-rep,.svs-pending	padding	1px 5px	1	1
+R1694	dist/shop-flow.css	61:48	portal	all	.svs-cardcopy	gap	3px	1	1
+R1694	dist/shop-flow.css	61:56	portal	all	.svs-cardcopy	padding	10px 10px 7px	1	1
+R1699	dist/shop-flow.css	63:101	portal	all	.svs-cardaction	gap	6px	1	1
+R1699	dist/shop-flow.css	63:125	portal	all	.svs-cardaction	padding	4px 8px	1	1
+R1699	dist/shop-flow.css	63:141	portal	all	.svs-cardaction	margin	auto 10px 9px	1	1
+R1702	dist/shop-flow.css	64:24	portal	all	.svs-more	margin	16px auto 0	1	1
+R1703	dist/shop-flow.css	64:54	portal	all	.svs-empty	padding	clamp(16px,3vw,30px)	1	1
+R1704	dist/shop-flow.css	64:199	portal	all	.svs-empty>svg	margin-bottom	9px	1	1
+R1706	dist/shop-flow.css	64:261	portal	all	.svs-empty p	margin	.35rem 0 .9rem	1	1
+R1709	dist/shop-flow.css	66:93	portal	all	.svs-detail,.svs-review	padding	clamp(15px,3.5vw,38px)	1	1
+R1710	dist/shop-flow.css	66:221	portal	all	.svs-detail	gap	clamp(20px,4vw,55px)	1	1
+R1711	dist/shop-flow.css	66:336	portal	all	.svs-art-big	margin	auto	1	1
+R1712	dist/shop-flow.css	67:30	portal	all	.svs-detailcopy	gap	.75rem	1	1
+R1714	dist/shop-flow.css	67:210	portal	all	.svs-detail form	gap	.65rem	1	1
+R1715	dist/shop-flow.css	68:70	portal	all	.svs-field	gap	.25rem	1	1
+R1716	dist/shop-flow.css	68:131	portal	all	.svs-field strong	padding	.35rem .65rem	1	1
+R1717	dist/shop-flow.css	69:88	portal	all	.svs-field input,.svs-field select,.svs-review li input	padding	.4rem .6rem	1	1
+R1718	dist/shop-flow.css	69:212	portal	all	.svs-field select	padding-right	2.3rem	1	1
+R1720	dist/shop-flow.css	70:103	portal	all	.svs-note	padding	.3rem 0 .3rem .7rem	1	1
+R1721	dist/shop-flow.css	71:31	portal	all	.svs-review form	gap	15px	1	1
+R1722	dist/shop-flow.css	71:71	portal	all	.svs-review ul	margin	10px 0 0	1	1
+R1722	dist/shop-flow.css	71:87	portal	all	.svs-review ul	padding	0	1	1
+R1723	dist/shop-flow.css	71:190	portal	all	.svs-review li	gap	12px	1	1
+R1723	dist/shop-flow.css	71:199	portal	all	.svs-review li	padding	12px 0	1	1
+R1728	dist/shop-flow.css	71:493	portal	all	.svs-review .svs-empty	margin-top	15px	1	1
+R1729	dist/shop-flow.css	72:132	portal	all	.svs-summary	gap	14px	1	1
+R1729	dist/shop-flow.css	72:163	portal	all	.svs-summary	padding	7px 8px 7px 15px	1	1
+R1734	dist/shop-flow.css	76:7	portal	@media(max-width:820px)	.svs	--svs-rail-space	calc(82px + env(safe-area-inset-bottom))	1	0
+R1734	dist/shop-flow.css	76:65	portal	@media(max-width:820px)	.svs	padding-bottom	calc(90px + env(safe-area-inset-bottom))	1	0
+R1735	dist/shop-flow.css	77:36	portal	@media(max-width:820px)	.svs-wrap	gap	.75rem	1	0
+R1736	dist/shop-flow.css	77:74	portal	@media(max-width:820px)	.svs-head	padding	16px 20px	1	0
+R1738	dist/shop-flow.css	77:175	portal	@media(max-width:820px)	.svs-herotools	gap	0	1	0
+R1739	dist/shop-flow.css	78:14	portal	@media(max-width:820px)	.svs-picker	gap	9px	1	0
+R1739	dist/shop-flow.css	78:22	portal	@media(max-width:820px)	.svs-picker	padding-bottom	.65rem	1	0
+R1740	dist/shop-flow.css	78:100	portal	@media(max-width:820px)	.svs-workbench	gap	9px	1	0
+R1741	dist/shop-flow.css	79:12	portal	@media(max-width:820px)	.svs-rail	padding	4px 2px	1	0
+R1742	dist/shop-flow.css	79:78	portal	@media(max-width:820px)	.svs-rail h3	padding	.5rem 0 .6rem	1	0
+R1743	dist/shop-flow.css	80:110	portal	@media(max-width:820px)	.svs-railbtn	gap	4px	1	0
+R1743	dist/shop-flow.css	80:134	portal	@media(max-width:820px)	.svs-railbtn	padding	6px 3px	1	0
+R1749	dist/shop-flow.css	85:7	portal	@media(max-width:560px)	.svs	padding-top	10px	1	0
+R1750	dist/shop-flow.css	85:58	portal	@media(max-width:560px)	.svs-wrap	gap	10px	1	0
+R1751	dist/shop-flow.css	85:123	portal	@media(max-width:560px)	.svs-head	padding	12px 14px	1	0
+R1753	dist/shop-flow.css	85:218	portal	@media(max-width:560px)	.svs-intro h1	margin	.18rem 0 .35rem	1	0
+R1757	dist/shop-flow.css	86:151	portal	@media(max-width:560px)	.svs-herotools	gap	7px	1	0
+R1757	dist/shop-flow.css	86:159	portal	@media(max-width:560px)	.svs-herotools	margin-top	7px	1	0
+R1759	dist/shop-flow.css	86:252	portal	@media(max-width:560px)	.svs .svs-cart	padding	.3rem .62rem	1	0
+R1762	dist/shop-flow.css	87:56	portal	@media(max-width:560px)	.svs-picker	gap	4px	1	0
+R1762	dist/shop-flow.css	87:64	portal	@media(max-width:560px)	.svs-picker	padding	0 0 .35rem	1	0
+R1763	dist/shop-flow.css	87:119	portal	@media(max-width:560px)	.svs-tablist button	padding	5px .78rem	1	0
+R1765	dist/shop-flow.css	88:15	portal	@media(max-width:560px)	.svs-systems	gap	.3rem	1	0
+R1767	dist/shop-flow.css	88:79	portal	@media(max-width:560px)	.svs-systems button	padding-inline	.9rem	1	0
+R1768	dist/shop-flow.css	88:143	portal	@media(max-width:560px)	.svs-trade .svs-tablist button	padding-inline	.55rem	1	0
+R1769	dist/shop-flow.css	89:66	portal	@media(max-width:560px)	.svs-directoryhead	gap	8px	1	0
+R1769	dist/shop-flow.css	89:74	portal	@media(max-width:560px)	.svs-directoryhead	padding	2px 0 9px	1	0
+R1774	dist/shop-flow.css	90:75	portal	@media(max-width:560px)	.svs-workbench	gap	6px	1	0
+R1776	dist/shop-flow.css	90:160	portal	@media(max-width:560px)	.svs-railbtn	padding	6px 1px	1	0
+R1778	dist/shop-flow.css	91:13	portal	@media(max-width:560px)	.svs-strip	gap	4px	1	0
+R1778	dist/shop-flow.css	91:21	portal	@media(max-width:560px)	.svs-strip	padding	3px	1	0
+R1780	dist/shop-flow.css	91:131	portal	@media(max-width:560px)	.svs-strip button	padding	.32rem .57rem	1	0
+R1781	dist/shop-flow.css	91:163	portal	@media(max-width:560px)	.svs-sort	padding	.3rem .2rem .45rem .42rem	1	0
+R1784	dist/shop-flow.css	92:124	portal	@media(max-width:560px)	.svs-grid	gap	6px	1	0
+R1788	dist/shop-flow.css	93:16	portal	@media(max-width:560px)	.svs-cardcopy	padding	7px 6px 6px	1	0
+R1792	dist/shop-flow.css	93:156	portal	@media(max-width:560px)	.svs-cardaction	margin	auto 6px 6px	1	0
+R1792	dist/shop-flow.css	93:177	portal	@media(max-width:560px)	.svs-cardaction	padding	.25rem .35rem	1	0
+R1792	dist/shop-flow.css	93:199	portal	@media(max-width:560px)	.svs-cardaction	gap	3px	1	0
+R1794	dist/shop-flow.css	94:40	portal	@media(max-width:560px)	.svs-detail	gap	14px	1	0
+R1796	dist/shop-flow.css	94:157	portal	@media(max-width:560px)	.svs-review li	gap	6px	1	0
+R1797	dist/shop-flow.css	94:194	portal	@media(max-width:560px)	.svs-remove	padding	.5rem	1	0
+R1800	dist/shop-flow.css	96:119	portal	@media(max-width:339px)	.svs-trade .svs-tablist button	padding-inline	.55rem	0	0
+R1804	dist/shop-flow.css	98:113	portal	all	.svs-designview>small	margin-top	8px	1	1
+R1805	dist/shop-flow.css	99:68	portal	all	.svs-designview .svs-proofcaption	margin	.25rem auto 0	1	1
+R1806	dist/shop-flow.css	100:47	portal	all	.svs-proofoptions	gap	6px	1	1
+R1806	dist/shop-flow.css	100:99	portal	all	.svs-proofoptions	padding	8px 4px 4px	1	1
+R1807	dist/shop-flow.css	101:146	portal	all	.svs-proofoptions button	padding	2px	1	1
+R1810	dist/shop-flow.css	102:258	portal	all	.svs-proofoptions span	padding	0 4px	1	1
+R1822	dist/shop-flow.css	108:85	portal	all	.svs-art img	padding	4px	1	1
+R1823	dist/shop-flow.css	108:114	portal	all	.svs-art-big img	padding	6px	1	1
+R1830	dist/shop-flow.css	112:29	portal	all	.svs-cardprice	gap	2px	1	1
+R1830	dist/shop-flow.css	112:37	portal	all	.svs-cardprice	margin-top	.32rem	1	1
+R1830	dist/shop-flow.css	112:55	portal	all	.svs-cardprice	padding-top	.4rem	1	1
+R1835	dist/shop-flow.css	114:80	portal	all	.svs-baseprice	gap	12px	1	1
+R1835	dist/shop-flow.css	114:104	portal	all	.svs-baseprice	padding	.7rem .85rem	1	1
+R1837	dist/shop-flow.css	115:59	portal	all	.svs .svs-verifynote,.svs .svs-tierhint	margin	.5rem 0 0	1	1
+R1838	dist/shop-flow.css	115:155	portal	all	.svs-verifynote svg	margin-right	.3rem	1	1
+R1839	dist/shop-flow.css	115:247	portal	all	.svs-verifynote button,.svs-retry	padding	3px	1	1
+R1840	dist/shop-flow.css	116:48	portal	all	.svs-detail form.svs-configurator	gap	.85rem	1	1
+R1841	dist/shop-flow.css	116:123	portal	all	.svs-configurator>button	padding-inline	1.25rem	1	1
+R1842	dist/shop-flow.css	116:157	portal	all	.svs-slabs	padding	0	1	1
+R1842	dist/shop-flow.css	116:191	portal	all	.svs-slabs	margin	0	1	1
+R1843	dist/shop-flow.css	116:234	portal	all	.svs-slabs legend	margin-bottom	.4rem	1	1
+R1844	dist/shop-flow.css	116:338	portal	all	.svs-slabs>div	gap	5px	1	1
+R1845	dist/shop-flow.css	117:74	portal	all	.svs-slabs button	gap	.18rem	1	1
+R1845	dist/shop-flow.css	117:147	portal	all	.svs-slabs button	padding	.35rem .15rem	1	1
+R1850	dist/shop-flow.css	119:47	portal	all	.svs-qtyrow	gap	10px	1	1
+R1851	dist/shop-flow.css	119:89	portal	all	.svs-qtyrow small	padding-bottom	.45rem	1	1
+R1852	dist/shop-flow.css	119:171	portal	all	.svs-batchquote	padding	.7rem .85rem	1	1
+R1852	dist/shop-flow.css	119:255	portal	all	.svs-batchquote	gap	.3rem	1	1
+R1853	dist/shop-flow.css	119:328	portal	all	.svs-batchquote>div	gap	12px	1	1
+R1857	dist/shop-flow.css	120:97	portal	all	.svs-cartlineprice	margin	.24rem 0	1	1
+R1858	dist/shop-flow.css	120:134	portal	all	.svs-review li label	margin-right	.5rem	1	1
+R1862	dist/shop-flow.css	121:184	portal	@media(max-width:560px)	.svs-baseprice	padding	.6rem .7rem	1	0
+R1864	dist/platform-sections.css	2:27	portal	all	.ss-wrap	margin-inline	auto	1	1
+R1864	dist/platform-sections.css	2:46	portal	all	.ss-wrap	padding-block	clamp(19px,3vw,38px) clamp(52px,7vw,96px)	1	1
+R1869	dist/platform-sections.css	5:202	portal	all	.ss-head	padding	clamp(24px,4vw,45px) clamp(23px,4.6vw,54px)	1	1
+R1871	dist/platform-sections.css	7:57	portal	all	.ss-head-copy	padding-right	14px	1	1
+R1873	dist/platform-sections.css	7:234	portal	all	.ss-kicker	gap	9px	1	1
+R1875	dist/platform-sections.css	7:426	portal	all	.ss-head h1	margin	9px 0 8px	1	1
+R1876	dist/platform-sections.css	7:516	portal	all	.ss-head p	margin	0	1	1
+R1881	dist/platform-sections.css	8:121	portal	all	.ss-lang	padding	4px 9px	1	1
+R1882	dist/platform-sections.css	9:93	portal	all	.ss-tabs,.ss-actions,.ss-context,.ss-toolbar	gap	8px	1	1
+R1883	dist/platform-sections.css	9:110	portal	all	.ss-tabs	margin	19px 0 12px	1	1
+R1884	dist/platform-sections.css	9:141	portal	all	.ss-actions	margin-top	13px	1	1
+R1885	dist/platform-sections.css	9:228	portal	all	.ss-context	margin	14px 0	1	1
+R1887	dist/platform-sections.css	9:342	portal	all	.ss-tag,.ss-badge	gap	6px	1	1
+R1887	dist/platform-sections.css	9:402	portal	all	.ss-tag,.ss-badge	padding	5px 11px	1	1
+R1890	dist/platform-sections.css	10:74	portal	all	.ss-button	gap	8px	1	1
+R1890	dist/platform-sections.css	10:113	portal	all	.ss-button	padding	8px 14px	1	1
+R1892	dist/platform-sections.css	10:523	portal	all	.ss-button.quiet	padding-inline	5px	1	1
+R1893	dist/platform-sections.css	10:589	portal	all	.ss-button.tiny	padding	3px 8px	1	1
+R1899	dist/platform-sections.css	10:1112	portal	all	.ss-toolbar	padding	13px 17px	1	1
+R1900	dist/platform-sections.css	10:1199	portal	all	.ss-toolbar .ss-field	margin	0	1	1
+R1901	dist/platform-sections.css	11:21	portal	all	.ss-section-heading	margin	25px 0 13px	1	1
+R1903	dist/platform-sections.css	11:252	portal	all	.ss-section-heading h2,.ss-panel-title h2,.ss-card h2	margin	4px 0 0	1	1
+R1904	dist/platform-sections.css	12:69	portal	all	.ss-grid	gap	14px	1	1
+R1904	dist/platform-sections.css	12:78	portal	all	.ss-grid	margin	15px 0 22px	1	1
+R1905	dist/platform-sections.css	12:173	portal	all	.ss-split	gap	16px	1	1
+R1905	dist/platform-sections.css	12:200	portal	all	.ss-split	margin-top	14px	1	1
+R1907	dist/platform-sections.css	13:20	portal	all	.ss-card,.ss-panel	padding	clamp(17px,2.5vw,29px)	1	1
+R1910	dist/platform-sections.css	13:208	portal	all	.ss-card p,.ss-panel-title p,.ss-faq p,.ss-info p	margin	8px 0 12px	1	1
+R1911	dist/platform-sections.css	13:321	portal	all	.ss-card>.ss-button,.ss-card>.ss-actions	margin-top	auto	1	1
+R1913	dist/platform-sections.css	13:419	portal	all	.ss-panel-title	margin-bottom	16px	1	1
+R1914	dist/platform-sections.css	13:471	portal	all	.ss-panel-title p	margin-bottom	0	1	1
+R1917	dist/platform-sections.css	13:650	portal	all	.ss-icon	margin-bottom	13px	1	1
+R1921	dist/platform-sections.css	14:74	portal	all	.ss-line	gap	12px	1	1
+R1921	dist/platform-sections.css	14:83	portal	all	.ss-line	padding	10px 0	1	1
+R1924	dist/platform-sections.css	14:263	portal	all	.ss-line+.ss-button,.ss-note+.ss-button	margin-top	14px	1	1
+R1925	dist/platform-sections.css	14:288	portal	all	.ss-note	margin	12px 0 0	1	1
+R1926	dist/platform-sections.css	14:381	portal	all	.ss-panel-title~.ss-panel-title	margin-top	20px	1	1
+R1927	dist/platform-sections.css	15:93	portal	all	.ss-form	gap	9px	1	1
+R1927	dist/platform-sections.css	15:101	portal	all	.ss-form	margin	14px 0 6px	1	1
+R1929	dist/platform-sections.css	15:201	portal	all	.ss-field	gap	4px	1	1
+R1929	dist/platform-sections.css	15:274	portal	all	.ss-field	margin	9px 0	1	1
+R1930	dist/platform-sections.css	15:421	portal	all	.ss-field select	padding	7px 9px	1	1
+R1931	dist/platform-sections.css	16:32	portal	all	.ss-item,.ss-info	gap	10px	1	1
+R1932	dist/platform-sections.css	16:69	portal	all	.ss-item	padding	11px 0	1	1
+R1938	dist/platform-sections.css	16:393	portal	all	.ss-info	padding	16px	1	1
+R1938	dist/platform-sections.css	16:425	portal	all	.ss-info	margin	14px 0	1	1
+R1940	dist/platform-sections.css	16:514	portal	all	.ss-info p	margin	3px 0	1	1
+R1941	dist/platform-sections.css	16:647	portal	all	.ss-flash:not([hidden])	padding	10px 12px	1	1
+R1941	dist/platform-sections.css	16:665	portal	all	.ss-flash:not([hidden])	margin	10px 0	1	1
+R1943	dist/platform-sections.css	17:93	portal	all	.ss-metrics	gap	8px	1	1
+R1944	dist/platform-sections.css	17:203	portal	all	.ss-metric	gap	3px	1	1
+R1944	dist/platform-sections.css	17:283	portal	all	.ss-metric	padding	13px	1	1
+R1945	dist/platform-sections.css	17:385	portal	all	.ss-metric>span	gap	6px	1	1
+R1951	dist/platform-sections.css	18:118	portal	all	.ss-faq summary	padding	8px 1px	1	1
+R1952	dist/platform-sections.css	18:175	portal	all	.ss-faq p	margin-top	0	1	1
+R1955	dist/platform-sections.css	19:197	portal	@media(max-width:800px)	.ss-split	gap	10px	1	0
+R1959	dist/platform-sections.css	20:58	portal	@media(max-width:640px)	.ss-wrap	padding-block	14px 40px	1	0
+R1960	dist/platform-sections.css	20:127	portal	@media(max-width:640px)	.ss-head	padding	24px 17px	1	0
+R1961	dist/platform-sections.css	20:173	portal	@media(max-width:640px)	.ss-head-copy	padding-right	0	1	0
+R1962	dist/platform-sections.css	20:201	portal	@media(max-width:640px)	.ss-head h1	margin-block	9px 7px	1	0
+R1969	dist/platform-sections.css	20:507	portal	@media(max-width:640px)	.ss-panel,.ss-card	padding	17px	1	0
+R1970	dist/platform-sections.css	20:555	portal	@media(max-width:640px)	.ss-grid	gap	10px	1	0
+R1971	dist/platform-sections.css	20:573	portal	@media(max-width:640px)	.ss-tabs	gap	6px	1	0
+R1971	dist/platform-sections.css	20:581	portal	@media(max-width:640px)	.ss-tabs	margin-block	13px 10px	1	0
+R1972	dist/platform-sections.css	20:624	portal	@media(max-width:640px)	.ss-tabs .ss-button	padding	7px 10px	1	0
+R1973	dist/platform-sections.css	20:702	portal	@media(max-width:640px)	.ss-context	gap	4px	1	0
+R1976	dist/platform-sections.css	20:822	portal	@media(max-width:640px)	.ss-metric	padding	10px 12px	1	0
+R1978	dist/platform-sections.css	20:885	portal	@media(max-width:640px)	.ss-toolbar	padding	10px	1	0
+R1978	dist/platform-sections.css	20:898	portal	@media(max-width:640px)	.ss-toolbar	gap	7px	1	0
+R1981	dist/platform-sections.css	20:995	portal	@media(max-width:640px)	.ss-section-heading	margin	17px 0 9px	1	0
+R1982	dist/platform-sections.css	20:1022	portal	@media(max-width:640px)	.ss-info	padding	14px	1	0
+R1983	dist/platform-sections.css	20:1044	portal	@media(max-width:640px)	.ss-icon	margin-bottom	9px	1	0
+R1986	dist/platform-sections.css	22:87	portal	all	.po-tools	gap	12px	1	1
+R1987	dist/platform-sections.css	22:132	portal	all	.po-tools .ss-field	margin	0	1	1
+R1988	dist/platform-sections.css	22:196	portal	all	.po-field input	padding	8px 10px	1	1
+R1990	dist/platform-sections.css	22:412	portal	all	.po-count	margin	15px 0 9px	1	1
+R1991	dist/platform-sections.css	22:554	portal	all	.po-pack-grid	gap	10px	1	1
+R1992	dist/platform-sections.css	22:625	portal	all	.po-pack	gap	3px	1	1
+R1992	dist/platform-sections.css	22:645	portal	all	.po-pack	padding	12px	1	1
+R2000	dist/platform-sections.css	22:1293	portal	all	.po-pack>span	margin-bottom	8px	1	1
+R2001	dist/platform-sections.css	22:1331	portal	all	.po-pack>.ss-button	margin-top	auto	1	1
+R2002	dist/platform-sections.css	22:1388	portal	all	.po-pack-grid+.ss-button	margin-top	13px	1	1
+R2003	dist/platform-sections.css	22:1477	portal	all	.po-rx-fields	gap	3px 12px	1	1
+R2004	dist/platform-sections.css	22:1564	portal	all	.po-rowhead	gap	10px	1	1
+R2005	dist/platform-sections.css	22:1634	portal	all	.po-rowhead h3,.po-summary h3	margin	4px 0	1	1
+R2006	dist/platform-sections.css	22:1701	portal	all	.po-medline,.po-foodline	padding	12px 0	1	1
+R2006	dist/platform-sections.css	22:1716	portal	all	.po-medline,.po-foodline	margin	12px 0	1	1
+R2007	dist/platform-sections.css	22:1762	portal	all	.po-chips,.po-next	gap	8px	1	1
+R2009	dist/platform-sections.css	22:1867	portal	all	.po-next	margin-block	14px	1	1
+R2010	dist/platform-sections.css	22:1929	portal	all	.po-watermark	padding	9px 12px	1	1
+R2011	dist/platform-sections.css	22:2006	portal	all	.po-summary	margin	20px 0	1	1
+R2012	dist/platform-sections.css	22:2068	portal	all	.po-summary>div	padding	9px 0	1	1
+R2013	dist/platform-sections.css	22:2096	portal	all	.po-summary p	margin	3px 0	1	1
+R2014	dist/platform-sections.css	23:65	portal	@media(max-width:680px)	.po-tools	gap	9px	1	0
+R2016	dist/platform-sections.css	23:182	portal	@media(max-width:680px)	.po-pack-grid	gap	8px	1	0
+R2017	dist/platform-sections.css	23:199	portal	@media(max-width:680px)	.po-pack	padding	9px	1	0
+R2020	dist/platform-sections.css	23:278	portal	@media(max-width:680px)	.po-rx-fields	gap	2px 7px	1	0
+R2025	dist/platform-sections.css	26:134	portal	all	.po-catalogue .po-pack	gap	.28rem	1	1
+R2026	dist/platform-sections.css	27:144	portal	all	.po-catalogue .po-thumb	margin-bottom	.2rem	1	1
+R2027	dist/platform-sections.css	28:97	portal	all	.po-catalogue .po-thumb img,.po-catalogue .po-thumb>svg	margin	auto	1	1
+R2028	dist/platform-sections.css	29:52	portal	all	.po-catalogue .po-thumb img	padding	5px	1	1
+R2031	dist/platform-sections.css	31:118	portal	all	.po-catalogue .po-pack .ss-button	margin	4px 0 0	1	1
+R2032	dist/platform-sections.css	32:125	portal	all	".ss-wrap:has(.ss-tabs [data-ss=""pt:catalogue""])>.ss-head"	padding-right	14px	1	1
+R2032	dist/platform-sections.css	32:144	portal	all	".ss-wrap:has(.ss-tabs [data-ss=""pt:catalogue""])>.ss-head"	column-gap	14px	1	1
+R2033	dist/platform-sections.css	33:99	portal	all	".ss-wrap:has(.ss-tabs [data-ss=""pt:catalogue""])>.ss-head .ss-head-copy"	padding-right	0	1	1
+R2035	dist/platform-sections.css	35:96	portal	@media(max-width:640px)	".ss-wrap:has(.ss-tabs [data-ss=""pt:catalogue""])>.ss-head"	padding	45px 17px 20px	1	0
+R2040	dist/platform-sections.css	39:63	portal	all	.po-tag-note	margin	.7rem 0	1	1
+R2041	dist/platform-sections.css	40:75	portal	all	.po-matches	gap	.5rem	1	1
+R2041	dist/platform-sections.css	40:100	portal	all	.po-matches	margin	.5rem 0	1	1
+R2042	dist/platform-sections.css	41:23	portal	all	.po-matches .po-count	margin	0	1	1
+R2047	dist/partner-v9.css	1:145	portal	all	.pg9	padding	1rem 0 5rem	1	1
+R2049	dist/partner-v9.css	1:240	portal	all	.pg9-wrap	margin	auto	1	1
+R2050	dist/partner-v9.css	1:332	portal	all	.pg9-intro	padding	clamp(1.35rem,4vw,3rem)	1	1
+R2052	dist/partner-v9.css	1:699	portal	all	.pg9-intro h1,.pg9-detail h2,.pg9-detail h3,.pg9-intro p,.pg9-done p	margin	.15em 0 .45em	1	1
+R2054	dist/partner-v9.css	1:875	portal	all	.pg9-intro p:last-child	margin-bottom	0	1	1
+R2056	dist/partner-v9.css	1:1066	portal	all	.pg9-nav,.pg9-subs	gap	.45rem	1	1
+R2056	dist/partner-v9.css	1:1092	portal	all	.pg9-nav,.pg9-subs	margin	.9rem 0	1	1
+R2061	dist/partner-v9.css	1:1512	portal	all	.pg9-nav button,.pg9-subs button,.pg9 .pg9-small	padding	.55rem .9rem	1	1
+R2064	dist/partner-v9.css	1:1905	portal	all	.pg9-options	gap	.8rem	1	1
+R2064	dist/partner-v9.css	1:1915	portal	all	.pg9-options	margin	1.1rem 0	1	1
+R2065	dist/partner-v9.css	1:1979	portal	all	.pg9-choice	gap	.8rem	1	1
+R2065	dist/partner-v9.css	1:2084	portal	all	.pg9-choice	padding	1.1rem	1	1
+R2072	dist/partner-v9.css	1:2719	portal	all	.pg9-option-text	gap	.18rem	1	1
+R2075	dist/partner-v9.css	1:2909	portal	all	.pg9-detail,.pg9-done	margin	1rem 0	1	1
+R2075	dist/partner-v9.css	1:2991	portal	all	.pg9-detail,.pg9-done	padding	clamp(1rem,2.5vw,1.8rem)	1	1
+R2075	dist/partner-v9.css	1:3047	portal	all	.pg9-detail,.pg9-done	scroll-margin-top	9rem	1	1
+R2076	dist/partner-v9.css	1:3119	portal	all	.pg9-detail-head	gap	.7rem	1	1
+R2076	dist/partner-v9.css	1:3168	portal	all	.pg9-detail-head	padding-bottom	.9rem	1	1
+R2076	dist/partner-v9.css	1:3189	portal	all	.pg9-detail-head	margin-bottom	1rem	1	1
+R2079	dist/partner-v9.css	1:3372	portal	all	.pg9-detail-head h2	margin	0	1	1
+R2080	dist/partner-v9.css	1:3395	portal	all	.pg9-detail p	margin	.45rem 0	1	1
+R2081	dist/partner-v9.css	1:3430	portal	all	.pg9 .pg9-specific	margin	.45rem 0 1.1rem	1	1
+R2082	dist/partner-v9.css	1:3548	portal	all	.pg9-cols	gap	1.4rem	1	1
+R2084	dist/partner-v9.css	1:3602	portal	all	.pg9-cols ul	padding-left	1.3rem	1	1
+R2084	dist/partner-v9.css	1:3622	portal	all	.pg9-cols ul	margin	.45rem 0	1	1
+R2085	dist/partner-v9.css	1:3651	portal	all	.pg9-cols li	margin	.32rem 0	1	1
+R2087	dist/partner-v9.css	1:3713	portal	all	.pg9-terms	padding	1rem	1	1
+R2088	dist/partner-v9.css	1:3816	portal	all	.pg9 .pg9-next	margin	1.05rem 0	1	1
+R2088	dist/partner-v9.css	1:3833	portal	all	.pg9 .pg9-next	padding-top	1rem	1	1
+R2089	dist/partner-v9.css	1:3929	portal	all	.pg9 .pg9-primary	padding	.7rem 1.1rem	1	1
+R2090	dist/partner-v9.css	1:3997	portal	all	.pg9-form h2	margin	.3rem 0 .8rem	1	1
+R2091	dist/partner-v9.css	1:4089	portal	all	.pg9-fields	gap	.85rem	1	1
+R2093	dist/partner-v9.css	1:4315	portal	all	.pg9-fields input,.pg9-fields select,.pg9-fields textarea	padding	.55rem .65rem	1	1
+R2093	dist/partner-v9.css	1:4351	portal	all	.pg9-fields input,.pg9-fields select,.pg9-fields textarea	margin-top	.25rem	1	1
+R2096	dist/partner-v9.css	1:4498	portal	all	.pg9-consent	gap	.5rem	1	1
+R2096	dist/partner-v9.css	1:4508	portal	all	.pg9-consent	margin	1rem 0	1	1
+R2099	dist/partner-v9.css	1:4657	portal	all	.pg9-record	padding	1rem 0	1	1
+R2100	dist/partner-v9.css	1:4749	portal	all	.pg9-record>div:first-child	gap	.8rem	1	1
+R2101	dist/partner-v9.css	1:4808	portal	all	.pg9-record h3	margin-top	.55rem	1	1
+R2103	dist/partner-v9.css	1:4972	portal	all	.pg9-status	padding	.2rem .6rem	1	1
+R2105	dist/partner-v9.css	1:5076	portal	all	.pg9 .pg9-small	margin	.5rem .35rem .25rem 0	1	1
+R2109	dist/partner-v9.css	2:98	portal	@media(max-width:760px)	.pg9-options	gap	.5rem	1	0
+R2110	dist/partner-v9.css	2:120	portal	@media(max-width:760px)	.pg9-choice	padding	.7rem .85rem	1	0
+R2112	dist/partner-v9.css	2:215	portal	@media(max-width:760px)	.pg9-option-text	gap	0	1	0
+R2114	dist/partner-v9.css	2:288	portal	@media(max-width:760px)	.pg9-cols	gap	.6rem	1	0
+R2115	dist/partner-v9.css	2:310	portal	@media(max-width:760px)	.pg9-detail	scroll-margin-top	7rem	1	0
+R2116	dist/partner-v9.css	2:349	portal	@media(max-width:760px)	.pg9-nav button	padding	.5rem .7rem	1	0
+R2118	dist/partner-v9.css	2:418	portal	@media(max-width:760px)	.pg9-terms	padding	.85rem	1	0
+R2119	dist/partner-v9.css	2:443	portal	@media(max-width:760px)	.pg9-subs	gap	.35rem	1	0
+R2120	dist/partner-v9.css	2:487	portal	@media(max-width:760px)	.pg9-subs button	padding	.5rem .75rem	1	0
+R2121	dist/live-room.css	1:111	portal	all	.svl	margin	0 auto	1	1
+R2121	dist/live-room.css	1:125	portal	all	.svl	padding	clamp(14px,3vw,36px)	1	1
+R2124	dist/live-room.css	2:98	portal	all	.svl h1,.svl h2,.svl h3,.svl p	margin	0	1	1
+R2131	dist/live-room.css	3:108	portal	all	.svl-top,.svl-actions,.svl-footlinks,.svl-tabs,.svl-viewers	gap	10px	1	1
+R2132	dist/live-room.css	3:156	portal	all	.svl-top	margin-bottom	12px	1	1
+R2133	dist/live-room.css	3:235	portal	all	.svl-top nav	gap	8px	1	1
+R2134	dist/live-room.css	3:365	portal	all	.svl-lang,.svl-outline,.svl-btn,.svl-tabs a	gap	6px	1	1
+R2134	dist/live-room.css	3:373	portal	all	.svl-lang,.svl-outline,.svl-btn,.svl-tabs a	padding	8px 15px	1	1
+R2139	dist/live-room.css	3:918	portal	all	.svl .svl-lang	padding	5px 12px	1	1
+R2141	dist/live-room.css	3:999	portal	all	.svl .svl-inline	padding	5px 0	1	1
+R2142	dist/live-room.css	4:73	portal	all	.svl-hero	gap	18px	1	1
+R2142	dist/live-room.css	4:82	portal	all	.svl-hero	padding	clamp(22px,4vw,44px)	1	1
+R2144	dist/live-room.css	4:264	portal	all	.svl-hero h1	margin	.32em 0 .1em	1	1
+R2148	dist/live-room.css	4:530	portal	all	.svl-tabs,.svl-actions	margin	15px 0 22px	1	1
+R2149	dist/live-room.css	4:560	portal	all	.svl-group	margin	30px 0	1	1
+R2150	dist/live-room.css	4:588	portal	all	.svl-group h2	margin-bottom	11px	1	1
+R2152	dist/live-room.css	4:773	portal	all	.svl-grid,.svl-history-grid	gap	14px	1	1
+R2154	dist/live-room.css	5:204	portal	all	.svl-history,.svl-panel,.svl-account,.svl-event-content	padding	17px	1	1
+R2155	dist/live-room.css	5:293	portal	all	.svl-history div:first-child	gap	9px	1	1
+R2156	dist/live-room.css	5:331	portal	all	.svl-event h3,.svl-history h3	margin	8px 0 5px	1	1
+R2159	dist/live-room.css	5:483	portal	all	.svl-history p	margin-top	10px	1	1
+R2160	dist/live-room.css	5:581	portal	all	.svl-tag	padding	4px 9px	1	1
+R2161	dist/live-room.css	5:777	portal	all	.svl-event-art	padding	7px 16px	1	1
+R2167	dist/live-room.css	5:1090	portal	all	.svl-footlinks	padding-top	15px	1	1
+R2167	dist/live-room.css	5:1107	portal	all	.svl-footlinks	margin	22px 0	1	1
+R2167	dist/live-room.css	5:1121	portal	all	.svl-footlinks	column-gap	20px	1	1
+R2169	dist/live-room.css	5:1196	portal	all	.svl-warn,.svl-notice.has	padding	12px 15px	1	1
+R2171	dist/live-room.css	5:1376	portal	all	.svl-notice.has	margin-top	12px	1	1
+R2172	dist/live-room.css	6:80	portal	all	.svl-room	gap	18px	1	1
+R2176	dist/live-room.css	6:386	portal	all	.svl-slate	padding	15px	1	1
+R2176	dist/live-room.css	6:399	portal	all	.svl-slate	gap	7px	1	1
+R2179	dist/live-room.css	6:535	portal	all	.svl-panel,.svl-account	margin	13px 0	1	1
+R2181	dist/live-room.css	6:592	portal	all	.svl-panel h3	margin-top	5px	1	1
+R2182	dist/live-room.css	6:635	portal	all	.svl-panel p,.svl-account p	margin	9px 0	1	1
+R2184	dist/live-room.css	6:767	portal	all	.svl form	gap	12px	1	1
+R2184	dist/live-room.css	6:796	portal	all	.svl form	margin-top	12px	1	1
+R2185	dist/live-room.css	6:860	portal	all	.svl form+form	padding-top	18px	1	1
+R2187	dist/live-room.css	6:937	portal	all	.svl label	gap	4px	1	1
+R2188	dist/live-room.css	6:1055	portal	all	.svl input,.svl select,.svl textarea	padding	9px 12px	1	1
+R2190	dist/live-room.css	6:1256	portal	all	.svl .svl-check	gap	9px	1	1
+R2192	dist/live-room.css	6:1383	portal	all	.svl #svl-control button	margin	5px	1	1
+R2193	dist/live-room.css	6:1411	portal	all	.svl #svl-status	margin-top	9px	1	1
+R2194	dist/live-room.css	6:1441	portal	all	.svl-questions	margin	12px 0	1	1
+R2194	dist/live-room.css	6:1455	portal	all	.svl-questions	padding	0	1	1
+R2195	dist/live-room.css	6:1499	portal	all	.svl-questions li	padding	9px 0	1	1
+R2196	dist/live-room.css	6:1563	portal	all	.svl-questions p	margin	1px 0	1	1
+R2197	dist/live-room.css	6:1606	portal	all	.svl-viewers	gap	7px	1	1
+R2197	dist/live-room.css	6:1614	portal	all	.svl-viewers	margin	8px 0	1	1
+R2198	dist/live-room.css	6:1684	portal	all	.svl-viewers span	gap	5px	1	1
+R2201	dist/live-room.css	7:30	portal	@media(max-width:710px)	.svl	padding	15px 12px 30px	1	0
+R2202	dist/live-room.css	7:89	portal	@media(max-width:710px)	.svl-room	gap	0	1	0
+R2203	dist/live-room.css	7:105	portal	@media(max-width:710px)	.svl-hero	gap	10px	1	0
+R2204	dist/live-room.css	7:125	portal	@media(max-width:710px)	.svl-group	margin	22px 0	1	0
+R2207	dist/live-room.css	7:212	portal	@media(max-width:710px)	.svl-tabs	gap	6px	1	0
+R2208	dist/live-room.css	7:232	portal	@media(max-width:710px)	.svl-tabs a	padding	8px 11px	1	0
+R2210	dist/league.css	1:105	portal	all	.lg-wrap	margin	0 auto	1	1
+R2210	dist/league.css	1:119	portal	all	.lg-wrap	padding	30px clamp(16px,3.4vw,48px) 80px	1	1
+R2216	dist/league.css	2:337	portal	all	.lg-wrap h1,.lg-wrap h2,.lg-wrap h3,.lg-wrap p	margin	0	1	1
+R2219	dist/league.css	3:71	portal	all	.lg-top	gap	10px	1	1
+R2219	dist/league.css	3:80	portal	all	.lg-top	margin-bottom	13px	1	1
+R2221	dist/league.css	3:320	portal	all	.lg-lang,.lg-link	padding	8px 2px	1	1
+R2225	dist/league.css	4:344	portal	all	.lg-herocopy	padding	clamp(25px,4vw,52px)	1	1
+R2226	dist/league.css	4:421	portal	all	.lg-lozenge	gap	7px	1	1
+R2226	dist/league.css	4:448	portal	all	.lg-lozenge	padding	6px 12px	1	1
+R2228	dist/league.css	4:759	portal	all	.lg-hero h1	margin	15px 0 11px	1	1
+R2230	dist/league.css	4:912	portal	all	.lg-heroactions,.lg-actions	gap	10px	1	1
+R2230	dist/league.css	4:936	portal	all	.lg-heroactions,.lg-actions	margin-top	20px	1	1
+R2231	dist/league.css	4:980	portal	all	.lg-btn	gap	7px	1	1
+R2231	dist/league.css	4:1046	portal	all	.lg-btn	padding	10px 16px	1	1
+R2240	dist/league.css	5:710	portal	all	.lg-stats	margin	13px 0 32px	1	1
+R2241	dist/league.css	5:759	portal	all	.lg-stats div	padding	15px clamp(7px,1.8vw,24px)	1	1
+R2241	dist/league.css	5:828	portal	all	.lg-stats div	gap	8px	1	1
+R2245	dist/league.css	6:18	portal	all	.lg-section-head	margin	24px 0 16px	1	1
+R2247	dist/league.css	6:199	portal	all	.lg-section-head p,.lg-panel p,.lg-muted	margin-top	5px	1	1
+R2248	dist/league.css	6:238	portal	all	.lg-filter	gap	7px	1	1
+R2248	dist/league.css	6:261	portal	all	.lg-filter	margin	14px 0 18px	1	1
+R2249	dist/league.css	6:363	portal	all	.lg-filter button	padding	8px 12px	1	1
+R2251	dist/league.css	7:91	portal	all	.lg-grid	gap	13px	1	1
+R2252	dist/league.css	7:173	portal	all	.lg-card	padding	17px	1	1
+R2252	dist/league.css	7:244	portal	all	.lg-card	gap	10px	1	1
+R2253	dist/league.css	7:344	portal	all	.lg-cardtop	gap	8px	1	1
+R2257	dist/league.css	7:721	portal	all	.lg-card .lg-muted	margin	0	1	1
+R2258	dist/league.css	7:778	portal	all	.lg-card .lg-link	margin-top	auto	1	1
+R2260	dist/league.css	7:921	portal	all	.lg-twocol	gap	18px	1	1
+R2261	dist/league.css	7:1022	portal	all	.lg-panel	padding	clamp(18px,3vw,32px)	1	1
+R2262	dist/league.css	7:1083	portal	all	.lg-panel+.lg-panel	margin-top	14px	1	1
+R2263	dist/league.css	7:1130	portal	all	.lg-twocol>.lg-panel+.lg-panel	margin-top	0	1	1
+R2264	dist/league.css	8:26	portal	all	.lg-summary	gap	6px	1	1
+R2264	dist/league.css	8:49	portal	all	.lg-summary	margin	14px 0	1	1
+R2265	dist/league.css	8:113	portal	all	.lg-summary span	padding	5px 10px	1	1
+R2266	dist/league.css	8:189	portal	all	.lg-rules	margin	13px 0	1	1
+R2266	dist/league.css	8:203	portal	all	.lg-rules	padding-left	20px	1	1
+R2267	dist/league.css	8:249	portal	all	.lg-rules li	margin	5px 0	1	1
+R2268	dist/league.css	8:303	portal	all	.lg-check	gap	8px	1	1
+R2268	dist/league.css	8:311	portal	all	.lg-check	margin	12px 0	1	1
+R2270	dist/league.css	8:417	portal	all	.lg-field	margin	13px 0	1	1
+R2271	dist/league.css	8:552	portal	all	.lg-field input,.lg-field select	padding	10px 12px	1	1
+R2271	dist/league.css	8:620	portal	all	.lg-field input,.lg-field select	margin-top	6px	1	1
+R2272	dist/league.css	8:711	portal	all	.lg-note	padding	12px	1	1
+R2272	dist/league.css	8:724	portal	all	.lg-note	margin	12px 0	1	1
+R2274	dist/league.css	8:814	portal	all	.lg-panel details	margin-top	17px	1	1
+R2276	dist/league.css	8:980	portal	all	.lg-panel details a	margin	8px 0	1	1
+R2278	dist/league.css	9:95	portal	all	.lg-boardtable	margin	14px 0 0	1	1
+R2279	dist/league.css	9:197	portal	all	.lg-boardtable th,.lg-boardtable td	padding	8px 3px	1	1
+R2282	dist/league.css	9:415	portal	all	.lg-person	gap	6px	1	1
+R2284	dist/league.css	9:637	portal	all	.lg-question	margin	auto	1	1
+R2285	dist/league.css	9:721	portal	all	.lg-qmeta	gap	12px	1	1
+R2286	dist/league.css	9:838	portal	all	.lg-clock	padding	5px 12px	1	1
+R2287	dist/league.css	9:926	portal	all	.lg-meter	margin	12px 0 20px	1	1
+R2289	dist/league.css	9:1036	portal	all	.lg-options	gap	9px	1	1
+R2289	dist/league.css	9:1044	portal	all	.lg-options	margin-top	18px	1	1
+R2290	dist/league.css	9:1214	portal	all	.lg-options button	gap	10px	1	1
+R2290	dist/league.css	9:1223	portal	all	.lg-options button	padding	8px 12px	1	1
+R2291	dist/league.css	9:1347	portal	all	.lg-options button span	padding	3px 7px	1	1
+R2292	dist/league.css	9:1459	portal	all	.lg-options button[aria-pressed=true]	padding	7px 11px	1	1
+R2293	dist/league.css	9:1485	portal	all	.lg-fact	margin	15px 0	1	1
+R2293	dist/league.css	9:1499	portal	all	.lg-fact	padding	15px	1	1
+R2295	dist/league.css	9:1626	portal	all	.lg-score	gap	6px	1	1
+R2295	dist/league.css	9:1672	portal	all	.lg-score	padding	12px 18px	1	1
+R2295	dist/league.css	9:1690	portal	all	.lg-score	margin	15px 0	1	1
+R2297	dist/league.css	10:34	portal	@media(max-width:740px)	.lg-wrap	padding-top	16px	1	0
+R2302	dist/league.css	10:180	portal	@media(max-width:740px)	.lg-stats	margin-bottom	22px	1	0
+R2308	dist/league.css	10:463	portal	@media(max-width:540px)	.lg-herocopy	padding	23px 18px	1	0
+R2310	dist/league.css	10:522	portal	@media(max-width:540px)	.lg-stats div	padding	10px 8px	1	0
+R2313	dist/league.css	10:656	portal	@media(max-width:540px)	.lg-grid	gap	8px	1	0
+R2314	dist/league.css	10:673	portal	@media(max-width:540px)	.lg-card	padding	12px	1	0
+R2314	dist/league.css	10:703	portal	@media(max-width:540px)	.lg-card	gap	8px	1	0
+R2318	dist/league.css	10:823	portal	@media(max-width:540px)	.lg-filter	gap	5px	1	0
+R2319	dist/league.css	10:849	portal	@media(max-width:540px)	.lg-filter button	padding	6px 9px	1	0
+R2322	dist/league.css	12:12	portal	all	.lg-arcade	margin	1.8rem 0 2.3rem	1	1
+R2323	dist/league.css	12:109	portal	all	.lg-bonus-grid	gap	1rem	1	1
+R2326	dist/league.css	12:447	portal	all	.lg-bonus-card	gap	.6rem	1	1
+R2326	dist/league.css	12:474	portal	all	.lg-bonus-card	padding	clamp(1rem,2.5vw,1.7rem)	1	1
+R2328	dist/league.css	12:934	portal	all	.lg-bonus-copy h3	margin	.3rem 0	1	1
+R2331	dist/league.css	12:1124	portal	all	.lg-bonus-copy .lg-btn	margin-top	1rem	1	1
+R2340	dist/league.css	12:2265	portal	all	.lg-bonus-disclaimer	margin-top	.65rem!important	1	1
+R2341	dist/league.css	12:2382	portal	all	.lg-bonus-room	margin	1rem auto	1	1
+R2342	dist/league.css	12:2484	portal	all	.lg-bonus-room-head	padding	clamp(1.25rem,3vw,2rem)	1	1
+R2343	dist/league.css	12:2645	portal	all	.lg-bonus-room-head h1	margin	.35rem 0	1	1
+R2344	dist/league.css	12:2676	portal	all	.lg-bonus-body	padding	clamp(1rem,3vw,2rem)	1	1
+R2345	dist/league.css	12:2770	portal	all	.lg-bonus-body .lg-bonus-disclaimer	padding-top	1rem	1	1
+R2345	dist/league.css	12:2787	portal	all	.lg-bonus-body .lg-bonus-disclaimer	margin-top	1.4rem!important	1	1
+R2346	dist/league.css	12:2861	portal	all	.lg-playmat	gap	.85rem	1	1
+R2347	dist/league.css	12:2937	portal	all	.lg-playmat>.lg-wheel-box	margin	.5rem 0	1	1
+R2356	dist/league.css	12:3812	portal	all	.lg-challenge h2	margin	.45rem 0	1	1
+R2357	dist/league.css	12:3872	portal	all	.lg-earned	gap	.4rem	1	1
+R2363	dist/league.css	13:66	portal	@media(max-width:660px)	.lg-bonus-grid	gap	.65rem	1	0
+R2365	dist/league.css	13:173	portal	@media(max-width:660px)	.lg-arcade	margin-bottom	1.8rem	1	0
+R2366	dist/league.css	13:217	portal	@media(max-width:660px)	.lg-bonus-card .lg-btn	margin-top	.6rem	1	0
+R2368	dist/league.css	14:14	portal	all	.lg-standing	margin	1.5rem 0	1	1
+R2368	dist/league.css	14:30	portal	all	.lg-standing	padding	clamp(1rem,3vw,2rem)	1	1
+R2368	dist/league.css	14:118	portal	all	.lg-standing	gap	1rem	1	1
+R2369	dist/league.css	14:302	portal	all	.lg-standing h2	margin	.25rem 0	1	1
+R2370	dist/league.css	14:333	portal	all	.lg-standing p	margin	.3rem 0	1	1
+R2371	dist/league.css	14:397	portal	all	.lg-standing-select	gap	.3rem	1	1
+R2372	dist/league.css	14:512	portal	all	.lg-standing select	padding	.6rem	1	1
+R2373	dist/league.css	14:653	portal	all	.lg-standing-results	padding-top	.7rem	1	1
+R2377	dist/discussion.css	1:120	portal	all	.dt-desk	margin	1.45rem auto 3.5rem	1	1
+R2379	dist/discussion.css	2:62	portal	all	.dt-desk :where(h1,h2,h3,p)	margin	0	1	1
+R2384	dist/discussion.css	7:82	portal	all	.dt-hero	gap	2rem	1	1
+R2384	dist/discussion.css	7:238	portal	all	.dt-hero	padding	clamp(1.35rem,3.4vw,3rem) clamp(1.4rem,4vw,3.5rem)	1	1
+R2385	dist/discussion.css	8:51	portal	all	.dt-kicker	gap	.45rem	1	1
+R2387	dist/discussion.css	10:13	portal	all	.dt-hero h1	margin	.32rem 0 .45rem	1	1
+R2389	dist/discussion.css	12:60	portal	all	.dt-actions	gap	.55rem	1	1
+R2390	dist/discussion.css	13:22	portal	all	.dt-hero .dt-actions	margin-top	1rem	1	1
+R2391	dist/discussion.css	14:71	portal	all	.dt-btn	gap	.45rem	1	1
+R2391	dist/discussion.css	14:101	portal	all	.dt-btn	padding	.57rem .87rem	1	1
+R2401	dist/discussion.css	23:99	portal	all	.dt-layout	gap	clamp(1rem,2.4vw,1.9rem)	1	1
+R2401	dist/discussion.css	23:128	portal	all	.dt-layout	margin-top	1.65rem	1	1
+R2403	dist/discussion.css	24:55	portal	all	.dt-aside	gap	.8rem	1	1
+R2404	dist/discussion.css	25:56	portal	all	.dt-section-head h2	margin	.22rem 0 .68rem	1	1
+R2405	dist/discussion.css	26:23	portal	all	.dt-tabs	gap	.35rem	1	1
+R2405	dist/discussion.css	26:48	portal	all	.dt-tabs	padding	2px 1px .7rem	1	1
+R2405	dist/discussion.css	26:70	portal	all	.dt-tabs	margin-bottom	.45rem	1	1
+R2406	dist/discussion.css	27:106	portal	all	.dt-tabs button,.dt-tools button	gap	.35rem	1	1
+R2406	dist/discussion.css	27:136	portal	all	.dt-tabs button,.dt-tools button	padding	.4rem .74rem	1	1
+R2409	dist/discussion.css	30:65	portal	all	.dt-card,.dt-response,.dt-gate,.dt-empty,.dt-standards,.dt-live	padding	clamp(1.15rem,2.25vw,1.7rem)	1	1
+R2410	dist/discussion.css	31:42	portal	all	.dt-card,.dt-response,.dt-gate,.dt-empty	margin-bottom	.85rem	1	1
+R2412	dist/discussion.css	33:39	portal	all	.dt-card-meta,.dt-byline	gap	.55rem	1	1
+R2413	dist/discussion.css	34:76	portal	all	.dt-card-meta span,.dt-card-meta em	padding	.18rem .6rem	1	1
+R2415	dist/discussion.css	36:125	portal	all	.dt-card :is(h2,h3)	margin	.68rem 0 .45rem	1	1
+R2419	dist/discussion.css	39:26	portal	all	.dt-byline	margin	.6rem 0 .35rem	1	1
+R2422	dist/discussion.css	42:39	portal	all	.dt-tools	gap	.25rem .45rem	1	1
+R2422	dist/discussion.css	42:86	portal	all	.dt-tools	margin-top	.3rem	1	1
+R2422	dist/discussion.css	42:103	portal	all	.dt-tools	padding-top	.32rem	1	1
+R2423	dist/discussion.css	43:66	portal	all	.dt-tools button	padding	.3rem .35rem	1	1
+R2426	dist/discussion.css	46:75	portal	all	.dt-tools a	gap	.35rem	1	1
+R2426	dist/discussion.css	46:105	portal	all	.dt-tools a	padding	.3rem .35rem	1	1
+R2429	dist/discussion.css	47:13	portal	all	.dt-reading	margin-top	1rem	1	1
+R2429	dist/discussion.css	47:29	portal	all	.dt-reading	padding	.88rem 1rem	1	1
+R2430	dist/discussion.css	48:16	portal	all	.dt-reading h3	margin	0	1	1
+R2431	dist/discussion.css	48:58	portal	all	.dt-reading ul	margin	.45rem 0 0	1	1
+R2431	dist/discussion.css	48:76	portal	all	.dt-reading ul	padding-left	1.24rem	1	1
+R2432	dist/discussion.css	48:115	portal	all	.dt-reading li+li	margin-top	.35rem	1	1
+R2433	dist/discussion.css	49:46	portal	all	.dt-gate	gap	.8rem	1	1
+R2436	dist/discussion.css	51:66	portal	all	.dt-gate p,.dt-empty p,.dt-response p,.dt-standards p,.dt-live p	margin	.4rem 0 .8rem	1	1
+R2441	dist/discussion.css	54:32	portal	all	.dt-aside h2	margin-top	.42rem	1	1
+R2442	dist/discussion.css	55:165	portal	all	.dt-feedback:not(:empty),.dt-manual	padding	.68rem 1rem	1	1
+R2444	dist/discussion.css	56:100	portal	all	.dt-manual label	gap	.3rem	1	1
+R2447	dist/discussion.css	57:78	portal	@media(max-width:860px)	.dt-layout	gap	.85rem	1	0
+R2449	dist/discussion.css	58:60	portal	@media(max-width:700px)	.dt-desk	margin	.65rem auto 2.5rem	1	0
+R2450	dist/discussion.css	58:128	portal	@media(max-width:700px)	.dt-hero	padding	1.2rem 1rem	1	0
+R2455	dist/discussion.css	58:370	portal	@media(max-width:700px)	.dt-layout	margin-top	1.2rem	1	0
+R2456	dist/discussion.css	58:398	portal	@media(max-width:700px)	.dt-aside	margin-top	.8rem	1	0
+R2457	dist/discussion.css	58:425	portal	@media(max-width:700px)	.dt-tools	gap	.2rem	1	0
+R2458	dist/discussion.css	58:499	portal	@media(max-width:700px)	.dt-card,.dt-response,.dt-gate,.dt-empty,.dt-live,.dt-standards	padding	1rem	1	0
+R2459	dist/discussion.css	58:540	portal	@media(max-width:700px)	.dt-tabs	gap	.28rem	1	0
+R2460	dist/discussion.css	58:567	portal	@media(max-width:700px)	.dt-tabs button	padding-inline	.65rem	1	0
+R2462	dist/discussion.css	59:77	portal	all	.dt-specimen	margin	.85rem 0 .3rem	1	1
+R2463	dist/discussion.css	59:267	portal	all	.dt-specimen>div	gap	.15rem	1	1
+R2463	dist/discussion.css	59:278	portal	all	.dt-specimen>div	padding	clamp(.85rem,3vw,2.3rem)	1	1
+R2470	dist/discussion.css	59:801	portal	all	.dt-article-text	margin	1.2rem 0	1	1
+R2471	dist/discussion.css	59:907	portal	all	.dt-desk .dt-article-text p	margin-bottom	.9rem	1	1
+R2472	dist/discussion.css	59:938	portal	all	.dt-ednote	padding	.8rem 1rem	1	1
+R2472	dist/discussion.css	59:987	portal	all	.dt-ednote	margin	.8rem 0	1	1
+R2473	dist/discussion.css	59:1053	portal	all	.dt-ednote div	margin-top	.3rem	1	1
+R2474	dist/discussion.css	59:1143	portal	all	.dt-desk .dt-reel	gap	.6rem	1	1
+R2474	dist/discussion.css	59:1171	portal	all	.dt-desk .dt-reel	margin	.8rem 0	1	1
+R2474	dist/discussion.css	59:1186	portal	all	.dt-desk .dt-reel	padding	1.2rem	1	1
+R2476	dist/discussion.css	59:1377	portal	all	.dt-reel-title	gap	.6rem	1	1
+R2479	dist/discussion.css	59:1537	portal	all	.dt-desk .dt-reel-open	padding	.5rem	1	1
+R2480	dist/discussion.css	59:1651	portal	all	.dt-reel-open iframe	margin	auto	1	1
+R2481	dist/discussion.css	59:1712	portal	all	.dt-survey	padding	1rem	1	1
+R2481	dist/discussion.css	59:1725	portal	all	.dt-survey	margin-top	.75rem	1	1
+R2482	dist/discussion.css	59:1792	portal	all	.dt-survey fieldset	padding	0	1	1
+R2482	dist/discussion.css	59:1802	portal	all	.dt-survey fieldset	margin	.5rem 0 .7rem	1	1
+R2482	dist/discussion.css	59:1836	portal	all	.dt-survey fieldset	gap	.35rem	1	1
+R2484	dist/discussion.css	59:2049	portal	all	.dt-ballot	gap	.6rem	1	1
+R2484	dist/discussion.css	59:2157	portal	all	.dt-ballot	padding	.55rem .7rem	1	1
+R2498	dist/discussion.css	62:170	portal	all	.ds-live	gap	.55rem	1	1
+R2498	dist/discussion.css	62:201	portal	all	.ds-live	padding	.63rem 1.12rem	1	1
+R2498	dist/discussion.css	62:255	portal	all	.ds-live	margin-top	.9rem	1	1
+R2501	dist/discussion.css	63:110	portal	all	.ds-panel	margin-bottom	1rem	1	1
+R2504	dist/discussion.css	63:320	portal	all	.ds-compose-main	padding	1.03rem 1.1rem .85rem	1	1
+R2504	dist/discussion.css	63:350	portal	all	.ds-compose-main	gap	.75rem	1	1
+R2509	dist/discussion.css	63:902	portal	all	.ds-mini	gap	.25rem	1	1
+R2509	dist/discussion.css	63:913	portal	all	.ds-mini	margin-bottom	.2rem	1	1
+R2511	dist/discussion.css	63:1052	portal	all	.ds-prompt	padding	.57rem .85rem	1	1
+R2513	dist/discussion.css	64:251	portal	all	.ds-compose-actions button	gap	.4rem	1	1
+R2520	dist/discussion.css	65:12	portal	all	.ds-filter	padding	.8rem 1rem	1	1
+R2521	dist/discussion.css	65:69	portal	all	.ds-frow,.ds-selectrow	gap	.38rem	1	1
+R2523	dist/discussion.css	65:257	portal	all	.ds-chip	padding	.46rem .8rem	1	1
+R2525	dist/discussion.css	65:381	portal	all	.ds-find	margin-left	auto	1	1
+R2525	dist/discussion.css	65:430	portal	all	.ds-find	gap	.3rem	1	1
+R2525	dist/discussion.css	65:504	portal	all	.ds-find	padding	5px 10px	1	1
+R2526	dist/discussion.css	65:643	portal	all	.ds-find input	padding	2px	1	1
+R2528	dist/discussion.css	65:737	portal	all	.ds-selectrow	margin-top	.5rem	1	1
+R2528	dist/discussion.css	65:754	portal	all	.ds-selectrow	padding-top	.55rem	1	1
+R2530	dist/discussion.css	65:870	portal	all	.ds-selectrow select	padding	.34rem .35rem	1	1
+R2532	dist/discussion.css	66:10	portal	all	.ds-card	padding	clamp(.95rem,2vw,1.45rem)	1	1
+R2533	dist/discussion.css	66:51	portal	all	.ds-by	gap	.5rem	1	1
+R2534	dist/discussion.css	66:134	portal	all	.ds-author	padding	0	1	1
+R2534	dist/discussion.css	66:167	portal	all	.ds-author	gap	.65rem	1	1
+R2536	dist/discussion.css	66:301	portal	all	.ds-person>b,.ds-comment b	gap	.22rem	1	1
+R2537	dist/discussion.css	66:445	portal	all	.ds-person small	margin-top	.17rem	1	1
+R2540	dist/discussion.css	66:903	portal	all	.ds-follow	padding	.4rem .62rem	1	1
+R2542	dist/discussion.css	67:133	portal	all	.dt-desk .ds-card h2	margin	.85rem 0 .3rem	1	1
+R2543	dist/discussion.css	67:201	portal	all	.ds-excerpt	gap	.5rem	1	1
+R2547	dist/discussion.css	67:547	portal	all	.ds-read	margin-left	auto	1	1
+R2547	dist/discussion.css	67:658	portal	all	.ds-read	padding	.1rem	1	1
+R2548	dist/discussion.css	67:687	portal	all	.ds-fulltext p	margin	.65rem 0	1	1
+R2549	dist/discussion.css	67:736	portal	all	.ds-card .ds-photo	margin	.8rem 0	1	1
+R2550	dist/discussion.css	67:993	portal	all	.ds-video	margin	.85rem 0 .3rem	1	1
+R2552	dist/discussion.css	67:1161	portal	all	.ds-video-hint,.ds-poll>strong	gap	.4rem	1	1
+R2553	dist/discussion.css	67:1243	portal	all	.ds-poll	margin	.85rem 0 .3rem	1	1
+R2553	dist/discussion.css	67:1265	portal	all	.ds-poll	padding	.9rem	1	1
+R2555	dist/discussion.css	67:1403	portal	all	.ds-poll>p,.ds-poll>small	margin	.23rem 0 .5rem	1	1
+R2556	dist/discussion.css	67:1454	portal	all	.ds-poll>small	margin	.6rem 0 0	1	1
+R2557	dist/discussion.css	67:1550	portal	all	.ds-desk .ds-ballot	gap	.58rem	1	1
+R2557	dist/discussion.css	67:1757	portal	all	.ds-desk .ds-ballot	padding	.45rem .65rem	1	1
+R2557	dist/discussion.css	67:1779	portal	all	.ds-desk .ds-ballot	margin	.35rem 0	1	1
+R2559	dist/discussion.css	67:1880	portal	all	.ds-ballot b	margin-left	auto	1	1
+R2562	dist/discussion.css	68:40	portal	all	.ds-tools	margin-top	.8rem	1	1
+R2562	dist/discussion.css	68:57	portal	all	.ds-tools	padding-top	.3rem	1	1
+R2562	dist/discussion.css	68:105	portal	all	.ds-tools	gap	.2rem	1	1
+R2563	dist/discussion.css	68:173	portal	all	.ds-tools button	gap	.35rem	1	1
+R2563	dist/discussion.css	68:212	portal	all	.ds-tools button	padding	.34rem .4rem	1	1
+R2569	dist/discussion.css	68:603	portal	all	.ds-thread	margin	.4rem 0	1	1
+R2569	dist/discussion.css	68:618	portal	all	.ds-thread	padding-top	.65rem	1	1
+R2571	dist/discussion.css	68:710	portal	all	.ds-comment	gap	.5rem	1	1
+R2571	dist/discussion.css	68:743	portal	all	.ds-comment	margin	.65rem 0	1	1
+R2573	dist/discussion.css	68:856	portal	all	.ds-comment>div	padding	.45rem .65rem	1	1
+R2575	dist/discussion.css	68:1020	portal	all	.ds-thread form	gap	.35rem	1	1
+R2575	dist/discussion.css	68:1031	portal	all	.ds-thread form	margin-top	.7rem	1	1
+R2576	dist/discussion.css	68:1219	portal	all	.ds-thread input,.ds-dialog input,.ds-dialog textarea,.ds-dialog select	padding	.55rem .65rem	1	1
+R2577	dist/discussion.css	68:1462	portal	all	.ds-thread form button,.ds-primary,.ds-load	padding	.6rem .85rem	1	1
+R2578	dist/discussion.css	68:1529	portal	all	.ds-load	margin	0 auto	1	1
+R2579	dist/discussion.css	69:174	portal	all	.ds-gate	margin-bottom	1rem	1	1
+R2580	dist/discussion.css	69:269	portal	all	.ds-blur	gap	.5rem	1	1
+R2580	dist/discussion.css	69:279	portal	all	.ds-blur	padding	1.3rem	1	1
+R2583	dist/discussion.css	69:466	portal	all	.ds-gate>div:last-child	padding	1.05rem	1	1
+R2584	dist/discussion.css	69:538	portal	all	.ds-gate strong	margin-left	.3rem	1	1
+R2586	dist/discussion.css	69:599	portal	all	.ds-gate button	margin-top	.5rem	1	1
+R2587	dist/discussion.css	69:626	portal	all	.ds-empty	padding	1.2rem	1	1
+R2587	dist/discussion.css	69:720	portal	all	.ds-empty	margin	.7rem 0	1	1
+R2588	dist/discussion.css	69:766	portal	all	.ds-empty button	margin	auto	1	1
+R2589	dist/discussion.css	70:91	portal	all	.ds-dialog	padding	1.25rem	1	1
+R2591	dist/discussion.css	70:286	portal	all	.ds-modalhead	gap	.5rem	1	1
+R2591	dist/discussion.css	70:326	portal	all	.ds-modalhead	margin-bottom	.7rem	1	1
+R2594	dist/discussion.css	70:603	portal	all	.ds-dialog>p	margin	.5rem 0 .85rem	1	1
+R2595	dist/discussion.css	70:654	portal	all	.ds-dialog form	gap	.65rem	1	1
+R2596	dist/discussion.css	70:757	portal	all	.ds-dialog label,.ds-dialog legend	gap	.25rem	1	1
+R2598	dist/discussion.css	70:862	portal	all	.ds-dialog fieldset	gap	.35rem	1	1
+R2598	dist/discussion.css	70:891	portal	all	.ds-dialog fieldset	padding	.65rem	1	1
+R2602	dist/discussion.css	70:1046	portal	all	.ds-profile	gap	.5rem	1	1
+R2602	dist/discussion.css	70:1056	portal	all	.ds-profile	margin	.4rem 0 .9rem	1	1
+R2603	dist/discussion.css	71:54	portal	@media(max-width:600px)	.ds-panel	margin-bottom	.78rem	1	0
+R2604	dist/discussion.css	71:86	portal	@media(max-width:600px)	.ds-filter	padding	.6rem	1	0
+R2605	dist/discussion.css	71:109	portal	@media(max-width:600px)	.ds-chip	padding	.38rem .55rem	1	0
+R2606	dist/discussion.css	71:151	portal	@media(max-width:600px)	.ds-find	margin	0	1	0
+R2608	dist/discussion.css	71:216	portal	@media(max-width:600px)	.ds-selectrow	margin-top	.25rem	1	0
+R2611	dist/discussion.css	71:323	portal	@media(max-width:600px)	.ds-desk .ds-by	gap	.35rem	1	0
+R2612	dist/discussion.css	71:372	portal	@media(max-width:600px)	.ds-follow	padding	.32rem .5rem	1	0
+R2613	dist/discussion.css	71:427	portal	@media(max-width:600px)	.ds-tools button	padding	.3rem .17rem	1	0
+R2613	dist/discussion.css	71:448	portal	@media(max-width:600px)	.ds-tools button	gap	.18rem	1	0
+R2615	dist/discussion.css	71:526	portal	@media(max-width:600px)	.ds-compose-main	padding	.75rem	1	0
+R2617	dist/discussion.css	71:595	portal	@media(max-width:600px)	.ds-card	padding	.82rem	1	0
+R2618	dist/discussion.css	71:619	portal	@media(max-width:600px)	.ds-frow	gap	.2rem	1	0
+R2622	dist/discussion.css	72:126	portal	all	.ds-checklink	padding	.35rem 1rem .65rem	1	1
+R2623	dist/discussion.css	72:291	portal	all	.ds-menubtn	padding	.6rem .35rem	1	1
+R2624	dist/discussion.css	72:355	portal	all	.ds-review	padding	.5rem 0	1	1
+R2625	dist/discussion.css	72:412	portal	all	.ds-menu	padding	.3rem	1	1
+R2626	dist/discussion.css	72:507	portal	all	.ds-by .ds-follow	margin-left	auto	1	1
+R2628	dist/discussion.css	72:637	portal	all	.ds-comment .ds-clear	padding	0	1	1
+R2630	dist/tool-access.css	1:139	portal	all	.dtool-page	margin	0 auto	1	1
+R2630	dist/tool-access.css	1:153	portal	all	.dtool-page	padding	clamp(12px,2vw,28px) clamp(12px,3vw,34px) 70px	1	1
+R2632	dist/tool-access.css	2:96	portal	all	.dtool-page h1,.dtool-page h2,.dtool-page h3,.dtool-page p	margin	0	1	1
+R2640	dist/tool-access.css	3:76	portal	all	.dtool-hero	gap	24px	1	1
+R2640	dist/tool-access.css	3:85	portal	all	.dtool-hero	padding	clamp(24px,4vw,52px)	1	1
+R2642	dist/tool-access.css	3:359	portal	all	.dtool-hero h1	margin	9px 0	1	1
+R2645	dist/tool-access.css	3:600	portal	all	.dtool-start	padding	20px 23px	1	1
+R2645	dist/tool-access.css	3:618	portal	all	.dtool-start	gap	2px	1	1
+R2648	dist/tool-access.css	4:48	portal	all	.dtool-actions	gap	10px	1	1
+R2648	dist/tool-access.css	4:72	portal	all	.dtool-actions	margin-top	20px	1	1
+R2649	dist/tool-access.css	4:177	portal	all	.dtool-btn	gap	8px	1	1
+R2649	dist/tool-access.css	4:246	portal	all	.dtool-btn	padding	10px 16px	1	1
+R2655	dist/tool-access.css	5:61	portal	all	.dtool-show	gap	clamp(20px,4vw,60px)	1	1
+R2655	dist/tool-access.css	5:105	portal	all	.dtool-show	padding	clamp(20px,4vw,46px)	1	1
+R2655	dist/tool-access.css	5:134	portal	all	.dtool-show	margin	22px 0 32px	1	1
+R2656	dist/tool-access.css	5:312	portal	all	.dtool-show h2,.dtool-prices>h2,.dtool-dialog h2	margin	8px 0 10px	1	1
+R2658	dist/tool-access.css	5:475	portal	all	.dtool-show-rule	margin-top	14px	1	1
+R2659	dist/tool-access.css	5:530	portal	all	.dtool-board	padding	20px	1	1
+R2661	dist/tool-access.css	5:738	portal	all	.dtool-board h3	margin	9px 0 4px	1	1
+R2663	dist/tool-access.css	5:832	portal	all	.dtool-sample-tabs	gap	5px	1	1
+R2663	dist/tool-access.css	5:840	portal	all	.dtool-sample-tabs	margin	12px 0	1	1
+R2664	dist/tool-access.css	5:977	portal	all	.dtool-sample-tabs button	padding	7px 9px	1	1
+R2666	dist/tool-access.css	5:1187	portal	all	.dtool-queue,.dtool-plan ul	margin	14px 0 0	1	1
+R2666	dist/tool-access.css	5:1203	portal	all	.dtool-queue,.dtool-plan ul	padding	0	1	1
+R2667	dist/tool-access.css	5:1294	portal	all	.dtool-queue li	gap	8px	1	1
+R2667	dist/tool-access.css	5:1362	portal	all	.dtool-queue li	padding	8px 0	1	1
+R2670	dist/tool-access.css	5:1524	portal	all	.dtool-bigicon,.dtool-plan-icon	padding	8px	1	1
+R2671	dist/tool-access.css	5:1637	portal	all	.dtool-bigicon	margin-right	8px	1	1
+R2672	dist/tool-access.css	6:15	portal	all	.dtool-prices	scroll-margin-top	150px	1	1
+R2673	dist/tool-access.css	6:86	portal	all	.dtool-plan	padding	clamp(16px,2.3vw,26px)	1	1
+R2678	dist/tool-access.css	6:581	portal	all	.dtool-plan h3	margin	13px 0 2px	1	1
+R2680	dist/tool-access.css	6:642	portal	all	.dtool-seat	margin	10px 0 18px	1	1
+R2683	dist/tool-access.css	6:771	portal	all	.dtool-old del	margin-left	4px	1	1
+R2684	dist/tool-access.css	6:834	portal	all	.dtool-price	gap	6px	1	1
+R2687	dist/tool-access.css	6:1011	portal	all	.dtool-off	margin-top	7px	1	1
+R2687	dist/tool-access.css	6:1026	portal	all	.dtool-off	padding	3px 8px	1	1
+R2688	dist/tool-access.css	6:1097	portal	all	.dtool-plan ul	margin	13px 0 20px	1	1
+R2689	dist/tool-access.css	6:1144	portal	all	.dtool-plan li	gap	6px	1	1
+R2689	dist/tool-access.css	6:1208	portal	all	.dtool-plan li	margin	7px 0	1	1
+R2692	dist/tool-access.css	6:1327	portal	all	.dtool-foot	margin-top	16px!important	1	1
+R2693	dist/tool-access.css	6:1368	portal	all	.dtool-request	padding	16px	1	1
+R2693	dist/tool-access.css	6:1444	portal	all	.dtool-request	margin-top	14px	1	1
+R2695	dist/tool-access.css	6:1513	portal	all	.dtool-request p	margin	5px 0 10px	1	1
+R2696	dist/tool-access.css	6:1560	portal	all	.dtool-dialog	margin	auto	1	1
+R2696	dist/tool-access.css	6:1790	portal	all	.dtool-dialog	padding	28px	1	1
+R2698	dist/tool-access.css	6:1898	portal	all	.dtool-dialog>h2	padding-right	24px	1	1
+R2699	dist/tool-access.css	6:1933	portal	all	.dtool-dialog p	margin	10px 0 15px	1	1
+R2702	dist/tool-access.css	7:37	portal	@media(max-width:760px)	.dtool-hero	gap	12px	1	0
+R2703	dist/tool-access.css	7:59	portal	@media(max-width:760px)	.dtool-start	padding	14px	1	0
+R2707	dist/tool-access.css	7:221	portal	@media(max-width:760px)	.dtool-plan h3	margin	0	1	0
+R2708	dist/tool-access.css	7:253	portal	@media(max-width:760px)	.dtool-plan .dtool-btn	margin-top	6px	1	0
+R2709	dist/tool-access.css	7:280	portal	@media(max-width:760px)	.dtool-seat	margin	6px 0 8px	1	0
+R2710	dist/tool-access.css	7:312	portal	@media(max-width:760px)	.dtool-plan ul	margin	8px 0	1	0
+R2713	dist/tool-access.css	7:419	portal	@media(max-width:760px)	.dtool-prices	scroll-margin-top	120px	1	0
+R2715	dist/tool-access.css	8:108	portal	@media(max-width:530px)	.dtool-start	gap	6px	1	0
+R2715	dist/tool-access.css	8:125	portal	@media(max-width:530px)	.dtool-start	padding	0	1	0
+R2715	dist/tool-access.css	8:135	portal	@media(max-width:530px)	.dtool-start	margin-top	2px	1	0
+R2717	dist/tool-access.css	8:229	portal	@media(max-width:530px)	.dtool-hero .dtool-actions	margin-top	12px	1	0
+R2717	dist/tool-access.css	8:245	portal	@media(max-width:530px)	.dtool-hero .dtool-actions	gap	7px	1	0
+R2718	dist/tool-access.css	8:276	portal	@media(max-width:530px)	.dtool-hero .dtool-btn	padding	8px 10px	1	0
+R2719	dist/tool-access.css	8:305	portal	@media(max-width:530px)	.dtool-show	padding	16px	1	0
+R2719	dist/tool-access.css	8:318	portal	@media(max-width:530px)	.dtool-show	gap	14px	1	0
+R2720	dist/tool-access.css	8:340	portal	@media(max-width:530px)	.dtool-board	padding	13px	1	0
+R2721	dist/tool-access.css	8:377	portal	@media(max-width:530px)	.dtool-count	margin-left	5px	1	0
+R2724	dist/tool-access.css	8:484	portal	@media(max-width:530px)	.dtool-dialog	padding	18px	1	0
+R2726	dist/tool-access.css	10:15	portal	all	.dtool-prices	margin	clamp(22px,3vw,38px) 0	1	1
+R2727	dist/tool-access.css	11:18	portal	all	.dtool-prices>h2	padding	0	1	1
+R2728	dist/tool-access.css	12:76	portal	all	.dt-rail-bar	gap	.6rem 1rem	1	1
+R2728	dist/tool-access.css	12:106	portal	all	.dt-rail-bar	margin	.6rem 0 .8rem	1	1
+R2730	dist/tool-access.css	14:51	portal	all	.dt-rail-controls	gap	.4rem	1	1
+R2731	dist/tool-access.css	15:30	portal	all	.dt-rail-controls .dtool-btn	padding	.5rem .85rem	1	1
+R2733	dist/tool-access.css	17:15	portal	all	#dt-plan-list	--dt-gap	clamp(10px,1.45vw,18px)	1	1
+R2733	dist/tool-access.css	17:125	portal	all	#dt-plan-list	gap	var(--dt-gap)	1	1
+R2733	dist/tool-access.css	17:309	portal	all	#dt-plan-list	padding	2px 0 12px	1	1
+R2733	dist/tool-access.css	17:328	portal	all	#dt-plan-list	margin	0	1	1
+R2736	dist/tool-access.css	20:140	portal	all	.dtool-plan	gap	0	1	1
+R2736	dist/tool-access.css	20:200	portal	all	.dtool-plan	padding	clamp(.95rem,2vw,1.6rem)	1	1
+R2738	dist/tool-access.css	22:16	portal	all	.dtool-plan h3	margin	.8rem 0 .2rem	1	1
+R2740	dist/tool-access.css	24:25	portal	all	.dtool-plan .dtool-seat	margin	.65rem 0 .85rem	1	1
+R2741	dist/tool-access.css	25:41	portal	all	.dtool-plan .dtool-price	gap	.2rem .45rem	1	1
+R2744	dist/tool-access.css	28:27	portal	all	.dtool-plan ul	margin	.7rem 0 1rem	1	1
+R2746	dist/tool-access.css	30:72	portal	all	.dtool-plan .dtool-btn	margin	0	1	1
+R2747	dist/tool-access.css	31:13	portal	all	.dtool-show	scroll-margin-top	125px	1	1
+R2748	dist/tool-access.css	31:60	portal	all	.dtool-show .dtool-btn	margin-top	8px	1	1
+R2749	dist/tool-access.css	32:76	portal	all	.dt-workline	gap	.6rem	1	1
+R2749	dist/tool-access.css	32:127	portal	all	.dt-workline	margin-top	.7rem	1	1
+R2749	dist/tool-access.css	32:144	portal	all	.dt-workline	padding	.7rem 0 0	1	1
+R2752	dist/tool-access.css	32:289	portal	all	.dt-workline .dtool-btn	margin	0	1	1
+R2753	dist/tool-access.css	32:377	portal	all	.dt-complete	gap	4px	1	1
+R2754	dist/tool-access.css	32:412	portal	all	.dt-duration	margin-top	.5rem!important	1	1
+R2755	dist/tool-access.css	32:482	portal	all	.dtool-board [data-dt=start]	margin-top	12px	1	1
+R2759	dist/tool-access.css	34:114	portal	@media(max-width:550px)	.dtool-show	scroll-margin-top	115px	1	0
+R2760	dist/tool-access.css	35:38	portal	@media(max-width:23rem)	.dt-rail-bar	gap	.35rem	0	0
+R2763	dist/tool-access.css	37:98	portal	all	.dt-library-grid	gap	10px	1	1
+R2763	dist/tool-access.css	37:107	portal	all	.dt-library-grid	margin	15px 0 25px	1	1
+R2764	dist/tool-access.css	38:38	portal	all	.dt-library-grid button	gap	12px	1	1
+R2764	dist/tool-access.css	38:111	portal	all	.dt-library-grid button	padding	12px	1	1
+R2768	dist/tool-access.css	40:123	portal	all	.dt-feature-icon	padding	10px	1	1
+R2771	dist/tool-access.css	42:88	portal	@media(max-width:550px)	.dt-library-grid	gap	7px	1	0
+R2772	dist/tool-access.css	42:153	portal	@media(max-width:550px)	.dt-library-grid button	padding	10px	1	0
+R2772	dist/tool-access.css	42:166	portal	@media(max-width:550px)	.dt-library-grid button	gap	7px	1	0
+R2773	dist/tool-access.css	42:191	portal	@media(max-width:550px)	.dt-feature-icon	padding	6px	1	0
+R2774	dist/desk-refresh.css	1:11	portal	all	.svf-wrap	padding-top	1.1rem	1	1
+R2776	dist/desk-refresh.css	1:124	portal	all	.svf-bar	gap	12px	1	1
+R2776	dist/desk-refresh.css	1:133	portal	all	.svf-bar	margin-bottom	1rem	1	1
+R2777	dist/desk-refresh.css	1:182	portal	all	.svf-bar .sx-feedback-filters	margin	0	1	1
+R2778	dist/desk-refresh.css	1:220	portal	all	.svf-controls	gap	.38rem	1	1
+R2781	dist/desk-refresh.css	1:539	portal	all	.svf-rail	gap	18px	1	1
+R2781	dist/desk-refresh.css	1:623	portal	all	.svf-rail	padding	3px 3px 16px	1	1
+R2785	dist/desk-refresh.css	1:1040	portal	all	.svf-cover	padding	18px	1	1
+R2788	dist/desk-refresh.css	1:1278	portal	all	.svf-copy	padding	1.2rem 1.4rem 1.5rem	1	1
+R2789	dist/desk-refresh.css	1:1320	portal	all	.svf-copy h2	margin	.5rem 0 .8rem	1	1
+R2792	dist/desk-refresh.css	2:57	portal	@media(max-width:650px)	.svf-rail	gap	18px	1	0
+R2793	dist/desk-refresh.css	2:76	portal	@media(max-width:650px)	.svf-copy	padding	1rem	1	0
+R2796	dist/experience.css	1:145	index + portal	all	:root	scroll-padding-top	calc(var(--sv-shell-height) + 8px)	1	1
+R2797	dist/experience.css	2:23	index + portal	all	body,body.portal-body	margin	0	1	1
+R2801	dist/experience.css	3:40	index + portal	all	.sx-wrap	margin-inline	auto	1	1
+R2804	dist/experience.css	3:262	index + portal	all	.sx-skip	padding	10px	1	1
+R2807	dist/experience.css	3:418	index + portal	all	.sx-head	gap	32px	1	1
+R2807	dist/experience.css	3:427	index + portal	all	.sx-head	padding-block	8px	1	1
+R2811	dist/experience.css	3:833	index + portal	all	.sx-search-trigger	margin-right	auto	1	1
+R2811	dist/experience.css	3:851	index + portal	all	.sx-search-trigger	gap	12px	1	1
+R2811	dist/experience.css	3:963	index + portal	all	.sx-search-trigger	padding	10px 15px	1	1
+R2812	dist/experience.css	3:1063	index + portal	all	.sx-search-trigger kbd	margin-left	auto	1	1
+R2814	dist/experience.css	4:11	index + portal	all	.sx-utils	gap	8px	1	1
+R2816	dist/experience.css	4:151	index + portal	all	.sx-link	gap	7px	1	1
+R2816	dist/experience.css	4:177	index + portal	all	.sx-link	padding	8px 11px	1	1
+R2818	dist/experience.css	4:270	index + portal	all	.sx-lang	padding	8px	1	1
+R2820	dist/experience.css	4:399	index + portal	all	.sx-mainnav	gap	5px	1	1
+R2820	dist/experience.css	4:407	index + portal	all	.sx-mainnav	padding-block	4px	1	1
+R2827	dist/experience.css	4:822	index + portal	all	.sx-worknav	gap	10px	1	1
+R2827	dist/experience.css	4:831	index + portal	all	.sx-worknav	padding-block	4px	1	1
+R2829	dist/experience.css	4:1005	index + portal	all	.sx-worknav strong	margin-right	12px	1	1
+R2830	dist/experience.css	4:1078	index + portal	all	.sx-worknav .sx-link	padding	6px 12px	1	1
+R2833	dist/experience.css	4:1206	index + portal	all	.sx-footer	padding	34px 0	1	1
+R2834	dist/experience.css	4:1318	index + portal	all	.sx-footer .sx-wrap,.sx-footer nav	gap	22px	1	1
+R2835	dist/experience.css	4:1393	index + portal	all	.sx-foot-logo	padding	5px 9px	1	1
+R2837	dist/experience.css	4:1485	index + portal	all	.sx-footer p	margin	10px 0 0	1	1
+R2839	dist/experience.css	5:78	index + portal	all	.sx-finder	margin	0	1	1
+R2839	dist/experience.css	5:139	index + portal	all	.sx-finder	padding	20px	1	1
+R2841	dist/experience.css	5:398	index + portal	all	.sx-finder form	margin	0 0 14px	1	1
+R2843	dist/experience.css	5:551	index + portal	all	.sx-finder label	gap	5px	1	1
+R2844	dist/experience.css	5:651	index + portal	all	.sx-finder input	padding	12px	1	1
+R2845	dist/experience.css	5:715	index + portal	all	.sx-results	gap	3px	1	1
+R2845	dist/experience.css	5:723	index + portal	all	.sx-results	margin-top	12px	1	1
+R2847	dist/experience.css	5:800	index + portal	all	.sx-result-action	padding	10px	1	1
+R2848	dist/experience.css	6:15	index + portal	all	.sx-home-wrap	padding-top	22px	1	1
+R2848	dist/experience.css	6:32	index + portal	all	.sx-home-wrap	padding-bottom	48px	1	1
+R2850	dist/experience.css	6:282	index + portal	all	.sx-cover-copy	padding	clamp(28px,3.9vw,62px)	1	1
+R2851	dist/experience.css	6:382	index + portal	all	.sx-eyebrow	gap	8px	1	1
+R2854	dist/experience.css	6:752	index + portal	all	.sx-cover h1	margin	14px 0	1	1
+R2857	dist/experience.css	6:950	index + portal	all	.sx-cover-copy>p	margin	0	1	1
+R2858	dist/experience.css	6:982	index + portal	all	.sx-cta	gap	10px	1	1
+R2858	dist/experience.css	6:1006	index + portal	all	.sx-cta	margin-top	21px	1	1
+R2859	dist/experience.css	6:1122	index + portal	all	.sx-button,.sx-inline,.sx-coin-submit	gap	17px	1	1
+R2859	dist/experience.css	6:1149	index + portal	all	.sx-button,.sx-inline,.sx-coin-submit	padding	11px 18px	1	1
+R2862	dist/experience.css	6:1454	index + portal	all	.sx-cover-photo	margin	12px 12px 12px 0	1	1
+R2864	dist/experience.css	6:1809	index + portal	all	.sx-cover-photo figcaption	padding	14px 20px	1	1
+R2864	dist/experience.css	6:1857	index + portal	all	.sx-cover-photo figcaption	gap	4px	1	1
+R2867	dist/experience.css	7:48	index + portal	all	.sx-directory,.sx-practice-block,.sx-note-grid	margin-top	36px	1	1
+R2868	dist/experience.css	7:143	index + portal	all	.sx-section-heading	gap	12px	1	1
+R2868	dist/experience.css	7:152	index + portal	all	.sx-section-heading	margin-bottom	16px	1	1
+R2869	dist/experience.css	7:275	index + portal	all	.sx-directory h2,.sx-practice-block h2,.sx-note-grid h2	margin	5px 0 0	1	1
+R2870	dist/experience.css	7:341	index + portal	all	.sx-section-heading p	margin	0	1	1
+R2871	dist/experience.css	7:423	index + portal	all	.sx-card-grid	gap	12px	1	1
+R2872	dist/experience.css	7:582	index + portal	all	.sx-cat	padding	17px 14px 32px	1	1
+R2878	dist/experience.css	7:947	index + portal	all	.sx-cat>div	margin-bottom	18px	1	1
+R2883	dist/experience.css	7:1304	index + portal	all	.sx-cat h3	margin	5px 0	1	1
+R2884	dist/experience.css	7:1388	index + portal	all	.sx-cat p	margin	4px 0	1	1
+R2886	dist/experience.css	8:65	index + portal	all	.sx-practice-block	gap	30px	1	1
+R2886	dist/experience.css	8:112	index + portal	all	.sx-practice-block	padding	30px	1	1
+R2889	dist/experience.css	8:321	index + portal	all	.sx-practice-block nav	gap	6px	1	1
+R2890	dist/experience.css	8:386	index + portal	all	.sx-practice-block nav a	gap	9px	1	1
+R2890	dist/experience.css	8:421	index + portal	all	.sx-practice-block nav a	padding	10px	1	1
+R2891	dist/experience.css	8:508	index + portal	all	.sx-practice-block nav a span	margin-left	auto	1	1
+R2892	dist/experience.css	8:598	index + portal	all	.sx-note-grid	gap	16px	1	1
+R2893	dist/experience.css	8:667	index + portal	all	.sx-note-grid article	padding	25px	1	1
+R2895	dist/experience.css	8:761	index + portal	all	.sx-inline	padding	2px 0	1	1
+R2903	dist/experience.css	10:95	index + portal	@media(max-width:1050px)	.sx-head	gap	18px	1	0
+R2904	dist/experience.css	10:125	index + portal	@media(max-width:1050px)	.sx-mainnav .sx-link	padding	7px 4px	1	0
+R2908	dist/experience.css	11:99	index + portal	@media(max-width:760px)	.sx-head	gap	7px	1	0
+R2908	dist/experience.css	11:107	index + portal	@media(max-width:760px)	.sx-head	padding-block	4px	1	0
+R2910	dist/experience.css	11:165	index + portal	@media(max-width:760px)	.sx-search-trigger	margin-left	auto	1	0
+R2910	dist/experience.css	11:182	index + portal	@media(max-width:760px)	.sx-search-trigger	margin-right	0	1	0
+R2910	dist/experience.css	11:242	index + portal	@media(max-width:760px)	.sx-search-trigger	padding	7px	1	0
+R2912	dist/experience.css	11:324	index + portal	@media(max-width:760px)	.sx-utils	gap	3px	1	0
+R2913	dist/experience.css	11:351	index + portal	@media(max-width:760px)	.sx-utils .sx-link	padding	5px 6px	1	0
+R2913	dist/experience.css	11:380	index + portal	@media(max-width:760px)	.sx-utils .sx-link	gap	1px	1	0
+R2915	dist/experience.css	11:493	index + portal	@media(max-width:760px)	.sx-lang	padding	4px	1	0
+R2916	dist/experience.css	11:600	index + portal	@media(max-width:760px)	.sx-mainnav	gap	2px	1	0
+R2916	dist/experience.css	11:608	index + portal	@media(max-width:760px)	.sx-mainnav	padding	3px 0	1	0
+R2917	dist/experience.css	11:659	index + portal	@media(max-width:760px)	.sx-mainnav .sx-link	padding	4px 1px	1	0
+R2919	dist/experience.css	11:833	index + portal	@media(max-width:760px)	.sx-dock	gap	3px	1	0
+R2919	dist/experience.css	11:889	index + portal	@media(max-width:760px)	.sx-dock	padding	5px 4px max(5px,env(safe-area-inset-bottom))	1	0
+R2920	dist/experience.css	11:1048	index + portal	@media(max-width:760px)	.sx-dock .sx-link	gap	3px	1	0
+R2920	dist/experience.css	11:1087	index + portal	@media(max-width:760px)	.sx-dock .sx-link	padding	4px 1px	1	0
+R2922	dist/experience.css	11:1159	index + portal	@media(max-width:760px)	.sx-footer	padding-bottom	78px	1	0
+R2924	dist/experience.css	11:1232	index + portal	@media(max-width:760px)	.sx-footer nav	gap	10px	1	0
+R2925	dist/experience.css	11:1292	index + portal	@media(max-width:760px)	.sx-home-wrap	padding-top	12px	1	0
+R2927	dist/experience.css	11:1360	index + portal	@media(max-width:760px)	.sx-cover-copy	padding	20px 19px	1	0
+R2928	dist/experience.css	11:1424	index + portal	@media(max-width:760px)	.sx-cover h1	margin	10px 0 8px	1	0
+R2930	dist/experience.css	11:1482	index + portal	@media(max-width:760px)	.sx-cta	margin-top	13px	1	0
+R2931	dist/experience.css	11:1524	index + portal	@media(max-width:760px)	.sx-button	padding	9px 12px	1	0
+R2932	dist/experience.css	11:1557	index + portal	@media(max-width:760px)	.sx-cover-photo	margin	0 10px 10px	1	0
+R2934	dist/experience.css	11:1729	index + portal	@media(max-width:760px)	.sx-cover-photo figcaption	padding	10px	1	0
+R2937	dist/experience.css	11:1902	index + portal	@media(max-width:760px)	.sx-directory,.sx-practice-block,.sx-note-grid	margin-top	24px	1	0
+R2939	dist/experience.css	11:2013	index + portal	@media(max-width:760px)	.sx-card-grid	gap	8px	1	0
+R2940	dist/experience.css	11:2029	index + portal	@media(max-width:760px)	.sx-cat	padding	12px 13px 22px	1	0
+R2941	dist/experience.css	11:2064	index + portal	@media(max-width:760px)	.sx-cat>div	margin-bottom	8px	1	0
+R2944	dist/experience.css	11:2186	index + portal	@media(max-width:760px)	.sx-practice-block	padding	20px	1	0
+R2944	dist/experience.css	11:2199	index + portal	@media(max-width:760px)	.sx-practice-block	gap	12px	1	0
+R2945	dist/experience.css	11:2222	index + portal	@media(max-width:760px)	.sx-note-grid	gap	9px	1	0
+R2946	dist/experience.css	11:2252	index + portal	@media(max-width:760px)	.sx-note-grid article	padding	18px	1	0
+R2948	dist/experience.css	11:2307	index + portal	@media(max-width:760px)	.portal-hero	padding	24px 0	1	0
+R2955	dist/experience.css	16:101	index + portal	all	.sx-story	gap	clamp(20px,4vw,55px)	1	1
+R2955	dist/experience.css	16:126	index + portal	all	.sx-story	margin-top	28px	1	1
+R2955	dist/experience.css	16:142	index + portal	all	.sx-story	padding	20px 5%	1	1
+R2957	dist/experience.css	16:368	index + portal	all	.sx-story h2	margin	7px 0	1	1
+R2958	dist/experience.css	16:423	index + portal	all	.sx-story p	margin	6px 0 12px	1	1
+R2960	dist/experience.css	16:542	index + portal	@media(max-width:620px)	.sx-story	padding	15px	1	0
+R2960	dist/experience.css	16:555	index + portal	@media(max-width:620px)	.sx-story	gap	10px	1	0
+R2964	dist/experience.css	17:16	index + portal	all	.sx-desk-intro	padding	32px 0 30px	1	1
+R2965	dist/experience.css	17:214	index + portal	all	.sx-desk-title	margin	8px 0 10px	1	1
+R2966	dist/experience.css	17:280	index + portal	all	.sx-desk-intro p,.sx-desk-panel p	margin	7px 0	1	1
+R2967	dist/experience.css	17:349	index + portal	all	.sx-desk	padding-block	24px 48px	1	1
+R2968	dist/experience.css	17:452	index + portal	all	.sx-desk-grid	gap	20px	1	1
+R2969	dist/experience.css	17:476	index + portal	all	.sx-desk-panel	padding	clamp(18px,2.5vw,34px)	1	1
+R2970	dist/experience.css	17:620	index + portal	all	.sx-desk .sx-desk-grid+.sx-desk-panel	margin-top	20px	1	1
+R2971	dist/experience.css	17:654	index + portal	all	.sx-desk-panel h2	margin	6px 0 12px	1	1
+R2972	dist/experience.css	17:771	index + portal	all	.sx-desk-panel .sx-button	margin	10px 0	1	1
+R2973	dist/experience.css	17:868	index + portal	all	.sx-calc form,.sx-rules	gap	14px	1	1
+R2973	dist/experience.css	17:877	index + portal	all	.sx-calc form,.sx-rules	margin-block	18px	1	1
+R2974	dist/experience.css	17:923	index + portal	all	.sx-calc label	gap	6px	1	1
+R2975	dist/experience.css	17:1095	index + portal	all	.sx-calc input:not([type=checkbox]),.sx-calc select	padding	10px	1	1
+R2976	dist/experience.css	17:1201	index + portal	all	.sx-calc .sx-tick	gap	8px	1	1
+R2978	dist/experience.css	17:1386	index + portal	all	.sx-calc output	padding	13px	1	1
+R2978	dist/experience.css	17:1399	index + portal	all	.sx-calc output	gap	8px	1	1
+R2979	dist/experience.css	17:1461	index + portal	all	.sx-calc output span	gap	7px	1	1
+R2985	dist/experience.css	17:1775	index + portal	all	.sx-profile-links	gap	10px	1	1
+R2986	dist/experience.css	17:1848	index + portal	all	.sx-rules>div	padding-left	12px	1	1
+R2988	dist/experience.css	17:1926	index + portal	all	.sx-feedback-filters	gap	8px	1	1
+R2988	dist/experience.css	17:1934	index + portal	all	.sx-feedback-filters	margin-bottom	15px	1	1
+R2989	dist/experience.css	17:2000	index + portal	all	.sx-feedback-filters button	padding	9px 16px	1	1
+R2992	dist/experience.css	17:2313	index + portal	all	.sx-letters img	margin	13px auto	1	1
+R2994	dist/experience.css	18:65	index + portal	@media(max-width:760px)	.sx-desk-grid	gap	10px	1	0
+R2995	dist/experience.css	18:89	index + portal	@media(max-width:760px)	.sx-desk-intro	padding	20px 0	1	0
+R3002	dist/experience.css	34:26	index + portal	all	.sx-cover .sx-cover-copy	padding	clamp(20px,2.6vw,40px)	1	1
+R3004	dist/experience.css	38:3	index + portal	all	.sx-cover .sx-cover-photo	margin	14px 14px 14px 0	1	1
+R3006	dist/experience.css	45:50	index + portal	all	.sx-cover .sx-cover-photo figcaption	padding	clamp(10px,1.2vw,19px)	1	1
+R3006	dist/experience.css	47:18	index + portal	all	.sx-cover .sx-cover-photo figcaption	column-gap	12px	1	1
+R3006	dist/experience.css	47:34	index + portal	all	.sx-cover .sx-cover-photo figcaption	row-gap	3px	1	1
+R3011	dist/experience.css	53:15	index + portal	all	.sx-card-grid	gap	clamp(8px,1vw,15px)	1	1
+R3012	dist/experience.css	59:3	index + portal	all	.sx-cat	padding	clamp(.85rem,1.4vw,1.3rem)	1	1
+R3023	dist/experience.css	81:63	index + portal	all	.sx-cat h3	margin	.85rem 0 .35rem	1	1
+R3024	dist/experience.css	82:74	index + portal	all	.sx-directory .sx-cat p	margin	0	1	1
+R3047	dist/experience.css	106:28	index + portal	@media(max-width:760px)	.sx-cover .sx-cover-copy	padding	20px 18px 16px	1	0
+R3048	dist/experience.css	107:29	index + portal	@media(max-width:760px)	.sx-cover .sx-cover-photo	margin	0 9px 9px	1	0
+R3049	dist/experience.css	108:40	index + portal	@media(max-width:760px)	.sx-cover .sx-cover-photo figcaption	padding	8px 12px	1	0
+R3052	dist/experience.css	111:14	index + portal	@media(max-width:760px)	.sx-cat h3	margin-top	.63rem	1	0
+R3057	dist/sidebar.css	7:3	portal	all	.svs .svs-rail,.academy .ac-topic-rail	padding	.48rem .35rem	1	1
+R3058	dist/sidebar.css	10:3	portal	all	.svs .svs-rail h3,.academy .ac-topic-rail h2	margin	0	1	1
+R3058	dist/sidebar.css	10:12	portal	all	.svs .svs-rail h3,.academy .ac-topic-rail h2	padding	.65rem .64rem .8rem	1	1
+R3059	dist/sidebar.css	14:16	portal	all	.svs .svs-rail>div,.academy .ac-topics,.sx-profile-links	gap	.14rem	1	1
+R3060	dist/sidebar.css	18:81	portal	all	".portal-body :is(.svs-rail,.ac-topics,.sx-profile-links) .sv-side-item,
+.academy .ac-action-stack .ac-btn"	gap	.5rem	1	1
+R3060	dist/sidebar.css	19:30	portal	all	".portal-body :is(.svs-rail,.ac-topics,.sx-profile-links) .sv-side-item,
+.academy .ac-action-stack .ac-btn"	padding	.3rem .42rem	1	1
+R3079	dist/sidebar.css	77:105	portal	@media screen and (max-width:820px)	.svs .svs-workbench,.academy .ac-shop	gap	clamp(.32rem,1.5vw,.65rem)	1	0
+R3080	dist/sidebar.css	78:43	portal	@media screen and (max-width:820px)	.svs .svs-rail,.academy .ac-topic-rail	padding	.34rem .12rem	1	0
+R3081	dist/sidebar.css	79:49	portal	@media screen and (max-width:820px)	.svs .svs-rail h3,.academy .ac-topic-rail h2	padding	.45rem 0 .55rem	1	0
+R3082	dist/sidebar.css	81:100	portal	@media screen and (max-width:820px)	.portal-body :is(.svs-rail,.ac-topics) .sv-side-item	gap	.24rem	1	0
+R3082	dist/sidebar.css	82:5	portal	@media screen and (max-width:820px)	.portal-body :is(.svs-rail,.ac-topics) .sv-side-item	padding	.4rem .15rem	1	0
+R3084	dist/sidebar.css	88:22	portal	@media screen and (max-width:820px)	:is(.svs-rail,.ac-topics) .sv-side-item .sv-side-count	padding	0 .13rem	1	0
+R3087	dist/global-nav.css	1:120	unlinked	all	.sv-utilities .sv-utility	gap	6px	1	1
+R3087	dist/global-nav.css	1:128	unlinked	all	.sv-utilities .sv-utility	padding	5px 8px	1	1
+R3091	dist/global-nav.css	4:121	unlinked	all	.sv-workspace summary	padding	8px 10px	1	1
+R3092	dist/global-nav.css	5:82	unlinked	all	.sv-workspace nav	padding	5px	1	1
+R3094	dist/global-nav.css	6:96	unlinked	all	.sv-workspace nav a	gap	10px	1	1
+R3094	dist/global-nav.css	6:121	unlinked	all	.sv-workspace nav a	padding	6px 10px	1	1
+R3095	dist/global-nav.css	7:26	unlinked	all	.site-header .nav-scroll	gap	5px	1	1
+R3096	dist/global-nav.css	7:73	unlinked	all	.site-header .nav-link	padding-inline	13px	1	1
+R3099	dist/global-nav.css	9:89	unlinked	@media(max-width:1020px)	.sv-utilities .sv-utility	gap	2px	1	0
+R3100	dist/global-nav.css	9:111	unlinked	@media(max-width:1020px)	.sv-utilities	gap	2px	1	0
+R3102	dist/global-nav.css	10:122	unlinked	@media(max-width:820px)	.site-header .header-main	gap	6px	1	0
+R3105	dist/global-nav.css	10:273	unlinked	@media(max-width:820px)	.site-header .nav-scroll	padding	0 12px	1	0
+R3105	dist/global-nav.css	10:288	unlinked	@media(max-width:820px)	.site-header .nav-scroll	scroll-padding	0 12px	1	0
+R3106	dist/global-nav.css	10:374	unlinked	@media(max-width:820px)	.site-header .nav-link	padding	8px 12px	1	0
+R3107	dist/global-nav.css	10:662	unlinked	@media(max-width:820px)	.mobile-dock.sv-work-dock	padding	2px 4px calc(2px + env(safe-area-inset-bottom))	1	0
+R3108	dist/global-nav.css	10:823	unlinked	@media(max-width:820px)	.sv-work-dock a	gap	4px	1	0
+R3111	dist/global-nav.css	10:1141	unlinked	@media(max-width:820px)	.sv-work-dock a.sv-clinic-tab svg	padding	5px	1	0
+R3112	dist/global-nav.css	10:1232	unlinked	@media(max-width:820px)	.sv-work-dock a.sv-clinic-tab	gap	2px	1	0
+R3114	dist/global-nav.css	10:1300	unlinked	@media(max-width:820px)	body>footer.footer	padding-bottom	calc(78px + env(safe-area-inset-bottom))	1	0
+R3115	dist/global-nav.css	11:66	unlinked	@media(max-width:360px)	.sv-utilities .sv-utility	padding	4px	0	0
+R3116	dist/global-nav.css	11:122	unlinked	@media(max-width:360px)	.sv-utilities .search-mobile	padding	5px	0	0

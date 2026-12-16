@@ -58,8 +58,9 @@ export default async function AdminBrandOrderPage({ params }: PageProps<"/admin/
     ? [
         [detailText.brandName, details.brandName],
         [detailText.tagline, details.tagline],
-        [detailText.marketedBy, [details.marketedByName, details.marketedByAddress].filter(Boolean).join(", ") || null],
+        [detailText.marketedBy, [details.marketedByName, details.marketedByAddress, details.marketedByPin].filter(Boolean).join(", ") || null],
         [detailText.contactPhone, details.contactPhone],
+        [detailText.contactEmail, details.contactEmail],
         [detailText.licenceNumbers, details.licenceNumbers],
         [detailText.shortDescription, details.shortDescription],
         [detailText.longDescription, details.longDescription],

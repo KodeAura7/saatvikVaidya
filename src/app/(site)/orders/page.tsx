@@ -4,7 +4,6 @@ import { ChevronLeft, ChevronRight, ClipboardList, Package } from "lucide-react"
 import { ProductVisual } from "@/components/site/catalogue/product-visual";
 import { BuyAgainButton } from "@/components/site/orders/buy-again-button";
 import { GuestOrders } from "@/components/site/orders/guest-orders";
-import { Eyebrow } from "@/components/ui/badge";
 import { ButtonArrow, buttonClasses } from "@/components/ui/button";
 import { EmptyState } from "@/components/ui/empty-state";
 import { HScroller } from "@/components/ui/hscroller";
@@ -51,10 +50,13 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
   const noOrdersAtAll = total === 0 && range === "all";
 
   return (
-    <div className="shell py-8 sm:py-12">
-      <div className="mx-auto max-w-3xl">
-        <Eyebrow>{text.eyebrow}</Eyebrow>
-        <h1 className="mt-2 text-h3 text-ink">{text.title}</h1>
+    <section className="co-wrap ls-wrap">
+      <header className="co-hero ls-hero">
+        <span>{text.eyebrow}</span>
+        <h1>{text.title}</h1>
+        <p>{text.intro}</p>
+      </header>
+      <div className="mx-auto max-w-3xl pt-6">
 
         {prepared.length > 0 && <PreparedForYou orders={prepared} />}
 
@@ -108,7 +110,7 @@ export default async function OrdersPage({ searchParams }: PageProps<"/orders">)
           </>
         )}
       </div>
-    </div>
+    </section>
   );
 }
 

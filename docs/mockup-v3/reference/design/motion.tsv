@@ -1,0 +1,76 @@
+rule	file	line:column	shell	condition	selector	property	authored value	390x844 condition	1440x900 condition
+R0003	dist/styles.css	20:6	index + portal	all	html	scroll-behavior	smooth	1	1
+R0040	dist/styles.css	60:164	index + portal	all	.nav-link	transition	.2s	1	1
+R0059	dist/styles.css	80:167	index + portal	all	.btn	transition	transform .2s,box-shadow .2s,background .2s	1	1
+R0060	dist/styles.css	81:12	index + portal	all	.btn:hover	transform	translateY(-2px)	1	1
+R0079	dist/styles.css	101:175	index + portal	all	.journey-card	transition	transform .2s	1	1
+R0080	dist/styles.css	102:21	index + portal	all	.journey-card:hover	transform	translateY(-3px)	1	1
+R0156	dist/styles.css	170:109	index + portal	all	.reel-card:before	transform	translateX(-50%)	1	1
+R0304	dist/styles.css	239:304	index + portal	all	.track-line i:before	transform	translate(-50%,-50%)	1	1
+R0309	dist/styles.css	239:668	index + portal	all	.track-labels span	transform	translateX(-8px)	1	1
+R0315	dist/styles.css	244:139	index + portal	all	.why-card	transition	transform .2s,box-shadow .2s	1	1
+R0316	dist/styles.css	244:195	index + portal	all	.why-card:hover	transform	translateY(-4px)	1	1
+R0341	dist/styles.css	253:425	index + portal	all	.modal-card	animation	modalIn .25s ease	1	1
+R0359	dist/styles.css	254:459	index + portal	all	.quiz-progress i	transition	.3s	1	1
+R0376	dist/styles.css	256:233	index + portal	all	.toast	transform	translate(-50%,100px)	1	1
+R0376	dist/styles.css	256:275	index + portal	all	.toast	transition	.3s	1	1
+R0377	dist/styles.css	256:302	index + portal	all	.toast.show	transform	translate(-50%,0)	1	1
+R0379	dist/styles.css	258:19	index + portal	all	.reveal	transform	translateY(20px)	1	1
+R0379	dist/styles.css	258:46	index + portal	all	.reveal	transition	opacity .65s ease,transform .65s ease	1	1
+R0380	dist/styles.css	258:121	index + portal	all	.reveal.visible	transform	none	1	1
+R0381	dist/styles.css	259:25	index + portal	@keyframes modalIn	from	opacity	0	1	1
+R0381	dist/styles.css	259:35	index + portal	@keyframes modalIn	from	transform	translateY(18px) scale(.98)	1	1
+R0382	dist/styles.css	259:76	index + portal	@keyframes modalIn	to	opacity	1	1	1
+R0382	dist/styles.css	259:86	index + portal	@keyframes modalIn	to	transform	none	1	1
+R0546	dist/styles.css	295:198	index + portal	@media (max-width:560px)	.track-labels span	transform	translateX(-4px)	1	0
+R0572	dist/styles.css	304:45	index + portal	@media (prefers-reduced-motion:reduce)	html	scroll-behavior	auto	0	0
+R0573	dist/styles.css	304:84	index + portal	@media (prefers-reduced-motion:reduce)	.reveal	transform	none	0	0
+R0573	dist/styles.css	304:99	index + portal	@media (prefers-reduced-motion:reduce)	.reveal	transition	none	0	0
+R0574	dist/styles.css	304:144	index + portal	@media (prefers-reduced-motion:reduce)	.btn,.journey-card,.why-card	transition	none	0	0
+R0656	dist/portal.css	39:545	portal	all	.quiz-bar i	transition	.3s	1	1
+R0798	dist/portal.css	57:102	portal	all	.order-drawer	transform	translateX(105%)	1	1
+R0798	dist/portal.css	57:129	portal	all	.order-drawer	transition	.3s	1	1
+R0799	dist/portal.css	57:238	portal	all	.order-drawer.open	transform	none	1	1
+R0800	dist/portal.css	57:363	portal	all	.drawer-backdrop	transition	.25s	1	1
+R1399	dist/courses-section.css	135:13	portal	@media(prefers-reduced-motion:reduce)	.academy *	transition	none!important	0	0
+R1399	dist/courses-section.css	135:39	portal	@media(prefers-reduced-motion:reduce)	.academy *	animation	none!important	0	0
+R1418	dist/courses-section.css	160:202	portal	all	.academy .ac-hero-medal	transform	rotate(-10deg)	1	1
+R1442	dist/courses-section.css	184:145	portal	all	.academy .ac-filter::after	transform	rotate(45deg)	1	1
+R1453	dist/courses-section.css	195:125	portal	all	.academy .ac-tile	transition	box-shadow .18s ease,border-color .18s ease	1	1
+R1457	dist/courses-section.css	199:54	portal	all	.academy .ac-tile .ac-art svg	transform	scale(1.12)	1	1
+R1461	dist/courses-section.css	203:107	portal	all	.academy .ac-cover-frame	transform	rotate(-5deg)	1	1
+R1461	dist/courses-section.css	203:131	portal	all	.academy .ac-cover-frame	transform-origin	center bottom	1	1
+R1462	dist/courses-section.css	204:44	portal	all	.academy [data-course=abc] .ac-cover-frame	transform	rotate(4deg)	1	1
+R1528	dist/courses-section.css	266:43	portal	@media(max-width:550px)	.academy .ac-tile .ac-art svg	transform	scale(1.08)	1	0
+R1574	dist/saatvik-media.css	22:53	portal	all	.svm-play	transform	translate(-50%,-50%)	1	1
+R1612	dist/shop-flow.css	20:112	portal	all	.svs-head .svs-flower	transform	translateY(-50%) rotate(-10deg)	1	1
+R1676	dist/shop-flow.css	55:142	portal	all	.svs-card	transition	box-shadow .15s,border-color .15s	1	1
+R1690	dist/shop-flow.css	60:70	portal	all	.svs-art .svs-rep,.svs-pending	transform	translateX(-50%)	1	1
+R1802	dist/shop-flow.css	97:46	portal	@media(prefers-reduced-motion:reduce)	.svs *	transition	none!important	0	0
+R1802	dist/shop-flow.css	97:72	portal	@media(prefers-reduced-motion:reduce)	.svs *	scroll-behavior	auto!important	0	0
+R1879	dist/platform-sections.css	7:927	portal	all	.ss-head-icon	transform	rotate(-6deg)	1	1
+R1880	dist/platform-sections.css	7:992	portal	all	.ss-head-icon svg	transform	rotate(6deg)	1	1
+R2029	dist/platform-sections.css	30:102	portal	all	.po-catalogue .po-pack>:not(.po-thumb)	transform	none	1	1
+R2051	dist/partner-v9.css	1:606	portal	all	.pg9-intro::after	transform	rotate(28deg)	1	1
+R2237	dist/league.css	5:269	portal	all	.lg-art:before,.lg-art:after	transform	translate(-50%,-50%) rotate(-15deg)	1	1
+R2238	dist/league.css	5:386	portal	all	.lg-art:after	transform	translate(-50%,-50%) rotate(16deg)	1	1
+R2239	dist/league.css	5:553	portal	all	.lg-art svg	transform	rotate(5deg)	1	1
+R2321	dist/league.css	11:110	portal	@media(prefers-reduced-motion:reduce)	.lg-wrap *	scroll-behavior	auto!important	0	0
+R2333	dist/league.css	12:1285	portal	all	.lg-bonus-art:has(>svg)	transform	rotate(-13deg)	1	1
+R2336	dist/league.css	12:1612	portal	all	.lg-wheel	transform	rotate(var(--turn,0deg))	1	1
+R2338	dist/league.css	12:1909	portal	all	.lg-wheel-hub	transform	translate(-50%,-50%)	1	1
+R2348	dist/league.css	12:2982	portal	all	.lg-playmat.turning .lg-wheel	animation	lg-turn-wheel .8s cubic-bezier(.15,.74,.29,1) both	1	1
+R2349	dist/league.css	12:3073	portal	@keyframes lg-turn-wheel	from	transform	rotate(0)	1	1
+R2350	dist/league.css	12:3096	portal	@keyframes lg-turn-wheel	to	transform	rotate(var(--turn))	1	1
+R2367	dist/league.css	13:303	portal	@media(prefers-reduced-motion:reduce)	.lg-playmat.turning .lg-wheel	animation	none	0	0
+R2397	dist/discussion.css	20:326	portal	all	.dt-emblem	transform	rotate(-7deg)	1	1
+R2442	dist/discussion.css	55:86	portal	all	.dt-feedback:not(:empty),.dt-manual	transform	translateX(-50%)	1	1
+R2762	dist/tool-access.css	36:51	portal	@media(prefers-reduced-motion:reduce)	.dtool-grid	scroll-behavior	auto	0	0
+R2787	dist/desk-refresh.css	1:1244	portal	all	.svf-cover img	transform	rotate(-1deg)	1	1
+R2810	dist/experience.css	3:763	index + portal	all	.sx-logo img	transform	translateY(-50%)	1	1
+R2839	dist/experience.css	5:51	index + portal	all	.sx-finder	transform	translateX(-50%)	1	1
+R2872	dist/experience.css	7:646	index + portal	all	.sx-cat	transition	transform .16s,box-shadow .16s	1	1
+R2873	dist/experience.css	7:702	index + portal	all	.sx-cat:hover	transform	translateY(-3px)	1	1
+R2950	dist/experience.css	12:41	index + portal	@media(prefers-reduced-motion:reduce)	*	scroll-behavior	auto!important	0	0
+R2951	dist/experience.css	12:80	index + portal	@media(prefers-reduced-motion:reduce)	.sx-cat	transition	none	0	0
+R3013	dist/experience.css	63:3	index + portal	all	.sx-cat::after	transform	rotate(-22deg)	1	1

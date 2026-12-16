@@ -1,65 +1,56 @@
 import Link from "next/link";
-import { ButtonArrow } from "@/components/ui/button";
-import { home as copy } from "@/content/home";
-import {
-  HeroCarousel,
-  HeroSlide,
-  heroSlideLinkClasses as slideLinkClasses,
-  heroTitleClasses as titleClasses,
-} from "./hero-carousel";
-import { SiteModalButton } from "./site-modals";
+import { homeV3 } from "@/content/home";
 
-const text = copy.hero;
+const text = homeV3.hero;
 
 /**
- * v2 hero (`.hero`): dark green, "Learn. Connect. / Build. Grow." and the
- * slide carousel. The client asked for the stat strip (StatItem rows) to be
- * taken off the hero; those figures still show on Why Saatvik. Each slide has
- * an illustration on the right and no big button, and the hero is only as
- * tall as its tallest slide.
+ * The home cover, in the client's v10 markup (`.sx-cover`) so the v10
+ * stylesheet gives the exact gradient, type and layout. Dr. Tool is not
+ * built yet, so its button is shown but inactive.
  */
 export function HeroSection({ isSignedIn }: { isSignedIn: boolean }) {
+  void isSignedIn;
   return (
-    <HeroCarousel
-      id="top"
-      labelledBy="hero-title"
-      label={text.carouselLabel}
-      slides={[
-        <HeroSlide key="intro" kicker={text.eyebrow} art="intro">
-          <h1 id="hero-title" className={titleClasses}>
-            {text.title}
-            <br />
-            <em className="text-gold-light not-italic">{text.emphasis}</em>
-          </h1>
-          {isSignedIn ? (
-            <Link href="/account" className={slideLinkClasses}>
-              {text.join}
-              <ButtonArrow />
-            </Link>
-          ) : (
-            <SiteModalButton
-              modal="signIn"
-              className={`${slideLinkClasses} cursor-pointer`}
-            >
-              {text.join}
-              <ButtonArrow />
-            </SiteModalButton>
-          )}
-        </HeroSlide>,
-        ...text.slides.map((slide) => (
-          <HeroSlide key={slide.key} kicker={slide.kicker} art={slide.key}>
-            <h2 className={titleClasses}>
-              {slide.title}
-              <br />
-              <em className="text-gold-light not-italic">{slide.emphasis}</em>
-            </h2>
-            <Link href={slide.href} className={slideLinkClasses}>
-              {slide.cta}
-              <ButtonArrow />
-            </Link>
-          </HeroSlide>
-        )),
-      ]}
-    />
+    <section id="top" className="sx-cover" aria-labelledby="sx-home-title">
+      <div className="sx-cover-copy">
+        <span className="sx-eyebrow">{text.eyebrow}</span>
+        <h1 id="sx-home-title">
+          {text.titleLine1}
+          <br />
+          {text.titleLine2} <em>{text.emphasis}</em>
+        </h1>
+        <p>{text.body}</p>
+        <div className="sx-cta">
+          <Link className="sx-button" href="/doctor-talk">
+            {text.primary}
+          </Link>
+          <Link className="sx-button sx-outline" href="/dr-tool">
+            {text.secondary}
+          </Link>
+        </div>
+      </div>
+      <figure className="sx-cover-photo">
+        <svg
+          className="sx-cover-art"
+          role="img"
+          aria-label={text.photoAlt}
+          viewBox="0 530 1254 465"
+          width="1254"
+          height="465"
+          overflow="hidden"
+          preserveAspectRatio="xMidYMid meet"
+        >
+          <image
+            width="1254"
+            height="1254"
+            href="/media/home/community-campaign.webp"
+          />
+        </svg>
+        <figcaption>
+          <span>{text.captionLabel}</span>
+          <b>{text.captionLine}</b>
+        </figcaption>
+      </figure>
+    </section>
   );
 }

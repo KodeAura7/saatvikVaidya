@@ -43,7 +43,13 @@ export function contentSecurityPolicy(options: SecurityHeaderOptions): string {
     "font-src": ["'self'"],
     "media-src": ["'self'", "blob:"],
     "connect-src": ["'self'", ...(isDev ? ["ws:"] : [])],
-    "frame-src": ["'self'"],
+    // Dr. Talk plays shared YouTube and Facebook videos in place (videoEmbed
+    // in src/lib/threads.ts builds these addresses).
+    "frame-src": [
+      "'self'",
+      "https://www.youtube-nocookie.com",
+      "https://www.facebook.com",
+    ],
     "worker-src": ["'self'", "blob:"],
     "manifest-src": ["'self'"],
     "object-src": ["'none'"],

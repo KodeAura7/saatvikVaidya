@@ -225,6 +225,8 @@ export const profileLimits = {
   marketedByName: 120,
   marketedByAddress: 300,
   contactPhone: 20,
+  marketedByPin: 6,
+  contactEmail: 120,
   licenceNumbers: 300,
   colour: 7,
 } as const;

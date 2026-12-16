@@ -1,6 +1,7 @@
 import { seedInventoryComponents, seedProductStock } from "@/server/inventory/seed";
 import { settingDefaults, type SettingKey } from "@/content/settings";
 import type { Prisma, PrismaClient } from "@/generated/prisma/client";
+import { isResourceUrl } from "@/lib/learning";
 import {
   heroPanelSchemas,
   heroProofSchema,
@@ -15,6 +16,7 @@ import {
   feedbackSeed,
   heroSlideSeed,
   homeSectionSeed,
+  learningResourceSeed,
   liveSessionSeed,
   offerSeed,
   quickActionSeed,
@@ -74,6 +76,7 @@ export async function seedDatabase(db: PrismaClient): Promise<SeedSummary> {
       await createMissing(whyStepSeed, (args) => tx.whyStep.upsert(args));
       await createMissing(quizCategorySeed, (args) => tx.quizCategory.upsert(args));
       await createMissing(threadCategorySeed, (args) => tx.threadCategory.upsert(args));
+      await createMissing(learningResourceSeed, (args) => tx.learningResource.upsert(args));
       const productsCreated = await createMissingProducts(tx);
       await addBrandSamples(tx);
       await ensureStockItems(tx);
@@ -99,6 +102,7 @@ export async function seedDatabase(db: PrismaClient): Promise<SeedSummary> {
           whyStepSeed,
           quizCategorySeed,
           threadCategorySeed,
+          learningResourceSeed,
         ].reduce((sum, rows) => sum + rows.length, 0),
         productsCreated,
       };
@@ -337,6 +341,9 @@ function validateSeed(): void {
   }
   for (const row of quickActionSeed) {
     href(`QuickAction ${row.key} href`, row.href);
+  }
+  for (const row of learningResourceSeed) {
+    check(`LearningResource ${row.key} url`, { success: isResourceUrl(row.url) });
   }
 
   const media = (where: string, value: string | null | undefined) => {

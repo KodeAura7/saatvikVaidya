@@ -6,7 +6,7 @@ import { retryPaymentAction, simulatePaymentAction } from "@/app/(site)/checkout
 import { OrderItemsSummary } from "@/components/site/checkout/order-items-summary";
 import { ManualPayment } from "@/components/site/checkout/manual-payment";
 import { SubmitButton } from "@/components/site/checkout/submit-button";
-import { Badge, Eyebrow } from "@/components/ui/badge";
+import { Badge } from "@/components/ui/badge";
 
 import { ComingSoon } from "@/components/ui/empty-state";
 import { brand as brandCopy } from "@/content/brand";
@@ -46,15 +46,17 @@ export default async function PayPage({ params }: PageProps<"/checkout/pay/[orde
   const [phone, manualDetails] = await Promise.all([getSetting("contact.phone"), getSetting("payment.manual")]);
 
   return (
-    <div className="shell py-8 sm:py-12">
-      <Eyebrow>{text.eyebrow}</Eyebrow>
-      <h1 className="mt-2 text-h2 text-ink">{provider.name === "request" && order.status !== "cancelled" ? text.request.pageTitle : text.title}</h1>
-      <p className="mt-2 text-body text-muted">{text.order(order.number)}</p>
+    <section className="co-wrap ls-wrap">
+      <header className="co-hero ls-hero">
+        <span>{text.eyebrow}</span>
+        <h1>{provider.name === "request" && order.status !== "cancelled" ? text.request.pageTitle : text.title}</h1>
+        <p>{text.order(order.number)}</p>
+      </header>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:items-start lg:gap-8">
+      <div className="co-grid">
         <section
           aria-label={provider.name === "request" ? text.request.amount : text.amount}
-          className="rounded-xl border border-line bg-surface p-5 shadow-card sm:p-6"
+          className="co-card"
         >
           <p className="text-small font-bold text-muted">{provider.name === "request" ? text.request.amount : text.amount}</p>
           <p className="text-4xl font-extrabold tracking-[-0.02em] text-ink">
@@ -151,6 +153,6 @@ export default async function PayPage({ params }: PageProps<"/checkout/pay/[orde
           </Link>
         )}
       </p>
-    </div>
+    </section>
   );
 }

@@ -41,6 +41,9 @@ export function slugify(text: string): string {
 }
 
 /** The most bulk tiers one product may have. */
+/** The most extra sizes the "Add a product" form takes at once. */
+export const MAX_NEW_SIZES = 8;
+
 export const MAX_BULK_TIERS = 5;
 
 /** The most images one product may have. */
@@ -69,7 +72,7 @@ export const productImageSrc = (id: number) => `/api/product-images/${id}`;
 
 /** The catalogue listing with these filters, e.g. { brand: "flowgra" }. */
 export function catalogueHref(
-  filters: Partial<Record<"q" | "form" | "area" | "brand" | "system" | "sort", string>> = {},
+  filters: Partial<Record<"q" | "form" | "area" | "brand" | "system" | "sort" | "pack" | "page", string>> = {},
 ): string {
   const query = new URLSearchParams();
   for (const [name, value] of Object.entries(filters)) {

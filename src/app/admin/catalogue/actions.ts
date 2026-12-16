@@ -25,6 +25,7 @@ import {
   linkProductSize,
   makeMainSize,
   parseAddSizeForm,
+  parseNewProductSizes,
   readAdminSizes,
   unlinkProductSize,
 } from "@/server/admin/product-sizes";
@@ -50,14 +51,36 @@ export async function createProductAction(
   const { user } = await requireAdmin("catalogue");
   const values = formValues(formData);
   const parsed = parseProductForm(values);
-  if (!parsed.success) {
-    return { status: "error", fieldErrors: parsed.fieldErrors, values };
+  // The "Other sizes" rows are checked with the rest, so one save shows every error.
+  const sizes = parseNewProductSizes(
+    values,
+    values.packSize ?? "",
+    parsed.success ? parsed.data.brandEligible : values.brandEligible === "on",
+  );
+  if (!parsed.success || !sizes.ok) {
+    return {
+      status: "error",
+      fieldErrors: {
+        ...(parsed.success ? {} : parsed.fieldErrors),
+        ...(sizes.ok ? {} : sizes.fieldErrors),
+      },
+      values,
+    };
   }
   const result = await createProduct(parsed.data, user.id);
   if (!result.ok) return { status: "error", fieldErrors: result.fieldErrors, values };
+  // Each other size is its own product linked to this one (the Sizes panel).
+  let sizesFailed = false;
+  for (const size of sizes.data) {
+    const added = await addProductSize(result.id, size, user.id);
+    if (!added?.ok) {
+      console.error("[catalogue] could not add size on create", { productId: result.id, size: size.packSize });
+      sizesFailed = true;
+    }
+  }
   afterChange();
   // Straight to the edit page, where images can be added.
-  redirect(`${editPath(result.id)}?notice=created`);
+  redirect(`${editPath(result.id)}?notice=${sizesFailed ? "size-partial#sizes" : "created"}`);
 }
 
 export async function updateProductAction(

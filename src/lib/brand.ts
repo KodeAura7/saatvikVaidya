@@ -228,7 +228,7 @@ export type BrandSort = (typeof brandSorts)[number];
 
 /** Step 1 with these filters, e.g. { form: "syrup", minPrice: "100" }; defaults left out. */
 export function launchHref(
-  filters: Partial<Record<"q" | "form" | "area" | "maker" | "type" | "minPrice" | "maxPrice" | "sort" | "page", string | number>> = {},
+  filters: Partial<Record<"q" | "form" | "area" | "maker" | "type" | "system" | "pack" | "minPrice" | "maxPrice" | "sort" | "page", string | number>> = {},
 ): string {
   const query = new URLSearchParams();
   for (const [name, value] of Object.entries(filters)) {
@@ -239,4 +239,41 @@ export function launchHref(
   }
   const text = query.toString();
   return text ? `/launch?${text}` : "/launch";
+}
+
+/**
+ * The catalogue's form groups, copied from the v10 reference (shop-flow.js):
+ * the real form categories fall into these broad groups, in this order.
+ */
+export const brandFormGroups = [
+  { key: "tabs", label: "Tablets & capsules", forms: ["vati-gutika", "guggulu", "herbal-tablets", "capsule"] },
+  { key: "liquids", label: "Liquids", forms: ["asava-arishta", "kwath", "syrup", "juice"] },
+  { key: "powder", label: "Powders", forms: ["churna", "bhasma"] },
+  { key: "oil", label: "Oils", forms: ["taila-ghrita"] },
+  { key: "paste", label: "Pastes & avaleha", forms: ["avaleha"] },
+  { key: "tea", label: "Teas", forms: ["wellness"] },
+  { key: "care", label: "Personal care", forms: ["personal-care"] },
+  { key: "sets", label: "Sets", forms: ["kits"] },
+  { key: "other", label: "More forms", forms: ["kupipakwa"] },
+] as const;
+
+/** The v10 "Filter by disease / care area" choices, with the care area each one stands for. */
+export const brandCareAreas = [
+  { key: "digestive-care", label: "Digestion & piles" },
+  { key: "kidney-care", label: "Kidney & urinary" },
+  { key: "liver-care", label: "Liver health" },
+  { key: "diabetes-care", label: "Metabolic & thyroid" },
+  { key: "joint-care", label: "Joint & muscle" },
+  { key: "skin-care", label: "Skin & hair" },
+  { key: "respiratory-care", label: "Respiratory" },
+  { key: "womens-health", label: "Women’s health" },
+] as const;
+
+/** A pack size as v10 shows it: "1 litre" is "1 L", "60 gm" is "60 g", a strength in brackets is dropped. */
+export function packLabel(packSize: string): string {
+  return packSize
+    .replace(/\s*\([^)]*\)/g, "")
+    .replace(/\blitres?\b/i, "L")
+    .replace(/\bgm\b/i, "g")
+    .trim();
 }

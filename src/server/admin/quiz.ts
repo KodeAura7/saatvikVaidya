@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { admin as copy } from "@/content/admin";
 import { QUIZ_QUESTION_COUNT, parseIstLocal } from "@/lib/quiz";
+import { parseReferences } from "@/lib/quiz-references";
 import type { Prisma } from "@/generated/prisma/client";
 import { db } from "@/server/db";
 import { createdFields, diffFields, logAdminAction } from "./audit";
@@ -97,6 +98,9 @@ export const quizInputSchema = z
     z.coerce.number({ error: errors.category }).int(errors.category).positive(errors.category).nullable(),
   ),
   glyph: optionalText(8, errors.glyph),
+  furtherReading: optionalText(2000, errors.furtherReading).refine((text) => parseReferences(text) !== null, {
+    message: errors.furtherReading,
+  }),
   active: checkbox,
   startsAt: istField,
   endsAt: istField,
@@ -168,6 +172,7 @@ export type QuizDetail = {
   startsAt: Date | null;
   endsAt: Date | null;
   passPercent: number;
+  furtherReading: string | null;
   attempts: number;
   questions: QuestionInput[];
 };
@@ -198,6 +203,7 @@ async function getQuizWith(client: Pick<typeof db, "quiz">, id: number): Promise
     startsAt: quiz.startsAt,
     endsAt: quiz.endsAt,
     passPercent: quiz.passPercent,
+    furtherReading: quiz.furtherReading,
     attempts: quiz._count.attempts,
     questions: quiz.questions.map((question) => ({
       prompt: question.prompt,
@@ -255,6 +261,7 @@ function auditView(input: QuizInput | QuizDetail) {
     startsAt: input.startsAt?.toISOString() ?? null,
     endsAt: input.endsAt?.toISOString() ?? null,
     passPercent: input.passPercent,
+    furtherReading: input.furtherReading,
     questions: input.questions.length,
     totalPoints: input.questions.reduce((sum, q) => sum + q.points, 0),
   };
@@ -276,6 +283,7 @@ export async function createQuiz(
         startsAt: input.startsAt,
         endsAt: input.endsAt,
         passPercent: input.passPercent,
+        furtherReading: input.furtherReading,
         questions: { create: questionCreates(input.questions) },
       },
     });
@@ -329,6 +337,7 @@ export async function updateQuiz(
         startsAt: input.startsAt,
         endsAt: input.endsAt,
         passPercent: input.passPercent,
+        furtherReading: input.furtherReading,
         ...(questionsChanged ? { questions: { create: questionCreates(input.questions) } } : {}),
       },
     });

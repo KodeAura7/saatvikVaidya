@@ -6,8 +6,8 @@ import { CircleCheck } from "lucide-react";
 import { addToCartAction, type CartActionResult } from "@/app/(site)/cart/actions";
 import { FormAlert } from "@/components/site/auth/form-alert";
 import { QuantityStepper } from "@/components/site/cart/quantity-stepper";
-import { Button } from "@/components/ui/button";
 import { cart as copy } from "@/content/cart";
+import { formatPaise } from "@/lib/format";
 import { MAX_QUANTITY_INPUT } from "@/lib/orders";
 
 const text = copy.add;
@@ -21,25 +21,29 @@ export type AddToCartProps = {
   left: number | null;
   outOfStock: boolean;
   phone: string;
+  /** "MRP total · N packs" line under the quantity. */
+  totalLine?: { unitPaise: number };
 };
+
+const minLine = (moq: number) => `Minimum: ${moq} packs`;
 
 /**
  * Quantity and "Add to cart" on the product page. The server checks MOQ and
  * stock again and answers with a message if the quantity can't be added.
  * One per page (fixed ids).
  */
-export function AddToCart({ productId, name, moq, left, outOfStock, phone }: AddToCartProps) {
+export function AddToCart({ productId, name, moq, left, outOfStock, phone, totalLine }: AddToCartProps) {
   const [quantity, setQuantity] = useState(moq);
   const [result, setResult] = useState<CartActionResult | null>(null);
   const [pending, startTransition] = useTransition();
 
   if (outOfStock) {
     return (
-      <div className="flex flex-col gap-2">
-        <Button disabled aria-describedby="add-to-cart-note" className="max-sm:w-full">
+      <div className="svs-configurator">
+        <button type="button" disabled aria-describedby="add-to-cart-note" className="svs-btn svs-primary">
           {text.outOfStock}
-        </Button>
-        <p id="add-to-cart-note" className="text-small text-muted">
+        </button>
+        <p id="add-to-cart-note" className="svs-note">
           {text.outOfStockLine(phone)}
         </p>
       </div>
@@ -52,12 +56,10 @@ export function AddToCart({ productId, name, moq, left, outOfStock, phone }: Add
     });
 
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-wrap items-end gap-3">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="add-to-cart-quantity" className="text-xs font-extrabold text-ink">
-            {text.quantity}
-          </label>
+    <div className="svs-configurator">
+      <div className="svs-qtyrow">
+        <div className="svs-field">
+          <label htmlFor="add-to-cart-quantity">{text.quantity}</label>
           <QuantityStepper
             id="add-to-cart-quantity"
             look="joined"
@@ -74,18 +76,25 @@ export function AddToCart({ productId, name, moq, left, outOfStock, phone }: Add
             }}
           />
         </div>
-        <Button loading={pending} onClick={add} className="max-sm:w-full">
-          {text.button}
-        </Button>
+        {moq > 1 && <small className="co-min">{minLine(moq)}</small>}
       </div>
+      {totalLine && (
+        <div className="svs-batchquote" aria-live="polite">
+          <div>
+            <span>{`MRP total · ${quantity} ${quantity === 1 ? "pack" : "packs"}`}</span>
+            <b>{formatPaise(totalLine.unitPaise * quantity)}</b>
+          </div>
+        </div>
+      )}
+      <button type="button" className="svs-btn svs-primary" disabled={pending} onClick={add}>
+        {text.button}
+      </button>
       <div aria-live="polite">
         {result?.ok && (
-          <p className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg bg-brand-soft px-3.5 py-3 text-sm font-medium text-brand-dark">
-            <CircleCheck aria-hidden className="size-4.5 shrink-0" />
-            <span>{text.addedLine(name)}</span>
-            <Link href="/cart" className="font-extrabold text-brand underline underline-offset-4">
-              {text.viewCart}
-            </Link>
+          <p className="svs-note">
+            <CircleCheck aria-hidden width={16} height={16} style={{ display: "inline", marginRight: 6 }} />
+            {text.addedLine(name)}{" "}
+            <Link href="/cart">{text.viewCart}</Link>
           </p>
         )}
       </div>

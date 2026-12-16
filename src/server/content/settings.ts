@@ -23,6 +23,21 @@ export const settingSchemas = {
   "contact.supportNote": z.string().trim().min(1).max(300),
   "search.popular": z.array(z.string().trim().min(1).max(60)).min(1).max(8),
   "footer.tagline": z.string().trim().min(1).max(200),
+  "courses.sections": z.object({
+    audience: z.object({ title: z.string().trim().min(1).max(60), text: z.string().trim().min(1).max(500) }),
+    explore: z.object({
+      title: z.string().trim().min(1).max(60),
+      items: z.array(z.string().trim().min(1).max(200)).min(1).max(8),
+    }),
+    takeaway: z.object({ title: z.string().trim().min(1).max(60), text: z.string().trim().min(1).max(500) }),
+    status: z.object({ title: z.string().trim().min(1).max(60), text: z.string().trim().min(1).max(500) }),
+    watch: z.object({ title: z.string().trim().min(1).max(60), note: z.string().trim().min(1).max(300) }),
+    documents: z.object({
+      title: z.string().trim().min(1).max(60),
+      note: z.string().trim().min(1).max(300),
+      button: z.string().trim().min(1).max(60),
+    }),
+  }),
   "checkout.shipping": z.object({
     feePaise: z.number().int().min(0).max(10_000_000),
     freeFromPaise: z.number().int().min(0).max(1_000_000_000).nullable(),

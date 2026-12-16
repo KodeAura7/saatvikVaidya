@@ -6,10 +6,44 @@ import type { CatalogueSort } from "@/lib/catalogue";
 const count = (n: number) => n.toLocaleString("en-IN");
 
 export const catalogue = {
+  /** UI v3 (client's v10 Top Brands page). */
+  v3: {
+    kicker: "Clinic sourcing",
+    title: "Top Brands",
+    intro: "Stock your clinic from trusted brands. Choose packs, review your cart and follow each delivery.",
+    cart: "Cart",
+    browse: "Browse the catalogue",
+    allBrandsTitle: "All brands",
+    categories: "Categories",
+    allForms: "All",
+    photoPending: "Photo pending",
+    searchPlaceholder: "Search a product or pack",
+    apply: "Apply",
+    sortLabel: "Sort",
+    allPacks: "All packs",
+    packsLabel: "Pack size",
+    topic: "Filter by disease / care area",
+    topicNote: "For catalogue discovery, not treatment advice.",
+    allCareAreas: "All care areas",
+    packSizes: (n: number) => `${n} pack sizes`,
+    mrpFor: (pack: string) => `MRP · ${pack}`,
+    select: "Select pack",
+    showMore: "Show more products",
+    selectLabel: (name: string) => `Select a pack of ${name}`,
+  },
+
   listing: {
     metaTitle: "Products",
     metaDescription:
       "Classical Ayurveda formulations from Saatvik Vaidya's selected brands, with clear retail and professional prices.",
+    brandTabsLabel: "Brands",
+    allBrands: "All brands",
+    stepsLabel: "How ordering works",
+    steps: [
+      { title: "Choose a brand", detail: "Explore original packs" },
+      { title: "Build your cart", detail: "Choose pack and quantity" },
+      { title: "Pay & track", detail: "Review your confirmed invoice" },
+    ],
     eyebrow: "Top Brands",
     title: "Professional ordering, made simple.",
     titleEmphasis: "Clear, fair prices.",
@@ -110,6 +144,8 @@ export const catalogue = {
     "These are sample products while the full catalogue is prepared. Names, prices and stock are examples only.",
 
   product: {
+    backToProducts: "Back to products",
+    deliveryNote: "Review your delivery details and confirmed invoice before paying.",
     breadcrumb: "Breadcrumb",
     products: "Products",
     sampleBadge: "Sample product",

@@ -1,9 +1,5 @@
 import type { Metadata } from "next";
-import {
-  CallbackCard,
-  PathwayCards,
-} from "@/components/site/partner/partner-blocks";
-import { PageHero, PortalShell } from "@/components/site/portal/page-hero";
+import { PartnerExplorer } from "@/components/site/partner/partner-explorer";
 import { portalPages } from "@/content/portal-pages";
 import { getSetting } from "@/server/content/settings";
 
@@ -11,16 +7,11 @@ const copy = portalPages.partner;
 
 export const metadata: Metadata = { title: copy.metaTitle };
 
-/** Partner & Grow (U.13): pathway cards and the callback request card. */
+/**
+ * Partner & Grow, in the client's v10 look: three partnership tracks with
+ * their options, support and terms. Online enquiries are not open yet.
+ */
 export default async function PartnerPage() {
   const phone = await getSetting("contact.phone");
-  return (
-    <>
-      <PageHero copy={copy.hero} />
-      <PortalShell>
-        <PathwayCards />
-        <CallbackCard phone={phone} />
-      </PortalShell>
-    </>
-  );
+  return <PartnerExplorer phone={phone} />;
 }

@@ -35,6 +35,7 @@ export default async function EditQuizPage({
           description: quiz.description,
           categoryId: quiz.categoryId === null ? "" : String(quiz.categoryId),
           glyph: quiz.glyph,
+          furtherReading: quiz.furtherReading,
           active: quiz.active,
           startsAt: quiz.startsAt ? formatIstLocal(quiz.startsAt) : "",
           endsAt: quiz.endsAt ? formatIstLocal(quiz.endsAt) : "",

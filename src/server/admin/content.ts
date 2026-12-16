@@ -164,6 +164,24 @@ export const youtubeUrlSchema = z.preprocess(
     .nullable(),
 );
 
+/** An https link or a site path ("/files/x.pdf"), or null when blank. */
+const documentUrlSchema = z.preprocess(
+  blankToNull,
+  z
+    .string({ error: courseErrors.documentUrl })
+    .trim()
+    .max(300, courseErrors.documentUrl)
+    .refine((value) => {
+      if (/^\/(?!\/)[^\s]*$/.test(value)) return true;
+      try {
+        return new URL(value).protocol === "https:";
+      } catch {
+        return false;
+      }
+    }, courseErrors.documentUrl)
+    .nullable(),
+);
+
 const saleErrors = coursesCopy.admin.errors;
 
 export const courseInputSchema = z
@@ -188,6 +206,15 @@ export const courseInputSchema = z
     ),
     details: optionalText(courseLimits.details, saleErrors.details),
     accessDetails: optionalText(courseLimits.accessDetails, saleErrors.accessDetails),
+    // Course page sections: blank uses the default from the "courses.sections" setting.
+    audience: optionalText(500, courseErrors.sectionText),
+    explore: optionalText(1500, courseErrors.sectionText),
+    takeaway: optionalText(500, courseErrors.sectionText),
+    programmeStatus: optionalText(500, courseErrors.sectionText),
+    overviewNote: optionalText(300, courseErrors.sectionText),
+    documentsNote: optionalText(300, courseErrors.sectionText),
+    documentLabel: optionalText(60, courseErrors.sectionText),
+    documentUrl: documentUrlSchema,
     ...placement,
   })
   .transform(({ price, ...data }) => ({ ...data, pricePaise: price }));

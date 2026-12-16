@@ -1,16 +1,16 @@
 import { Fragment } from "react";
 import Link from "next/link";
-import { BadgeCheck, Check, Heart, MessageCircle, Pin, PinOff } from "lucide-react";
+import { Check, Heart, Pin, PinOff } from "lucide-react";
 import {
   adminPinAction,
   likeAction,
   profilePinAction,
+  saveAction,
   voteAction,
 } from "@/app/(site)/doctor-talk/actions";
 import { ShareButton } from "@/components/share-button";
 import { share as shareCopy } from "@/content/share";
 import { Avatar } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/cn";
 import { formatDateTime } from "@/lib/format";
 import {
@@ -23,9 +23,10 @@ import {
   type ThreadView,
 } from "@/lib/threads";
 import { threads as copy } from "@/content/threads";
-import { portalCardClasses } from "../portal/page-hero";
+import { DsCheck, DsComment, DsHeart, DsPoll, DsSave, VerifiedBadge } from "./ds-icons";
 import { FeedImages } from "./image-viewer";
 import { LinkCard } from "./link-card";
+import { ExpandableBody } from "./expandable-body";
 import { CommentsButton } from "./comments-sheet";
 
 /**
@@ -68,11 +69,7 @@ export function AuthorLine({
             <span className="truncate">{author.name}</span>
           )}
           {author.isDoctor && (
-            <BadgeCheck
-              aria-label={copy.doctorBadge}
-              role="img"
-              className="size-4 shrink-0 fill-orange-strong text-orange-strong [&_path:last-child]:stroke-surface"
-            />
+            <VerifiedBadge label={copy.doctorBadge} />
           )}
         </p>
         <p className="text-xs text-muted">
@@ -249,22 +246,154 @@ function PinButton({
 }) {
   const Icon = pinned ? PinOff : Pin;
   return (
-    <form action={action} className="ml-auto">
+    <form action={action}>
       <input type="hidden" name="threadId" value={threadId} />
       <input type="hidden" name="intent" value={pinned ? "unpin" : "pin"} />
       <button
         type="submit"
         disabled={disabled}
         title={title}
-        className="inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-md px-2 text-small font-bold text-muted hover:text-brand disabled:cursor-not-allowed disabled:opacity-60"
       >
         <Icon aria-hidden className="size-4" />
-        {label}
+        <span>{label}</span>
       </button>
     </form>
   );
 }
 
+/** "Dr. Abhishek Kumar" → "AK" for the avatar circle. */
+function initialsOf(name: string): string {
+  const words = name.replace(/\b(dr|ayurvedacharya|vaidya)\.?\s/gi, "").trim().split(/\s+/);
+  return words
+    .slice(0, 2)
+    .map((word) => word.charAt(0).toUpperCase())
+    .join("");
+}
+
+/** Like button in the v10 feed look: a plain form, so it works without client JavaScript. */
+function DsLikeButton({ thread, canLike }: { thread: ThreadView; canLike: boolean }) {
+  const label = copy.like(thread.likeCount);
+  const body = (
+    <>
+      <DsHeart />
+      <span>{copy.likeShort}</span>
+      <small>{thread.likeCount}</small>
+    </>
+  );
+  if (!canLike)
+    return (
+      <button type="button" disabled data-ds="like" aria-label={label}>
+        {body}
+      </button>
+    );
+  return (
+    <form action={likeAction}>
+      <input type="hidden" name="threadId" value={thread.id} />
+      <button
+        type="submit"
+        data-ds="like"
+        aria-pressed={thread.likedByMe}
+        aria-label={`${thread.likedByMe ? copy.unlikeAction : copy.likeAction}. ${label}`}
+      >
+        {body}
+      </button>
+    </form>
+  );
+}
+
+/** Save / Saved in the v10 feed look: a plain form, so it works without client JavaScript. */
+function DsSaveButton({ thread }: { thread: ThreadView }) {
+  const saved = thread.savedByMe;
+  return (
+    <form action={saveAction}>
+      <input type="hidden" name="threadId" value={thread.id} />
+      <input type="hidden" name="intent" value={saved ? "unsave" : "save"} />
+      <button
+        type="submit"
+        data-ds="save"
+        aria-pressed={saved}
+        aria-label={saved ? copy.save.unsaveAction : copy.save.saveAction}
+      >
+        <DsSave />
+        <span>{saved ? copy.save.saved : copy.save.save}</span>
+      </button>
+    </form>
+  );
+}
+
+/**
+ * A thread's poll in the v10 look. Each choice is a plain form, so voting
+ * works without client JavaScript. Results (bars and percentages) show once
+ * the viewer has voted, and always to the author.
+ */
+function DsThreadPoll({ threadId, poll }: { threadId: number; poll: PollView }) {
+  return (
+    <section aria-label={copy.poll.label} className="ds-poll">
+      <strong>
+        <DsPoll /> {copy.poll.title}
+      </strong>
+      <p>{copy.poll.chooseOne}</p>
+      {poll.options.map((option) => {
+        const mine = option.id === poll.myOptionId;
+        const percent = pollPercent(option.votes, poll.totalVotes);
+        const result = poll.showResults
+          ? `, ${percent}%, ${copy.poll.votes(option.votes)}`
+          : "";
+        return (
+          <form key={option.id} action={voteAction}>
+            <input type="hidden" name="threadId" value={threadId} />
+            <input type="hidden" name="optionId" value={option.id} />
+            <button
+              type="submit"
+              className="dt-ballot ds-ballot"
+              aria-pressed={mine}
+              aria-label={`${option.label}${result}${mine ? `, ${copy.poll.yourVote}` : ""}`}
+            >
+              {poll.showResults && (
+                <i className="ds-pollfill" style={{ width: `${percent}%` }} />
+              )}
+              <span className="ds-dot" />
+              <span>{option.label}</span>
+              {poll.showResults && <b>{percent}%</b>}
+            </button>
+          </form>
+        );
+      })}
+      <small>
+        {copy.poll.votes(poll.totalVotes)} ·{" "}
+        {poll.myOptionId === null ? copy.poll.pick : copy.poll.voted}
+      </small>
+    </section>
+  );
+}
+
+function AuthorFace({ author, meta }: { author: ThreadAuthor; meta: string }) {
+  return (
+    <>
+      <span className="ds-avatar ds-doctor" aria-hidden>
+        {initialsOf(author.name)}
+      </span>
+      <span className="ds-person">
+        <b>
+          {author.name}
+          {author.isDoctor && (
+            <span
+              className="ds-verified"
+              role="img"
+              aria-label={copy.doctorBadge}
+              title={copy.doctorBadge}
+            >
+              <DsCheck />
+            </span>
+          )}
+        </b>
+        <small>{meta}</small>
+      </span>
+    </>
+  );
+}
+
+/** One thread in the Dr. Talk feed (the client's v10 `.ds-card`). */
 export function ThreadCard({
   thread,
   canLike,
@@ -272,8 +401,11 @@ export function ThreadCard({
   isAdmin = false,
   canProfilePin = false,
   profilePinFull = false,
+  detail = false,
 }: {
   thread: ThreadView;
+  /** The thread's own page: h1 title, the whole body, and the reply count as plain text. */
+  detail?: boolean;
   canLike: boolean;
   /** Where the card is shown: the Dr. Talk feed or an author's profile (which pins differently). */
   context?: "feed" | "profile";
@@ -286,65 +418,80 @@ export function ThreadCard({
 }) {
   const pinnedHere =
     context === "profile" ? thread.profilePinned : thread.pinned;
+  const metaLine = [thread.category?.name, formatDateTime(new Date(thread.createdAt))]
+    .filter(Boolean)
+    .join(" · ");
   return (
-    <article
-      className={cn(portalCardClasses, "p-5 max-sm:p-4")}
-      aria-labelledby={`thread-${thread.id}`}
-    >
+    <article className="ds-card ds-panel" aria-labelledby={`thread-${thread.id}`}>
       {pinnedHere && (
-        <p className="mb-2.5 flex items-center gap-1.5 text-xs font-extrabold text-orange-strong">
-          <Pin aria-hidden className="size-3.5" />
+        <small className="dt-credit">
           {context === "profile" ? copy.pin.pinnedOnProfile : copy.pin.pinned}
-        </p>
+        </small>
       )}
-      <div className="flex items-start justify-between gap-3">
-        <AuthorLine author={thread.author} createdAt={thread.createdAt} />
-        {thread.category && <Badge>{thread.category.name}</Badge>}
-      </div>
-      <h3 id={`thread-${thread.id}`} className="mt-3.5 text-h3 text-ink">
-        <Link href={`/doctor-talk/${thread.id}`} className="hover:text-brand">
-          {thread.title}
-        </Link>
-      </h3>
-      <p className="mt-1.5 line-clamp-3 text-small whitespace-pre-line text-muted">
-        <LinkedText text={thread.body} />
-      </p>
-      {bodySize(thread.body) !== "short" && (
-        <Link
-          href={`/doctor-talk/${thread.id}`}
-          className={cn(
-            "mt-0.5 inline-block text-small font-bold text-ink hover:text-brand hover:underline",
-            bodySize(thread.body) === "medium" && "sm:hidden",
-          )}
+      <header className="ds-by">
+        {thread.author.isDoctor ? (
+          <Link
+            href={profilePath(thread.author.id)}
+            className="ds-author"
+            title={copy.people.viewProfile(thread.author.name)}
+          >
+            <AuthorFace author={thread.author} meta={metaLine} />
+          </Link>
+        ) : (
+          <span className="ds-author">
+            <AuthorFace author={thread.author} meta={metaLine} />
+          </span>
+        )}
+      </header>
+      {detail ? (
+        <h1 id={`thread-${thread.id}`}>{thread.title}</h1>
+      ) : (
+        <h2 id={`thread-${thread.id}`}>{thread.title}</h2>
+      )}
+      {detail ? (
+        <div className="ds-excerpt">
+          <p className="ds-body">
+            <LinkedText text={thread.body} />
+          </p>
+        </div>
+      ) : (
+        <ExpandableBody
+          id={thread.id}
+          title={thread.title}
+          long={bodySize(thread.body) !== "short"}
         >
-          {copy.seeMore}
-          <span className="sr-only">: {thread.title}</span>
-        </Link>
+          <LinkedText text={thread.body} />
+        </ExpandableBody>
       )}
       {thread.link ? <LinkCard thread={thread} /> : <FeedImages thread={thread} />}
-      {thread.poll && <ThreadPoll threadId={thread.id} poll={thread.poll} />}
-      <div className="mt-3 flex items-center gap-3 border-t border-line pt-2">
-        <LikeButton thread={thread} canLike={canLike} />
-        {canLike ? (
+      {thread.poll && <DsThreadPoll threadId={thread.id} poll={thread.poll} />}
+      <footer className="ds-tools">
+        <DsLikeButton thread={thread} canLike={canLike} />
+        {detail ? (
+          <span className="ds-tool-link">
+            <DsComment />
+            <span>{copy.reply.count(thread.replyCount)}</span>
+          </span>
+        ) : canLike ? (
           <CommentsButton
+            ds
             threadId={thread.id}
             title={thread.title}
             replyCount={thread.replyCount}
           />
         ) : (
-          <Link
-            href={`/doctor-talk/${thread.id}`}
-            className="inline-flex min-h-11 items-center gap-1.5 text-small font-bold text-muted hover:text-brand"
-          >
-            <MessageCircle aria-hidden className="size-4" />
-            {copy.reply.count(thread.replyCount)}
+          <Link href={`/doctor-talk/${thread.id}`} className="ds-tool-link">
+            <DsComment />
+            <span>{copy.reply.count(thread.replyCount)}</span>
           </Link>
         )}
         <ShareButton
+          ds
           path={`/doctor-talk/${thread.id}`}
           title={thread.title}
           text={shareCopy.talkText(thread.title)}
         />
+        {canLike && <DsSaveButton thread={thread} />}
         {isAdmin && context === "feed" && (
           <PinButton
             action={adminPinAction}
@@ -363,7 +510,7 @@ export function ThreadCard({
             title={!thread.profilePinned && profilePinFull ? copy.pin.limitReached(profilePinLimit) : undefined}
           />
         )}
-      </div>
+      </footer>
     </article>
   );
 }

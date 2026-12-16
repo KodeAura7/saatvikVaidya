@@ -9,40 +9,101 @@ import { portalPages, type PageHeroCopy } from "@/content/portal-pages";
  * note. Kept shorter than the home hero, so the side note only shows from
  * 820 px up (on phones it would stack under the text).
  */
-export function PageHero({ copy }: { copy: PageHeroCopy }) {
+export function PageHero({
+  copy,
+  tone = "dark",
+}: {
+  copy: PageHeroCopy;
+  /** `gold` is the UI v3 light hero (Dr. Talk, Real Feedback). */
+  tone?: "dark" | "gold";
+}) {
+  const gold = tone === "gold";
   return (
-    <section className="relative overflow-hidden bg-page-hero py-8 text-white max-md:py-7 max-sm:py-6">
-      <span aria-hidden className="absolute inset-0 bg-dots" />
-      <span
-        aria-hidden
-        className="absolute -top-32.5 -right-27.5 size-90 rounded-full border-[58px] border-white/5"
-      />
-      <div className="shell relative flex items-end justify-between gap-9 max-md:flex-col max-md:items-start max-md:gap-6">
-        <div className="min-w-0 flex-1">
-          <p className="mb-2.5 flex items-center gap-2 text-label text-gold-light uppercase">
-            <LabelDot onDark />
-            {copy.kicker}
-          </p>
-          <h1 className="mb-2.5 max-w-[860px] font-heading text-page-title text-white">
-            {copy.title}
-          </h1>
-          <p className="max-w-[690px] text-body text-forest-ink max-sm:text-sm">
-            {copy.description}
-          </p>
+    <section className="pt-4 md:pt-6">
+      <div className="shell">
+        <div
+          className={cn(
+            "relative overflow-hidden rounded-2xl border-b-4 border-gold px-5 py-7 sm:px-8 md:px-10 md:py-9",
+            gold
+              ? "text-brand-dark bg-page-hero-gold"
+              : "text-white bg-page-hero",
+          )}
+        >
+          {!gold && <span aria-hidden className="absolute inset-0 bg-dots" />}
+          <span
+            aria-hidden
+            className={cn(
+              "absolute -top-32.5 -right-27.5 size-90 rounded-full border-[58px]",
+              gold ? "border-brand/5" : "border-white/5",
+            )}
+          />
+          <div className="relative flex items-end justify-between gap-9 max-md:flex-col max-md:items-start max-md:gap-6">
+            <div className="min-w-0 flex-1">
+              <p
+                className={cn(
+                  "mb-2.5 flex items-center gap-2 text-label uppercase",
+                  gold ? "text-brand-mid" : "text-gold-light",
+                )}
+              >
+                <LabelDot onDark={!gold} />
+                {copy.kicker}
+              </p>
+              <h1
+                className={cn(
+                  "mb-2.5 max-w-[860px] font-heading text-page-title",
+                  gold ? "title-serif text-brand-dark" : "text-white",
+                )}
+              >
+                {copy.title}
+              </h1>
+              <p
+                className={cn(
+                  "max-w-[690px] text-body max-sm:text-sm",
+                  gold ? "text-ink/80" : "text-forest-ink",
+                )}
+              >
+                {copy.description}
+              </p>
+            </div>
+            <aside
+              className={cn(
+                "w-[260px] shrink-0 rounded-lg border p-4 max-md:hidden",
+                gold
+                  ? "border-brand/15 bg-white/60"
+                  : "border-white/16 bg-white/9",
+              )}
+            >
+              <p
+                className={cn(
+                  "mb-2 flex items-center gap-2 text-[11px] font-extrabold tracking-[0.1em] uppercase",
+                  gold ? "text-brand-mid" : "text-gold-light",
+                )}
+              >
+                <span
+                  aria-hidden
+                  className="size-1.75 shrink-0 rounded-full bg-brand-light ring-4 ring-brand-light/15"
+                />
+                {portalPages.builtFor}
+              </p>
+              <p
+                className={cn(
+                  "font-heading text-base font-extrabold",
+                  gold ? "text-brand-dark" : "text-white",
+                )}
+              >
+                {copy.sideTitle}
+              </p>
+              <p
+                className={cn(
+                  "mt-1.5 text-small",
+                  gold ? "text-ink/80" : "text-forest-ink",
+                )}
+              >
+                {copy.sideText}
+              </p>
+            </aside>
+          </div>
         </div>
-        <aside className="w-[260px] shrink-0 rounded-lg border border-white/16 bg-white/9 p-4 max-md:hidden">
-          <p className="mb-2 flex items-center gap-2 text-[11px] font-extrabold tracking-[0.1em] text-gold-light uppercase">
-            <span
-              aria-hidden
-              className="size-1.75 shrink-0 rounded-full bg-brand-light ring-4 ring-brand-light/15"
-            />
-            {portalPages.builtFor}
-          </p>
-          <p className="font-heading text-base font-extrabold text-white">
-            {copy.sideTitle}
-          </p>
-          <p className="mt-1.5 text-small text-forest-ink">{copy.sideText}</p>
-        </aside>
       </div>
     </section>
   );
@@ -59,7 +120,10 @@ export function PortalShell({
   return (
     <div className="bg-cream">
       <div
-        className={cn("shell pt-13.5 pb-24 max-md:pt-9.5 max-md:pb-19 max-sm:pt-7", className)}
+        className={cn(
+          "shell pt-13.5 pb-24 max-md:pt-9.5 max-md:pb-19 max-sm:pt-7",
+          className,
+        )}
       >
         {children}
       </div>
@@ -83,7 +147,10 @@ export function PortalSectionTitle({
 }) {
   return (
     <div
-      className={cn("mb-5.5 flex items-end justify-between gap-5 max-sm:flex-col max-sm:items-start max-sm:gap-2", className)}
+      className={cn(
+        "mb-5.5 flex items-end justify-between gap-5 max-sm:flex-col max-sm:items-start max-sm:gap-2",
+        className,
+      )}
     >
       <div>
         <h2 id={id} className="text-h3 text-ink">

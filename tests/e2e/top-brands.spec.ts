@@ -1,0 +1,119 @@
+import { test, expect } from "@playwright/test";
+import { catalogue as copy } from "../../src/content/catalogue";
+import { randomInt } from "node:crypto";
+import { stockCreate } from "../setup/stock-create";
+import { E2E_CONTENT_PREFIX, e2eDb } from "./auth-helpers";
+import { horizontalOverflow } from "./helpers";
+
+/** A product of the given brand (slug "e2e-...", removed by tests/e2e/cleanup.ts). */
+async function makeBrandProduct(brandKey: string) {
+  const db = e2eDb();
+  const form = await db.category.findFirstOrThrow({ where: { kind: "FORM", active: true } });
+  const brand = await db.brand.findUniqueOrThrow({ where: { key: brandKey } });
+  const token = `${Date.now().toString(36)}${randomInt(10_000)}`;
+  return db.product.create({
+    data: {
+      slug: `${E2E_CONTENT_PREFIX}tb-${token}`,
+      name: `E2E Brand Vati ${token}`,
+      brandId: brand.id,
+      formId: form.id,
+      description: "A product made by the Top Brands e2e test.",
+      packSize: "60 tablets",
+      mrpPaise: 32_000,
+      professionalPricePaise: 24_000,
+      gstRate: 5,
+      hsnCode: "30049011",
+      moq: 1,
+      stockItem: stockCreate(`E2E Brand Vati ${token}`, 20),
+    },
+    select: { name: true, slug: true },
+  });
+}
+
+// Top Brands (/products) laid out like Build Your Brand: steps bar states,
+// the full-height category rail with icons and counts, sort / pack strip and
+// the care-area row beside it, and tiles with only photo, brand, name, pack,
+// MRP and "Select pack".
+
+test.describe("Top Brands page", () => {
+  test("steps bar shows an active step and pending steps", async ({ page }) => {
+    await page.goto("/products");
+    const steps = page.getByRole("list", { name: copy.listing.stepsLabel });
+    await expect(steps.locator("li").nth(0)).toHaveAttribute("data-state", "active");
+    await expect(steps.locator("li").nth(1)).toHaveAttribute("data-state", "pending");
+    await expect(steps.locator("li").nth(2)).toHaveAttribute("data-state", "pending");
+  });
+
+  test("rail, pack strip and care-area filter work and keep each other", async ({ page }) => {
+    await page.goto("/products");
+    const rail = page.getByRole("complementary", { name: copy.filters.formsLabel });
+    await expect(rail.locator(".sv-side-icon").first()).toBeVisible();
+    await expect(rail.locator(".sv-side-count").first()).toBeVisible();
+    await expect(page.getByText(copy.v3.topic)).toBeVisible();
+
+    // The rail sits beside the sort strip and the results (not above them).
+    const railBox = await rail.boundingBox();
+    const stripBox = await page.locator(".svs-strip").boundingBox();
+    const viewportWidth = page.viewportSize()?.width ?? 0;
+    if (viewportWidth >= 821) expect(stripBox!.x).toBeGreaterThan(railBox!.x + railBox!.width - 1);
+
+    // A form group narrows the list; the "All" link resets it.
+    await rail.getByRole("link", { name: /Tablets & capsules/ }).click();
+    await expect(page).toHaveURL(/form=tabs/);
+    await expect(rail.getByRole("link", { name: /Tablets & capsules/ })).toHaveAttribute("aria-current", "true");
+
+    // A care area keeps the form group.
+    await page.getByLabel(copy.filters.area).selectOption({ index: 1 });
+    await expect(page).toHaveURL(/form=tabs/);
+    await expect(page).toHaveURL(/area=/);
+  });
+
+  test("brand tab shows only that brand's tiles with the v10 details", async ({ page }) => {
+    const product = await makeBrandProduct("pranacharya");
+    await page.goto(`/products?brand=pranacharya&q=${encodeURIComponent(product.name)}`);
+    const tiles = page.getByRole("main").locator("ul.svs-grid > li");
+    await expect(tiles.first()).toBeVisible();
+    const first = tiles.first();
+    await expect(first.locator("h3")).toHaveText(product.name);
+    await expect(first.locator(".svs-badge")).toHaveText("Pranacharya");
+    await expect(first.locator("h3")).not.toBeEmpty();
+    await expect(first.locator(".svs-cardprice small").first()).toContainText("MRP");
+    await expect(first.getByRole("link", { name: /Select a pack of/ })).toBeVisible();
+    // No quantity stepper or add-to-order button on a tile.
+    await expect(first.getByRole("button")).toHaveCount(0);
+    expect(await horizontalOverflow(page)).toBe(0);
+  });
+
+  test("Select pack opens the product page", async ({ page }) => {
+    const product = await makeBrandProduct("flowgra");
+    await page.goto(`/products?brand=flowgra&q=${encodeURIComponent(product.name)}`);
+    await page.locator("ul.svs-grid > li").first().getByRole("link", { name: /Select a pack of/ }).click();
+    await expect(page).toHaveURL(new RegExp(`/products/${product.slug}$`));
+  });
+
+  test("Show more products adds the next page instead of paging", async ({ page }) => {
+    await page.goto("/products");
+    const tiles = page.locator("ul.svs-grid > li");
+    const before = await tiles.count();
+    await expect(page.getByRole("link", { name: /^Next/ })).toHaveCount(0);
+    await page.getByRole("link", { name: copy.v3.showMore }).click();
+    await expect(page).toHaveURL(/page=2/);
+    await expect.poll(() => tiles.count()).toBeGreaterThan(before);
+  });
+
+  for (const [path, title] of [
+    ["/products", "टॉप ब्रांड्स"],
+    ["/launch", "अपना ब्रांड बनाएँ"],
+  ] as const) {
+    test(`the Hindi button in the ${path} banner switches the page to Hindi and back`, async ({ page }) => {
+      await page.goto(path);
+      const toggle = page.locator(".svs-head button.svs-lang");
+      await expect(toggle).toHaveText("हिन्दी");
+      await toggle.click();
+      await expect(page.locator(".svs-head h1")).toHaveText(title);
+      await expect(toggle).toHaveText("English");
+      await toggle.click();
+      await expect(toggle).toHaveText("हिन्दी");
+    });
+  }
+});

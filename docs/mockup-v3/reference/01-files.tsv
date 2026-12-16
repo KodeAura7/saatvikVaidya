@@ -1,0 +1,433 @@
+file	kind	public_path	mime	bytes	width_px	height_px	video_seconds	pdf_pages	sha256	source_dump_byte_start
+.gitignore	source		text/plain	68					f062a3c600569319274695411c074b71d031f973d28a4d5413a5d875f90be9ab	132
+.openai/hosting.json	source		application/json	101					0e391a63a0baae0f70459bf3f8686c39250e6317074ce8182c5ee896e9a426a1	344
+DEVELOPER-HANDOFF.md	reference		text/markdown	13765					71d6f533d4cf794c5d771f6a1e2cb6cf10164b9566d6ff11ff641580c5eb632b	591
+FINAL-LAYOUT.html	reference		text/html	79814					848ee36ea87462bfe9e08426381a334731b499f3decb126d34453bbae28c9c16	14499
+dist/app.js	script	/app.js	application/javascript	8151					153689a16af1e2382c83b419f3973b8291b20dcb3368c509e920b2ea14f9cd35	94449
+dist/brand-story.webp	image	/brand-story.webp	image/webp	182074	1200	1500			0d0413ca0e134161ca95c903b6668986ef95fdcfce70fb67fc31d50add2122c1	
+dist/classroom-v8.css	stylesheet	/classroom-v8.css	text/css	5215					64b01daae891a63d1a6ce82c0e0a0543115b9e0923f29f0e5ee29a2c4ce45fb6	102746
+dist/classroom-v8.js	script	/classroom-v8.js	application/javascript	18481					2364eb3ae5b116b1a4e983066dc469b25e9a411b0876c85e21cb7f0cefc085d5	108107
+dist/commerce-v8.css	stylesheet	/commerce-v8.css	text/css	11174					9631f807613ae61900b8ab188bd4e9c9692fd46eb37a5f16e622216a7d2e130e	126734
+dist/commerce-v8.js	script	/commerce-v8.js	application/javascript	15671					8be14ec9267ba108a897530e10ab03452c93379ab4903b0550b8e371753d7080	138053
+dist/community-campaign.webp	image	/community-campaign.webp	image/webp	208538	1254	1254			c6e3c1f85e2efc60e8fe070b5d9bb3f47631da0537d35f165005835bbc9e95cd	
+dist/course-art.svg	image	/course-art.svg	image/svg+xml	8108					2ba50bae70cb54d32aab93be0909a9133ccaad5a6915d1b4a98284cbd252d846	153868
+dist/course-catalogue.js	script	/course-catalogue.js	application/javascript	42198					c73b9a5f3a139ee834664fdc3ae2b2f2054332b55b3280080b92a4b5f55a2290	162126
+dist/course-files/abc-cover.webp	image	/course-files/abc-cover.webp	image/webp	40604	560	387			ed184a2ea4d512a8802ae70fb6e8ea442927e5cc3ac79cd41b146938677aafe8	
+dist/course-files/abc-guide.pdf	document	/course-files/abc-guide.pdf	application/pdf	237773				1	6333db8fd74a83387f9886038a282941b676994b3cf92e1f8e3751db6b894141	
+dist/course-files/abc-prospectus-archive.pdf	document	/course-files/abc-prospectus-archive.pdf	application/pdf	2689554				4	b04703dd0ff3e177c31ffb56334f1ad25607d27e6d0fd7a5cbe45c4a34cc4472	
+dist/course-files/guru-cover.webp	image	/course-files/guru-cover.webp	image/webp	27002	560	343			e9aa6af7764e30f2d359001079b0cebd19a4d94aa6fbbc49ae74b00cf8cc193c	
+dist/course-files/guru-guide.pdf	document	/course-files/guru-guide.pdf	application/pdf	237670				1	086d3c34ef90886308f9d54c3b7bc8b952f8b3c1098d4800e2d79ca15ba48e46	
+dist/course-files/guru-overview.mp4	video	/course-files/guru-overview.mp4	video/mp4	220444	1280	720	28.000000		4f3c2d34d50d7376e34ecc98a2cd6a89661917bc76e3ac8755b20905e392e4ac	
+dist/course-files/guru-overview.vtt	track	/course-files/guru-overview.vtt	text/vtt	600					7472d651fedbd23a446c66c6860f1570f30d64f25c339475c7e834a51da10a59	204483
+dist/course-files/guru-poster.jpg	image	/course-files/guru-poster.jpg	image/jpeg	74195	1280	720			450208dc4e4a0bc3f359f4ceab855526b705358c09839c18874a65f84453f713	
+dist/course-files/guru-prospectus-archive.pdf	document	/course-files/guru-prospectus-archive.pdf	application/pdf	1389417				3	a9581998c4a6cddbb917ed4a00df2f011bd9f34688d6458f0bd4c1a3aec5e7e2	
+dist/course-files/kcv-guide.pdf	document	/course-files/kcv-guide.pdf	application/pdf	237689				1	ccd7cf9e6c647145e79d2ea7b4d6d7e0f043e05b3a8f0519740c42ee6c413897	
+dist/course-files/ksharasutra-outline.pdf	document	/course-files/ksharasutra-outline.pdf	application/pdf	237035				1	bfddfaab5d6af1e1e92424922673661958f919ecaec9f91a08f39fea98cda2a5	
+dist/course-files/ksharasutra-overview.mp4	video	/course-files/ksharasutra-overview.mp4	video/mp4	49402	900	506	18.000000		4ded7f6334627db6b5c21570cae5258acdf10506e14431f281dc3d19dcdc61a9	
+dist/course-files/ksharasutra-overview.vtt	track	/course-files/ksharasutra-overview.vtt	text/vtt	397					f27b340d3d6d91e3e48a4ead51b8ae58c1351430241ae2aeff8b66c9a6296eda	205249
+dist/course-files/ksharasutra-poster.jpg	image	/course-files/ksharasutra-poster.jpg	image/jpeg	25268	900	506			23be3099e03f6d89052d6f62e2d77983b36cdef45652ed210f02e660ba21c92a	
+dist/course-files/panchakarma-outline.pdf	document	/course-files/panchakarma-outline.pdf	application/pdf	236924				1	87c051d4e0e7dd546d1bd17483adb7bbf0e5c27831a987e3f3ec93f0bfe7c67a	
+dist/course-files/panchakarma-overview.mp4	video	/course-files/panchakarma-overview.mp4	video/mp4	44002	900	506	18.000000		2732575c8a4c52b6569231579a76596a9aac332bdce865ee85d1f538a8e1c1bd	
+dist/course-files/panchakarma-overview.vtt	track	/course-files/panchakarma-overview.vtt	text/vtt	359					a0cfd22b897f051b25211d727f7e733b4ab8d82a1b06082715da045740f94f1b	205812
+dist/course-files/panchakarma-poster.jpg	image	/course-files/panchakarma-poster.jpg	image/jpeg	23621	900	506			3089cfd7252b5f711d6cda6813c57f92957572a19de1a60aad01fa4dabbd9be5	
+dist/course-files/pathya-outline.pdf	document	/course-files/pathya-outline.pdf	application/pdf	237052				1	10475a004c64213de648690753be4ab05b3382ee3839de3351e0058a8282392c	
+dist/course-files/pathya-overview.mp4	video	/course-files/pathya-overview.mp4	video/mp4	45091	900	506	18.000000		f065c5ea8d347026119f809809eb8e5a5f988545d60b8bdf51c297f90b306524	
+dist/course-files/pathya-overview.vtt	track	/course-files/pathya-overview.vtt	text/vtt	353					c853ed77ee51a7d81beb6e205bc988b292e3cfc9bdc6274786449b721c47c361	206332
+dist/course-files/pathya-poster.jpg	image	/course-files/pathya-poster.jpg	image/jpeg	20741	900	506			10a475f0a9ee76f1a7a0f20b0ed8ec9d27320b0814dbb01cc7cacf082d7eaed7	
+dist/course-files/quality-outline.pdf	document	/course-files/quality-outline.pdf	application/pdf	237019				1	16872f52b5644bb1d3d8fa6503ec1a2674e448fd839d79bb42f843052a2780f0	
+dist/course-files/quality-overview.mp4	video	/course-files/quality-overview.mp4	video/mp4	53950	900	506	18.000000		d4bd83e157bbae96311e5252e99c86da29672122b632f9105d87f84d499dbf29	
+dist/course-files/quality-overview.vtt	track	/course-files/quality-overview.vtt	text/vtt	402					c265a467ef741b807934ca7b57d3e97f54009292c66326ef5624dd5a19721986	206847
+dist/course-files/quality-poster.jpg	image	/course-files/quality-poster.jpg	image/jpeg	29506	900	506			93fda334739c10eb5913c721733300eb0c2fc6083a1c5e0ccf0be98b9da23e81	
+dist/courses-section.css	stylesheet	/courses-section.css	text/css	28949					6175ef58eab15ce5599beb1feae4dd380cd779e0746d5415baa06fc9b6f7b31c	207399
+dist/desk-refresh.css	stylesheet	/desk-refresh.css	text/css	1628					9e8d5cac02365fd1c4d0a0d41379cc5724f7b6be54e9ea5a122a95b7c6b70afd	236494
+dist/desk.js	script	/desk.js	application/javascript	12753					28a0541d9a08785b3ea37942b83560ebf289167929e0cfacff678dfe20696d93	238260
+dist/discussion.css	stylesheet	/discussion.css	text/css	21782					5aacc235e565fcc53983a7e210c82c5c745f9ca48262a5f0223eb0fb4da78e70	251158
+dist/discussion.js	script	/discussion.js	application/javascript	44845					213f97c448de279c7d3265262f9f05a5b5c7bf94b85f6b666c9e5f8541646800	273084
+dist/dr-abhishek-speaker.jpeg	image	/dr-abhishek-speaker.jpeg	image/jpeg	229217	1034	1286			1eefb91a0ad9e26e1d18da56dc87c03c412ddfa7cf129babae8d4925815d4f9d	
+dist/dr-talk-haritaki.jpg	image	/dr-talk-haritaki.jpg	image/jpeg	119154	1203	1221			e7510803b90dea41dc3e90abf9fddf0bab121756f57de4c50f1d193568671789	
+dist/dr-tool-tour-en.vtt	track	/dr-tool-tour-en.vtt	text/vtt	469					5df557d232b9233b4f775cb27ef36648b6287fd465bc319db14faf491fbbb414	318077
+dist/dr-tool-tour-hi.vtt	track	/dr-tool-tour-hi.vtt	text/vtt	889					30bb4033d7fbf3a59c05518b05c16520ea2ab9eeeb0131e1f34892b10f9eecc1	318694
+dist/dr-tool-tour-poster.webp	image	/dr-tool-tour-poster.webp	image/webp	23610	960	540			8d304d83131805a8a6f65988549e913bc36416e289d9601f9fb28284d1cf7998	
+dist/dr-tool-tour.mp4	video	/dr-tool-tour.mp4	video/mp4	102966	960	540	28.000000		5eaf41d6e03a6662af7a8c970ab60fbc24a0c6f48f3823e11ab4b6f145d6815a	
+dist/empowering-doctors.webp	image	/empowering-doctors.webp	image/webp	52634	1254	1254			f86dbe827ea8d434d8576e45ed234514a2ddb31222148ad2fd8ac302d59ab087	
+dist/experience.css	stylesheet	/experience.css	text/css	21625					9348ce20ef1f8e09c6d5b9ebdf41e5e54e284d8781ccb862532987d183426dfe	319728
+dist/feedback-english.jpg	image	/feedback-english.jpg	image/jpeg	137996	1070	1470			fd90718e1b50f77936bd4e7be90f823de557619815b1ad717e393057ab103d9a	
+dist/feedback-hindi.jpg	image	/feedback-hindi.jpg	image/jpeg	112854	936	1280			a3df61639eb9ead28ff097b9e71b3b77cc2af7df0fb2a0e0c61f1c1074716caa	
+dist/flowgra-data.js	script	/flowgra-data.js	application/javascript	303					a927e1f9343b5ae13feda1632013aa43b2af2b9a0a70db913b565a40adfc15e9	341497
+dist/global-nav.css	stylesheet	/global-nav.css	text/css	3071					2534b2c208a6ca4dc7ad0e50a856cb260cb1aefda8c19b443f79a9c0cd0819ac	341944
+dist/index.html	document shell	/index.html	text/html	3719					199a2d4ca89e08472196ef62cee7f0ec17c629a3443194613e3e745899048b01	345155
+dist/label-studio.js	script	/label-studio.js	application/javascript	22386					6337d61e6b28d097a5f1ed065131381e4a06a81db45117436753dd937121284a	349020
+dist/league.css	stylesheet	/league.css	text/css	14392					e520f106b6f7f5528f71c111cae61ea0ea53cd9f21551a91b9fff33d81d5c35d	371547
+dist/league.js	script	/league.js	application/javascript	53192					70595c3ab05eceb63bbdeb047c0984abde2b8c07d2b64f117d2bc9f7f6012464	386079
+dist/live-room.css	stylesheet	/live-room.css	text/css	6308					c089b0f1780c05beb813ba56e3afd13ec5e473310484fb8ff1e1056bbb05b017	439414
+dist/live-room.js	script	/live-room.js	application/javascript	31435					b39d2b12f6a9d7e90ffdb304768a64627baaca131891634de00cc1e56f9b1d42	445865
+dist/logo.png	image	/logo.png	image/png	8053	340	340			b160d890b60e1dfcd6551138176e47b6299d08cd44f581b01c8c27de24a09dbb	
+dist/member-v8.css	stylesheet	/member-v8.css	text/css	1997					b84d3af70d1c97633b775c20601ba8dc12518e3c353cb511f3e799ec19e7eef1	477443
+dist/member-v8.js	script	/member-v8.js	application/javascript	7148					fb4f6c38bad455acfb710777efaedfd05d05a79983587f71cef7364d36ed7480	479582
+dist/partner-v9.css	stylesheet	/partner-v9.css	text/css	5702					ec699c26ce9f3394d7dc896b6301976cc77d513fda1092a97ab3c8a1b24dbd79	486874
+dist/partner-v9.js	script	/partner-v9.js	application/javascript	25451					589065b59b067ed08beb1e5d605bdd1b7ea119e99f1abb3c70915c7870bf9431	492720
+dist/platform-sections.css	stylesheet	/platform-sections.css	text/css	14850					87bf41f09688aeb06b68258116cccdfb88f472ab119b38a5fb9c892f98e628f4	518323
+dist/platform-sections.js	script	/platform-sections.js	application/javascript	54504					a75eaabdb64665f5db3d0d6e662abafc6f2e666708e31fdf5d11ba008f72eef1	533324
+dist/portal.css	stylesheet	/portal.css	text/css	35501					9633cb8cb749631a76927082b3d6b26c1c7dc1497a8e44e9cf0e657e32694cec	587969
+dist/portal.html	document shell	/portal.html	text/html	5496					3a7ae1db9242c7b55de03e7ea2a3f0875c073550d4b8b1d9830d5b8d08fd7075	623611
+dist/portal.js	script	/portal.js	application/javascript	1600					9f86e9b995d2b5eb8f77c023e40d29fac3b1dd5d50576b7914c2cbdffa726323	629246
+dist/practice-home.js	script	/practice-home.js	application/javascript	7320					189c19b444e695e2cc1a9a593fe150cfaee0994b8f299d1e377abae53e52fd59	630992
+dist/product-media.js	script	/product-media.js	application/javascript	26131					35b62d3364b86936a30c531c6473a93363cf7eb3e1268ffd5da1e699bdfd8ee1	638459
+dist/product-photos/byb-pat-ay-002.webp	image	/product-photos/byb-pat-ay-002.webp	image/webp	9986	374	374			4bedcb1a1852ec79e99f4c67f828f56c979c3872ee4af3f95975376dd18f24f7	
+dist/product-photos/byb-pat-ay-018.webp	image	/product-photos/byb-pat-ay-018.webp	image/webp	8130	374	374			d73a56fb03c217a3210bca79625ef5108055d31744d3fcc355eea6c066dac7da	
+dist/product-photos/byb-pat-ay-022.webp	image	/product-photos/byb-pat-ay-022.webp	image/webp	8278	374	374			9cc5a2e17f30bc50d11ad8a74ac82eb150d610a2b1edf7ed9d43edce3146f204	
+dist/product-photos/design-byb-pat-ay-003.webp	image	/product-photos/design-byb-pat-ay-003.webp	image/webp	8064	336	336			fbe071b5c498633095c3dc5f67675e14a93c4b72c95572e3cf38f2e281061cc6	
+dist/product-photos/design-byb-pat-ay-004.webp	image	/product-photos/design-byb-pat-ay-004.webp	image/webp	6704	336	336			b9b20b24793780f01a817a19a4ac0a260cfed612e9fd081aeccbfce627980a57	
+dist/product-photos/design-byb-pat-ay-005.webp	image	/product-photos/design-byb-pat-ay-005.webp	image/webp	7408	336	336			556c4eccd996b054df543fd5bd4db28ba2a22cc070c82ce9964edb292ad68fac	
+dist/product-photos/design-byb-pat-ay-006.webp	image	/product-photos/design-byb-pat-ay-006.webp	image/webp	7672	336	336			5da925f5c80669d70a41859575f3c3e555e61829784789f9944d202e105a86b1	
+dist/product-photos/design-byb-pat-ay-011.webp	image	/product-photos/design-byb-pat-ay-011.webp	image/webp	6372	336	336			29fa3a1402d4d0b865b0bd7b4e2dda3f2742941082487776934a698c0e2df93f	
+dist/product-photos/design-byb-pat-ay-017.webp	image	/product-photos/design-byb-pat-ay-017.webp	image/webp	7818	336	336			8b7f00b290b64bf5a1e5b2a0ad7f67f659930e82bf819aab62cb8f82aed45a2f	
+dist/product-photos/design-byb-pat-ay-019.webp	image	/product-photos/design-byb-pat-ay-019.webp	image/webp	6660	336	336			4c4ebad338011cc5d66ab3c15919fdba251d44dbe53ae6500581ec24dc8b31a9	
+dist/product-photos/design-byb-pat-ay-020.webp	image	/product-photos/design-byb-pat-ay-020.webp	image/webp	6838	336	336			870788d8e043dc08be62b55e519be675f8457bc6c45d950ea7171912da7a445d	
+dist/product-photos/design-byb-pat-ay-021.webp	image	/product-photos/design-byb-pat-ay-021.webp	image/webp	5204	336	336			76dccd61934f22dd06e661c8fc0f584c6e03ae036106383f1afdcfab8c8d38f9	
+dist/product-photos/design-cl-front-001.webp	image	/product-photos/design-cl-front-001.webp	image/webp	8512	336	336			7b7c45e53b5496b1282ddee2512423753cfa44c258877a520745ebd83bcc3769	
+dist/product-photos/design-cl-front-002.webp	image	/product-photos/design-cl-front-002.webp	image/webp	8354	307	336			a351a66e0aba5cc9d867e67ce2497a1431aaee20ac3c8d0ac3ebfc1f6af851a3	
+dist/product-photos/design-cl-front-003.webp	image	/product-photos/design-cl-front-003.webp	image/webp	4750	248	248			271cb1e401a1c62bdbce808e5bc8f0fc26ff430ca1b517ea8b5252f29a5fe9da	
+dist/product-photos/design-cl-front-004.webp	image	/product-photos/design-cl-front-004.webp	image/webp	8396	336	336			5a4b13971a1be502afd60cda32e38dc8b56bd0d8853735b4d3ed062edb3363ee	
+dist/product-photos/design-cl-front-005.webp	image	/product-photos/design-cl-front-005.webp	image/webp	8442	336	336			b2be4eb36cd25d5299bf8451aa65764939d0d6e084c3635ea1213ee13bb5b8a9	
+dist/product-photos/design-cl-front-006.webp	image	/product-photos/design-cl-front-006.webp	image/webp	5216	248	248			54eb2248496cba796519605845371ff855218f7ebe95d75fda1f6f3bed2ad2ae	
+dist/product-photos/design-cl-front-009.webp	image	/product-photos/design-cl-front-009.webp	image/webp	9426	336	336			e188152a3850b0c6a8530d22cc3818313c554fcff17a79e34f7df1b52ae64947	
+dist/product-photos/design-cl-front-010.webp	image	/product-photos/design-cl-front-010.webp	image/webp	5784	248	248			b8efad6010a06a0d02ccc7f0dca8cff4c1b7b8c4a9ec3a27095e5fa358ce596a	
+dist/product-photos/design-cl-front-011.webp	image	/product-photos/design-cl-front-011.webp	image/webp	5650	248	248			95fea8870d8f793b7211a6762014d03dc2863a6b7010f0f1f0afb7130c1fada1	
+dist/product-photos/design-cl-front-012.webp	image	/product-photos/design-cl-front-012.webp	image/webp	9444	307	336			e4d678e3ec1f15f26614181c3af3850cce5f938086e16a7e9e05d2c839d942d6	
+dist/product-photos/design-cl-front-013.webp	image	/product-photos/design-cl-front-013.webp	image/webp	5024	248	248			06754f2a1f7530edde18d6fa2a0f32f3467096499a72b15f2c41c85efbd62986	
+dist/product-photos/design-cl-front-014.webp	image	/product-photos/design-cl-front-014.webp	image/webp	4988	248	248			3e7183a96a4f02ac63684f93d04add33b08b71b15214d7fdb268e5bc161438ca	
+dist/product-photos/design-cl-front-015.webp	image	/product-photos/design-cl-front-015.webp	image/webp	4990	248	248			29313d197a3572e3c9e13a6ee0e53a92164cf765e3b3a34715f8e64f532fb0e4	
+dist/product-photos/design-cl-front-016.webp	image	/product-photos/design-cl-front-016.webp	image/webp	4896	227	248			f4c8f0cc22e74c1b369093bfee41607750b691a0a574a88a73b364d5671812f0	
+dist/product-photos/design-cl-front-017.webp	image	/product-photos/design-cl-front-017.webp	image/webp	4978	248	248			cf3317041d82fec496a73d2c7ab8c09b7ea51fbdf7159fbfc72566161571c8b0	
+dist/product-photos/design-cl-front-018.webp	image	/product-photos/design-cl-front-018.webp	image/webp	4806	248	248			24867cb1cfe779dc4f1aa5b170054e302c8f9bfaf944e7721f07614d472ba546	
+dist/product-photos/design-cl-front-019.webp	image	/product-photos/design-cl-front-019.webp	image/webp	4902	248	248			411bdde65023006bdc7b1a7ce8a3d9863e47502e72e28df596a25b54bda67244	
+dist/product-photos/design-cl-front-020.webp	image	/product-photos/design-cl-front-020.webp	image/webp	4862	248	248			8ab4f0dde33368d1bc662419f97f60b2af92a77fa01c06dcbbf0128009b44000	
+dist/product-photos/design-cl-front-021.webp	image	/product-photos/design-cl-front-021.webp	image/webp	8976	336	336			736599531104e4627921a0fd4ea8a3eee52101e64935adba09840164625fbda6	
+dist/product-photos/design-cl-front-022.webp	image	/product-photos/design-cl-front-022.webp	image/webp	5188	248	248			e396fee8ae9d0b6cdb67573c509be2827816c8fa2ce46e31acc6317f49fa8b27	
+dist/product-photos/design-cl-front-023.webp	image	/product-photos/design-cl-front-023.webp	image/webp	5140	248	248			36a5be69a05de598869e412e7ac21d9f8ec1e79868c375d25622493925258d81	
+dist/product-photos/design-cl-front-024.webp	image	/product-photos/design-cl-front-024.webp	image/webp	5416	248	248			b90308c11a2628634697c5d340e26b964c1e1e25eed7ee22521bd84b5d049619	
+dist/product-photos/design-cl-front-025.webp	image	/product-photos/design-cl-front-025.webp	image/webp	4764	248	248			fe0ce2185e1110d2d0d376ce15acf2dc216e4b82d64878cd24bfd6b30a9c7f04	
+dist/product-photos/design-cl-front-026.webp	image	/product-photos/design-cl-front-026.webp	image/webp	10104	336	336			7354c3e0bb5805b4a938f6e9d28a972aed1daef79964d62ebe705802d49956fe	
+dist/product-photos/design-cl-front-027.webp	image	/product-photos/design-cl-front-027.webp	image/webp	9180	336	336			898b6015bd7b098c7a9bcf808c9b50b8759d896aac3608164cf58ff53cd11687	
+dist/product-photos/design-cl-front-028.webp	image	/product-photos/design-cl-front-028.webp	image/webp	5736	227	248			45640443bcd20fff189a8e6099f203448c18a02e38c48a27d06fdea196e366f9	
+dist/product-photos/design-cl-front-029.webp	image	/product-photos/design-cl-front-029.webp	image/webp	9772	336	336			7a0d15f4f82a5989f23fec8401f64923f0ae206e4ef79805f304762eabca9736	
+dist/product-photos/design-cl-front-030.webp	image	/product-photos/design-cl-front-030.webp	image/webp	5632	248	248			0409b2fc75ba38d655e7c055453a8150a74c024c85806c720e3534bcebec9dfd	
+dist/product-photos/design-cl-front-031.webp	image	/product-photos/design-cl-front-031.webp	image/webp	9106	336	336			938b635bae6566510bfd23aee1feb1a279e3c1fe0b6ee7557e74870b9408329d	
+dist/product-photos/design-cl-front-032.webp	image	/product-photos/design-cl-front-032.webp	image/webp	5240	248	248			f2d1b4ac8c27b24ca8dddaa23d8883f4224fc0b2574cdbaf6201432c64b83cc1	
+dist/product-photos/design-cl-front-033.webp	image	/product-photos/design-cl-front-033.webp	image/webp	5934	248	248			259e286d4624d1eb470a08a6b1e7b34451b0b549a40a5498b1eba2e23f5a456a	
+dist/product-photos/design-cl-front-034.webp	image	/product-photos/design-cl-front-034.webp	image/webp	5390	248	248			902bcb3c8caaaff899b2014d9bfb2b933ccfbec47722bdcb1d4081c8dcc3f5af	
+dist/product-photos/design-cl-front-035.webp	image	/product-photos/design-cl-front-035.webp	image/webp	5484	248	248			7b4a78bd07d991aed4c1b8d2b1f097df325ee5258488a9b06e9f0716b278b44c	
+dist/product-photos/design-cl-front-036.webp	image	/product-photos/design-cl-front-036.webp	image/webp	5582	248	248			550b2b90bbd2e1e0fd25f2654559e5ff7dabe86a44cc1eb30fd62f577bef7e2b	
+dist/product-photos/design-cl-front-037.webp	image	/product-photos/design-cl-front-037.webp	image/webp	5542	248	248			230931e0cb0b93cbfe6d2ed3965be07c65eed09900e320750483e21673a901a9	
+dist/product-photos/design-cl-front-038.webp	image	/product-photos/design-cl-front-038.webp	image/webp	5812	248	248			16ac3f66fde26a14eced28d87bc7fa1e46ea3d6f1d146d99cee74ae9dba45052	
+dist/product-photos/design-cl-front-039.webp	image	/product-photos/design-cl-front-039.webp	image/webp	9076	336	336			b1598675c2ce5a5f3df4ca6c65934c1e20bdda1ca06b9d8aed662327ac53aa05	
+dist/product-photos/design-cl-front-040.webp	image	/product-photos/design-cl-front-040.webp	image/webp	5622	248	248			26f1a1a0d435dedeb09c5a7ce421162a577d72f1fbf375ff3460b97d081a391b	
+dist/product-photos/design-cl-front-041.webp	image	/product-photos/design-cl-front-041.webp	image/webp	5734	248	248			4c47d49ddbc5a08b1c39a63704c8882c2650df7f75eecd9a082934192f2b0df2	
+dist/product-photos/design-cl-front-042.webp	image	/product-photos/design-cl-front-042.webp	image/webp	5518	248	248			f7fa5329eb4b8ae4ae971e70214c938d0a61f0db7ad09fed34fa3070012cc1cb	
+dist/product-photos/design-cl-front-044.webp	image	/product-photos/design-cl-front-044.webp	image/webp	9938	336	336			4b6d32adad8330118fa67e22ff1ac6610fb3d4534fe51bb4ac90f0ee0611f457	
+dist/product-photos/design-cl-front-045.webp	image	/product-photos/design-cl-front-045.webp	image/webp	5696	248	248			7bc773b21661761bc922d7cc633af789f4f5c821fa22f5e1231d6bc8756d0687	
+dist/product-photos/design-cl-front-046.webp	image	/product-photos/design-cl-front-046.webp	image/webp	5416	227	248			f4cdc992fb7887e23e756bad3ce7beae549798a7ea2094457b1d023b5ddc245a	
+dist/product-photos/design-cl-front-047.webp	image	/product-photos/design-cl-front-047.webp	image/webp	5602	248	248			74114ec6a5e68df7bb08a6afdebbfb887ec7294db6babcf511b5d763e5532289	
+dist/product-photos/design-cl-front-048.webp	image	/product-photos/design-cl-front-048.webp	image/webp	5936	248	248			4e320ebfb200337ba6773026036343c7d2c594c7882425c3adbb47e4fb1698c5	
+dist/product-photos/design-cl-front-049.webp	image	/product-photos/design-cl-front-049.webp	image/webp	5796	248	248			2da2f85f955e7afdf5f5af4e8cc9716e7296ec814976d71f9fcfa46d497d8247	
+dist/product-photos/design-cl-front-050.webp	image	/product-photos/design-cl-front-050.webp	image/webp	5738	248	248			f96fa51c15aaf04a310e6c3a7235bed63ba82b793f86651cf4a9ee07bdb34f91	
+dist/product-photos/design-cl-front-051.webp	image	/product-photos/design-cl-front-051.webp	image/webp	6114	248	248			8c35011b288b9e6e37dd9d38812b92dd661163e4d9c21b6225bfad1ffe31aea3	
+dist/product-photos/design-cl-front-059.webp	image	/product-photos/design-cl-front-059.webp	image/webp	5208	248	248			4a4603653cd893d8cff136b6a10cac2b5852186881820337d60ad579f91daeb8	
+dist/product-photos/design-cl-front-060.webp	image	/product-photos/design-cl-front-060.webp	image/webp	8964	336	336			126540998c22a63bd89c9a53e7a2e98c7b78b1880a89f350777aee38623062c6	
+dist/product-photos/design-cl-front-061.webp	image	/product-photos/design-cl-front-061.webp	image/webp	9006	336	336			7b27dfb9664575552c03fa4c7c91f8398cd502f086af719d8cbf4c7301a6ba7a	
+dist/product-photos/design-cl-front-062.webp	image	/product-photos/design-cl-front-062.webp	image/webp	5272	248	248			d8936b83e0b7c6223336e1d7f25d70127ff5ef0763326309db3506bb31636101	
+dist/product-photos/design-cl-front-063.webp	image	/product-photos/design-cl-front-063.webp	image/webp	8846	336	336			71fae7fde4ff59f674120454fe78cf562ef41c2f6826d6b87feb68505e643269	
+dist/product-photos/design-cl-front-064.webp	image	/product-photos/design-cl-front-064.webp	image/webp	9628	336	336			35f508c73538742d8097849cb538a8c3085fdbe637d051ade9234fc59280292a	
+dist/product-photos/design-cl-front-065.webp	image	/product-photos/design-cl-front-065.webp	image/webp	9370	336	336			4fbf59b77a6718bf53b758993c17f948cc5679e5f15f77c04b7a305344d5f6ea	
+dist/product-photos/design-cl-front-066.webp	image	/product-photos/design-cl-front-066.webp	image/webp	5378	248	248			0dd4e11d76f125d4ac2454ee9cfe94cce972cec579a0d05b18da26dc24a45da0	
+dist/product-photos/design-cl-front-067.webp	image	/product-photos/design-cl-front-067.webp	image/webp	5240	248	248			4c64179f88762cdb332d794ed8627f129fc617adba6365baa059b3178995f01c	
+dist/product-photos/design-cl-front-068.webp	image	/product-photos/design-cl-front-068.webp	image/webp	5504	248	248			ba88ea22a8a423b24ca64d94000ca46462b237ef9d8e0f4a68c6e4d3dca4a1e2	
+dist/product-photos/design-cl-front-069.webp	image	/product-photos/design-cl-front-069.webp	image/webp	9350	336	336			eaad25ccf63df1f2a33f44c628d6247b12074b9aa54faa328cb7af5f5e2b869f	
+dist/product-photos/design-cl-front-070.webp	image	/product-photos/design-cl-front-070.webp	image/webp	5404	248	248			10627d5e798ab76f8c3a00a1c5212d7ffa98554149f045001636b49f0313194b	
+dist/product-photos/design-cl-front-071.webp	image	/product-photos/design-cl-front-071.webp	image/webp	5596	248	248			b559202f54e7110a5784546a160c09d1eedbdf11bdfe3bfe20ccc5d4de8a81f4	
+dist/product-photos/design-cl-front-072.webp	image	/product-photos/design-cl-front-072.webp	image/webp	5492	248	248			5c7cc94f368e8c6edd258efcfaa1719d9b38625c2663cf17f252054e0881a136	
+dist/product-photos/design-cl-front-073.webp	image	/product-photos/design-cl-front-073.webp	image/webp	5660	248	248			c2649047e82f0d22101f06a583f91b21c17ee7f67618d47015a7c32624217274	
+dist/product-photos/design-cl-front-074.webp	image	/product-photos/design-cl-front-074.webp	image/webp	5644	248	248			6cd3eefe67d76b98c64ccc05e1eeca413a06f73a22747e796958e81f3b4b3fe4	
+dist/product-photos/design-cl-front-075.webp	image	/product-photos/design-cl-front-075.webp	image/webp	8746	336	336			7da2ea6f48e6529bf0f5afa914ab8b5b41e08ff392643919f92e9cbbfac323e1	
+dist/product-photos/design-cl-front-076.webp	image	/product-photos/design-cl-front-076.webp	image/webp	8636	336	336			4b7a15d6143f150ce8fb523914a989bdc78666ca16969e2b3fb08516928570b3	
+dist/product-photos/design-cl-front-077.webp	image	/product-photos/design-cl-front-077.webp	image/webp	5272	248	248			688ec879bdb94dfe4c56c41a5a6bbffb0b2f032be858c2761a7b526631e3b15d	
+dist/product-photos/design-cl-front-078.webp	image	/product-photos/design-cl-front-078.webp	image/webp	5476	248	248			e9c886e581d72fdc0b3d2808fafded845e53b3eb84c562eeaacc8e11129dcddc	
+dist/product-photos/design-cl-front-079.webp	image	/product-photos/design-cl-front-079.webp	image/webp	5318	248	248			92c00ec29c78d12458dce6a225f2eb7f66b2a5d4fa4c248c879850fe2dbff48a	
+dist/product-photos/design-cl-front-080.webp	image	/product-photos/design-cl-front-080.webp	image/webp	5480	248	248			2dccf162c2131f798e500012bb055485a35f63614b1df744ea38fd1b04b8d415	
+dist/product-photos/design-cl-front-081.webp	image	/product-photos/design-cl-front-081.webp	image/webp	5478	248	248			ac79082a82978a39d2665a610c1a59ca6a3347040eeb3aaa2cfac97766a13119	
+dist/product-photos/design-cl-front-092.webp	image	/product-photos/design-cl-front-092.webp	image/webp	13494	336	336			54cc6a90eb2b19cd430aa443bed2f3992b135d015e58dc5ea67e3024ca2f6707	
+dist/product-photos/design-cl-front-094.webp	image	/product-photos/design-cl-front-094.webp	image/webp	13982	336	336			c36231bfd0115b576b38bb4c4b155302d7f28b8520e351536eb0b4462d87bd91	
+dist/product-photos/design-cl-front-098.webp	image	/product-photos/design-cl-front-098.webp	image/webp	7684	336	336			8f9ae956e9ee564a4dea7bfc27575772641090bacb7ca95048f7aaccdb287027	
+dist/product-photos/design-cl-front-099.webp	image	/product-photos/design-cl-front-099.webp	image/webp	7334	336	336			11fb591b10f2169300c007a82d5561dbcd39efc5b0a305140fb501a0429dc6b6	
+dist/product-photos/design-cl-front-103.webp	image	/product-photos/design-cl-front-103.webp	image/webp	7982	336	336			be0735bb8f7b46e4e2c1bad3691635d6c5a9d549fcacd767e701667e108b908d	
+dist/product-photos/design-cl-front-104.webp	image	/product-photos/design-cl-front-104.webp	image/webp	5440	248	248			44f15e7bcbc6e9c62e2aaa3196529ad061ea6dd1dd290f1ad05010ee323f7248	
+dist/product-photos/design-cl-front-105.webp	image	/product-photos/design-cl-front-105.webp	image/webp	5286	248	248			87b8a05ad0501f075c228d11c3aeedd74100575e4fd370b98103537ae1582a09	
+dist/product-photos/design-cl-front-106.webp	image	/product-photos/design-cl-front-106.webp	image/webp	8048	336	336			c694821da88a645121c1cd7e355f5905e9f000bf4066c7776659f1202233edd4	
+dist/product-photos/design-cl-front-107.webp	image	/product-photos/design-cl-front-107.webp	image/webp	9830	307	336			3e83185faf8ec24d8cc27f08cdca6be4956e83aa0a4333051d766cb9f6579aa7	
+dist/product-photos/design-cl-front-109.webp	image	/product-photos/design-cl-front-109.webp	image/webp	5122	248	248			2dbbf747396e962c666e83dcd842e2dbfba1104b97a6bf0371a61d38a0d2e7fe	
+dist/product-photos/design-cl-front-110.webp	image	/product-photos/design-cl-front-110.webp	image/webp	9094	336	336			ffb13946b69e1232b73328c8d907c0eaf0a8e26b4f0757b38640debe41dd2276	
+dist/product-photos/design-cl-front-111.webp	image	/product-photos/design-cl-front-111.webp	image/webp	5664	248	248			408a1170b1a9c5cd85dbc5f2369be5c49e7c301054ef6319ee4e8776df8d2722	
+dist/product-photos/design-cl-front-112.webp	image	/product-photos/design-cl-front-112.webp	image/webp	5510	248	248			10e5abc2fd55d0b8e7033f8e62d43255592d7f6c57500b3d0e2fe808e6252a36	
+dist/product-photos/design-cl-front-113.webp	image	/product-photos/design-cl-front-113.webp	image/webp	9102	336	336			8dc5f328ecd252e0c0879ccaee7c00a8bc1b02c4db10b4b3ff2c7c83a3939edb	
+dist/product-photos/design-cl-front-114.webp	image	/product-photos/design-cl-front-114.webp	image/webp	8696	336	336			b4a3fa48fc926ac3ee82eae35ac7f05f4d24238f37e548b8057b1081030bfbb3	
+dist/product-photos/design-cl-front-115.webp	image	/product-photos/design-cl-front-115.webp	image/webp	4994	248	248			2918a5f46147de4ab5e57ae7226ad40b8373a34f92996df79c687518fa135184	
+dist/product-photos/design-cl-front-116.webp	image	/product-photos/design-cl-front-116.webp	image/webp	9744	336	336			a38b742f400b6ffcb83edfdf62244eeceebf8b7753548885a39172af2d18d096	
+dist/product-photos/design-cl-front-117.webp	image	/product-photos/design-cl-front-117.webp	image/webp	5932	248	248			2ad8cf362ba60ab28a7c406c8315e04637aa131c1739966bf22f5f339b6f1ad8	
+dist/product-photos/design-cl-front-118.webp	image	/product-photos/design-cl-front-118.webp	image/webp	5924	248	248			32afa46792aeb7a497ce01cdba51d09f4dd0fb6ff73e10f4e08a750c0159d71b	
+dist/product-photos/design-cl-front-119.webp	image	/product-photos/design-cl-front-119.webp	image/webp	10028	336	336			660af15436e107e0fbf196dc5e17265b9edfa62f3fcb4555085b9d9ee18244b6	
+dist/product-photos/design-cl-front-120.webp	image	/product-photos/design-cl-front-120.webp	image/webp	8298	336	336			853f54677acdf3a5da207c26a4d97925c2277f8be61a539af256746d1bf04262	
+dist/product-photos/design-cl-front-121.webp	image	/product-photos/design-cl-front-121.webp	image/webp	5210	248	248			7db6df818229a877bbd86f0494ffd773842e789be09ef4142d21e49df5c86c90	
+dist/product-photos/design-cl-front-122.webp	image	/product-photos/design-cl-front-122.webp	image/webp	5206	248	248			8bb7f77c581b72f481932a5920630e25811affa93fac9244a3458bed2426c16f	
+dist/product-photos/design-cl-front-123.webp	image	/product-photos/design-cl-front-123.webp	image/webp	8814	336	336			5668c3c1ab6424aeae5f4fec8dee9b5a9f6f1216172cc6c9a884207f00f2e904	
+dist/product-photos/design-cl-front-125.webp	image	/product-photos/design-cl-front-125.webp	image/webp	5390	248	248			265b746a3a3f61bc607b3749c6957e57ec7287e6e4b78bc608413a2fd13a0821	
+dist/product-photos/design-cl-front-126.webp	image	/product-photos/design-cl-front-126.webp	image/webp	9308	336	336			b7e82e1e951acc69fc377590b0a2bccad10a91a27550addf390b530ea382c739	
+dist/product-photos/design-cl-front-127.webp	image	/product-photos/design-cl-front-127.webp	image/webp	9240	336	336			c2fe5caa5c26a2f6a37a5b573332f16bed99e1de8d99d77af03045d5745e416a	
+dist/product-photos/design-cl-front-128.webp	image	/product-photos/design-cl-front-128.webp	image/webp	5308	248	248			1b9ad94db1795a00945d94435e70a015fd2a7b315b77cc5e3b47688509bb5f4e	
+dist/product-photos/design-cl-front-129.webp	image	/product-photos/design-cl-front-129.webp	image/webp	5758	248	248			d255a61b848047b3338c5a3b77c916ce9dd8f30ce72ebf3f427aa8e442e655ae	
+dist/product-photos/design-cl-front-130.webp	image	/product-photos/design-cl-front-130.webp	image/webp	5028	248	248			13bc088678667c01e42dac59fb3521b031265d8909e2cd9d8579ff5e0c4de505	
+dist/product-photos/design-cl-front-132.webp	image	/product-photos/design-cl-front-132.webp	image/webp	5492	248	248			546294d4822ea2bb421ec67947848b78f10e19a9f23afa19787ebd1d153f293e	
+dist/product-photos/design-cl-front-134.webp	image	/product-photos/design-cl-front-134.webp	image/webp	5428	248	248			ec5acc8e0531a57ff985519fcf33fef567e8ad518f5b4bb0ce9618117e570dd9	
+dist/product-photos/design-cl-front-135.webp	image	/product-photos/design-cl-front-135.webp	image/webp	8858	336	336			d548a5a3c60a58ea2ada61fce4590a264451bb5cd6021fef1867242645148093	
+dist/product-photos/design-cl-front-136.webp	image	/product-photos/design-cl-front-136.webp	image/webp	5680	248	248			501feb0cba1d00afd5d3ce5caeaf734e9c71efa6a8c8ae106b479f18de3df047	
+dist/product-photos/design-cl-front-137.webp	image	/product-photos/design-cl-front-137.webp	image/webp	5284	248	248			b49c621d1a35e3c1f6907851c8d6328942f722aefba9de3eaf2f33a35b83a9d0	
+dist/product-photos/design-cl-front-138.webp	image	/product-photos/design-cl-front-138.webp	image/webp	5140	248	248			fec4083df684a9e4eb1c352110ccab3d0f9df43c19335b21725939f83b83fb41	
+dist/product-photos/design-cl-front-139.webp	image	/product-photos/design-cl-front-139.webp	image/webp	5696	248	248			3491b84ab95dfb895adef5fc9ccf3a13bb5dfc72a999bc8477cadff63d0ba3b4	
+dist/product-photos/design-cl-front-140.webp	image	/product-photos/design-cl-front-140.webp	image/webp	5422	248	248			5da275f09248473d34ea985c9261b54a06b2ccd9250c9c2c4fddb4e5e01d7b9c	
+dist/product-photos/design-cl-front-141.webp	image	/product-photos/design-cl-front-141.webp	image/webp	6064	248	248			9bdc7e959a17bd019a3595f5c9e3cf66ae3dd51b62160023ac9633d9558c68b2	
+dist/product-photos/design-cl-front-142.webp	image	/product-photos/design-cl-front-142.webp	image/webp	6068	248	248			4020a210a934775dd50c6b367f1a9af183e14704c0614839eda08ca1b818cca0	
+dist/product-photos/design-cl-front-143.webp	image	/product-photos/design-cl-front-143.webp	image/webp	5208	248	248			ad899c9643c89085358d0d1ba725db9986643bc57817cb71bd51519af626c382	
+dist/product-photos/design-cl-front-144.webp	image	/product-photos/design-cl-front-144.webp	image/webp	5220	248	248			11c296f265bcd11ac7707487d43b470810d3953d7666f8e78a2d9c5db046a849	
+dist/product-photos/design-cl-front-148.webp	image	/product-photos/design-cl-front-148.webp	image/webp	5366	248	248			126d7b03c1f96247e6ea8ee925f2d36753bf6a5f1313810f5af94e4417007dfe	
+dist/product-photos/design-cl-front-149.webp	image	/product-photos/design-cl-front-149.webp	image/webp	6118	248	248			dba5f44d7cc42ea48b74864ef90cc03cb51dddcfe7253d1a1a1082751f672c4a	
+dist/product-photos/design-cl-front-150.webp	image	/product-photos/design-cl-front-150.webp	image/webp	5682	248	248			824211c812df423226250398d0c29d30d7cffa6882bdf05b6002c6a42da7b1c8	
+dist/product-photos/design-cl-front-155.webp	image	/product-photos/design-cl-front-155.webp	image/webp	5522	248	248			86af1e053ac5dac06382c0be1c56b0f79357d3d76cf62cc319729d2058ac144f	
+dist/product-photos/design-cl-front-157.webp	image	/product-photos/design-cl-front-157.webp	image/webp	8618	336	336			059d2d90f5660449440dfa5babc8fac65015705d30a6c21feff83e73fba6facb	
+dist/product-photos/design-cl-front-158.webp	image	/product-photos/design-cl-front-158.webp	image/webp	10406	336	336			185fd2b204362fa5c30933d48166bf33e2cc0d684ad8074174cbf608730863fa	
+dist/product-photos/design-cl-front-159.webp	image	/product-photos/design-cl-front-159.webp	image/webp	5858	248	248			13a0da6398c92c0cecb06875a91a44a575245f2c9b4035464200f95c5141bcce	
+dist/product-photos/design-cl-front-160.webp	image	/product-photos/design-cl-front-160.webp	image/webp	5748	248	248			a1d055b9e580441d9a2f3dec43cc849b4a0dee10823fa140969cfce2928c9e2b	
+dist/product-photos/design-cl-front-161.webp	image	/product-photos/design-cl-front-161.webp	image/webp	8594	336	336			0df81dc8d82bf4bed8839f6d1a4828ba328cb7b1bbadd283cf12ba8f8a34f12f	
+dist/product-photos/design-cl-front-162.webp	image	/product-photos/design-cl-front-162.webp	image/webp	5546	248	248			2e9e5216b46affb05288bbc075e61433b2275e018dcc9941493c3ffee475c34e	
+dist/product-photos/design-cl-front-163.webp	image	/product-photos/design-cl-front-163.webp	image/webp	5466	248	248			01ad01f3672549ecfaabc2c69675a595ce2eb5dafd95d8495391d9481e59e050	
+dist/product-photos/design-cl-front-166.webp	image	/product-photos/design-cl-front-166.webp	image/webp	5702	239	248			767f4df1f323034840d576794a687a5ae37613f17fc7eb0126f656f8ac95bbca	
+dist/product-photos/design-cl-front-167.webp	image	/product-photos/design-cl-front-167.webp	image/webp	5458	248	248			2af75337117fbeeee73f66c52602400ef8f988b76602df68225a026664064d50	
+dist/product-photos/design-cl-front-168.webp	image	/product-photos/design-cl-front-168.webp	image/webp	5852	248	248			24efb325c8b5f0f6bc9e5146ee510151653f0325b64227e70ac3d60e7edc01c2	
+dist/product-photos/design-cl-front-169.webp	image	/product-photos/design-cl-front-169.webp	image/webp	5472	248	248			74f709213dd9491d5015c0f688c46a723dd89e6bda6c60fa59dce9cd7ebda740	
+dist/product-photos/design-cl-front-170.webp	image	/product-photos/design-cl-front-170.webp	image/webp	5570	248	248			10b3ff9066581e97ff6f2f53890f250ab90dcc8b8309924a2ac16916c0534f03	
+dist/product-photos/design-portfolio-byb-pat-ay-023.webp	image	/product-photos/design-portfolio-byb-pat-ay-023.webp	image/webp	4484	336	270			164fd54c9b147eb4d7e69cea776de3955cd6220d59327d900a5f77fdd8055a14	
+dist/product-photos/design-portfolio-byb-pat-ay-024.webp	image	/product-photos/design-portfolio-byb-pat-ay-024.webp	image/webp	5586	332	336			ddd038926516f69cf65cf9e90ba9a3639d578be43498124c09a8d4be778ca686	
+dist/product-photos/design-portfolio-byb-pat-un-004.webp	image	/product-photos/design-portfolio-byb-pat-un-004.webp	image/webp	6264	336	270			769b69b44e234c3cdd7f9176abcc8193c459555035a737667fdb85d9409bebcb	
+dist/product-photos/design-portfolio-byb-pat-un-007.webp	image	/product-photos/design-portfolio-byb-pat-un-007.webp	image/webp	5508	336	270			bc4bebcb6171529ef5365350605d9425a2aa072fcbe4fea69650c1f243c89116	
+dist/product-photos/design-portfolio-byb-pat-un-008.webp	image	/product-photos/design-portfolio-byb-pat-un-008.webp	image/webp	4718	336	270			54da62cfde3027edb3490d3f8e0e4cef4fbca8871896d272338894fa7fffd9dc	
+dist/product-photos/design-portfolio-byb-pat-un-011.webp	image	/product-photos/design-portfolio-byb-pat-un-011.webp	image/webp	6132	336	270			26d59961cd29641e9acf7017af2ac0465c7f8b35d007b5fdf173df8b39fc9ccc	
+dist/product-photos/design-portfolio-byb-pat-un-014.webp	image	/product-photos/design-portfolio-byb-pat-un-014.webp	image/webp	6032	336	270			934314ea7c6fd48ed464a5e79e2bbf5364f2a0a5b6f2fcbcfa97a9a79b41b98f	
+dist/product-photos/design-portfolio-byb-pat-un-015.webp	image	/product-photos/design-portfolio-byb-pat-un-015.webp	image/webp	7234	336	270			f0f1fbc7644b497b749882c95fd81c1fa06c061bb5171e4e9e98decda4613359	
+dist/product-photos/design-portfolio-byb-pat-un-016.webp	image	/product-photos/design-portfolio-byb-pat-un-016.webp	image/webp	7570	336	270			31811a17bd5f2648bad85e62573fe7636211f1d938a41c5ec40ae45d3c25238e	
+dist/product-photos/design-portfolio-byb-pat-un-017.webp	image	/product-photos/design-portfolio-byb-pat-un-017.webp	image/webp	5048	336	270			ef7be837d4b08ef7a47a212af81d995e7ac41aaeeb117000a18ae230e595b288	
+dist/product-photos/design-portfolio-byb-pat-un-019.webp	image	/product-photos/design-portfolio-byb-pat-un-019.webp	image/webp	6454	336	270			d4436dbf008c8d69e85706e12de13b2d0f6c50bb8d043914e1738aa961b94190	
+dist/product-photos/design-portfolio-byb-pat-un-025.webp	image	/product-photos/design-portfolio-byb-pat-un-025.webp	image/webp	5784	336	270			a9cad94cc0517abbe862ae0fb4d4b2c3bda7540dfac3d11e372e03e37e3d5a35	
+dist/product-photos/design-portfolio-byb-pat-un-034.webp	image	/product-photos/design-portfolio-byb-pat-un-034.webp	image/webp	6484	336	270			3db5e56c33deb5d4533f440e1094cec951eeced1881a6ed07c576317467f6818	
+dist/product-photos/design-portfolio-byb-pat-un-035.webp	image	/product-photos/design-portfolio-byb-pat-un-035.webp	image/webp	7040	336	270			7e10248cb82f91ee962d5c9ac1d8569303c2e464c9a8af8dbd8c9b3a085d20ae	
+dist/product-photos/design-un-front-01.webp	image	/product-photos/design-un-front-01.webp	image/webp	14556	336	336			d8f1ad9273bb60c77cd28dfffd488a55085a8a628fed4c4193416383ab4e07c3	
+dist/product-photos/design-un-front-03.webp	image	/product-photos/design-un-front-03.webp	image/webp	8492	336	336			1037e8eec440de14cd5df15717c01353d8578652300d7541012a301325757b25	
+dist/product-photos/design-un-front-06.webp	image	/product-photos/design-un-front-06.webp	image/webp	7788	336	336			f7e41b2022c2103254f8d87a7f88d4dfc4e07eba1f3e300d78cd0732f9d7f6b7	
+dist/product-photos/design-un-front-07.webp	image	/product-photos/design-un-front-07.webp	image/webp	6662	336	336			edf776b3a5b25409e0a3394943ac9099c73dc9296e3cf9d411f00b62a0d45f71	
+dist/product-photos/design-un-front-08.webp	image	/product-photos/design-un-front-08.webp	image/webp	6114	336	336			4aae04b2d8c8a3e6de75d6bdb287a726ffe7006564bb49ceb50e26bbca6d32a8	
+dist/product-photos/design-un-front-10.webp	image	/product-photos/design-un-front-10.webp	image/webp	7276	336	336			0fff95b179f8d2606d61c2d954cd774f46616dab1d3a2dc4137d75a1112b7470	
+dist/product-photos/design-un-front-11.webp	image	/product-photos/design-un-front-11.webp	image/webp	11206	336	336			0cdc7d6ec4b09f3f260991c6f7c7e6fcdf50deeceb06cfe80103ff9eca02ea46	
+dist/product-photos/design-un-front-12.webp	image	/product-photos/design-un-front-12.webp	image/webp	11166	336	336			55a4d690c56b2c8dc5983dafa25d1051e7a8390ceedc97b3c77e4642175f2ee3	
+dist/product-photos/design-un-front-17.webp	image	/product-photos/design-un-front-17.webp	image/webp	5230	248	248			1270ab96795551ac12670bdc20be99d9f1c9794268041f233ee65e2890a3aea7	
+dist/product-photos/design-un-front-19.webp	image	/product-photos/design-un-front-19.webp	image/webp	16324	336	336			05bf03de3c8947a9eef76dc0d810979e3ff6cb2807c6dbf1087b402817c14056	
+dist/product-photos/design-un-front-20.webp	image	/product-photos/design-un-front-20.webp	image/webp	10674	336	336			3e79adf363fcdfdcf9f27d3be8ae856f54a5ffce14a33741e85c725ffe3f705d	
+dist/product-photos/design-un-front-21.webp	image	/product-photos/design-un-front-21.webp	image/webp	8828	336	336			ad26b19ae9026e13d6bfd8f3387007b5a8b3a05343917409b16fb49e136f2ee6	
+dist/product-photos/design-un-front-25.webp	image	/product-photos/design-un-front-25.webp	image/webp	11132	336	336			d4b0b30532e76e2bc1353a5ea1483770d9abe7ac18f95d3fc72a5d90a558cb49	
+dist/product-photos/design-un-front-26.webp	image	/product-photos/design-un-front-26.webp	image/webp	9688	336	336			7d1115304a47394ef5f2f5eec1f3bae7729bdfcbaaff626d4ef16610dd4a45f9	
+dist/product-photos/design-un-front-27.webp	image	/product-photos/design-un-front-27.webp	image/webp	6044	248	248			d5a0643e6a3b07fe8207aa3b41dea5bd36710fabd7e7595597c30cfcb5579cbb	
+dist/product-photos/design-un-front-30.webp	image	/product-photos/design-un-front-30.webp	image/webp	10510	336	336			f30fd0140efc7d9a3fe4ffd84289c276d1718fd3cc1743024f136a68a299e4fb	
+dist/product-photos/design-un-front-31.webp	image	/product-photos/design-un-front-31.webp	image/webp	9488	336	336			9356c756649eb3512be92574694190ad6bf8cb4a79a9d14708887d2254ab3711	
+dist/product-photos/design-un-front-32.webp	image	/product-photos/design-un-front-32.webp	image/webp	12810	336	336			74edabcd6cf149533372f494a461597e5ab9863c6ab51c5fed4c3922d6909e3e	
+dist/product-photos/design-un-front-33.webp	image	/product-photos/design-un-front-33.webp	image/webp	10450	336	336			04e556006cba022d46201bfe76a9bea96a545b9a48d593af1ccce8169a705187	
+dist/product-photos/design-un-front-34.webp	image	/product-photos/design-un-front-34.webp	image/webp	10598	336	336			f23e82f194568a70b62d89642817b07e57364a7075af104d97049dbc6b55987d	
+dist/product-photos/design-un-front-35.webp	image	/product-photos/design-un-front-35.webp	image/webp	10496	336	336			9fae570603bcbc315c425052c908d7ccc2e9755c21df00881f7acbf3f11abacb	
+dist/product-photos/design-un-front-39.webp	image	/product-photos/design-un-front-39.webp	image/webp	12962	336	336			1461d8de7099731b71d41cc0110f592ed917c7f986982011a9900e40a0eea766	
+dist/product-photos/design-un-front-40.webp	image	/product-photos/design-un-front-40.webp	image/webp	8898	336	336			d666033f360432cc8243584a1653804500125d2c45186639893310f462eb1875	
+dist/product-photos/design-un-front-41.webp	image	/product-photos/design-un-front-41.webp	image/webp	11048	336	336			ebc368c98acfde9816490662787375ebe16269b6cbf2d3aca5bd22f9c6440829	
+dist/product-photos/design-un-front-42.webp	image	/product-photos/design-un-front-42.webp	image/webp	11582	336	336			045a252581df7a6cba52a897d4e014d93c8b3ed00ea463afb3d830f9dcdabced	
+dist/product-photos/design-un-front-44.webp	image	/product-photos/design-un-front-44.webp	image/webp	12804	336	336			e0425ce32d505b785fbb31c77212afd98d198ee15b0f0bb406dbe26b103abaec	
+dist/product-photos/top-pra-056.webp	image	/product-photos/top-pra-056.webp	image/webp	6210	374	374			db5f29863037232d69865d2b30b96c001bf254c60e28e547bb54151e62e1ca52	
+dist/product-photos/top-pra-057.webp	image	/product-photos/top-pra-057.webp	image/webp	11542	374	374			6d7e19181b4d8c3a49b9757abf169f5e359929812e5282ba12143680c5a3925d	
+dist/product-photos/top-pra-058.webp	image	/product-photos/top-pra-058.webp	image/webp	8602	374	374			d79cb1709a7556f60bef4da2339d6bfab0aef62a953c9314a5bb6eb436ff3e25	
+dist/product-photos/top-pra-060.webp	image	/product-photos/top-pra-060.webp	image/webp	8546	374	374			67f46d0fdaf86402b521e371b455a6148ace98350c41c53cf93c20b35ad04e41	
+dist/product-photos/top-pra-061.webp	image	/product-photos/top-pra-061.webp	image/webp	8448	374	374			723183602a60fc51c530962737ab620365d8e0cb0c7872a7ab8ded5b07901998	
+dist/product-photos/top-pra-062.webp	image	/product-photos/top-pra-062.webp	image/webp	7126	374	374			2a3f219a90b49a93753ee8d839bfc321412e15d21027f0edd164f3593a597f06	
+dist/product-photos/top-pra-063.webp	image	/product-photos/top-pra-063.webp	image/webp	8208	374	374			221d826918734a0651cb03ea5656e07bae660b608ff03cc4fb9b24040bd0f006	
+dist/product-photos/top-pra-064.webp	image	/product-photos/top-pra-064.webp	image/webp	7610	374	374			1f1165ccba6e1cfc84db227d9db9910d24787fb481fc50d679312680023a9893	
+dist/product-photos/top-pra-065.webp	image	/product-photos/top-pra-065.webp	image/webp	8326	374	374			5c2cdf900e14c544a45cb0efaf09fcb15d0f302bb9a1186ca3c572487df1f95e	
+dist/product-photos/top-pra-066.webp	image	/product-photos/top-pra-066.webp	image/webp	6406	374	374			70f578e89a89f176022277d6ea78d6aa894cddf154ac0c176c1485c812f5b3c0	
+dist/product-photos/top-pra-067.webp	image	/product-photos/top-pra-067.webp	image/webp	9054	374	374			d44f599a4bec40f28ed88d24bf7658969f28c36da276d8cc4639fecc09f4a132	
+dist/product-photos/top-pra-068.webp	image	/product-photos/top-pra-068.webp	image/webp	7814	374	374			ea3df44cc1994fad6827251ce32f39f06596401431ba550f9bd4e3df2c7027b1	
+dist/product-photos/top-pra-069.webp	image	/product-photos/top-pra-069.webp	image/webp	7332	374	374			15e564921d4f76a766973472ae3a499ffb6361cb2f4052d10833cb9dad761461	
+dist/product-photos/top-pra-070.webp	image	/product-photos/top-pra-070.webp	image/webp	11744	374	374			67cbe64e9b6dc215987fd994a2a2cff1b6cd01b590780bfe4cd7160578104943	
+dist/product-photos/top-pra-071.webp	image	/product-photos/top-pra-071.webp	image/webp	7276	374	374			9f2f69a85b3b1aaf4fee0f2598b58e3c9c2f64ceb1a787fb3419f2e9ef63ca0e	
+dist/product-photos/top-pra-072.webp	image	/product-photos/top-pra-072.webp	image/webp	7860	374	374			5103c744ff40145cf0cdd08fd82d67f51bcb497b3251cc1a37c9f75ed64ff627	
+dist/product-photos/top-pra-073.webp	image	/product-photos/top-pra-073.webp	image/webp	8132	374	374			bda380fc635873b2dad6772173360c66da1c8476dda9788cc735044cea589192	
+dist/product-photos/top-pra-074.webp	image	/product-photos/top-pra-074.webp	image/webp	14244	374	374			ef0f2afe93ec292ab65a76c362c326c4f8991a4b64f085887a748ec84a88440b	
+dist/product-photos/top-pra-075.webp	image	/product-photos/top-pra-075.webp	image/webp	6046	374	374			61e83ac6135d13105e5d524f469436e1e91d6e74058c0c004affdc36f7f5d6fa	
+dist/product-photos/top-pra-076.webp	image	/product-photos/top-pra-076.webp	image/webp	6824	374	374			85376c0ce11ab5c42fd0f415075ee06217c52e94f8e38566d646eeff95007572	
+dist/product-photos/top-pra-077.webp	image	/product-photos/top-pra-077.webp	image/webp	7044	374	374			07cd59cab095a99e6e03c2e6cf46f9add6708adffe09290c8a37f38bf0d38498	
+dist/product-photos/top-pra-078.webp	image	/product-photos/top-pra-078.webp	image/webp	8296	374	374			d29b46d5dc6c03ab9f18e672308777049534230130ed5745cfba70f745cce1b2	
+dist/product-photos/top-pra-079.webp	image	/product-photos/top-pra-079.webp	image/webp	7418	374	374			5b89bd0e57e7d951db674704062252caecde20865a6e44beb86040cfad67f46c	
+dist/product-photos/top-pra-080.webp	image	/product-photos/top-pra-080.webp	image/webp	13812	374	374			09b73c43fc9e87a5755dbf3dc727ab868a3d4e0de348ed697ed828bbe58be05c	
+dist/product-photos/top-pra-081.webp	image	/product-photos/top-pra-081.webp	image/webp	8286	374	374			607ae25fd74d59d4c0ad529ca999cbc748a5ed9b505eee0a6bc9746ace825a38	
+dist/product-photos/top-pra-082.webp	image	/product-photos/top-pra-082.webp	image/webp	6160	374	374			271cf7860a9626c3fbbcd4f7e7b1f1a737a3a168b80b17657d5074068aff9f3b	
+dist/product-photos/top-pra-084.webp	image	/product-photos/top-pra-084.webp	image/webp	11648	374	374			f08042d35e20b73776b38aed765e5f9c426da47031eda3e3bde4db509647f38b	
+dist/product-photos/top-pra-085.webp	image	/product-photos/top-pra-085.webp	image/webp	8528	374	374			f6d87b2c433d0d8ba5acab531c4028ea2d70c026ed66b01d815d4028109f73ce	
+dist/product-photos/top-pra-086.webp	image	/product-photos/top-pra-086.webp	image/webp	7414	374	374			4db8263be345ee396fa74d48fc662a9319902b55b1dd1cb658c559c482d4ed74	
+dist/product-photos/top-pra-087.webp	image	/product-photos/top-pra-087.webp	image/webp	7600	374	374			ea6394054eb1e6d5f7fcf7284be7ec684c9eb5742a5ad17373d4bcdd7ce42d14	
+dist/product-photos/top-pra-088.webp	image	/product-photos/top-pra-088.webp	image/webp	6994	374	374			e8c0a4624e33c24c5b50603ea3c313af4b5c1708a4ad23d3870bba52785bd9d4	
+dist/product-photos/top-pra-089.webp	image	/product-photos/top-pra-089.webp	image/webp	7690	374	374			42c63da96a15bfa3afe6a79b43ba1c1a4144c0161bcddb868bb9df99e1eccbcc	
+dist/product-photos/top-pra-090.webp	image	/product-photos/top-pra-090.webp	image/webp	8154	374	374			f4dd435c1c78ea10488d0ea977196fcd7d74df3fffdb155c8bd8b4b178a24aa5	
+dist/product-photos/top-pra-091.webp	image	/product-photos/top-pra-091.webp	image/webp	12400	374	374			0f85ad488ba2f4796a0df6772f45b8b54584a2a3adba7f2d3e2bdf8a89499a2a	
+dist/product-photos/top-pra-092.webp	image	/product-photos/top-pra-092.webp	image/webp	7222	374	374			9058355df9d7fdf34a5d201e941b191a20f286c0747b6a9ab2cc511c207b3617	
+dist/product-photos/top-pra-094.webp	image	/product-photos/top-pra-094.webp	image/webp	6668	374	374			7bc02f3066e6b2f3088561f2a29fe5c4c628b0f94beccd5cf9657b41b4aafac4	
+dist/product-photos/top-pra-095.webp	image	/product-photos/top-pra-095.webp	image/webp	9620	374	374			bf051474ad4de5ca9590d9d495562c31d22e64070ffd21f8fc53a4d5db13ca0f	
+dist/product-photos/top-pra-097.webp	image	/product-photos/top-pra-097.webp	image/webp	8872	374	374			a12e6a00d005ada1c9a7a19091f0744228a770e8f4967dff36c28625913006ab	
+dist/product-photos/top-pra-100.webp	image	/product-photos/top-pra-100.webp	image/webp	9740	374	374			e6e2f51e6fe502e4b582a45de17133c2f80d77a1da6d9ef4ba0950130af0043e	
+dist/product-photos/top-pra-101.webp	image	/product-photos/top-pra-101.webp	image/webp	8716	374	374			699c9f2dccf31c26347a7da6c8006dd5151afc26318673e4f09581b97d7698d0	
+dist/product-photos/top-pra-104.webp	image	/product-photos/top-pra-104.webp	image/webp	8642	374	374			66c4d0001d913c4a6b9140272e6df2a4e6e68d890023b1621b455e1151796132	
+dist/product-photos/top-pra-105.webp	image	/product-photos/top-pra-105.webp	image/webp	6198	374	374			bafe625d9b38f03ae395180949f5d62f1c1d893eb7a7bc895637176b17173e03	
+dist/product-photos/top-pra-107.webp	image	/product-photos/top-pra-107.webp	image/webp	4684	374	374			c95dfd94608e4aeb9b750ed0d829be4487cf4eee97bf5f408eb179934f9c1b0e	
+dist/product-photos/top-pra-108.webp	image	/product-photos/top-pra-108.webp	image/webp	5504	374	374			15dba6903402fc93e629b16e76861a1d2076530d6145d5c38c2a5a6ea2d9054d	
+dist/product-photos/top-pra-110.webp	image	/product-photos/top-pra-110.webp	image/webp	7726	374	374			51f724f673d66e55d4a3e2397c60d5ab9fc2aa0ebd224793091d2217f15dcb1a	
+dist/product-photos/top-pra-111.webp	image	/product-photos/top-pra-111.webp	image/webp	7150	374	374			4bb51559951083d1a04f587687f9ef986ffef5eab7f1460cf545b1889c836872	
+dist/product-photos/top-pra-113.webp	image	/product-photos/top-pra-113.webp	image/webp	5794	374	374			6aeeaab3757865492e828ddf1c7d895d27390d3f60392fd61c4cf60a9a5c56f0	
+dist/product-photos/top-pra-115.webp	image	/product-photos/top-pra-115.webp	image/webp	11984	374	374			730c1afbf327fcfa28a1d9d8731327fb8312149f8b206174ddd7ddd0c1740e81	
+dist/product-photos/top-pra-116.webp	image	/product-photos/top-pra-116.webp	image/webp	10744	374	374			3b1a3563fa31861d77d423e3615d87831cf9479016d935caaa3578d6407af3e0	
+dist/product-photos/top-pra-117.webp	image	/product-photos/top-pra-117.webp	image/webp	8542	374	374			07eaa8593e8dae0f01ac14eae7e5e2d2ef124480809b00c1bd2c03605eb0e939	
+dist/product-photos/top-pra-119.webp	image	/product-photos/top-pra-119.webp	image/webp	9722	374	374			791dae9b25b426f24de492094e65c0c25a0d1e0107d6b7c4faf0b0f72d0f550b	
+dist/product-photos/top-pra-120.webp	image	/product-photos/top-pra-120.webp	image/webp	6240	374	374			779de38d65c6b42290c10f326c246710215275a2f7165340fa27eab1697be7ed	
+dist/product-photos/top-pra-121.webp	image	/product-photos/top-pra-121.webp	image/webp	9850	374	374			f1837c7859d568018ef3433b16bd2d71c1d9029e909596fabe648b65f6bfa51b	
+dist/product-photos/top-pra-122.webp	image	/product-photos/top-pra-122.webp	image/webp	8338	374	374			7f611dcf77e4a1d4ccaaecd5b2a418dd8e6f29100b89b8a96e91064714050d67	
+dist/product-photos/top-pra-124.webp	image	/product-photos/top-pra-124.webp	image/webp	7478	374	374			7d28c1e99018d36202bc11518b1b2629165184a03d296052dcadd3901951d8e3	
+dist/product-photos/top-pra-125.webp	image	/product-photos/top-pra-125.webp	image/webp	7724	374	374			fcfb11ebf9ef8ea566291672d09ff4c39f1b2b464027e767a4d610374ac88b65	
+dist/product-photos/top-pra-127.webp	image	/product-photos/top-pra-127.webp	image/webp	13772	374	374			8adbd7901b5a03d188eb3eeb7ce49be86052a270520f1debf59b60560a6486d3	
+dist/product-photos/top-pra-128.webp	image	/product-photos/top-pra-128.webp	image/webp	7344	374	374			5cb8bd24af68ca4bc95555e13d71e56048be106d4780b3686f68adbb86022e29	
+dist/product-photos/top-pra-129.webp	image	/product-photos/top-pra-129.webp	image/webp	7062	374	374			d21a021ecaa40a419258c2a3e2eaccc05a4fc08e19ae8ec0ee696764899e938b	
+dist/product-photos/top-pra-130.webp	image	/product-photos/top-pra-130.webp	image/webp	9806	374	374			c6085824f552eb91f133c5f5b1e8f02f9d47ef4d59f1ea02d7f941c61ad38509	
+dist/product-photos/top-pra-131.webp	image	/product-photos/top-pra-131.webp	image/webp	5256	374	374			96ca12079d049323c9053d9ced7bc9031310c01b69e26378864094139e5b3034	
+dist/product-photos/top-pra-132.webp	image	/product-photos/top-pra-132.webp	image/webp	7108	374	374			dd4d06601ec72051d1439d82a598810b5aa0a1232b3410d43eeb562db321ada7	
+dist/product-photos/top-pra-133.webp	image	/product-photos/top-pra-133.webp	image/webp	4404	374	374			4bbe376adae9c78bef55bbdbfc70194243ed1b2a51481dfda74fc64126e75021	
+dist/product-photos/top-pra-134.webp	image	/product-photos/top-pra-134.webp	image/webp	7220	374	374			cc250d6ca5b5d650b6298b351b436050b46f8e385eeb0821efa1211552b1da31	
+dist/product-photos/top-pra-135.webp	image	/product-photos/top-pra-135.webp	image/webp	9778	374	374			886474d83a7be7891256f4f31b7a25a1d6e9e99087daf104e8afe56ecb8898d6	
+dist/product-photos/top-pra-136.webp	image	/product-photos/top-pra-136.webp	image/webp	7328	374	374			1940ae4da1c5149e7d5d9bfe2ca955dd2f2ce577a14b4ea27d18b8e635abd439	
+dist/product-photos/top-pra-137.webp	image	/product-photos/top-pra-137.webp	image/webp	9332	374	374			44d19555ea1e2fdc41a6977a7d9dbe6c9d432082fd6b7d9d6cc94e3fce0a31b7	
+dist/product-photos/top-pra-138.webp	image	/product-photos/top-pra-138.webp	image/webp	5898	374	374			f32a225bcec55cf1b85eb8e8685f9f1be785a40f2d40f42ab2c73bdccae947fd	
+dist/product-photos/top-pra-139.webp	image	/product-photos/top-pra-139.webp	image/webp	9330	374	374			131845f40fce28697196ad2fc84ff99c533b19c9fe6b37f234120e3b877952b4	
+dist/product-photos/top-pra-140.webp	image	/product-photos/top-pra-140.webp	image/webp	6646	374	374			55622b017623cb062bd1167dde52be9dffa18c0717a28def4aa170c3368ee7aa	
+dist/product-photos/top-pra-141.webp	image	/product-photos/top-pra-141.webp	image/webp	8506	374	374			786697e6e1f3156cb0e4dca17b543f2539f1e33f48027dc785f2e1cea82beb0c	
+dist/product-photos/top-pra-142.webp	image	/product-photos/top-pra-142.webp	image/webp	9146	374	374			719eee80364b79d7985d0f221ff94c09bbe62a4cc0f218750e69c10ef8e43e28	
+dist/product-photos/top-pra-143.webp	image	/product-photos/top-pra-143.webp	image/webp	7420	374	374			a2628a707ebb44b5dd2e10f129c71b1bed0c47d11d33c2bbbc784d3896cf15a3	
+dist/product-photos/top-pra-145.webp	image	/product-photos/top-pra-145.webp	image/webp	8294	374	374			cca14c9088956cbb4f8a45aae3f710b0e1485ee144c89189dc0ca36b031a0fa6	
+dist/product-photos/top-sab-002.webp	image	/product-photos/top-sab-002.webp	image/webp	13180	374	374			0625281e58232a99f5d61f3b33b53441d55d69a8977acf1c7ef7212673c5acf4	
+dist/product-photos/top-sab-003.webp	image	/product-photos/top-sab-003.webp	image/webp	10610	374	374			4ebabb8053af6702a3beaa6cde85be88af108f70766d25477f327be6387ee7e4	
+dist/product-photos/top-sab-004.webp	image	/product-photos/top-sab-004.webp	image/webp	14098	374	374			39db8a58b816a3ae764635ef91672ad92cfec242236b8bc6733f4cb7aed4e279	
+dist/product-photos/top-sab-005.webp	image	/product-photos/top-sab-005.webp	image/webp	14864	374	374			1466c4759e0d4d43858e3492f24e9669d6a29777c7563343b7ba9eb83e80915a	
+dist/product-photos/top-sab-006.webp	image	/product-photos/top-sab-006.webp	image/webp	10098	374	374			d4957329d77d91631595f22e4a2ac28b8688f10a178deaffe951bf3dfa934a0b	
+dist/product-photos/top-sab-007.webp	image	/product-photos/top-sab-007.webp	image/webp	7002	374	374			8bd02dc6e3b5485312072a2454d4881ffb3472d32116298c3d64438b48a47dba	
+dist/product-photos/top-sab-008.webp	image	/product-photos/top-sab-008.webp	image/webp	16930	374	374			05bed1ad2418c41db19054abf15f32043a9c69136a97a89931309434ea94cef3	
+dist/product-photos/top-sab-009.webp	image	/product-photos/top-sab-009.webp	image/webp	9460	374	374			7356f0dbc8ff8329c6325555d0bf2efd7109fa72615e6a3f100f5cf38842a229	
+dist/product-photos/top-sab-010.webp	image	/product-photos/top-sab-010.webp	image/webp	16972	374	374			965d998424816420a9e1a3d57a32c8357aed93870f8727cc10cf794693a717d7	
+dist/product-photos/top-sab-011.webp	image	/product-photos/top-sab-011.webp	image/webp	8668	374	374			6995da4a0ea28cbf1bcd3909436b4dcfc3a44da471891c977dea4c0aedb01c4f	
+dist/product-photos/top-sab-012.webp	image	/product-photos/top-sab-012.webp	image/webp	8914	374	374			03985eab5b8f1cde52023dae223eee7408bd2b8b15537de78da5b8a7f7000a83	
+dist/product-photos/top-sab-013.webp	image	/product-photos/top-sab-013.webp	image/webp	8260	374	374			3ba4d4c992c2493eabf0082ebdca8f6408fceb40d6add09bc1674fa759739a14	
+dist/product-photos/top-sab-014.webp	image	/product-photos/top-sab-014.webp	image/webp	8554	374	374			b381be7affd7d1519b663a5b087ffd440fef425a3a868d6486b9e66538f8e77c	
+dist/product-photos/top-sab-015.webp	image	/product-photos/top-sab-015.webp	image/webp	8310	374	374			e5aa9f2d538bc0a8ecfed04f4a060b298979f3c73ba6cf10750f63a1673fd03d	
+dist/product-photos/top-sab-016.webp	image	/product-photos/top-sab-016.webp	image/webp	7134	374	374			0cc181b43f3b5e84223704c4a4d5a80a64e2f749f7cc5cb6ea2a30c9798e092f	
+dist/product-photos/top-sab-017.webp	image	/product-photos/top-sab-017.webp	image/webp	7908	374	374			f4446808941bdeda53a649365e0ad7fd9cec6e721150c685eb78846ef34e5028	
+dist/product-photos/top-sab-018.webp	image	/product-photos/top-sab-018.webp	image/webp	8010	374	374			e84c7c01edb4a920b150bef1991c6fdceb9ec9f66783bc5806b0bc7d6556d266	
+dist/product-photos/top-sab-019.webp	image	/product-photos/top-sab-019.webp	image/webp	6950	374	374			0a582805287e5072a9123453e5c66e01a716e8e34f30a347855c7842368689f4	
+dist/product-photos/top-sab-020.webp	image	/product-photos/top-sab-020.webp	image/webp	8688	374	374			56bfec2886e8f84e59440588f4ed0c56b334750592ab868c92be46e546effb15	
+dist/product-photos/top-sab-021.webp	image	/product-photos/top-sab-021.webp	image/webp	8158	374	374			9b33a4758925b2baec7656040649fb5303c31eeb0c069dc5d60ac09fb5c60028	
+dist/product-photos/top-sab-022.webp	image	/product-photos/top-sab-022.webp	image/webp	8846	374	374			e920cfcac6378f667d072df5f523bf5c4e050ae23a544e9d707efc9501137418	
+dist/product-photos/top-sab-023.webp	image	/product-photos/top-sab-023.webp	image/webp	7966	374	374			9983ec8ebc2bef227e38c6ed9108f7650ddd2550e83bb1a9caae95f2d1bde6b5	
+dist/product-photos/top-sab-024.webp	image	/product-photos/top-sab-024.webp	image/webp	7060	374	374			88893d20bc76a8000264605d3dd7cdd24b4cdfd0c2a43b6006192e0d9a241c1c	
+dist/product-photos/top-sab-025.webp	image	/product-photos/top-sab-025.webp	image/webp	7180	374	374			ca8ee54e7a4338714917779647c2e88bb2e5c51bf1eba30e91cd9fa0f2372689	
+dist/product-photos/top-sab-026.webp	image	/product-photos/top-sab-026.webp	image/webp	8376	374	374			d9dc8a167e1990d8d26e98872d6d8466754b2efcb66af90306067cf7c806ffbe	
+dist/product-photos/top-sab-027.webp	image	/product-photos/top-sab-027.webp	image/webp	7914	374	374			3c865cd3efb3a1f51827a5b78fbbe2b12f01d7479738b85fa0c56963c7fb53d1	
+dist/product-photos/top-sab-028.webp	image	/product-photos/top-sab-028.webp	image/webp	8134	374	374			52f3a1ce8b28e9e4420c1308307d1a953203036659c06786c4cf02fa701632cc	
+dist/product-photos/top-sab-029.webp	image	/product-photos/top-sab-029.webp	image/webp	7838	374	374			23440b7325045bfe5faca16248dd78c2a73ca7f5d26c50a77b180fbdcbfe63f7	
+dist/product-photos/top-sab-030.webp	image	/product-photos/top-sab-030.webp	image/webp	7550	374	374			ce8b32f232c240662c09014745026e228c086f6dd7629cc81da5b743bce1104e	
+dist/product-photos/top-sab-031.webp	image	/product-photos/top-sab-031.webp	image/webp	7660	374	374			a560bf201eed0e6e0a7c99f089ffe5e6d7c6456507219fcc43b74999b322a864	
+dist/product-photos/top-sab-032.webp	image	/product-photos/top-sab-032.webp	image/webp	7842	374	374			f475c7dfa59849296b2397b84ffddffd42c5c541a3dccff9ad1a5ab46ab6b2fa	
+dist/product-photos/top-sab-033.webp	image	/product-photos/top-sab-033.webp	image/webp	7438	374	374			e2fb195c0b4708d8fae28843c4868fc82782ad7325dc13a7e15bad968724bae2	
+dist/product-photos/top-sab-034.webp	image	/product-photos/top-sab-034.webp	image/webp	7376	374	374			47e5b195eb9a28755fdb616c93498cd06178fbd2d06c344f42d0f6d559b67a40	
+dist/product-photos/top-sab-035.webp	image	/product-photos/top-sab-035.webp	image/webp	7384	374	374			f1cbd89dfff0dc5d09714351cb5657f89980020d0fb3c014cfe73b5b07ab311b	
+dist/product-photos/top-sab-036.webp	image	/product-photos/top-sab-036.webp	image/webp	7644	374	374			1487a4668612ba58895cf68aba2b8a26b4bfc52a045b9004bf9041e2b0de2df4	
+dist/product-photos/top-sab-037.webp	image	/product-photos/top-sab-037.webp	image/webp	6536	374	374			0fda6faba23908095d7c436252b53978291c16578aa809057205bb01d138ce8b	
+dist/product-photos/top-sab-038.webp	image	/product-photos/top-sab-038.webp	image/webp	7666	374	374			b9a928f72c7fdb2d2a7b457790e2d553854705bb37a9be97e4bb8e78d35d4d9e	
+dist/product-photos/top-sab-039.webp	image	/product-photos/top-sab-039.webp	image/webp	7730	374	374			df76e940fad92e0efd5607d352166a20203aebaffba76dfeccfb6ff847de62ec	
+dist/saatvik-doctors-share-v8.jpg	image	/saatvik-doctors-share-v8.jpg	image/jpeg	144967	1200	630			88f0a0afced71ad38fa0978255b49098ed74b043bc3722b58df6b869ab1203ff	
+dist/saatvik-media.css	stylesheet	/saatvik-media.css	text/css	3915					6200c195081ce35c4f033203c8d1668585b15571be9c94238d1d13fba1efa4f3	664737
+dist/saatvik-media.js	script	/saatvik-media.js	application/javascript	15108					c7502297d4f65b45ede70f8a24e4f6d3683fe7a339f5bbd20b7c95dafe7a2162	668799
+dist/shell.js	script	/shell.js	application/javascript	6329					e45566ca57b3bf9c93aa0c9611e285d8219e906f7155c599c38730fa063a77b3	684045
+dist/shop-flow.css	stylesheet	/shop-flow.css	text/css	23129					9fac9ed8b04633f646ee07f9016fb3c5779ae719080929af03b1deb7768b41f4	690518
+dist/shop-flow.js	script	/shop-flow.js	application/javascript	68989					5bea8f149ac1668bd1cff7f68fdec34c3b0bfea2e2befd5a5c6ddf2697f30548	713790
+dist/sidebar.css	stylesheet	/sidebar.css	text/css	4996					9715d03645ae222f2137a5c8f7b31bb7aa630eafb307aa6f16ac39b924c3dc02	782920
+dist/styles.css	stylesheet	/styles.css	text/css	41972					a18764746140bd1e910f7c1035f93ae5a9f9c791b791982837f97393608e3e1f	788057
+dist/tool-access.css	stylesheet	/tool-access.css	text/css	11171					110c9368a73cd289c58ed94d4eaa050dd3d1c40cdd9f289607e719173cef19b1	830175
+dist/tool-access.js	script	/tool-access.js	application/javascript	34584					51ea339c2f2abac8b2b89ce945b4384a695800cdbbbb21188c2bb45899752ff9	841491
+drizzle/0000_saatvik_live.sql	migration		application/sql	1684					d9c95fba2b7fea92ffdfb757584f75b012168a4cd9f5939cddfc5c0ac1788778	876229
+drizzle/0001_league.sql	migration		application/sql	756					6ae42c47f0a765955079ce3181be8103cba2d70e29d3d49a954931ddeec338f8	878060
+drizzle/0002_dr_tool_subscriptions.sql	migration		application/sql	949					16f7883ddd40d08407f8422eb79b2b5cdae490109b74a94dff5465f90b327a34	878978
+drizzle/0003_discussion_poll.sql	migration		application/sql	137					c21f50926af98595e1be482fc4bb1fd9083c7c7469b0752b48b75695a0d2c5a3	880083
+drizzle/0004_member_sandbox.sql	migration		application/sql	295					43ce1d41c1dfe5e2a93ea622c36e995d7a331f8ee89b976aefe2f2e2ba2f40ab	880375
+drizzle/0005_social.sql	migration		application/sql	2003					292195ce8c2c6dff31ac327316790091aefc4a1dcad9718707598dd4f8acd007	880818
+drizzle/0006_classroom.sql	migration		application/sql	1234					83b5314d3a8546e14b2e8f4755a388d17cbf9a35291461be6103a679ac4664d6	882972
+drizzle/0007_commerce.sql	migration		application/sql	555					112c43251f7ffa1ad8967d67c7618297a79bdb4d3c3f4aaf3644877df056df74	884355
+drizzle/0008_commerce_artwork.sql	migration		application/sql	136					ade07a9c662e2949645db53cee286a19ba1934c4a0eb8c1c0efa488c435819e6	885067
+drizzle/0009_partnerships.sql	migration		application/sql	624					e4ed286be629f58148ffa8f7355562504a134a8e13b19bf08a5ebd811e7c9583	885356
+live-server/DR-TOOL-OPERATIONS.md	server		text/markdown	2370					ad5d446d7bd35ad86aa31471a3004cf4e968b9f29335cf8e466913fb0e33eb9c	886138
+live-server/api.mjs	server		application/javascript	17297					ad429c73eafcbce09ca186ada38aac419c7b8be5f4eba6b5f0325316f66b553f	888653
+live-server/api.test.mjs	test		application/javascript	7966					2faef28f4fa088dd73cfbe5915367a01296eb05821b032bee753cbbaefaef4b5	906099
+live-server/auth-v8.mjs	server		application/javascript	8103					e6159c32cc408c70413fd28968cc010dbe36287b904bc3c9e449ab4494402548	914213
+live-server/auth-v8.test.mjs	test		application/javascript	3403					c10f3cb56e5efde79f98fce087f65fa7fb8cc9ddf093375cac17331b1fda72c5	922469
+live-server/classroom-v8.mjs	server		application/javascript	16602					890854befc740d3ba90f4f1766cda9b0c807f4da10bfffe091fd1edd731bf7a6	926026
+live-server/classroom-v8.test.mjs	test		application/javascript	5045					a34ca92affad2aed719225fee9992c0b22af64d5fc6132ca775ea7111538b385	942786
+live-server/commerce-packs.json	server		application/json	21246					d4ae11420f993f5e6c1c1505230c1645e4928bb37fecbd60b137b5c1a5469503	947988
+live-server/commerce-v8.mjs	server		application/javascript	16766					53994f67f292e763347ba2ca2ffa147241d29fb07013538a4d469780cac040ad	969387
+live-server/commerce-v8.test.mjs	test		application/javascript	9759					21ef68d784bb3f729ee22955184945215b4da07280b6caad0bbcc5aee5eddc77	986310
+live-server/discussion.test.mjs	test		application/javascript	5061					2b53a5f9631e93a5217471f55783a3075559e74064414882949a5ddc6bded1f9	996225
+live-server/dr-tool-workspace.js	server		application/javascript	28424					c5c78889a6b81ecbd65118f7a4ae3586eef3c67f8e897fbce3f2f3d55947edcc	1001444
+live-server/league-ayurveda.mjs	server		application/javascript	53062					39a6fef79c9cf963fe7e9f91e9296efe06742902549a3696fdce39260b5597f8	1030025
+live-server/league-bank.mjs	server		application/javascript	162					bbb52b44d5c8e69e37c28ae868761a4a175c253ff9b102c19db877dab3ca3822	1083238
+live-server/league-daily-ui.test.mjs	test		application/javascript	4232					34b18c6b485fd0cac834141164ab8b5d7f39bfa68e2541305fc5da7104ed4223	1083561
+live-server/league-other.mjs	server		application/javascript	116959					5c491c9524418973682ff44a2a33083a9a338e8ca9dfd4f9dd112fdaf8bd6ad4	1087948
+live-server/league-ui.test.mjs	test		application/javascript	2935					fc8f7b1ee8a39ec68e61e99f73433fc54bc178e10f03edc00c4f16c5ef72ef7d	1205062
+live-server/league.mjs	server		application/javascript	6609					f8fa9da273852d09944d415245e04094d891e2668d0c67e003bf0eca8b3a87ee	1208144
+live-server/league.test.mjs	test		application/javascript	6508					ec010464bf179c577ea6979fbda88aea613899774de3b8449c2bad540356fbbc	1214905
+live-server/partner-v9.mjs	server		application/javascript	5793					72e55798bb66f793ca0a20fe6863010f1ba48e1b6986c6d750e54caa07119409	1221564
+live-server/partner-v9.test.mjs	test		application/javascript	3482					13b4bbeec13c6814961238ab7fceab98ee0a7e098e1f263067e22265d9614437	1227513
+live-server/social-v8.mjs	server		application/javascript	24710					a189781614aa5e46ef13960a39018b4e12882fd7d10ef55a38b349c067d4031c	1231146
+live-server/social-v8.test.mjs	test		application/javascript	5662					46e2feb5b29912408811e9b1aa7541943e369c72d43a11d87eb223812f717fb1	1256011
+live-server/tool-access.mjs	server		application/javascript	8868					91f9699a8dea04d192bef77e1af1037e2a9d127186d02b2ed7eb4544fc6deeb7	1261825
+live-server/tool-access.test.mjs	test		application/javascript	9356					d0cb938cb9ef47c95e396b7f17b2e5d69057c82fbc5b98bdae4b234d8bd759df	1270850
+live-server/transport.mjs	server		application/javascript	6503					d704eea12746a180465b2390d6542030dc3e31df9d05a4491d888329b1872c52	1280356
+package.json	source		application/json	313					6594c459c2a32c9239ce17613506f44f12cded104a92f56d3ab4a6d08a3ab6ab	1286995
+scripts/build-product-photos.py	script		text/x-python	9617					6b5d84943e4d90c173efbfa5ee8668306022a4649626e428d9ecf09607d6638a	1287464
+scripts/build-worker.mjs	script		application/javascript	6143					27ff25933842bd92334d05ed42680a192f7ab7c8e8cab5884122273265c84500	1297230
+scripts/bundle-league.mjs	script		application/javascript	1209					f5c67736652ad1c2893c9f3e8386fbde7ae8753653ab3cb020d1224f6d5b7a8f	1303523
+scripts/catalogue.test.mjs	test		application/javascript	12433					b879d01e9c834b7764910630737b7f55079688892ae0ea606c2ce2453e5a7cab	1304884
+scripts/coins.test.mjs	test		application/javascript	2189					5342c2948159fb469a90043606632ba7259073b42b4b33cc7ac5eb5acb32a7a6	1317464
+scripts/commerce-rates.test.mjs	test		application/javascript	1476					741a46056344acf70365206a9a75a3d9c8f381ef9fc33b1f98bb329b6746cd2c	1319809
+scripts/home.test.mjs	test		application/javascript	3377					30a7c5934c9847cf63bdee6df4eb2b72b03ef7d6789ee2bd475fde3c97e9445b	1321431
+scripts/make-dr-tool-tour.py	script		text/x-python	3533					7ad3cba45e121c6a29b0a3d885769986b01858151668145db7a4333f4f8e0132	1324961
+scripts/partner-v9.test.mjs	test		application/javascript	1803					3f9a37c91e1689352740ed583f4497032cee7427d6984c894c149d892eee4751	1328646
+scripts/patient-orders.test.mjs	test		application/javascript	5611					c6185b5696eb306e35c2c997b0bb6ca6eef98449bd4ad899f5cd9a75a8b6f149	1330605
+scripts/preview-db.mjs	script		application/javascript	1267					cc5cb160698fbae739565b474abed81a60b4973bd7fb96cf76f389477dd9c6d2	1336363
+scripts/preview-worker.mjs	script		application/javascript	2978					5cb4c48200a96cb573c10499be4379f0f7b99ee5534b41e3469c6695b3a68a67	1337781
+scripts/render-share-card.mjs	script		application/javascript	1997					a348e3b77514b276816095efd5fc8ca93b57119c5c06f780e7d3dcd6407f696b	1340913
+scripts/sidebars.test.mjs	test		application/javascript	2604					39c3db5fc0c2598d524f95446da6666a090c621d2896e59e97c74e077d61e0c2	1343060
+scripts/tool-prices.test.mjs	test		application/javascript	4044					01475cbe8e8825b5b10fa7681317b04ce6784604094654f05b4e54e2e55f162b	1345817
+scripts/transport.test.mjs	test		application/javascript	2445					5ee19266e3c5159bae854b9f4faea09cf016658304e83442b30f06205eb0306f	1350012
+scripts/validate-worker.mjs	script		application/javascript	4781					17c22e5ca297059e7391720ac54af5123eb05d105bdc78279dd341134593b138	1352609
+scripts/verify-commerce-rates.py	script		text/x-python	4406					337ee767768465982062d78334af3fbc8b07755e5151a7f20bd62b810fe87148	1357547

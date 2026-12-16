@@ -1,0 +1,93 @@
+/* Glue for the v10 pages pages: only what v10 CSS cannot express (our links, forms, live data). Keep each rule commented with why. */
+
+/*
+ * v10 pages are written against browser defaults; Tailwind's reset removes
+ * heading sizes and weights and paragraph margins, and our body is 15px with
+ * a taller line height. Restore v10's defaults inside the v10 "desk" regions
+ * only. :where() keeps this at zero specificity so v10's own rules still win.
+ */
+:where(.sx-desk-intro, .sx-desk) {
+  font-size: 16px;
+  line-height: normal;
+}
+:where(.sx-desk-intro, .sx-desk)
+  :where(h1, h2, h3, h4, h5, h6, p, figure, ul, ol) {
+  margin: revert;
+}
+:where(.sx-desk-intro, .sx-desk) :where(h1, h2, h3, h4, h5, h6) {
+  font-size: revert;
+  font-weight: revert;
+}
+:where(.sx-desk-intro, .sx-desk) :where(img, svg) {
+  display: revert;
+  max-width: revert;
+}
+
+/* a11y: v10's search-hint colour (#6c776e on #f4f3e8) is below 4.5:1 */
+.sx-search-trigger kbd{color:#4d5a50}
+
+/* Dr. Talk thread page (v10 has only the feed): the feed's card and panel, one column, with replies in a panel beneath. */
+.ds-thread-page { max-width: 820px; margin: 0 auto; padding: 18px clamp(12px, 3vw, 24px) 64px; display: grid; gap: 14px; }
+.ds-thread-page .ds-back { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: #295542; text-decoration: underline; }
+.ds-thread-page .ds-card h1 { font-size: clamp(1.25rem, 2.6vw, 1.7rem); margin: .5rem 0; letter-spacing: -.02em; }
+.ds-thread-page .ds-replies { padding: clamp(14px, 3vw, 22px); }
+.ds-thread-page .ds-replies > h2 { font-size: 1.15rem; margin: 0 0 .8rem; }
+.ds-thread-page .ds-reply-form { margin-top: 1rem; }
+
+/* Header finder (v10 .sx-finder is a native <dialog>; ours is a Radix dialog, so it needs its own layer and backdrop). */
+.sx-finder-overlay { position: fixed; inset: 0; z-index: 299; background: #0a271aba; }
+.sx-finder.sx-finder-radix { z-index: 300; overflow-y: auto; }
+.sx-finder .sx-results .sx-link { display: flex; text-decoration: none; }
+.sx-finder .sx-results .sx-link.sx-green { color: #fff; }
+.sx-finder-empty { margin: 8px 0 0; font-size: 14px; color: #4d5a50; }
+.sx-finder input:focus { outline: 3px solid #c8761d; outline-offset: 1px; }
+
+/* Sign-in / sign-up modal (v10 .sv8-member is a native <dialog>; ours is a Radix dialog, centred and layered here). */
+.sv8-overlay { position: fixed; inset: 0; z-index: 299; background: rgb(5 33 26 / .58); backdrop-filter: blur(4px); }
+.sv8-member.sv8-radix { position: fixed; z-index: 300; top: 50%; left: 50%; transform: translate(-50%, -50%); overflow-y: auto; width: min(460px, calc(100% - 24px)); }
+.sv8-member h2 { font-family: inherit; }
+.sv8-member-body { margin-top: 14px; }
+.sv8-member-help { text-align: center; margin: 14px 0 0; }
+
+/* The real sign-in / sign-up fields take v10's plain white inputs and its green primary button. */
+.sv8-member-body input[type="text"], .sv8-member-body input[type="email"], .sv8-member-body input[type="tel"] { background: #fff; border: 1px solid #bfc8bf; border-radius: 7px; color: #11211a; }
+.sv8-member-body button[type="submit"] { background: #11553b; color: #fff; border: 0; border-radius: 9px; font-weight: 700; }
+.sv8-member-body button[type="submit"]:disabled { opacity: .65; }
+
+/* Popular searches (an admin setting) under the finder's section list. */
+.sx-finder .sx-popular { margin-top: 14px; border-top: 1px solid #e4dfc8; padding-top: 10px; }
+.sx-finder .sx-popular p { margin: 0 0 6px; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #4d5a50; }
+.sx-finder .sx-popular ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.sx-finder .sx-popular a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid #d6d2b8; border-radius: 99px; background: #fff; color: #183e31; font-size: 14px; text-decoration: none; }
+
+/* The language switch is a button (v10 used a link): reset the browser button look so v10's .sx-lang rules apply. */
+button.sx-lang { font: inherit; cursor: pointer; }
+
+/* Hindi mode: letter-spacing (tight headings, spaced eyebrows) pulls Devanagari conjuncts apart, so use normal spacing. */
+html[lang="hi"] *, html[lang="hi"] *::before, html[lang="hi"] *::after { letter-spacing: normal !important; }
+
+/* Patient Orders: the right-hand note in the context row is plain text in v10. */
+.ss-context{justify-content:space-between}
+.ss-context .ss-sample{color:#4d6457;font-size:.9rem}
+
+/* Dr. Tool: headings are bold in v10 (the reset flattens them). */
+.dtool-page h1,.dtool-page h2,.dtool-page h3{font-weight:800}
+.dt-library-grid button>span:last-child{display:flex;flex-direction:column;align-items:flex-start;text-align:left}
+
+/* Updates page (v10 .ss-card list): the title link stretches over the card; actions stay above it. */
+.ss-card{position:relative}
+.ss-card h2 .ss-card-link{color:inherit;text-decoration:none}
+.ss-card h2 .ss-card-link::after{content:"";position:absolute;inset:0;border-radius:inherit}
+.ss-card .ss-actions{position:relative;z-index:1}
+.ss-card .ss-icon svg{width:24px;height:24px}
+.ss-card[data-read=true]{opacity:.82}
+.ss-card .ss-note{margin:0 0 12px}
+.ss-context .ss-tabs{margin:0}
+.ss-button .ss-count{display:inline-grid;place-items:center;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#f2e5c7;color:#5a3a12;font-size:.8rem}
+
+/* Profile shortcuts (v10 .sx-profile-links): the v10 rule is scoped to .portal-body, so repeat the layout here. */
+.sx-profile-links{display:grid;gap:.14rem;margin-top:.6rem}
+.sx-profile-links .sv-side-item{display:flex;align-items:center;gap:.8rem;min-height:44px;padding:.3rem .5rem;border-radius:12px;color:#14291f;font-weight:750;text-decoration:none}
+.sx-profile-links .sv-side-item:hover{background:#f4efd8}
+.sx-profile-links .sv-side-item:focus-visible{outline:3px solid #a83f09;outline-offset:2px}
+.sx-desk-panel .sx-inline{font-weight:750;color:#134931}

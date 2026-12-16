@@ -7435,3 +7435,539 @@ their own talks on their profile; admins pin a talk to the top of Dr. Talk.
 - Not run: the full e2e suite. A stray full run (stopped) showed failures in
   admin users tests (5 s transaction timeouts under load) and the /design axe
   check, outside this change.
+
+## UI v3 (client's v10 mockup): V3.1 tokens and V3.2 shell (2026-12-12)
+
+Plan: `docs/UI_V3_PLAN.md`. Reference: `docs/mockup-v3/` (read-only, untracked; its
+private server folders are git-ignored). Backup of the code before this work: branch
+`backup/staging-pre-ui-v3-2026-12-12`. UI only: no change to orders, payments, auth,
+admin, database or routes.
+
+- **V3.1:** `--font-display` (Georgia, Noto Serif Devanagari for Hindi) on `text-display`,
+  `text-h1`, `text-page-title`, `text-h2`, weight 500 (unlayered rule in `globals.css`
+  so it wins over `font-heading`). Card titles stay Manrope. DESIGN.md updated.
+- **V3.2:** main nav is now flat icon links with a solid green current page
+  (`nav-rail.tsx`). New **Practice desk** row (`practice-desk.tsx`, content in
+  `deskNav`): Coins, Patient Orders (Soon), Dr. Tool (Soon), Quiz & Win, My Orders, Track
+  Order; 560 px and up, phones keep the bottom dock. Quiz & Win, Saatvik Coins and Track
+  Order moved from the main row to this row (`desk: true` in `siteNav`); unread badges
+  work in both rows. Anchor scroll offset raised for the taller header.
+- ESLint ignores `docs/mockup-v2` and `docs/mockup-v3`.
+- Tests updated for the moved links: `shell.spec.ts`, `homepage-part2.spec.ts`,
+  `notifications.spec.ts`.
+- Defaults chosen without the owner's answer: unbuilt Dr. Tool and Patient Orders show
+  "Soon"; Track Order and Why Saatvik stay reachable.
+- Checks: typecheck, lint, test (1149), build pass; shell, homepage-part2 and
+  notifications e2e pass (58). Screens checked at 375 and 1280 px.
+- **Known gap (not from this change):** a full e2e run showed 8 failures in
+  `catalogue.spec.ts` (phone and desktop). The test DB has no products (the sample
+  "Punarnava Mandoor" is gone after `db:remove-top-brands`), so those specs need seeded
+  data. The full suite has not been run clean since.
+- Next: V3.3 home page, then V3.4/V3.5 screens.
+
+## UI v3: V3.3 home, V3.4 shop and V3.5 community screens (2026-12-13)
+
+Continues the entry above. UI only; no change to orders, payments, auth, admin, the
+database or routes.
+
+- **V3.3 home:** new light hero (`hero-section.tsx`, `homeV3` in `src/content/home.ts`;
+  photo `public/media/home/community-campaign.webp`, cropped so the poster's baked-in
+  text and "coming soon" band are not shown), six "What brings you here?" tiles, the dark
+  practice desk panel, Saatvik Live and 20:20 League cards, and the brand story card
+  (`home-v3.tsx`). Everything below them is unchanged (community, reels, launch, brands,
+  courses, coins, feedback, track, why, final CTA), so admin-edited home content still
+  works. The old hero carousel component is still used by Quiz & Win. Live links to
+  `/courses` and League to `/quiz` (we have no separate live room or league yet).
+- **Nav:** matched v10: Dr. Talk is a solid green pill, the current page a solid orange
+  one, in the main row and the Practice desk row.
+- **V3.4 shop:** Top Brands gets the three-step strip (Choose a brand, Build your cart,
+  Pay & track). Build Your Brand gets the gold hero.
+- **V3.5 community:** Dr. Talk and Real Feedback get the gold hero (`tone="gold"` on
+  both `PageHero` components and `LaunchHero`). Courses, Partner, Quiz keep the dark hero,
+  as in v10.
+- **Tests:** `homepage.spec.ts` hero tests rewritten for the new hero (carousel and drag
+  tests removed with the carousel hero); new test for tiles, desk and cards.
+- **Not done (needs the owner or a later ticket):**
+  - v10 features that do not exist here: Dr. Tool, Patient Orders, Saatvik Live room,
+    20:20 League rounds and leaderboard, classroom, Hindi toggle in the header, "Updates"
+    label. They show "Soon" or link to the nearest existing page.
+  - v10's catalogue layout (brand tabs, category sidebar with counts, pack-size chips) is
+    not rebuilt; it would change the catalogue filters and their tests.
+  - Footer is still the v2 footer (policy links and settings text are tested); v10's slim
+    footer is not applied. The orange announcement bar stays (v10 has none).
+  - Mobile dock unchanged.
+  - V3.6 admin: v10 shows no admin screens, so the admin is untouched.
+- **Checks (13 Dec):** typecheck, lint, test (1149) and build pass. Full e2e: 350 passed,
+  11 failed, 30 did not run. 8 failures are the known `catalogue.spec.ts` ones (empty test
+  catalogue). The other 3 (`brand.spec` phone, `assisted-orders`, `brand-variant-photos`)
+  failed only under full-suite load and pass when run alone. The 30 "did not run" are
+  tests that depend on the failed ones; they have not been run clean.
+
+### UI v3 follow-up: header labels and brand tabs (2026-12-13)
+
+- Header shows short "Updates" and "Cart" labels beside the bell and bag from 1100 px
+  (screen readers keep the existing names).
+- Top Brands: brand tabs (All brands, then one per brand) above the filter bar
+  (`brand-tabs.tsx`). They set the existing `brand` filter and keep the other filters;
+  the dropdown still works.
+- Footer and mobile dock reviewed against v10 and left as they are: they already follow
+  the same dark-band / five-item pattern, and their links and labels are covered by tests.
+  The v10 category sidebar with counts and pack-size chips is still not built.
+- Checks: typecheck, lint, build pass; shell, notifications, homepage, search and
+  accessibility e2e pass (72). `catalogue.spec.ts` could not be re-run: the local
+  database has no sample Top Brands products (`pnpm db:seed:catalogue` would add them, but
+  that changes the owner's local data, so I did not run it).
+
+### UI v3: home page is v10 only (2026-12-13)
+
+- The homepage now renders only the v10 sections (hero, tiles, practice desk, Live and
+  League cards, brand story). The v2 sections below them (community, reels, launch,
+  brands, courses, coins, feedback, track, why, final CTA) are no longer shown; their
+  components and pages are still in the repo and linked from the nav.
+- **Admin impact:** the admin's homepage section editor still saves, but no longer changes
+  what the homepage shows. Say so if the client wants it wired to the new sections.
+- Tests: removed the homepage checks for the old sections (reels, launch preview, coins
+  equation, "homepage catalogue links"); the quiz tests now start from the League card and
+  the /quiz page.
+- Full e2e: 344 passed, 9 failed (8 catalogue, empty test catalogue; 1
+  `sign-in` forgot-password, passes alone), 30 not run.
+
+### UI v3: v10 typography, hero cards and cream background (2026-12-13)
+
+- Corrected my earlier typography: in v10 only the home, Dr. Talk and Real Feedback use
+  the serif. Commerce and learning pages (Courses, Top Brands, Quiz, Partner, Build Your
+  Brand) keep the bold Manrope titles. Serif is now `text-display`, `text-h1` and the
+  opt-in `.title-serif` class; `text-page-title` and `text-h2` are Manrope 800 again.
+- All three page heroes (`site/page-hero.tsx`, `portal/page-hero.tsx`,
+  `brand/launch-hero.tsx`) are now a rounded card inside the page width with a gold
+  underline, as in v10 (was a full-width band).
+- Page background is `cream` (was `paper`), as in v10.
+- Full e2e: 340 passed, 13 failed, 30 not run. 8 are the catalogue specs (empty local
+  catalogue); the other 5 (`admin.spec` x2 and `brand.spec` on phone, `threads.spec` x2 on
+  desktop) pass when run alone, so they are load flakes. The 30 "not run" depend on the
+  failed ones.
+- Still different from v10 by design (would replace working features): Courses (v10 shows
+  an archive of seven programmes, past batches and a classroom), Quiz (v10 is a 20:20
+  League with rounds), Dr. Tool, Patient Orders, Live room, Hindi toggle, v10's slimmer
+  footer, and the catalogue category sidebar.
+
+### UI v3: fonts and page width match v10 (2026-12-14)
+
+- Found from v10's live CSS: it names DM Sans and Manrope but loads no web font, so it
+  renders in the system sans (Segoe UI / Arial). The public site now does the same
+  (`body:has([data-site-shell])`, marker rendered in the normal `(site)` layout), so the
+  coming-soon / maintenance page and the admin keep Manrope and DM Sans
+  (`coming-soon.spec.ts` still passes).
+- Serif sizes now match v10 (new tokens `text-serif-hero`, `text-serif-xl`,
+  `text-serif-title`, weight 500, tracking -0.045em); home titles use them.
+- `shell` width is 1232 px with 24 px gutters (was 1180 px / 20 px).
+- Checks: typecheck, lint pass; 98 e2e (shell, home, accessibility, layout widths,
+  coming-soon, design, notifications) pass.
+- Known: the `/design` page labels still say "Manrope / DM Sans".
+
+### UI v3: home and shell use v10's own CSS and markup (2026-12-14)
+
+- The client said the home still differed (gradients, colours). Cause: I had re-created
+  v10 with design tokens. Now `src/styles/v10-shell.css` is v10's `experience.css`
+  (minus the global `body` / `*` rules and one invalid `font:` shorthand, see its header),
+  imported by `globals.css`, with v10's icon sprite (`v10-icons.tsx`).
+- Rewritten to v10's `sx-*` markup: Header (logo, search, Hindi / Updates / Cart / You,
+  main nav, Practice desk row), footer, phone dock, and the home page (cover, topic cards,
+  practice desk, Live / League, brand story). Behaviour kept: search + popular popover,
+  notification bell and nav badges, cart count, sign-in / profile menu, track-order and
+  report-a-problem modals, admin announcement bar.
+- Measured against the live v10 page at 1280 and 375 px: layout, gradients and computed
+  type match; the remaining differences are ours on purpose: "Soon" tags on Patient Orders
+  and Dr. Tool, an inactive "Open Dr. Tool" button, an inactive Hindi toggle, a second
+  footer row with policy links, Track Order and Report a problem.
+- Changes that follow: the default coins bar above the header is gone (admin announcement
+  stays); the floating Feedback / WhatsApp buttons are off the home page only; main nav is
+  v10's six links (Quiz, Coins, orders moved to the Practice desk and dock); the phone dock
+  is the five Practice desk links, and "You" / Updates are in the header on phones.
+- Not verified: e2e. Port 3100 is held by another project's server
+  (`lawaccounting-site`), so Playwright reused it and every test hit the wrong site. Typecheck
+  and lint pass. Tests rewritten for the new shell: `shell.spec.ts`; still to update after
+  a clean run: `homepage.spec.ts`, `homepage-part2.spec.ts`, `notifications.spec.ts`
+  (signed-out "Updates" now shows and opens sign-in).
+- Later: port the other pages' headings and cards to v10 markup the same way.
+
+### UI v3: Dr. Talk page matches v10 (2026-12-14)
+
+- `src/styles/v10-doctor-talk.css` is v10's `discussion.css`, verbatim, imported before
+  `v10-shell.css` (v10 loads them in that order and `experience.css` overrides the hero).
+- `/doctor-talk` now uses v10's markup: gold hero with emblem and Saatvik Live button, the
+  "New post" panel (Photo / Video link / Poll), the filter panel, `ds-card` posts with
+  author, poll and Like / Comment / Share tools, the sign-in gate, and the side column
+  (Saatvik Live, Keep it professional). New: `ds-icons.tsx`, `talk-bars.tsx`; rewritten:
+  `thread-card.tsx` (feed card), `sidebar.tsx`, `sign-in-gate.tsx`, the composer's closed
+  state. Real behaviour is kept: posting, likes, voting, comments sheet, share menu, pins.
+- Categories are now v10's "All topics" drop-down (were pill links); `threads.spec.ts` updated.
+- Left out because there is no backend for them: search discussions, Saved tab, Format
+  filter, "+ Follow" on each card (follow stays on the doctor's profile), the Verified Doctors
+  and Dr. Talks placeholder cards. The "Saatvik Live" buttons go to /courses.
+- Thread detail page and replies still use the older look (profile and signed-out preview
+  cards use the new card inside a `.dt-embed` wrapper).
+- Not verified: e2e (port 3100 is held by another project's server) and a populated feed
+  (the local database has no threads). Checked the signed-out page at 1280 and 375 px
+  against the live v10 page; typecheck and lint pass.
+
+## UI v3: Feedback, Coins, Partner & Grow, About Saatvik (v10 markup/CSS)
+
+- Pages now use the client's v10 CSS verbatim (`src/styles/v10-*.css`, imported
+  from `globals.css` in v10's own order) and v10 markup, bound to real data:
+  Real Feedback (`svf-`), Coins (`sx-desk`, estimator + wallet + real ledger),
+  Partner & Grow (`pg9-`), About Saatvik (`ss-`, static copy in
+  `portalPages.why.v3`; the DB-driven steps/stats no longer render there).
+- Floating buttons removed; header search hint contrast fixed for axe.
+- Dr. Talk filter chips: `aria-pressed` removed from links (axe).
+- e2e specs updated for the new shell (homepage, nav, coins, sign-in, threads).
+- e2e run (both projects): 333 passed, remaining failures are environmental or
+  open:
+  - `catalogue.spec.ts` (5) and parts of `brand`: need seeded products; not
+    seeded without the owner's OK.
+  - `traffic.spec.ts`: the e2e DB holds thousands of accumulated page views so
+    the test's 400-view row is outside the top 25. Clear `PageView` rows in the
+    test DB to pass.
+  - `brand.spec.ts:438` axe `target-size` on a `.px-1` node on the brand
+    checkout page: not yet traced.
+  - `bug-reports.spec.ts:175`, `inventory.spec.ts:99` (phone) failed in the full
+    run but pass alone (load-related flakes).
+- Later: port Quiz & Win, Track Order, Courses, Top Brands/shop, Build Your
+  Brand, orders/account, notifications, search, sign-in modal, policy pages,
+  Dr. Talk detail to v10 markup; scope CSS leaks in verbatim v10 files.
+
+## UI v3: Courses, Top Brands (shop, cart, checkout, orders), Build Your Brand
+
+- Courses list and course page: v10 Academy markup (`ac-*`), topic rail,
+  filter bar and tiles bound to the real `CourseTeaser` rows; enrol/cart flow
+  unchanged.
+- Top Brands: v10 `svs-*` header, steps, brand tabs, form rail, filter strip
+  (a GET form, filters stay in the URL), cards (with the quick-add control kept)
+  and product page; cart uses the v10 review layout; checkout, payment,
+  confirmation, failed, orders, order detail and Track Order use the v10
+  commerce shell (`co-wrap`, `co-hero`, `co-card`).
+- Build Your Brand: `svs-build` shell, steps, rail and cards on /launch,
+  /launch/[slug] and /my-brand. Steps 2 and 3 keep their form layouts inside
+  the new shell (not yet restyled field by field).
+- Specs updated (catalogue title, brand catalogue text). Full run: 334+ passed.
+- Still failing, not caused by this work: `catalogue.spec.ts` (needs the seeded
+  "Punarnava Mandoor" product and a 404 console error from it), `traffic.spec.ts`
+  (old page views in the test DB). Ask before seeding or clearing.
+- Later: field-level v10 styling of launch steps 2-3, order detail/proof pages,
+  account, notifications, search, sign-in modal, policy pages, Dr. Talk detail.
+
+## UI v3: Quiz & Win, Ebooks, Dr. Talk thread page, brand order page
+
+- `/quiz`: v10 league page (`lg-*`): hero, stats strip, standings (real weekly or
+  monthly board, top five), category filter links and round cards that open
+  `/quiz/[id]` (whole card is the link). v10's scratch/spin "daily play" and
+  the subject select are not built (no feature behind them).
+- `/quiz/[id]`, `/quiz/leaderboard`, `/quiz/players/[id]`: `lg-wrap` shell with
+  `lg-panel` cards; `LeaderboardCard` now renders `lg-boardtable` (initials
+  avatar, all columns shown at every width, test ids kept).
+- `/ebooks` and `/ebooks/[slug]`: v10 has no ebook screen, so they use the
+  Academy (`ac-*`) hero, tiles and panel with the real cover and buy/download
+  control (`EbookShelfCard`; `EbookCard` still serves account and orders).
+- `/doctor-talk/[id]` (signed in and preview): the feed's `ds-card` with a
+  `detail` flag (h1, full body), replies in a `ds-panel`.
+- `/my-brand/[id]`: `svs-build` header replaces the old hero; inner cards
+  unchanged. Proof list/decision components keep their existing look.
+- Specs updated: quiz (cards, filter chips, leaderboard columns, home League
+  link), brand (scroll to top before axe: sticky header over the steppers),
+  threads (like count in the button name).
+- Run: all quiz specs pass; the full run had the same failures as before
+  (`catalogue`, `traffic`) plus `site-settings.exclusive` (settings-save timeout;
+  discount test needs the unseeded "Punarnava Mandoor"). The quiz "a refresh
+  keeps the answers" test fails after a long run but passes alone (timing).
+- Later: field-level styling of launch steps 2-3 and the proof components,
+  account, notifications, search, sign-in modal, policy pages.
+
+## UI v3: Build Your Brand step 1 matches v10 (follow-up)
+
+- The client asked for the exact v10 layout, not the earlier rows layout. `/launch`
+  step 1 now has v10's Classical / Patent tabs, directory head with search,
+  Categories rail, sort strip (care area, sort, Apply), count bar and a plain
+  card grid ("View & customise" kept as the card link). The "Patent / Ayurvedic
+  rows with View all", price panel, form chips, cart bar and guest hero are gone.
+- Header copy, step labels and the hero Cart button (with count) follow v10.
+  The bulk-discount note shows on steps 2 and 3 only.
+- Not in v10 data: the System (Ayurveda/Unani) row and pack-size chips are
+  not shown. A search with no family chosen looks across both families.
+- brand.spec updated for the new layout (all 10 pass).
+
+## UI v3: header search finder, sign-in/up modal chrome, sample quizzes
+
+- Header search is now v10's button (`.sx-search-trigger`) that opens the
+  "Search Saatvik" finder dialog (`.sx-finder`): a field plus the section list,
+  filtered as you type; Enter searches the whole site at `/search`; ⌘K opens
+  it. The admin's popular searches show under the list while the field is
+  empty (kept so that setting still works; v10 has no such row).
+- Sign-in and sign-up share one modal in v10's `.sv8-member` look (kicker
+  "SAATVIK VAIDYA · MEMBER ACCESS", "Sign in to Saatvik", close ×). The real
+  email/phone sign-in and registration flows sit inside it; their inputs and
+  submit button take v10's colours. v10's demo-login form is not copied.
+- `pnpm db:seed:quizzes` adds 10 "(sample)" quizzes (8 open for 7 days, 2 opening
+  next week) across the four quiz categories so `/quiz` can be reviewed. Run on
+  the dev DB at the owner's request. Re-running adds nothing twice.
+- Specs updated (shell search, finder). Full run: same known failures
+  (catalogue, traffic, site-settings.exclusive) and the quiz "refresh" flake.
+
+## UI v3: Hindi mode
+
+- The header "हिंदी" button now works (it was a disabled placeholder). It sets a
+  `sv-lang=hi` cookie and reloads; the button then reads "English" to switch back.
+  The cookie is read in the browser, so static pages stay static.
+- `HindiLayer` (in the site layout) sets `<html lang="hi">` and swaps every known
+  English string (text, placeholder, aria-label, title) for Hindi, including
+  strings added later by React. The words live in `src/content/hi.ts`: add a
+  pair there to translate more. Anything not listed stays English.
+- Covered so far: header, nav, practice desk, search finder, footer, sign-in/up
+  modal, home page, and the main labels of Build Your Brand, Top Brands,
+  Courses and Quiz. Not covered: most body copy on inner pages, forms' error
+  messages, admin. Wording needs a Hindi speaker's review before launch.
+- Letter-spacing is reset in Hindi (it breaks Devanagari conjuncts).
+- Later: translate the remaining pages; the About page still has its own
+  inactive "हिन्दी" button.
+
+## UI v3: Patient Orders and Dr. Tool pages (UI only)
+
+- Built `/patient-orders` and `/dr-tool` from the v10 markup and CSS (`ss-/po-` and `dtool-/dt-` classes). Text is in `src/content/patient-orders.ts` and `src/content/dr-tool.ts`; shared line icons in `src/components/site/line-icon.tsx`.
+- Patient Orders uses real catalogue products (search, brand and care-area filters as a GET form; selects auto-submit). Tabs, "Add to Rx" and "Edit prescription" are inert placeholders; functionality comes later.
+- Dr. Tool is static: plans (Previous/Next scroll the shelf), preview and module cards; every action button is inert.
+- Practice desk, phone dock, home desk and hero "Open Dr. Tool" now link to the pages (no more "Soon"); Dr. Tool keeps v10's green pill, current page is orange. Updated `homepage.spec` and `shell.spec`; added `practice-tools.spec.ts`.
+- Checks: typecheck, lint, 1149 unit tests pass. Full e2e: only the known unrelated failures (catalogue needs seeded products, traffic old PageView rows, threads image flake); ebooks passed on rerun.
+- Later: prescription builder, quotes, order status, plan checkout and the practice-desk preview/login; Hindi strings for these two pages; v10's in-hero Hindi button and botanical art are simplified.
+
+## UI v3: Account, Updates, inner-page heroes, empty cart (v10 markup)
+
+- **Updates** (`/notifications`): v10 `ss-head`, filter tabs and `ss-card` grid; each card has Open and Mark as read (`NotificationItem card`). Heading is now "Updates"; filter link name is now "2 Unread" (spec uses an unanchored match).
+- **Account** (`/account`): v10 profile band (`sx-desk-intro`) on both views. Signed out: workspace sign-in panel, mobile sign-in panel, shortcuts (`sx-profile-links`), help. My Orders shortcut still opens sign-in first. Signed in: same band, panels now use `sx-desk-panel`; the user's name moved from h1 to h2. Strings in `src/content/account.ts` (`band`, `guest`).
+- **PageHero** (used by addresses, brands, reports, two-factor, doctor courses, search, policy pages) now renders v10's `co-hero` (forest panel, gold edge). The old side note is gone.
+- My Orders hero copy matches v10 ("Purchasing desk / My Orders"); empty cart uses the v10 `svs-review` shell.
+- Tests updated (account, auth, a9-screenshots, sign-in, notifications). Full e2e: only the known unrelated failures (catalogue, traffic, one email-code flake that passes alone).
+- Not verified against v10 with real data: populated cart, checkout, payment and order detail (test database has no in-stock products). Later: field-level styling of the account forms, Build Your Brand steps 2-3, doctor course forms, Hindi for these pages.
+
+## UI v3: Courses "Resource" filter
+
+- Added the v10 Resource select (All / Original prospectus / AFI course video) to the Courses filter bar, next to Status, Type and Sort; "Clear filters" resets it too.
+- Data: the filter uses fields courses already have. "AFI course video" = the course has a video link (`videoUrl`); "Original prospectus" = the course has its longer write-up (`details`). There is no separate prospectus file field yet, and no seeded course has a video link, so that option currently shows 0 until the admin adds one. Later: a real prospectus file/upload field if the client wants downloads.
+- Test: `courses.spec.ts` "the Resource filter lists the options and narrows the library".
+
+### Courses Status filter now matches v10
+
+- Status options are now All / Past batches / Proposed (replacing Enrol online / Call to enrol). A course counts as a past batch when its tile label (tag) contains "archive" or "past", and as proposed when it contains "propos". No seeded course has such a label yet, so both show 0 until the admin sets the label. Later: a proper status field on the course form if the client wants it separate from the label.
+
+## UI v3: default course page sections, editable from admin
+
+- Every course page now shows v10's sections: Who it is for, What you will explore (numbered), What you take away, Programme status; plus Watch overview (when the course has a video link) and Course documents (when it has a document link).
+- **Headings and default text** are one setting, `courses.sections` (defaults in `src/content/settings.ts`, validated in `src/server/content/settings.ts`), edited in Admin > Settings > "Course page sections". Changes are logged in the settings history.
+- **Per-course text**: new nullable columns on `CourseTeaser` (migration `20261215120000_course_sections`): `audience`, `explore` (one point per line), `takeaway`, `programmeStatus`, `overviewNote`, `documentsNote`, `documentLabel`, `documentUrl`. Edited on the admin course form ("Course page sections"). A blank box uses the default from Settings.
+- Watch overview opens the YouTube link in a new tab (no embedded player yet). Documents are a link (https or a site path); no file upload yet.
+- Doctors' own course form (`/doctor/courses`) does not have these fields; their courses show the defaults.
+- Test: `courses.spec.ts` "every course page shows the default sections..." (desktop only, it changes a shared setting). Unit tests pass (1149).
+
+## UI v3: Build Your Brand catalogue header matches v10 exactly
+
+- Active states are v10's orange (`#b54d12`) for Classical/Patent and the System pills; pack chips keep v10's light-green active.
+- New System row (Ayurveda / Unani) under Classical, driven by the existing product `system` field (default Ayurveda; the heading follows it; hidden for Patent).
+- Sort + pack-size chips strip: pack chips come from the eligible products of the section, most common first (new `system` and `pack` filters in `brandFiltersSchema` and `listBrandProducts`). Sort and the care-area select apply on change (no Apply button).
+- "Filter by disease / care area" is its own row with v10's note; hero Cart has the bag icon.
+- Not done: the hero's Hindi button (the site's Hindi toggle is in the header), and v10's pack-size labels are raw data here ("1 litre", "gm"), so some chips read differently until the product data is normalised.
+- Test: `brand.spec.ts` "System row, pack-size chips and the disease filter".
+
+### Build Your Brand product tiles show only the v10 details
+
+- Tile: photo with a "Design preview" caption ("In your cart" once added), `Classical · Ayurveda` (or `Patent`), name, pack size (or "N pack sizes"), "Net rate" (with the pack for multi-size products) and the price, and a "Select pack" button. Removed: "also in" sizes, branded-price note, minimum order, bulk-from line and stock line.
+- Bulk tiers and the minimum order are still on the product page and in the cart. Out-of-stock cards keep their "unavailable" line instead of the button.
+- `BrandProduct` now carries `medicineType` and `system` for the badge. `brand.spec.ts` updated to match.
+
+## UI v3: Build Your Brand filters copied from v10
+
+- Categories rail now lists the v10 form groups (Tablets & capsules, Liquids, Powders, Oils, Pastes & avaleha, Teas, Personal care, Sets, More forms) with counts and v10 icons/tones. Groups come from `brandFormGroups` in `src/lib/brand.ts`, which maps our real form categories onto them; the `form` URL value is now a group key.
+- Pack chips use v10 labels (`packLabel`: "1 litre" → "1 L", "60 gm" → "60 g", strength in brackets dropped); the filter matches every raw pack size behind a chip.
+- Care-area select uses the v10 names (`brandCareAreas`), mapped to our practice areas; Vein care is left out because there is no matching data.
+- Known gap: sort keeps our extra options beyond v10's Featured / A–Z / Z–A. Full-suite failures seen are the known unrelated ones (catalogue, traffic).
+
+## UI v3: Build Your Brand rail styling like v10
+
+- The category icons already matched v10; the rail rows now match too: black text, warm hover, orange selected state (v10 keys it on `aria-pressed`, we use `aria-current`), v10 spacing. CSS in `glue-shop.css`. Checked at 375 and 1280 px.
+
+## UI v3: Build Your Brand "Show more products"
+
+- The catalogue pagination is replaced by a v10-style "Show more products" button (`.svs-more`). It links to `?page=n+1` and the server lists every page up to n (`listBrandProducts(..., { cumulative: true })`), so it works without JavaScript and keeps the filters. Unit test added; checked at 1280 px.
+
+## UI v3: Build Your Brand rail and filters laid out like v10
+
+- The Categories rail now starts at the top of the workbench, beside the sort / pack strip, care-area row and results, which sit in the right column as in v10. The search form stays above (`id="launch-filters"`); the sort and care-area selects reach it through the `form` attribute. Checked at 375 and 1280 px; `brand.spec` passes.
+
+## UI v3: Build Your Brand heading spacing
+
+- Added the v10 space under the picker divider (above "Browse the catalogue") and between the heading and the workbench (`glue-shop.css`).
+
+## UI v3: Build Your Brand System row on Patent
+
+- The System row (Ayurveda / Unani) now also shows under Patent, as in v10; the heading reads "Patent / Ayurveda" or "Patent / Unani". Patent defaults to Ayurveda. Test updated. The dev database has no Patent products, so the Patent list itself is empty here.
+
+## UI v3: Build Your Brand product page like v10
+
+- The product page hides the hero and the three steps (`LaunchFrame compact`, only the "Build your brand" line stays) and opens with a "Back to products" button.
+- Layout now follows v10 `svs-detail`: pack preview card with the "Design preview" badge, "Pack design preview" and the review note on the left. On the right: badge ("Classical · Ayurveda" / "Patent · Unani"), h1, form, pack size chips, "Base net rate / pack", "Choose your batch" boxes (minimum, then each bulk tier with its saving), then **our label variants** (not in v10), the continue button and the "Next:" note.
+- The preview shows the variant's admin photo if there is one, else the product photo, else the drawn pack.
+- Gap: v10's quantity box and live batch total are not on this page; quantity is still chosen in step 2 as before.
+- The brand e2e spec now expects the product name as an h1. Checked at 375 and 1280 px.
+
+## UI v3: Build Your Brand steps, quantity on the product page, brand details format, confirm tick
+
+- Product page: the steps bar shows with step 1 active (hero stays hidden). The button reads "Continue — select label". A "Number of packs" stepper (steps of the minimum) with a live rate and batch total sits above it; the quantity goes to the cart with the label theme (`chooseBrandProductAction` now takes `quantity`; a refused one keeps the line's current quantity).
+- Step 2 hides the hero banner (`LaunchFrame compact`) and shows the steps bar with step 2 active. The quantity list for several products stays on step 2 so a cart can still be edited.
+- The brand details form uses the v10 format (`co-card ls-editor`: kicker, "What should appear on your label?", bold labels over plain fields, dashed logo box). The fields are still ours (brand name, logo, details, MRP per product); v10's "brand name only (no logo)" option is not added because the server needs a logo.
+- Step 3: a required tick "I have checked the brand, logo, marketer details and selected designs for every pack." (`CheckoutForm confirmLabel`) must be ticked before "Place order" is enabled.
+- Tests: brand spec updated and a new test for the product-page quantity and step 2. Checked at 1280 px (phone checked for the product page earlier).
+
+## UI v3: Build Your Brand product page scrolls to the detail
+
+- Opening a product page scrolls down to the "Back to products" button and the product detail below it (`ScrollToDetail`, with a scroll margin for the sticky header), so the hero line and steps bar are above the fold. The new brand e2e test checks the scroll.
+
+## UI v3: brand details asked as separate fields (like v10)
+
+- The single "complete details" box is now separate fields: Marketed By · legal name, full postal address, PIN code, Contact phone, Contact email (all required on this step), in the v10 layout (PIN and phone side by side).
+- New columns (migrations `20261215140000_brand_profile_pin_email`, `20261215141000_brand_order_pin_email`): `BrandProfile` and `BrandOrderDetails` get `marketedByPin` and `contactEmail`. They are validated on the server (6-digit PIN, email), kept in the order snapshot, shown on the review step, in My Brand and in the admin brand order, and editable in the saved-brand form. Existing profiles and orders without them keep working (the columns are optional; only this step requires them).
+- Gap: the live label preview and printed label text still use the name and address only; PIN/email are not placed on the label.
+
+## UI v3: MRP asked on each item card
+
+- The "MRP per pack" field for each product now sits on its own card in the step 2 list (next to quantity), not at the bottom of the brand form. The field (`LineMrpField`) shares its state with the form through a context in `BrandStep`, so the one "Continue" button still saves everything and the server checks the same rules (net rate floor, maximum). Tests read the field from the page, not the form.
+
+## UI v3: Build Your Brand step 3 without the banner, steps bar states
+
+- Step 3 ("Review and pay") hides the hero banner like step 2 and scrolls to its heading on opening.
+- The steps bar shows each step as completed (light green, tick), active (dark green) or pending (cream) via `data-state` (`glue-shop.css`).
+
+## UI v3: Top Brands laid out like Build Your Brand
+
+- Steps bar on `/products` now has states like Build Your Brand: step 1 active, 2 and 3 pending (`data-state`, `aria-current="step"`).
+- Categories rail uses the v10 form groups with the same coloured icons and counts (`RailLink` in `components/site/catalogue/rail-link.tsx`, copied from the launch page's marks). `form` in the URL is now a group key (old single-form keys still work). Rail spans the full height beside the sort / pack strip, the care-area row and the tiles; the search stays above.
+- New filters: pack chips (`pack`, v10 labels) and "Filter by disease / care area" (v10 names over our practice areas). Counts, chips and areas are taken over the chosen brand and system (`CatalogueFacets.formGroups / careAreas / packs`).
+- Tiles show only photo, brand, name, pack (or "N pack sizes"), MRP and "Select pack" (opens the product page). The quantity stepper / "Add to order" is gone from tiles.
+- Test items: `pnpm db:seed` added the 12 sample products (Sabka Vaidya, Pranacharya, Flowgra; `isSample`) to the dev database. `pnpm db:remove-samples` clears them. Note the test address removes Top Brands products on start-up (`hostinger-start.mjs`), so they will not appear there unless that is changed.
+- Tests: new `tests/e2e/top-brands.spec.ts`, a Vitest case in `products.test.ts`. Checked at 375 and 1280 px.
+- Known gaps: `catalogue.spec.ts` still has stale cases (old "Filters & sort" panel, "Sample product" badge on the product page) that failed before this change; the full `test:e2e` run exceeds the tool's 10 minute limit here, so only the catalogue, homepage, shell, layout-widths and top-brands specs were run. Work was done on `staging`, not `dev`, to sit with the existing commits; `launch/page.tsx` still has its own copy of the icon marks (left untouched because it has uncommitted edits).
+
+## UI v3: Top Brands "Show more products"
+
+- Pagination on `/products` is replaced by the Build Your Brand style "Show more products" button (`.svs-more`). It links to `?page=n+1` and `listCatalogue(..., cumulative = true)` lists every page up to n, so it works without JavaScript and keeps the filters. `/search` keeps its own pagination. Vitest and e2e cases added; checked at 375 and 1280 px.
+
+## UI v3: Quiz & Win hero buttons, round leaderboard, Scratch & Win and Spin & Win cards
+
+- Hero: buttons are now "Explore rounds ↓" and "Try a free warm-up" (opens Scratch & Win).
+- The standings on `/quiz` now follow v10: a "Choose your round" select (a plain GET form, `?round=<quiz id>`, submits on change) shows that quiz's own leaderboard (marks, then time). New reads `listRounds` and `readRoundLeaderboard` in `src/server/quiz/view.ts`. The weekly/monthly board is still at `/quiz/leaderboard` (linked from the section).
+- New "Daily play" section with the two v10 cards (`lg-bonus-*` styles already in `v10-league.css`).
+- **Scratch & Win** (`/quiz/scratch`): one card per user per India-time day. The question comes from a quiz the user has finished (random). Right on the 1st try pays 100 coins, 2nd 50, 3rd 10; after 3 wrong tries the answer is shown and the card is over until midnight IST. The right option is never sent to the browser until the card is over. Rewards are constants in `src/lib/scratch.ts`. Credit goes through the coin ledger (`creditScratchReward`, new reason `earn_scratch`, reference `scratch:<play id>`, expiry from the coin rules, nothing when coins are switched off). Signed-out and "finish a quiz first" states are shown.
+- Data: migration `20261216100000_scratch_win` (new `ScratchPlay` table, `earn_scratch` in the `CoinReason` enum).
+- Tests: `src/server/quiz/scratch.test.ts` (11 tests) and `tests/e2e/quiz-daily.last.spec.ts` (desktop and phone pass).
+- Decision / gap: **Spin & Win** has no rules yet, so `/quiz/spin` shows a "Coming soon" page. Needs the owner's rules (rewards, question source).
+- Full e2e run: the only failures are catalogue, product-sizes, brand-variant-photos and traffic specs, outside this change (catalogue work in the tree is uncommitted). Note: `--project` is ignored when dependencies run; use `--no-deps`, one "-last" project at a time.
+
+## UI v3: "Choose your batch" works; stock shown per size in the admin Sizes panel
+
+- Build Your Brand product page: the batch boxes are now buttons. Picking one sets the number of packs to that batch (rounded to the allowed step) and updates the rate and total; the box matching the current quantity is highlighted. A test covers it.
+- Several pack sizes of one product were already supported (2026-12-01 "Product sizes"): in the admin, the product edit page has a **Sizes** panel (Add a size, link, make main, unlink); the shop and Build Your Brand show one product with a size picker. Each size keeps its own price, minimum and **own stock item in Inventory**. The panel now also shows each size's **In stock** (available, "Made to order" or "Not set") and links to Inventory.
+- Unrelated: `tests/e2e/product-sizes.spec.ts` currently fails on the shop card text ("also in 500 gm") because the catalogue card is being reworked in other uncommitted changes (v10-card); not touched here.
+
+## UI v3: Top Brands product page spacing and review order layout
+
+- Product page: Share now sits to the right of the product name (`.svs-titlerow`). The quantity row, MRP total box, "Add to cart" and the notes below are spaced apart (`div.svs-configurator` had only the form version of the grid rule).
+- Review order (`/checkout`, Top Brands): banner "Review your order" with a line, then left-hand sections **Delivery details**, **Your cart** ("Pack prices") and **Payment details** (payment note, coins option, payments-off notice), with the order summary and "Place order" on the right. Enabled by `CheckoutForm sections`; Build Your Brand's review step keeps its old layout. The coins tick and confirm field reach the place-order form through its `form="place-order-form"` id.
+- `checkout.spec.ts` now reads the product name from the cart card. Checked at 375 and 1280 px; checkout, coins and top-brands specs pass.
+- Note: another session was running quiz e2e builds in this folder at the same time, which blocked mine until they were idle.
+
+## Admin: import products from a CSV (Top Brands and Build Your Brand)
+
+- New page `/admin/catalogue/import` (button "Import products (CSV)" on both catalogue lists; `?line=brand` preselects Build Your Brand). Four steps: **upload** (choose the line and a CSV, up to 200 KB / 500 rows) → **match columns** (each product field gets a dropdown of the file's columns; headings are auto-guessed, `guessMapping` in `src/lib/product-import.ts`; next stays off until the needed fields are matched) → **check and edit** (an editable table: brand and form are dropdowns of catalogue names, system / type / shown / featured are selects, the rest are text; each row can be removed) → **import**.
+- "Check rows" validates every row on the server with the product form's own rules (`parseProductForm`), resolves brand / form / care-area names, and flags a web address already used or repeated in the file. Editing any cell makes the check stale. "Import" is only enabled when every row is ready and adds nothing otherwise; rows are created with `createProduct` (stock item and audit log included). Build Your Brand rows are created with `brandEligible` and need minimum, price each and unit name. Blank fallbacks: professional price = MRP, GST 5, HSN 3004, MOQ 3, Ayurveda, Ayurvedic, shown.
+- Code: `src/server/admin/product-import.ts`, `src/app/admin/catalogue/import/`, `src/components/admin/product-import.tsx`, copy in `src/content/product-import.ts`. Phones show each row as a card; from 820 px it is a table that scrolls sideways inside its own box.
+- Tests: `src/server/admin/product-import.test.ts` (9) and `tests/e2e/product-import.spec.ts` (phone and desktop pass, no page overflow).
+- Gaps / later: images, sizes (`sizeOf`), bulk price tiers and label specs are not imported (add them on the product's edit page). Care areas must already exist by name. A failure part-way through the import leaves the earlier rows added (they are removed from the table). The existing "Import brand terms" CSV (updates terms of existing products) is unchanged. I ran only this spec plus typecheck, lint and the catalogue Vitest files, not the full `test:e2e` (another session was building in the same folder, which locks `next build`). Work is on `staging`, beside the uncommitted quiz changes, which were left alone.
+
+## UI v3: Spin & Win, real scratch foil, round page with further reading, one-question player, free warm-up
+
+- **Spin & Win** (`/quiz/spin`) now works like Scratch & Win: same question source, same 100 / 50 / 10 coins, one spin a day. The wheel turns about 6 times with a long ease-out, a ticking pointer and a landing segment (the wheel is for show; the question is fixed per day). Reduced-motion users skip the animation. Each activity has its own daily card: `ScratchPlay.kind` ("scratch" | "spin"), unique per user, day and kind (migration `20261216120000_daily_play_spin_and_reading`).
+- **Scratch card** is now a real canvas foil rubbed with a finger or mouse (reveals itself at about 45% cleared); "Reveal clue" stays as the keyboard way. Shared code in `components/site/quiz/daily-game.tsx` and `daily-room.tsx`.
+- **Round page** (`/quiz/[id]`, ready state) follows the mockup: kicker "<category> / SCORED ROUND", h1, "Round rules" card with chips (questions, minutes, marks), rules, Start button, and a collapsible **Further reading** list; beside it the round's own leaderboard (`RoundBoard`, capacity 20). Reference links are an admin field per quiz ("Further reading links", one `Label | https://…` per line, up to 8, http(s) only; `Quiz.furtherReading`, parsed in `src/lib/quiz-references.ts`). The old weekly/monthly side board is removed from this page.
+- **Player**: the scored quiz shows one question at a time with Next / Previous (timer, saving and scoring unchanged; resumes at the first unanswered question; Submit on the last). `quiz.last.spec` uses a `goTo` helper.
+- **Free warm-up** (`/quiz/practice`, open to guests): untimed, pick an answer, Check answer, Next question, Exit practice. Questions are random ones from rounds that have already closed, so a live round's answers never leave the server (`listPracticeQuestions`, `checkPracticeAnswer`). The hero "Try a free warm-up" and the guest "Start guest practice" button use it, and fall back to Scratch / sign-in while no round has closed yet.
+- Tests: `scratch.test.ts`, `quiz-references.test.ts`, admin quiz test; `quiz-daily.last.spec.ts` (lobby, scratch, spin, foil rubbing, round page, warm-up) passes on desktop and phone; `quiz.last.spec.ts` passes on both.
+- Gaps: no scoring for the warm-up (learning only); the mockup's per-question 60-second timer is not used (we keep the 5-minute round timer); not yet looked at by eye at 375 / 1280 px beyond the automated overflow and accessibility checks. At launch there are no closed rounds, so the warm-up is empty until the first round ends.
+
+## UI v3: Dr. Talk filter panel (Latest / Following / Saved, search, topic, format) and videos that play in the talk
+
+- **Filter panel** now matches the v10 design: pills **Latest**, **Following**, **Saved**, with **Search discussions** on the right (full width on phones), then a divider and the **All topics** and **All formats** drop-downs, plus "Clear filters" when anything is set. Every choice lives in the address (`/doctor-talk?feed=saved&category=…&format=poll&q=…`, built by `talkFeedHref` in `src/lib/threads.ts`), so filters combine and Back works. Search is a plain GET form, so it works before the page's script loads. The page checks each part with Zod (unknown values fall back to "all"; search up to 100 characters). Active pills are links styled with `aria-current` (the CSS only styled `aria-pressed` before, so "Latest" never looked selected).
+- **Save**: a new Save / Saved button under each talk (after Share), as in the mockup. Saves are private to the member (`ThreadSave`, migration `20261216130000_talk_saves`). `setSaved` takes an explicit save/unsave intent, so a double tap can't undo itself, and hidden talks can't be saved. `listThreads` accepts `saved`, `search` (heading or details, case-insensitive through MySQL's collation) and `format` (`text` / `photo` / `video` = has a link / `poll`).
+- **Videos play in the talk**: a shared YouTube link (watch, youtu.be, shorts, live, embed, with `t=` start time) or Facebook video link now shows the saved thumbnail with a play button. Tapping it loads the player in place (`youtube-nocookie.com` or Facebook's video plugin), with no redirect. The player frame only loads on the tap, so the feed makes no YouTube or Facebook requests before then. The video title and site stay under the player, with "Video not playing? Open original video" as the fallback. Other links (Instagram, articles) remain link cards. The CSP `frame-src` now allows `https://www.youtube-nocookie.com` and `https://www.facebook.com` only. Code: `videoEmbed` in `src/lib/threads.ts`, `components/site/doctor-talk/video-player.tsx`.
+- **Pre-existing failure fixed**: `admin-access.test.ts` failed on `admin/catalogue/import/actions.ts` (from the CSV import commit) because the area was passed as a constant; it is now the literal `"catalogue"`, same behaviour.
+- Tests: `videoEmbed` and `talkFeedHref` unit tests, server tests for saving, search and formats, a new `tests/e2e/talk-filters-video.spec.ts` (search, format, save and Saved; play in place with the YouTube frame stubbed), and `talk-links-pins.spec.ts` updated (a YouTube link is now a player, not a link card). Checked by eye at 375 and 1280 px.
+- Gaps / later: Instagram reels still open on Instagram (their embed needs Instagram's script). Search is a simple "contains" match (no ranking), which is fine at the current size. The signed-out filter panel shows the Saved pill too, and it opens sign-in.
+- Full `pnpm test:e2e` (2026-12-16): the Dr. Talk specs pass on phone and desktop when run on their own. In the full parallel run a few of them failed on desktop together with many slow or timed-out shop tests, which points to server load. Still failing on their own and **unrelated to this change** (shop/catalogue UI v3 rework, see the 2026-12 entries above): `catalogue.spec` (form-chip filters, sort, product-page MRP "₹240" vs "Select pack"), `product-sizes.spec` ("also in 500 gm"), `brand-variant-photos.spec` (variant photo), `traffic.spec` (views by module). Listed under Later: bring these specs in line with the new shop cards.
+
+## UI v3: quantity stepper fits its box
+
+- The number field inside the joined `QuantityStepper` was picking up the page-level field rules (`.svs-field input`, `.co-card input`: border, margin, 44 px height, white background), so it showed as a second box that overflowed the stepper. The stepper now has a `qty-joined` class and `glue-shop.css` resets those rules for its input. Checked on the product page and the cart at 375 px.
+
+## UI v3: Dr. Talk "Create a post" modal, View more in place, filled verified badge
+
+- **Verified badge**: replies, the profile heading and profile follower lists used lucide `BadgeCheck` with Tailwind fill classes. The v10 stylesheet's `.dt-desk svg{fill:none}` beat those, so the badge showed as an empty orange outline. All of them now use `VerifiedBadge` (`ds-icons.tsx`, the v10 `.ds-verified` seal with a white tick), the same as the post cards.
+- **View more** opens the whole talk inside the feed card (`expandable-body.tsx`, with View less to close). The button shows only when the two-line cut really hides text at the current width; this is measured, not guessed from length. Feed headings are no longer links to the talk's own page. That page still exists for shared links, search results and notifications.
+- **Create a post** is now a modal (native `<dialog class="ds-dialog">`), as in the v10 mockup. Every kind of post asks for Heading, "What's on your mind?" and Topic (General discussion preselected); then **Photo** adds "Choose an image", **Video link** adds "Facebook or YouTube video link", **Poll** adds four option boxes (first two needed), and **text** adds nothing. All end with the privacy note and "Publish post". In video mode only links that `videoEmbed` can play are accepted, checked in the browser before sending. The API still accepts any link, which older clients use. After publishing, the modal closes and the feed refreshes with the new talk on top (no jump to another page). The old inline composer, image previews, paste-to-attach and "Add a choice" are gone; the server limits (4 images, 6 choices) are unchanged.
+- Tests: the specs that posted talks (`threads`, `follows`, `talk-links-pins`) now use `tests/e2e/talk-helpers.ts` (`openComposer`, `fillPost`, `publish`). A new test covers View more and the text-mode fields. The admin pin test finds its talk by search with a unique title, because a day-old talk can fall past the first page of a busy test feed. Unit tests all pass. The Dr. Talk e2e specs pass on phone and desktop. Modals checked by eye at 375 and 1280 px.
+- Note: another session ran `playwright test product-import` in this folder at the same time; its build lock and port 3100 server blocked one run until it finished.
+
+## UI v3: Hindi button in the Top Brands and Build Your Brand banners
+
+- A "हिन्दी" pill (v10 `.svs-lang`) sits beside Cart in both banners (`LangToggle hero`). It is the header's switch: saves the `sv-lang` cookie and reloads, and `HindiLayer` swaps known strings; in Hindi mode it reads "English" and switches back.
+- Added about 57 Hindi strings to `src/content/hi.ts` for these two pages (banner text, rail groups, sort, care areas, "Show more products", sign-in prompt) and the review-order page. Product names and brand names stay in English.
+- `top-brands.spec.ts` now makes its own brand products (the dev database's sample products had been removed by something else) and tests the toggle on both pages.
+
+## Admin: tick products for bulk update and delete (both lines)
+
+- `/admin/catalogue` and `/admin/catalogue/build-your-brand` now have a checkbox on every product row, a select-all in the table header (on phones a labelled "Select all products on this page" box above the cards) and, once something is ticked, a sticky bar with **Update selected**, **Delete selected** and Clear. Selection is for the current page.
+- **Update selected** opens a dialog; only fields that are filled are changed: shown / featured, form, system, medicine type, GST %, minimum order, and a **% change to MRP, professional price and bulk tier prices**. Top brands also has Brand. Build Your Brand has no brand field (it has no brand column either) and instead has brand minimum quantity, brand price each and unit name. A brand price above the product's highest MRP resets that maximum to the default.
+- **Delete selected** asks first, then uses `deleteProduct` per product; ones held by an order in progress, in a staff-prepared order or with other sizes stay and are counted in the message.
+- Each product is changed in its own transaction with its own audit-log entry; products from the other line in the ticked set are ignored. Max 200 at a time.
+- Code: `src/server/admin/product-bulk.ts`, `src/app/admin/catalogue/bulk-actions.ts`, `src/components/admin/product-bulk.tsx`, copy in `src/content/product-bulk.ts`. Tests: `product-bulk.test.ts` (6), `tests/e2e/product-bulk.spec.ts` (phone and desktop).
+- Gaps / later: care areas, descriptions and photos are not bulk-editable; selection doesn't carry across pages; the CSV import still needs a brand name for Build Your Brand rows because the product form requires a brand. `catalogue.spec.ts` public-shop cases still fail as before (stale, not touched).
+
+## Admin: export products to CSV
+
+- "Export products (CSV)" button on both catalogue lists downloads every product of that line (`/admin/catalogue/export?line=top|brand`, catalogue admins only, logged as `export.products`). Columns are every field the product import reads (name, brand, form, areas, pack size, MRP, professional price, GST, HSN, MOQ, description, ingredients, dosage, system, medicine type, slug, active, featured, brand terms) under headings the import's column guesser matches, plus reference columns: sortOrder, bulkTiers, brandTiers (`min:price;...`) and sizeOf. So the file can be imported on another environment (staging, production) with the existing Import page; brand, form and care-area names must exist there.
+- Gaps: photos, label specs, product sections/variants and stock levels are not in the file, and the import doesn't read tiers or sizes yet (they're for reference). Text isn't formula-guarded like the orders export so it round-trips exactly.
+- Tests: `product-export.test.ts` (export, then re-import field for field); the import e2e spec downloads the file.
+
+## Courses page: five tabs (My classroom, Ebooks & resources, Past batches & feedback), "Create a course" button
+
+- The shortcut links on `/courses` are now tabs (`?tab=classroom|live|resources|batches`; Courses is the plain page). Each is a link with `aria-current`, rendered on the server, so tabs work without JavaScript and Back works. Parsed with Zod in `src/lib/learning.ts` (`parseLearningQuery`); unknown values fall back to Courses / "all".
+- **Teach on Saatvik removed.** A **Create a course** button now sits in the Courses banner (goes to `/doctor/courses`). It is shown to visitors, doctor accounts and admins, and hidden from signed-in buyers (`showCreateCourse`). The old "Are you an Ayurveda doctor?" note at the bottom is gone too.
+- **My classroom**: the member's paid course enrolments (`listClassroom`), each with Open course and **Give feedback** (1–5 stars and 10–1,000 characters; saving again replaces it). Visitors get a sign-in prompt that returns to the tab. Only enrolled learners can save feedback (checked on the server).
+- **Saatvik Live**: unchanged content (the LiveSession cards), now on its own tab.
+- **Ebooks & resources**: admin links (new `LearningResource` table, edited at **Admin > Learning resources**, `/admin/content/resources`, through the existing content editor; type PDF / Video / Article / Website, topic, http(s) address or site path only) plus every active ebook. Search (every word must match title, description or topic), Type and Topic filters, Clear filters; a plain GET form, so the address can be shared. External links open in a new tab. Three SAMPLE links (Ministry of AYUSH, CCRAS, PCIM&H) are seeded; replace them with the firm's own.
+- **Past batches & feedback**: per listed course, its online learners grouped into batches by India-time month of payment ("Batch of December 2026", newest first), plus the admin's "enrolled before" figure as "N learners in earlier batches"; and the learners' feedback with stars. A Course picker filters both. Learners are shown by **first name and last initial only** ("Dr Asha R."), never full names.
+- **Admin > Course feedback** (`/admin/content/course-feedback`): every feedback row with the learner's full name and a Hide / Show button (logged as `course.feedback`). A learner editing hidden feedback doesn't unhide it.
+- Data: migration `20261216150000_learning_tabs` (`CourseFeedback`, unique per course and learner; `LearningResource`). Copy in `src/content/learning.ts`; a few Hindi strings added.
+- Tests: `src/lib/learning.test.ts` (8), `src/server/courses/learning.test.ts` (6), `tests/e2e/courses-tabs.spec.ts` (4 tests; phone and desktop pass), and `courses.spec` and `search.spec` still pass. Full `pnpm test` passes. Checked by eye at 375 and 1280 px.
+- Fixed while testing: a failed feedback save lost the chosen rating (React resets forms after an action; the fields are now controlled), and the resource filters kept the old values after "Clear filters" (the form is now keyed by the filter).
+- Decisions / gaps: "batches" are calendar months of payment, because courses have no batch dates yet; if the firm runs dated batches, add a batch field to courses later. The feedback goes live straight away (staff hide afterwards), not after approval. On phones the tab row scrolls sideways (v10 style), so a right-hand active tab can start partly off-screen. Resources are links only (no file upload).
+- Full e2e run earlier today: the only failures are the catalogue / product-sizes / brand-variant-photos / traffic specs already listed above, plus product-bulk and inventory, which overlap the catalogue work another session was doing at the same time. None of them touch these pages.
+- Note: another session's commit `53a6cba` (catalogue export) picked up this change's three audit-type lines (`course.feedback`, `CourseFeedback`, `LearningResource`) in `src/server/admin/audit.ts`.
+
+## Admin: several pack sizes on "Add a product", and an easier product form
+
+- **Other sizes on the Add page.** Sizes (one medicine in several packs, each its own product linked with `sizeOfId`) could only be added from the Sizes panel on the edit page after saving, so the owner couldn't find them. `/admin/catalogue/new` now has an **Other sizes** card under Prices: **Add another size** adds a row (pack size, MRP, professional price; branded price and brand minimum too when the product is open for branded orders), up to 8 rows (`MAX_NEW_SIZES` in `src/lib/catalogue.ts`). Rows are checked with the rest of the form in one save (`parseNewProductSizes` in `src/server/admin/product-sizes.ts`: empty rows skipped, packs may not repeat the main pack or each other). After the product is created each row is added with the existing `addProductSize`. If one still fails, the edit page opens on the Sizes panel with an error notice (`size-partial`) instead of passing silently.
+- **Easier filling.**
+  - Pack size has **Common sizes** quick picks (30/60/100 tablets, 60 capsules, 100/200/450 ml, 100/250/500 gm, 1 kg; list in `src/content/admin.ts`) and the same list as typing suggestions.
+  - The pack size help says where to add the other packs ("Other sizes" below on Add, "Sizes" below on Edit).
+  - Optional cards are folded behind their titles with an "Optional" note: **Bulk price tiers** and **Build Your Brand** always, **Placement** on Add only. A card opens by itself when it has values or an error. Folded fields are still sent.
+  - Inside Build Your Brand, the terms, label size and bulk prices show only once "Open for branded orders" is ticked (or one has a value or error). They stay in the form while hidden.
+- Code: `src/components/admin/product-new-sizes.tsx` (new), `product-form.tsx`, `form-fields.tsx` (`FormSection` takes `foldable`), `src/app/admin/catalogue/actions.ts` (`createProductAction`).
+- Tests: `product-sizes.test.ts` +4 (`parseNewProductSizes`). In `catalogue.spec.ts`, the add-product test now uses a quick pick, adds a second size, keeps it after a failed save and checks two size rows after saving; it opens the folded bulk tiers. New test: the Add form with a size row has no axe issues and no sideways scroll. Both pass at 375 and 1280 px, and the screenshots were checked by eye.
+- Checks: typecheck, lint and build pass; `pnpm test` 1,213 of 1,215 (the two others, in sign-up and brand labels, hung during a run alongside Playwright and pass on their own).
+- Known failures: the public-shop cases in `catalogue.spec.ts`, `product-sizes.spec.ts` and the admin catalogue list overflow test fail the same way with these changes stashed; `product-bulk` (same list-page overflow), `brand-variant-photos` and `traffic` fail on pages this change does not touch. They are stale after the UI v3 shop cards ("Select pack"), and this change doesn't touch them.
+- Later: the edit page could fold the same optional cards; the CSV import still doesn't create sizes.

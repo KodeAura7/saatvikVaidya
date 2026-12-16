@@ -4,6 +4,7 @@ import { useActionState, type ReactNode } from "react";
 import {
   saveAnnouncementAction,
   saveContactAction,
+  saveCourseSectionsAction,
   saveDiscountAction,
   savePaymentAction,
   saveSellerAction,
@@ -80,6 +81,21 @@ export type SettingsFormsProps = {
     pincode: string;
     gstin: string;
   };
+  courseSections: {
+    audienceTitle: string;
+    audienceText: string;
+    exploreTitle: string;
+    exploreItems: string;
+    takeawayTitle: string;
+    takeawayText: string;
+    statusTitle: string;
+    statusText: string;
+    watchTitle: string;
+    watchNote: string;
+    documentsTitle: string;
+    documentsNote: string;
+    documentsButton: string;
+  };
   switches: {
     checkout: boolean;
     coins: boolean;
@@ -91,7 +107,7 @@ export type SettingsFormsProps = {
   comingSoon?: boolean;
 };
 
-export function SettingsForms({ contact, announcement, shipping, discount, payment, seller, switches, comingSoon = false }: SettingsFormsProps) {
+export function SettingsForms({ contact, announcement, shipping, discount, payment, seller, switches, courseSections, comingSoon = false }: SettingsFormsProps) {
   const g = copy.groups;
   return (
     <div className="mt-6 flex max-w-4xl flex-col gap-8">
@@ -147,6 +163,27 @@ export function SettingsForms({ contact, announcement, shipping, discount, payme
               rows={4}
               className="sm:col-span-2"
             />
+          </>
+        )}
+      </SettingsForm>
+
+      <SettingsForm action={saveCourseSectionsAction} title={g.courseSections.title} initial={courseSections}>
+        {(values) => (
+          <>
+            <p className="text-sm text-muted sm:col-span-2">{g.courseSections.intro}</p>
+            <TextField name="audienceTitle" label={g.courseSections.audienceTitle} values={values} maxLength={60} required />
+            <TextAreaField name="audienceText" label={g.courseSections.audienceText} values={values} maxLength={500} rows={2} />
+            <TextField name="exploreTitle" label={g.courseSections.exploreTitle} values={values} maxLength={60} required />
+            <TextAreaField name="exploreItems" label={g.courseSections.exploreItems} help={g.courseSections.exploreItemsHelp} values={values} rows={4} />
+            <TextField name="takeawayTitle" label={g.courseSections.takeawayTitle} values={values} maxLength={60} required />
+            <TextAreaField name="takeawayText" label={g.courseSections.takeawayText} values={values} maxLength={500} rows={2} />
+            <TextField name="statusTitle" label={g.courseSections.statusTitle} values={values} maxLength={60} required />
+            <TextAreaField name="statusText" label={g.courseSections.statusText} values={values} maxLength={500} rows={2} />
+            <TextField name="watchTitle" label={g.courseSections.watchTitle} help={g.courseSections.watchDocsHelp} values={values} maxLength={60} required />
+            <TextAreaField name="watchNote" label={g.courseSections.watchNote} values={values} maxLength={300} rows={2} />
+            <TextField name="documentsTitle" label={g.courseSections.documentsTitle} values={values} maxLength={60} required />
+            <TextAreaField name="documentsNote" label={g.courseSections.documentsNote} values={values} maxLength={300} rows={2} />
+            <TextField name="documentsButton" label={g.courseSections.documentsButton} values={values} maxLength={60} required />
           </>
         )}
       </SettingsForm>

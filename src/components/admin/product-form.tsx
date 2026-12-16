@@ -1,10 +1,17 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState, type FormEvent } from "react";
 import { admin as copy } from "@/content/admin";
+import { cn } from "@/lib/cn";
 import { brand as brandCopy } from "@/content/brand";
 import { MAX_BRAND_TIERS } from "@/lib/brand";
-import { MAX_BULK_TIERS, gstRates, medicineTypes, productSystems } from "@/lib/catalogue";
+import {
+  MAX_BULK_TIERS,
+  MAX_NEW_SIZES,
+  gstRates,
+  medicineTypes,
+  productSystems,
+} from "@/lib/catalogue";
 import { idleForm, type FormState } from "@/server/admin/form";
 import {
   CheckboxField,
@@ -17,6 +24,12 @@ import {
   useFormValues,
   type FieldValues,
 } from "./form-fields";
+import {
+  NewProductSizes,
+  PACK_SIZE_LIST_ID,
+  PackSizeQuickPicks,
+  PackSizeSuggestions,
+} from "./product-new-sizes";
 
 const text = copy.catalogue;
 const brandText = brandCopy.catalogue;
@@ -28,7 +41,12 @@ export type ProductFormProps = {
   action: (state: FormState, formData: FormData) => Promise<FormState>;
   initial: FieldValues;
   mode: "new" | "edit";
-  options: { brands: Option[]; forms: Option[]; areas: Option[]; labelSpecs: { id: number; name: string }[] };
+  options: {
+    brands: Option[];
+    forms: Option[];
+    areas: Option[];
+    labelSpecs: { id: number; name: string }[];
+  };
 };
 
 /** A choice list; hidden brands and forms are marked so they're not picked by mistake. */
@@ -40,17 +58,68 @@ const choices = (placeholder: string, items: Option[]) => [
   })),
 ];
 
-export function ProductForm({ action, initial, mode, options }: ProductFormProps) {
+export function ProductForm({
+  action,
+  initial,
+  mode,
+  options,
+}: ProductFormProps) {
   const [state, formAction, pending] = useActionState(action, idleForm);
   const values = useFormValues(initial, state);
   const areasError = values.error("practiceAreaIds");
+  const submitted = state.status === "error" ? state.values : undefined;
+  // Build Your Brand details and the sizes' brand terms show only when the
+  // product is open for branded orders (or a brand field has an error).
+  const [brandEligible, setBrandEligible] = useState(() =>
+    values.checked("brandEligible"),
+  );
+  const onChange = (event: FormEvent<HTMLFormElement>) => {
+    const target = event.target;
+    if (target instanceof HTMLInputElement && target.name === "brandEligible") {
+      setBrandEligible(target.checked);
+    }
+  };
+  const filled = (names: string[]) =>
+    names.some(
+      (name) =>
+        values.text(name).trim() !== "" || values.error(name) !== undefined,
+    );
+  const tierNames = (prefix: string, count: number) =>
+    Array.from({ length: count }, (_, index) => [
+      `${prefix}.${index}.minQuantity`,
+      `${prefix}.${index}.price`,
+    ]).flat();
+  const brandFieldNames = [
+    "brandMinQty",
+    "brandUnitPrice",
+    "brandMaxMrp",
+    "brandUnitLabel",
+    ...tierNames("brandTiers", MAX_BRAND_TIERS),
+  ];
+  const showBrandDetails =
+    brandEligible ||
+    filled(brandFieldNames) ||
+    values.error("brandEligible") !== undefined;
+  const optional = { hint: form.optionalSection };
 
   return (
-    <form action={formAction} noValidate className="mt-6 flex flex-col gap-5">
+    <form
+      action={formAction}
+      onChange={onChange}
+      noValidate
+      className="mt-6 flex flex-col gap-5"
+    >
+      <PackSizeSuggestions />
       <FormError state={state} />
 
       <FormSection title={form.sections.basics}>
-        <TextField name="name" label={form.name} values={values} maxLength={160} required />
+        <TextField
+          name="name"
+          label={form.name}
+          values={values}
+          maxLength={160}
+          required
+        />
         <TextField
           name="slug"
           label={form.slug}
@@ -78,25 +147,43 @@ export function ProductForm({ action, initial, mode, options }: ProductFormProps
         <TextField
           name="packSize"
           label={form.packSize}
-          help={form.packSizeHelp}
+          help={
+            <>
+              {form.packSizeHelp}{" "}
+              {mode === "new" ? form.packSizeMoreNew : form.packSizeMoreEdit}
+            </>
+          }
           values={values}
           maxLength={60}
+          list={PACK_SIZE_LIST_ID}
           required
         />
+        <PackSizeQuickPicks name="packSize" />
         <SelectField
           name="system"
           label={form.system}
           values={values}
-          options={productSystems.map((key) => ({ value: key, label: form.systems[key] }))}
+          options={productSystems.map((key) => ({
+            value: key,
+            label: form.systems[key],
+          }))}
         />
         <SelectField
           name="medicineType"
           label={form.medicineType}
           values={values}
-          options={medicineTypes.map((key) => ({ value: key, label: form.medicineTypes[key] }))}
+          options={medicineTypes.map((key) => ({
+            value: key,
+            label: form.medicineTypes[key],
+          }))}
         />
-        <fieldset className="sm:col-span-2" aria-describedby="practice-areas-help">
-          <legend className="text-xs font-extrabold text-ink">{form.practiceAreas}</legend>
+        <fieldset
+          className="sm:col-span-2"
+          aria-describedby="practice-areas-help"
+        >
+          <legend className="text-xs font-extrabold text-ink">
+            {form.practiceAreas}
+          </legend>
           <p id="practice-areas-help" className="mt-1 text-small text-muted">
             {form.practiceAreasHelp}
           </p>
@@ -108,14 +195,20 @@ export function ProductForm({ action, initial, mode, options }: ProductFormProps
                 <CheckboxField
                   key={area.id}
                   name={`area-${area.id}`}
-                  label={area.active ? area.name : `${area.name} (${copy.common.hidden})`}
+                  label={
+                    area.active
+                      ? area.name
+                      : `${area.name} (${copy.common.hidden})`
+                  }
                   values={values}
                 />
               ))}
             </div>
           )}
           {areasError && (
-            <p className="mt-1.5 text-small font-medium text-danger">{areasError}</p>
+            <p className="mt-1.5 text-small font-medium text-danger">
+              {areasError}
+            </p>
           )}
         </fieldset>
       </FormSection>
@@ -188,7 +281,24 @@ export function ProductForm({ action, initial, mode, options }: ProductFormProps
         />
       </FormSection>
 
-      <FormSection title={form.sections.bulk}>
+      {mode === "new" && (
+        <FormSection title={form.sections.sizes}>
+          <NewProductSizes
+            values={values}
+            submitted={submitted}
+            brandEligible={brandEligible}
+            max={MAX_NEW_SIZES}
+          />
+        </FormSection>
+      )}
+
+      <FormSection
+        title={form.sections.bulk}
+        foldable={{
+          ...optional,
+          open: filled(tierNames("tiers", MAX_BULK_TIERS)),
+        }}
+      >
         <p className="text-small text-muted sm:col-span-2">{form.bulkHelp}</p>
         {Array.from({ length: MAX_BULK_TIERS }, (_, index) => (
           <div
@@ -227,82 +337,123 @@ export function ProductForm({ action, initial, mode, options }: ProductFormProps
         />
       </FormSection>
 
-      <FormSection title={brandText.section}>
+      <FormSection
+        title={brandText.section}
+        foldable={{ ...optional, open: showBrandDetails }}
+      >
         <p className="text-small text-muted sm:col-span-2">{brandText.help}</p>
         <div className="flex flex-col gap-1.5 sm:col-span-2">
-          <CheckboxField name="brandEligible" label={brandText.eligible} values={values} />
+          <CheckboxField
+            name="brandEligible"
+            label={brandText.eligible}
+            values={values}
+          />
           {values.error("brandEligible") && (
-            <p className="text-small font-medium text-danger">{values.error("brandEligible")}</p>
+            <p className="text-small font-medium text-danger">
+              {values.error("brandEligible")}
+            </p>
           )}
         </div>
-        <TextField
-          name="brandMinQty"
-          label={brandText.minQty}
-          values={values}
-          inputMode="numeric"
-          maxLength={5}
-          optional
-        />
-        <TextField
-          name="brandUnitPrice"
-          label={brandText.unitPrice}
-          help={brandText.unitPriceHelp}
-          values={values}
-          inputMode="decimal"
-          maxLength={14}
-          optional
-        />
-        <TextField
-          name="brandMaxMrp"
-          label={brandText.maxMrp}
-          help={brandText.maxMrpHelp}
-          values={values}
-          inputMode="decimal"
-          maxLength={14}
-          optional
-        />
-        <TextField
-          name="brandUnitLabel"
-          label={brandText.unitLabel}
-          help={brandText.unitLabelHelp}
-          values={values}
-          maxLength={30}
-          optional
-        />
-        <SelectField
-          name="labelSpecId"
-          label={brandText.labelSpec}
-          help={brandText.labelSpecHelp}
-          values={values}
-          options={[
-            { value: "", label: brandText.labelSpecGeneral },
-            ...options.labelSpecs.map((spec) => ({ value: String(spec.id), label: spec.name })),
-          ]}
-        />
-        <p className="border-t border-line pt-4 text-small text-muted sm:col-span-2">{brandText.tiersHelp}</p>
-        {Array.from({ length: MAX_BRAND_TIERS }, (_, index) => (
-          <div key={index} className="grid gap-3 sm:col-span-2 sm:grid-cols-2 sm:gap-5">
-            <TextField
-              name={`brandTiers.${index}.minQuantity`}
-              label={brandText.tierMin(index + 1)}
-              values={values}
-              inputMode="numeric"
-              maxLength={6}
-              optional
-            />
-            <TextField
-              name={`brandTiers.${index}.price`}
-              label={brandText.tierPrice(index + 1)}
-              values={values}
-              inputMode="decimal"
-              maxLength={14}
-              optional
-            />
-          </div>
-        ))}
+        {/* Kept in the form while hidden, so unticking and ticking again loses nothing. */}
+        <div
+          className={cn(
+            "grid gap-5 sm:col-span-2 sm:grid-cols-2",
+            !showBrandDetails && "hidden",
+          )}
+        >
+          <TextField
+            name="brandMinQty"
+            label={brandText.minQty}
+            values={values}
+            inputMode="numeric"
+            maxLength={5}
+            optional
+          />
+          <TextField
+            name="brandUnitPrice"
+            label={brandText.unitPrice}
+            help={brandText.unitPriceHelp}
+            values={values}
+            inputMode="decimal"
+            maxLength={14}
+            optional
+          />
+          <TextField
+            name="brandMaxMrp"
+            label={brandText.maxMrp}
+            help={brandText.maxMrpHelp}
+            values={values}
+            inputMode="decimal"
+            maxLength={14}
+            optional
+          />
+          <TextField
+            name="brandUnitLabel"
+            label={brandText.unitLabel}
+            help={brandText.unitLabelHelp}
+            values={values}
+            maxLength={30}
+            optional
+          />
+          <SelectField
+            name="labelSpecId"
+            label={brandText.labelSpec}
+            help={brandText.labelSpecHelp}
+            values={values}
+            options={[
+              { value: "", label: brandText.labelSpecGeneral },
+              ...options.labelSpecs.map((spec) => ({
+                value: String(spec.id),
+                label: spec.name,
+              })),
+            ]}
+          />
+          <p className="border-t border-line pt-4 text-small text-muted sm:col-span-2">
+            {brandText.tiersHelp}
+          </p>
+          {Array.from({ length: MAX_BRAND_TIERS }, (_, index) => (
+            <div
+              key={index}
+              className="grid gap-3 sm:col-span-2 sm:grid-cols-2 sm:gap-5"
+            >
+              <TextField
+                name={`brandTiers.${index}.minQuantity`}
+                label={brandText.tierMin(index + 1)}
+                values={values}
+                inputMode="numeric"
+                maxLength={6}
+                optional
+              />
+              <TextField
+                name={`brandTiers.${index}.price`}
+                label={brandText.tierPrice(index + 1)}
+                values={values}
+                inputMode="decimal"
+                maxLength={14}
+                optional
+              />
+            </div>
+          ))}
+        </div>
       </FormSection>
 
-      <FormSection title={form.sections.placement}>
+      <FormSection
+        title={form.sections.placement}
+        // New products start shown, unfeatured and in the default order.
+        foldable={
+          mode === "new"
+            ? {
+                ...optional,
+                open:
+                  values.text("sortOrder") !== "0" ||
+                  values.error("sortOrder") !== undefined ||
+                  !values.checked("active") ||
+                  values.checked("featured") ||
+                  values.checked("isSample"),
+              }
+            : undefined
+        }
+      >
         <TextField
           name="sortOrder"
           label={copy.common.sortOrder}
@@ -313,8 +464,16 @@ export function ProductForm({ action, initial, mode, options }: ProductFormProps
         />
         <div className="flex flex-col gap-3">
           <CheckboxField name="active" label={form.active} values={values} />
-          <CheckboxField name="featured" label={form.featured} values={values} />
-          <CheckboxField name="isSample" label={form.isSample} values={values} />
+          <CheckboxField
+            name="featured"
+            label={form.featured}
+            values={values}
+          />
+          <CheckboxField
+            name="isSample"
+            label={form.isSample}
+            values={values}
+          />
         </div>
       </FormSection>
 

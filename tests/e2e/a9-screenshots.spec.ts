@@ -88,7 +88,7 @@ test.describe("A9 screenshots", () => {
     for (const width of widths) {
       const { context, page } = await atWidth(browser, width);
       await page.goto("/account");
-      await expect(page.getByRole("heading", { name: "Sign in to your account" })).toBeVisible();
+      await expect(page.getByRole("heading", { name: "Your Saatvik profile" })).toBeVisible();
       await page.screenshot({
         path: testInfo.outputPath(`account-signed-out-${width}px.png`),
       });

@@ -239,7 +239,9 @@ export async function placeBrandOrder(input: PlaceBrandOrderInput): Promise<Plac
                 tagline: packaging.data.tagline,
                 marketedByName: packaging.data.marketedByName,
                 marketedByAddress: packaging.data.marketedByAddress,
+                marketedByPin: packaging.data.marketedByPin,
                 contactPhone: packaging.data.contactPhone,
+                contactEmail: packaging.data.contactEmail,
                 licenceNumbers: packaging.data.licenceNumbers,
                 shortDescription: packaging.data.shortDescription,
                 longDescription: packaging.data.longDescription,
@@ -367,7 +369,9 @@ export type BrandOrderView = Omit<BrandOrderSummary, "items"> & {
     tagline: string | null;
     marketedByName: string | null;
     marketedByAddress: string | null;
+    marketedByPin: string | null;
     contactPhone: string | null;
+    contactEmail: string | null;
     notes: string | null;
     licenceNumbers: string | null;
     shortDescription: string | null;
@@ -444,7 +448,9 @@ function toView(order: ViewRow): BrandOrderView {
       tagline: details.tagline,
       marketedByName: details.marketedByName,
       marketedByAddress: details.marketedByAddress,
+      marketedByPin: details.marketedByPin,
       contactPhone: details.contactPhone,
+      contactEmail: details.contactEmail,
       notes: details.notes,
       licenceNumbers: details.licenceNumbers,
       shortDescription: details.shortDescription,

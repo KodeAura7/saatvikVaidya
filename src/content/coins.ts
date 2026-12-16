@@ -6,9 +6,49 @@ import type { CoinReason } from "@/generated/prisma/client";
 const count = (n: number) => n.toLocaleString("en-IN");
 
 export const coins = {
+  /** The client's v10 Coins page (UI v3). */
+  v3: {
+    eyebrow: "Practice desk / 01",
+    intro:
+      "Plan how to earn and use your rewards. Coins are promotional credits, separate from clinic sale proceeds.",
+    estimator: {
+      eyebrow: "01 / Estimator",
+      title: "What would my order earn?",
+      help: (coinsPerRupee: number, percent: number, capRupees: number) =>
+        `Try an amount. On products: ${count(coinsPerRupee * 10)} Coins = ₹10. Use up to ${count(percent)}%, capped at ₹${count(capRupees)}. This does not place an order.`,
+      type: "Purchase type",
+      products: "Products",
+      course: "Course",
+      total: "Eligible total (₹)",
+      balance: "Available Coins to try",
+      recent: "Used Coins on products in the last 7 days",
+      earn: "Earn after delivery",
+      coins: "Coins",
+      usable: "Maximum usable now",
+      after: "After redemption",
+    },
+    wallet: {
+      eyebrow: "02 / Your wallet",
+      title: "Balance & history",
+      signedOut: "Sign in to see your balance, earned, used, returned and expired entries.",
+      signedIn: "Your account shows earned, used, returned and expired entries. They are listed below.",
+      note: "Coins are credited after delivery and can be used at checkout.",
+    },
+    rulesTitle: "The rules at a glance",
+    rules: {
+      earn: "Earn on delivery",
+      activities: "Activities",
+      use: "Use on products",
+      courses: "Courses & validity",
+    },
+    coursesLine: (days: number) =>
+      `A course can be paid fully with available Coins; product caps do not apply. ${days > 0 ? `Each Coin entry expires ${count(days)} days from its earning date.` : "Coins never expire."}`,
+  },
   metaTitle: "Saatvik Coins",
   eyebrow: "Saatvik Coins",
   title: "Growth should feel rewarding.",
+  /** The v10 page title. */
+  title2: "Saatvik Coins",
   hero: {
     description:
       "Earn Saatvik Coins through eligible orders, learning activities and verified profile completion. Use them on upcoming orders.",
@@ -101,6 +141,7 @@ export const coins = {
       redeem_return: (number: string | null) =>
         number ? `Returned: order ${number}` : "Returned from an order",
       earn_quiz: () => "Quiz & Win reward",
+      earn_scratch: () => "Scratch & Win or Spin & Win reward",
       admin_adjust: (note: string | null) => (note ? `Adjustment: ${note}` : "Adjustment by Saatvik Vaidya"),
     } satisfies Record<CoinReason, (detail: string | null) => string>,
     pageOf: (page: number, pages: number) => `Page ${count(page)} of ${count(pages)}`,

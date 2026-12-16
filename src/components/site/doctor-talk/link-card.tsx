@@ -1,17 +1,32 @@
 import { ExternalLink, Link2 } from "lucide-react";
-import type { ThreadView } from "@/lib/threads";
+import { videoEmbed, type ThreadView } from "@/lib/threads";
 import { threads as copy } from "@/content/threads";
+import { VideoPlayer } from "./video-player";
 
 /**
  * The link shared with a talk: its thumbnail (saved with the talk), the page
  * title and the site name. The whole card opens the link in a new tab. The
  * link comes from a member, so search engines are told not to follow it and
  * the new tab gets no access to this page.
+ *
+ * A YouTube or Facebook video plays right here instead (VideoPlayer).
  */
 export function LinkCard({ thread }: { thread: ThreadView }) {
   const link = thread.link;
   if (!link) return null;
   const thumbnail = thread.images[0];
+  const embed = videoEmbed(link.url);
+  if (embed)
+    return (
+      <VideoPlayer
+        src={embed.src}
+        title={link.title ?? thread.title}
+        url={link.url}
+        thumbnail={thumbnail}
+        linkTitle={link.title}
+        host={link.host}
+      />
+    );
   return (
     <a
       href={link.url}

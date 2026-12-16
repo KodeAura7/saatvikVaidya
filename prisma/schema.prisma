@@ -119,6 +119,7 @@ model User {
   orders                  Order[]
   coinEntries             CoinLedger[]
   quizAttempts            QuizAttempt[]
+  scratchPlays            ScratchPlay[]
   settingsChanged         Setting[]              @relation("SettingUpdatedBy")
   settingHistory          SettingHistory[]       @relation("SettingHistoryChangedBy")
   twoFactors              TwoFactor[]
@@ -130,11 +131,13 @@ model User {
   threads                 Thread[]
   threadReplies           ThreadReply[]
   threadLikes             ThreadLike[]
+  threadSaves             ThreadSave[]
   threadPollVotes         ThreadPollVote[]
   /// Dr. Talk follows: the doctors this user follows, and who follows them.
   following               UserFollow[]           @relation("FollowFollower")
   followers               UserFollow[]           @relation("FollowFollowing")
   coursesAuthored         CourseTeaser[]         @relation("CourseAuthor")
+  courseFeedback          CourseFeedback[]
   /// Orders our staff prepared for this customer.
   assistedOrders          AssistedOrder[]        @relation("AssistedOrderCustomer")
   /// Orders this staff member prepared for customers.
@@ -716,56 +719,114 @@ model Brand {
 }
 
 model CourseTeaser {
-  id            Int          @id @default(autoincrement())
-  key           String       @unique @db.VarChar(64)
-  sortOrder     Int          @default(0)
-  active        Boolean      @default(true)
-  tag           String       @db.VarChar(60)
-  title         String       @db.VarChar(160)
-  body          String       @db.VarChar(300)
-  metaLabel     String       @db.VarChar(40)
-  metaValue     String       @db.VarChar(80)
+  id              Int          @id @default(autoincrement())
+  key             String       @unique @db.VarChar(64)
+  sortOrder       Int          @default(0)
+  active          Boolean      @default(true)
+  tag             String       @db.VarChar(60)
+  title           String       @db.VarChar(160)
+  body            String       @db.VarChar(300)
+  metaLabel       String       @db.VarChar(40)
+  metaValue       String       @db.VarChar(80)
   /// For the admin list and the future course page (Phase 3).
-  instructor    String?      @db.VarChar(80)
+  instructor      String?      @db.VarChar(80)
   /// Display text, e.g. "3 days" or "6 hours".
-  duration      String?      @db.VarChar(40)
+  duration        String?      @db.VarChar(40)
   /// YouTube video or embed URL (courses are YouTube-based).
-  videoUrl      String?      @db.VarChar(300)
-  linkLabel     String       @db.VarChar(80)
-  linkHref      String?      @db.VarChar(200)
+  videoUrl        String?      @db.VarChar(300)
+  linkLabel       String       @db.VarChar(80)
+  linkHref        String?      @db.VarChar(200)
   /// Online sales (B1). Null: not sold online (the card offers a call).
   /// Otherwise the price including GST; buyers enrol through the cart.
-  pricePaise    Int?
+  pricePaise      Int?
   /// GST percentage included in the price.
-  gstRate       Int          @default(18)
+  gstRate         Int          @default(18)
   /// The longer description on the course page.
-  details       String?      @db.Text
+  details         String?      @db.Text
   /// Topic tile on /courses (a key from src/lib/courses.ts); null: only under "All".
-  category      String?      @db.VarChar(40)
+  category        String?      @db.VarChar(40)
   /// What certificate the learner gets, shown on the course page.
-  certification String?      @db.VarChar(300)
+  certification   String?      @db.VarChar(300)
+  /// Course page sections (blank: the default text from the "courses.sections" setting).
+  /// "Who it is for".
+  audience        String?      @db.VarChar(500)
+  /// "What you will explore", one point per line.
+  explore         String?      @db.Text
+  /// "What you take away".
+  takeaway        String?      @db.VarChar(500)
+  /// "Programme status".
+  programmeStatus String?      @db.VarChar(500)
+  /// Short line above the video.
+  overviewNote    String?      @db.VarChar(300)
+  /// "Course documents": a short line, the button's text and its link.
+  documentsNote   String?      @db.VarChar(300)
+  documentLabel   String?      @db.VarChar(60)
+  documentUrl     String?      @db.VarChar(300)
   /// Learners enrolled before the site (or shown as an example); real paid
   /// enrolments are added to it on the course page.
-  enrolledBase  Int          @default(0)
+  enrolledBase    Int          @default(0)
   /// Shown only to enrolled buyers, the author and staff: joining link,
   /// schedule, materials.
-  accessDetails String?      @db.Text
+  accessDetails   String?      @db.Text
   /// The doctor who made it in their course area (B2); null for staff-made
   /// courses, or once the doctor's account is deleted.
-  authorId      String?      @db.VarChar(64)
-  author        User?        @relation("CourseAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  authorId        String?      @db.VarChar(64)
+  author          User?        @relation("CourseAuthor", fields: [authorId], references: [id], onDelete: SetNull)
   /// Doctors' courses wait for staff review; only published ones are listed.
-  status        CourseStatus @default(published)
+  status          CourseStatus @default(published)
   /// Staff's reason when they send a course back.
-  reviewNote    String?      @db.VarChar(500)
-  submittedAt   DateTime?
-  createdAt     DateTime     @default(now())
-  updatedAt     DateTime     @updatedAt
-  cartItems     CartItem[]
-  orderItems    OrderItem[]
+  reviewNote      String?      @db.VarChar(500)
+  submittedAt     DateTime?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+  cartItems       CartItem[]
+  orderItems      OrderItem[]
+  feedback        CourseFeedback[]
 
   @@index([authorId])
   @@index([status])
+}
+
+/// A learner's rating and note on a course they enrolled in ("Past batches &
+/// feedback" on /courses). One per learner and course; staff can hide it.
+model CourseFeedback {
+  id        Int          @id @default(autoincrement())
+  courseId  Int
+  course    CourseTeaser @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  userId    String       @db.VarChar(64)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// 1 to 5 stars.
+  rating    Int
+  comment   String       @db.VarChar(1000)
+  /// Hidden by staff: not shown on the site.
+  hidden    Boolean      @default(false)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@unique([courseId, userId])
+  @@index([hidden, createdAt])
+  @@index([userId])
+}
+
+/// A link on the "Ebooks & resources" tab of /courses (a PDF, video, article
+/// or website), edited in Admin > Learning resources.
+model LearningResource {
+  id           Int      @id @default(autoincrement())
+  key          String   @unique @db.VarChar(64)
+  sortOrder    Int      @default(0)
+  active       Boolean  @default(true)
+  title        String   @db.VarChar(160)
+  description  String?  @db.VarChar(400)
+  /// http(s) address or a site path such as "/media/guide.pdf".
+  url          String   @db.VarChar(500)
+  /// "pdf", "video", "article" or "link" (src/lib/learning.ts).
+  resourceType String   @db.VarChar(20)
+  /// Free text used as a filter, e.g. "Kidney care".
+  topic        String   @db.VarChar(60)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([active, sortOrder])
 }
 
 enum CourseStatus {
@@ -847,40 +908,43 @@ model QuizCategory {
 }
 
 model Quiz {
-  id          Int            @id @default(autoincrement())
-  title       String         @db.VarChar(160)
-  description String?        @db.VarChar(600)
-  categoryId  Int?
-  category    QuizCategory?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  id             Int            @id @default(autoincrement())
+  title          String         @db.VarChar(160)
+  description    String?        @db.VarChar(600)
+  categoryId     Int?
+  category       QuizCategory?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
   /// Short mark on the quiz's box on /quiz; blank uses the category's.
-  glyph       String?        @db.VarChar(8)
+  glyph          String?        @db.VarChar(8)
   /// Finished and ready to publish once Quiz & Win launches.
-  active      Boolean        @default(false)
+  active         Boolean        @default(false)
   /// The week it can be played (an instant). Null: not scheduled, so not
   /// playable. Scheduled quizzes have exactly 10 questions.
-  startsAt    DateTime?
-  endsAt      DateTime?
+  startsAt       DateTime?
+  endsAt         DateTime?
   /// Share of the points (0-100) needed to earn the quiz coins.
-  passPercent Int            @default(60)
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
-  questions   QuizQuestion[]
-  attempts    QuizAttempt[]
+  passPercent    Int            @default(60)
+  /// Reference links shown under "Further reading": one per line, "Label | https://...".
+  furtherReading String?        @db.Text
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  questions      QuizQuestion[]
+  attempts       QuizAttempt[]
 
   @@index([active, startsAt])
   @@index([categoryId])
 }
 
 model QuizQuestion {
-  id          Int          @id @default(autoincrement())
-  quizId      Int
-  quiz        Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
-  sortOrder   Int          @default(0)
-  prompt      String       @db.VarChar(400)
-  points      Int          @default(10)
+  id           Int           @id @default(autoincrement())
+  quizId       Int
+  quiz         Quiz          @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  sortOrder    Int           @default(0)
+  prompt       String        @db.VarChar(400)
+  points       Int           @default(10)
   /// Shown with the answer once the attempt is finished.
-  explanation String?      @db.VarChar(400)
-  options     QuizOption[]
+  explanation  String?       @db.VarChar(400)
+  options      QuizOption[]
+  scratchPlays ScratchPlay[]
 
   @@index([quizId, sortOrder])
 }
@@ -919,6 +983,29 @@ model QuizAttempt {
   @@unique([userId, quizId])
   @@index([quizId, submittedAt])
   @@index([startedAt])
+}
+
+/// One user's Scratch & Win card for one India-time day. The question comes
+/// from a quiz the user has finished. `wrongOptionIds` are the options already
+/// tried; the 1st, 2nd and 3rd try pay 100, 50 and 10 coins (src/lib/scratch.ts).
+model ScratchPlay {
+  id             Int          @id @default(autoincrement())
+  userId         String       @db.VarChar(64)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The India-time day, "YYYY-MM-DD".
+  day            String       @db.VarChar(10)
+  /// "scratch" or "spin": each is played once a day.
+  kind           String       @default("scratch") @db.VarChar(8)
+  questionId     Int
+  question       QuizQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  wrongOptionIds Json
+  solved         Boolean      @default(false)
+  coinsAwarded   Int          @default(0)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  @@unique([userId, day, kind])
+  @@index([questionId])
 }
 
 // ─── Catalogue ──────────────────────────────────────────────────────────────
@@ -1247,7 +1334,9 @@ model BrandOrderDetails {
   tagline           String?           @db.VarChar(120)
   marketedByName    String?           @db.VarChar(120)
   marketedByAddress String?           @db.VarChar(300)
+  marketedByPin     String?           @db.VarChar(6)
   contactPhone      String?           @db.VarChar(20)
+  contactEmail      String?           @db.VarChar(120)
   notes             String?           @db.VarChar(1000)
   /// The brand profile as it was when ordered (the order keeps its own copy).
   licenceNumbers    String?           @db.VarChar(300)
@@ -1635,6 +1724,8 @@ enum CoinReason {
   earn_reversal
   /// Earned for a qualifying quiz score; reference "quiz-attempt:<id>".
   earn_quiz
+  /// Earned for answering a Scratch & Win question; reference "scratch:<play id>".
+  earn_scratch
   /// A profile-completion reward ("interests" or "details").
   earn_profile
   /// Used at checkout.
@@ -1729,6 +1820,9 @@ model BrandProfile {
   marketedByName    String?      @db.VarChar(120)
   marketedByAddress String?      @db.VarChar(300)
   contactPhone      String?      @db.VarChar(20)
+  /// Six-digit PIN code of the marketed-by address.
+  marketedByPin     String?      @db.VarChar(6)
+  contactEmail      String?      @db.VarChar(120)
   licenceNumbers    String?      @db.VarChar(300)
   /// #RRGGBB
   primaryColour     String?      @db.VarChar(7)
@@ -1963,6 +2057,8 @@ model Thread {
   updatedAt       DateTime           @updatedAt
   replies         ThreadReply[]
   likes           ThreadLike[]
+  /// Members who saved the talk to read later (the feed's "Saved" pill).
+  saves           ThreadSave[]
   /// Optional poll: two to six choices. The thread title is the question.
   pollOptions     ThreadPollOption[]
   pollVotes       ThreadPollVote[]
@@ -2009,6 +2105,18 @@ model ThreadLike {
   createdAt DateTime @default(now())
 
   @@id([threadId, userId])
+}
+
+/// A member saving a talk to read later. Private: only the member sees it.
+model ThreadSave {
+  threadId  Int
+  thread    Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  userId    String   @db.VarChar(64)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([threadId, userId])
+  @@index([userId, createdAt])
 }
 
 model ThreadPollOption {

@@ -9,6 +9,7 @@ import {
   useFreshIp,
 } from "./auth-helpers";
 import { axeViolations, collectErrors, horizontalOverflow } from "./helpers";
+import { fillPost, openComposer, publish } from "./talk-helpers";
 
 // Dr. Talk threads: a verified doctor posts, replies and likes; a customer
 // reads and likes but cannot post or reply; signed-out visitors are asked to
@@ -21,7 +22,7 @@ test("signed-out visitors are asked to sign in", async ({ page }) => {
   await expect(
     page
       .getByRole("heading", { name: copy.signedOutTitle })
-      .or(page.getByText(copy.gate.title)),
+      .or(page.getByText(copy.v3.gateTitle)),
   ).toBeVisible();
   await expect(
     page.getByRole("link", { name: copy.signIn }).first(),
@@ -43,17 +44,15 @@ test("a verified doctor posts, replies and likes", async ({
   const title = `E2E thread ${Date.now()}`;
 
   await page.goto("/doctor-talk");
-  await page.getByRole("button", { name: copy.composer.prompt }).click();
-  await page
-    .getByLabel(copy.form.category, { exact: true })
-    .selectOption({ label: "Kidney care" });
-  await page.getByLabel(copy.form.title).fill(title);
-  await page
-    .getByLabel(copy.form.body)
-    .fill("How do you manage chronic gastritis in practice?");
-  await page.getByRole("button", { name: copy.form.submit }).click();
+  await openComposer(page);
+  await fillPost(page, {
+    title,
+    body: "How do you manage chronic gastritis in practice?",
+    topic: "Kidney care",
+  });
+  const id = await publish(page, title);
 
-  await expect(page).toHaveURL(/\/doctor-talk\/\d+$/);
+  await page.goto(`/doctor-talk/${id}`);
   await expect(
     page.getByRole("heading", { level: 1, name: title }),
   ).toBeVisible();
@@ -108,9 +107,7 @@ test("a verified doctor posts, replies and likes", async ({
   ).toBeVisible();
 
   await page.goto("/doctor-talk");
-  await expect(
-    page.getByRole("link", { name: title, exact: true }),
-  ).toBeVisible();
+  await expect(page.getByRole("article", { name: title })).toBeVisible();
   await expect(page.getByText(copy.reply.count(3)).first()).toBeVisible();
   expect(await horizontalOverflow(page)).toBe(0);
   expect(await axeViolations(page)).toEqual([]);
@@ -194,7 +191,8 @@ test("a customer can read and like threads but not post or reply", async ({
   await expect(
     page.getByRole("button", { name: new RegExp(copy.unlikeAction) }),
   ).toBeVisible();
-  await expect(page.getByText(copy.like(1))).toBeVisible();
+  // UI v3: the count is in the like button's accessible name.
+  await expect(page.getByRole("button", { name: new RegExp(copy.like(1)) })).toBeVisible();
   await page.goto("/doctor-talk");
   await expect(page.getByText(copy.readOnlyNote)).toBeVisible();
   await expect(
@@ -214,25 +212,26 @@ test("a doctor adds a poll and a customer votes", async ({ page, baseURL }) => {
   const title = `E2E poll ${Date.now()}`;
 
   await page.goto("/doctor-talk");
-  // The Poll button beside "What's on your mind" opens the composer with a poll.
-  await page.getByRole("button", { name: copy.poll.add }).click();
-  await page
-    .getByLabel(copy.form.category, { exact: true })
-    .selectOption({ label: "Kidney care" });
-  await page.getByLabel(copy.form.title).fill(title);
-  await page
-    .getByLabel(copy.form.body)
-    .fill("Which first-line remedy do you prefer for acidity?");
-  await page.getByLabel(copy.poll.option(1)).fill("Avipattikar churna");
-  await page.getByLabel(copy.poll.option(2)).fill("Kamdudha ras");
-  await page.getByRole("button", { name: copy.poll.addOption }).click();
-  await page.getByLabel(copy.poll.option(3)).fill("Shatavari");
+  // The Poll button opens "Create a post" with four option boxes.
+  const dialog = await openComposer(page, "poll");
+  await fillPost(page, {
+    title,
+    body: "Which first-line remedy do you prefer for acidity?",
+    topic: "Kidney care",
+  });
+  await expect(dialog.getByLabel(copy.modal.option(4))).toBeVisible();
+  await dialog.getByLabel(copy.modal.option(1)).fill("Avipattikar churna");
+  await dialog.getByLabel(copy.modal.option(2)).fill("Kamdudha ras");
+  await dialog.getByLabel(copy.modal.option(3)).fill("Shatavari");
+  // Only poll fields: no image or link boxes.
+  await expect(dialog.getByLabel(copy.modal.chooseImage)).toHaveCount(0);
+  await expect(dialog.getByLabel(copy.modal.videoLink)).toHaveCount(0);
   expect(await horizontalOverflow(page)).toBe(0);
   expect(await axeViolations(page)).toEqual([]);
-  await page.getByRole("button", { name: copy.form.submit }).click();
+  const id = await publish(page, title);
 
-  await expect(page).toHaveURL(/\/doctor-talk\/\d+$/);
-  const url = page.url();
+  const url = `/doctor-talk/${id}`;
+  await page.goto(url);
   const poll = page.getByRole("region", { name: copy.poll.label });
   // The author sees the results straight away.
   await expect(
@@ -285,32 +284,24 @@ test("a doctor posts a thread with an image and a link", async ({
   const title = `E2E image ${Date.now()}`;
 
   await page.goto("/doctor-talk");
-  // The Photo button beside "What's on your mind" picks images first and
-  // opens the composer with them.
-  const chooser = page.waitForEvent("filechooser");
-  await page.getByRole("button", { name: copy.composer.photo }).click();
-  await (
-    await chooser
-  ).setFiles({
+  // The Photo button opens "Create a post" with "Choose an image".
+  const dialog = await openComposer(page, "photo");
+  await fillPost(page, {
+    title,
+    body: "Tongue picture attached. Guide: https://example.com/tongue-guide.",
+    topic: "Kidney care",
+  });
+  await expect(dialog.getByLabel(copy.modal.videoLink)).toHaveCount(0);
+  await dialog.getByLabel(copy.modal.chooseImage).setInputFiles({
     name: "tongue.png",
     mimeType: "image/png",
     buffer: pixelPng,
   });
-  await page
-    .getByLabel(copy.form.category, { exact: true })
-    .selectOption({ label: "Kidney care" });
-  await page.getByLabel(copy.form.title).fill(title);
-  await page
-    .getByLabel(copy.form.body)
-    .fill("Tongue picture attached. Guide: https://example.com/tongue-guide.");
-  await expect(
-    page.getByRole("img", { name: copy.form.imagePreview(1) }),
-  ).toBeVisible();
   expect(await horizontalOverflow(page)).toBe(0);
   expect(await axeViolations(page)).toEqual([]);
-  await page.getByRole("button", { name: copy.form.submit }).click();
+  const id = await publish(page, title);
 
-  await expect(page).toHaveURL(/\/doctor-talk\/\d+$/);
+  await page.goto(`/doctor-talk/${id}`);
   await expect(
     page.getByRole("heading", { level: 1, name: title }),
   ).toBeVisible();
@@ -416,33 +407,32 @@ test("admins manage Dr. Talk categories; doctors file and filter threads by them
   });
   const title = `E2E category thread ${token}`;
   await page.goto("/doctor-talk");
-  const filters = page.getByRole("navigation", { name: copy.filtersLabel });
-  await expect(filters.getByRole("link", { name })).toBeVisible();
-  await page.getByRole("button", { name: copy.composer.prompt }).click();
-  const select = page.getByLabel(copy.form.category, { exact: true });
+  // UI v3 (v10): categories are the "All topics" drop-down in the filter panel.
+  const topics = page
+    .getByRole("region", { name: copy.filtersLabel })
+    .getByRole("combobox", { name: copy.v3.topic });
+  await expect(topics.getByRole("option", { name })).toHaveCount(1);
+  const dialog = await openComposer(page);
+  const select = dialog.getByLabel(copy.v3.topic);
   await expect(
     select.getByRole("option", { name: "Women's health" }),
   ).toHaveCount(1);
   await expect(select.getByRole("option", { name: "Question" })).toHaveCount(0);
-  await select.selectOption({ label: name });
-  await page.getByLabel(copy.form.title).fill(title);
-  await page
-    .getByLabel(copy.form.body)
-    .fill("Which formulations do you trust for fatty liver?");
-  await page.getByRole("button", { name: copy.form.submit }).click();
-  await expect(page).toHaveURL(/\/doctor-talk\/\d+$/);
-  await expect(page.getByRole("main").getByText(name)).toBeVisible();
+  await fillPost(page, {
+    title,
+    body: "Which formulations do you trust for fatty liver?",
+    topic: name,
+  });
+  await publish(page, title);
+  await expect(page.getByRole("article", { name: title }).getByText(name)).toBeVisible();
 
   await page.goto("/doctor-talk");
-  await filters.getByRole("link", { name }).click();
+  await topics.selectOption({ label: name });
   await expect(page).toHaveURL(/\?category=/);
-  await expect(filters.getByRole("link", { name })).toHaveAttribute(
-    "aria-current",
-    "page",
-  );
-  await expect(page.getByRole("link", { name: title })).toBeVisible();
-  await filters.getByRole("link", { name: "Kidney care" }).click();
-  await expect(page.getByRole("link", { name: title })).toHaveCount(0);
+  await expect(topics.locator("option:checked")).toHaveText(name);
+  await expect(page.getByRole("article", { name: title })).toBeVisible();
+  await topics.selectOption({ label: "Kidney care" });
+  await expect(page.getByRole("article", { name: title })).toHaveCount(0);
   expect(await horizontalOverflow(page)).toBe(0);
   expect(await axeViolations(page)).toEqual([]);
 
@@ -452,7 +442,7 @@ test("admins manage Dr. Talk categories; doctors file and filter threads by them
     data: { active: false },
   });
   await page.goto("/doctor-talk");
-  await expect(filters.getByRole("link", { name })).toHaveCount(0);
-  await expect(page.getByRole("link", { name: title })).toBeVisible();
+  await expect(topics.getByRole("option", { name })).toHaveCount(0);
+  await expect(page.getByRole("article", { name: title })).toBeVisible();
   expect(errors).toEqual([]);
 });

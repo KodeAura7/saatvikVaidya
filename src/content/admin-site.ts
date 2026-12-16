@@ -16,6 +16,25 @@ export const adminSettings = {
   historyBy: (name: string) => `by ${name}`,
   historySeed: "by the seed or a removed admin",
   groups: {
+    courseSections: {
+      title: "Course page sections",
+      intro: "Every course page shows these sections. The heading and the text here are used whenever a course has no text of its own; each course can override its text on its own edit page.",
+      audienceTitle: "Heading: who it is for",
+      audienceText: "Default text: who it is for",
+      exploreTitle: "Heading: what you will explore",
+      exploreItems: "Default points: what you will explore",
+      exploreItemsHelp: "One point per line, up to 8. Shown as a numbered list.",
+      takeawayTitle: "Heading: what you take away",
+      takeawayText: "Default text: what you take away",
+      statusTitle: "Heading: programme status",
+      statusText: "Default text: programme status",
+      watchTitle: "Heading: watch overview",
+      watchNote: "Default line above the video",
+      documentsTitle: "Heading: course documents",
+      documentsNote: "Default line above the document",
+      documentsButton: "Document button text",
+      watchDocsHelp: "The video and document sections appear on a course once it has a video link or a document link.",
+    },
     contact: {
       title: "Contact and footer",
       phone: "Phone number",
@@ -113,7 +132,7 @@ export const adminSettings = {
 };
 
 export const adminHome = {
-  nav: { sections: "Sections", hero: "Hero slides", offers: "Offers", stats: "Trust stats", quickActions: "Quick actions", categories: "Categories", feedback: "Feedback", why: "Why Saatvik", quizCategories: "Quiz categories", threadCategories: "Dr. Talk categories" },
+  nav: { sections: "Sections", hero: "Hero slides", offers: "Offers", stats: "Trust stats", quickActions: "Quick actions", categories: "Categories", feedback: "Feedback", why: "Why Saatvik", quizCategories: "Quiz categories", threadCategories: "Dr. Talk categories", resources: "Learning resources", courseFeedback: "Course feedback" },
   notFound: "That item could not be found.",
   keyTaken: "That key is already used. Choose another.",
   keyInvalid: "Use lowercase letters, numbers and dashes only.",
@@ -175,7 +194,8 @@ export type HomeKindKey =
   | "feedback"
   | "why"
   | "quiz-category"
-  | "thread-category";
+  | "thread-category"
+  | "resource";
 
 export type HomeFieldType = "text" | "textarea" | "select" | "checkbox" | "number" | "json";
 
@@ -361,6 +381,37 @@ export const homeKinds: Record<HomeKindKey, HomeKindSpec> = {
       { name: "name", label: "Name", type: "text", max: 80, help: 'Doctors pick it when they start a thread, and it is a filter on /doctor-talk, such as "Kidney care".' },
       { name: "sortOrder", label: "Sort order", type: "number", help: "Lower numbers show first." },
       { name: "active", label: "Show on the site", type: "checkbox", help: "Hidden categories are not offered for new threads; their threads still show under Latest." },
+    ],
+  },
+  resource: {
+    label: "learning resource",
+    plural: "Learning resources",
+    path: "resources",
+    titleField: "title",
+    fields: [
+      { name: "title", label: "Title", type: "text", max: 160 },
+      { name: "description", label: "Short description", type: "textarea", max: 400, optional: true, wide: true },
+      {
+        name: "url",
+        label: "Link",
+        type: "text",
+        max: 500,
+        wide: true,
+        help: 'A full address such as "https://…/guide.pdf", or a site path such as "/media/guide.pdf". Shown under Ebooks & resources on /courses.',
+      },
+      {
+        name: "resourceType",
+        label: "Type",
+        type: "select",
+        options: [
+          { value: "pdf", label: "PDF (download)" },
+          { value: "video", label: "Video" },
+          { value: "article", label: "Article" },
+          { value: "link", label: "Website" },
+        ],
+      },
+      { name: "topic", label: "Topic", type: "text", max: 60, help: 'Used as a filter, such as "Kidney care". Use the same spelling for the same topic.' },
+      ...placement,
     ],
   },
 };

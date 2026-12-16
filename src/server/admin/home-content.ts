@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { adminHome as copy, type HomeKindKey } from "@/content/admin-site";
 import type { Prisma } from "@/generated/prisma/client";
+import { isResourceUrl, resourceLinkTypes } from "@/lib/learning";
 import { db } from "@/server/db";
 import {
   heroPanelSchemas,
@@ -32,6 +33,7 @@ import {
 
 const check = "Check this field.";
 const link = "Use a site path such as \"/coins\", or \"modal:sign-in\".";
+const resourceLink = "Use a full address starting with https://, or a site path such as \"/media/guide.pdf\".";
 const tones = ["ORANGE", "TEAL", "BLUE", "GOLD", "NAVY", "GREEN"] as const;
 
 const placement = { sortOrder: sortOrder(check), active: checkbox };
@@ -132,6 +134,14 @@ export const homeInputSchemas = {
     name: requiredText(80, check),
     ...placement,
   }),
+  resource: z.object({
+    title: requiredText(160, check),
+    description: optionalText(400, check),
+    url: requiredText(500, resourceLink).refine(isResourceUrl, resourceLink),
+    resourceType: z.enum(resourceLinkTypes, { error: check }),
+    topic: requiredText(60, check),
+    ...placement,
+  }),
 } satisfies Record<HomeKindKey, z.ZodType>;
 
 export type HomeInput<K extends HomeKindKey = HomeKindKey> = z.infer<(typeof homeInputSchemas)[K]>;
@@ -150,6 +160,7 @@ const kinds: Record<
   why: { resource: "WhyStep", delegate: (tx) => tx.whyStep as unknown as Delegate },
   "quiz-category": { resource: "QuizCategory", delegate: (tx) => tx.quizCategory as unknown as Delegate },
   "thread-category": { resource: "ThreadCategory", delegate: (tx) => tx.threadCategory as unknown as Delegate },
+  resource: { resource: "LearningResource", delegate: (tx) => tx.learningResource as unknown as Delegate },
 };
 
 /**

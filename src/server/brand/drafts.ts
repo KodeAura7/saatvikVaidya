@@ -8,9 +8,10 @@ import {
   brandTermsOf,
   type BrandTerms,
 } from "@/lib/brand";
+import { brandCareAreas, brandFormGroups, packLabel } from "@/lib/brand";
 import { packMrpProblem, toBrandVariants, type BrandVariant } from "@/lib/brand-theme";
 import type { LabelProblem, LabelValues } from "@/lib/label";
-import { CATALOGUE_PAGE_SIZE, medicineTypes, productImageSrc } from "@/lib/catalogue";
+import { CATALOGUE_PAGE_SIZE, medicineTypes, productImageSrc, productSystems } from "@/lib/catalogue";
 import { searchWhere } from "@/server/catalogue/products";
 import { listedSizeWhere, sizeOptionsFor, type SizeOption } from "@/server/catalogue/sizes";
 import { db } from "@/server/db";
@@ -43,6 +44,8 @@ export const brandProductSelect = {
   slug: true,
   name: true,
   packSize: true,
+  medicineType: true,
+  system: true,
   gstRate: true,
   active: true,
   brandEligible: true,
@@ -73,6 +76,10 @@ export type BrandProduct = {
   slug: string;
   name: string;
   packSize: string;
+  /** "AYURVEDIC" (Classical) or "PATENT". */
+  medicineType: string;
+  /** "AYURVEDA" or "UNANI". */
+  system: string;
   gstRate: number;
   formKey: string;
   formName: string;
@@ -108,6 +115,8 @@ export function toBrandProduct(
     slug: row.slug,
     name: row.name,
     packSize: row.packSize,
+    medicineType: row.medicineType,
+    system: row.system,
     gstRate: row.gstRate,
     formKey: row.form.key,
     formName: row.form.name,
@@ -142,6 +151,11 @@ export const brandFiltersSchema = z.object({
   area: keyParam,
   maker: keyParam,
   type: z.preprocess(first, z.enum(medicineTypes).optional()).catch(undefined),
+  system: z.preprocess(first, z.enum(productSystems).optional()).catch(undefined),
+  pack: z
+    .preprocess(first, z.string().trim().max(40).optional())
+    .transform((value) => value || undefined)
+    .catch(undefined),
   minPrice: rupeesParam,
   maxPrice: rupeesParam,
   sort: z.preprocess(first, z.enum(brandSorts)).catch("featured"),
@@ -157,6 +171,10 @@ export type BrandProductFilters = {
   maker?: string;
   /** Patent or Ayurvedic section; unset shows both. */
   type?: (typeof medicineTypes)[number];
+  /** Ayurveda or Unani (Classical section). */
+  system?: (typeof productSystems)[number];
+  /** One pack size, e.g. "450 ml". */
+  pack?: string;
   /** Branded price range in whole rupees, both ends included. */
   minPrice?: number;
   maxPrice?: number;
@@ -174,9 +192,11 @@ export type BrandProductListing = {
   page: number;
   pageCount: number;
   /** Choices that have at least one eligible product, for the filters. */
-  forms: BrandFilterOption[];
+  forms: (BrandFilterOption & { count: number })[];
   areas: BrandFilterOption[];
   makers: BrandFilterOption[];
+  /** Pack sizes among the eligible products of this section, most common first. */
+  packs: string[];
   /** Cheapest and dearest branded price among all eligible products, in whole rupees. */
   priceRange: { min: number; max: number };
   /** Eligible products in all, before any filter. */
@@ -201,12 +221,15 @@ function brandOrderFor(sort: BrandSort): Prisma.ProductOrderByWithRelationInput[
 /** Eligible products for step 1, filtered, sorted and paged like the store listing. */
 export async function listBrandProducts(
   filters: BrandProductFilters,
-  paging: { pageSize?: number } = {},
+  paging: { pageSize?: number; /** Show every page up to the current one, for a "Show more" button. */ cumulative?: boolean } = {},
 ): Promise<BrandProductListing> {
   const all = await db.product.findMany({
     where: brandProductWhere,
     select: {
       brandUnitPricePaise: true,
+      packSize: true,
+      medicineType: true,
+      system: true,
       form: { select: { key: true, name: true, sortOrder: true, id: true } },
       brand: { select: { key: true, name: true } },
       practiceAreas: {
@@ -215,21 +238,31 @@ export async function listBrandProducts(
       },
     },
   });
-  const byOrder = <T extends { sortOrder: number; id: number }>(a: T, b: T) =>
-    a.sortOrder - b.sortOrder || a.id - b.id;
-  const options = <T extends { key: string; name: string; sortOrder: number; id: number }>(
-    items: T[],
-  ): BrandFilterOption[] =>
-    [...new Map(items.map((item) => [item.key, item])).values()]
-      .sort(byOrder)
-      .map(({ key, name }) => ({ key, name }));
-  const forms = options(all.map((row) => row.form));
-  const areas = options(all.flatMap((row) => row.practiceAreas));
+  const inSection = all.filter(
+    (row) =>
+      (!filters.type || row.medicineType === filters.type) &&
+      (!filters.system || row.system === filters.system),
+  );
+  // v10 groups the forms broadly; each group counts the section's products.
+  const forms = brandFormGroups.flatMap((group) => {
+    const count = inSection.filter((row) => (group.forms as readonly string[]).includes(row.form.key)).length;
+    return count > 0 ? [{ key: group.key, name: group.label, count }] : [];
+  });
+  const areaKeys = new Set(all.flatMap((row) => row.practiceAreas.map((area) => area.key)));
+  const areas = brandCareAreas.filter((area) => areaKeys.has(area.key)).map(({ key, label }) => ({ key, name: label }));
   const makers = [
     ...new Map(all.flatMap((row) => (row.brand ? [[row.brand.key, row.brand] as const] : []))).values(),
   ]
     .sort((a, b) => a.name.localeCompare(b.name))
     .map(({ key, name }) => ({ key, name }));
+
+  const packCounts = new Map<string, number>();
+  for (const row of inSection) {
+    const label = packLabel(row.packSize);
+    packCounts.set(label, (packCounts.get(label) ?? 0) + 1);
+  }
+  const packs = [...packCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([pack]) => pack);
+  const rawPacks = (label: string) => [...new Set(inSection.map((row) => row.packSize))].filter((raw) => packLabel(raw) === label);
 
   const prices = all.map((row) => (row.brandUnitPricePaise ?? 0) / 100);
   const priceRange = prices.length
@@ -250,6 +283,8 @@ export async function listBrandProducts(
     area: known(areas, filters.area),
     maker: known(makers, filters.maker),
     type: filters.type,
+    system: filters.system,
+    pack: filters.pack && packs.includes(filters.pack) ? filters.pack : undefined,
     minPrice,
     maxPrice,
     sort: filters.sort ?? "featured",
@@ -257,10 +292,14 @@ export async function listBrandProducts(
 
   const where: Prisma.ProductWhereInput = {
     ...brandProductWhere,
-    ...(used.form && { form: { is: { key: used.form } } }),
+    ...(used.form && {
+      form: { is: { key: { in: [...(brandFormGroups.find((g) => g.key === used.form)?.forms ?? [])] } } },
+    }),
     ...(used.area && { practiceAreas: { some: { key: used.area } } }),
     ...(used.maker && { brand: { is: { key: used.maker } } }),
     ...(used.type && { medicineType: used.type }),
+    ...(used.system && { system: used.system }),
+    ...(used.pack && { packSize: { in: rawPacks(used.pack) } }),
     // Rupees are whole numbers in the filter, so the top is inclusive up to ₹x.99.
     ...((minPrice !== undefined || maxPrice !== undefined) && {
       brandUnitPricePaise: {
@@ -279,8 +318,8 @@ export async function listBrandProducts(
   const rows = await db.product.findMany({
     where,
     orderBy: brandOrderFor(used.sort),
-    skip: (page - 1) * pageSize,
-    take: pageSize,
+    skip: paging.cumulative ? 0 : (page - 1) * pageSize,
+    take: paging.cumulative ? page * pageSize : pageSize,
     select: brandProductSelect,
   });
   const ids = rows.map((row) => row.id);
@@ -299,6 +338,7 @@ export async function listBrandProducts(
     forms,
     areas,
     makers,
+    packs,
     priceRange,
     totalEligible: all.length,
   };

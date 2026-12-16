@@ -1,0 +1,1083 @@
+rule	file	line:column	shell	condition	selector	property	authored value	390x844 condition	1440x900 condition
+R0001	dist/styles.css	15:3	index + portal	all	:root	--shadow	0 24px 70px rgba(9,49,42,.12)	1	1
+R0001	dist/styles.css	16:3	index + portal	all	:root	--radius	24px	1	1
+R0016	dist/styles.css	34:33	index + portal	all	.announcement a	border-left	1px solid rgba(255,255,255,.35)	1	1
+R0018	dist/styles.css	37:80	index + portal	all	.site-header	backdrop-filter	blur(18px)	1	1
+R0018	dist/styles.css	37:107	index + portal	all	.site-header	border-bottom	1px solid var(--line)	1	1
+R0021	dist/styles.css	40:84	index + portal	all	.header-search	border	1px solid var(--line)	1	1
+R0021	dist/styles.css	40:113	index + portal	all	.header-search	border-radius	14px	1	1
+R0023	dist/styles.css	42:22	index + portal	all	.header-search input	border	0	1	1
+R0023	dist/styles.css	42:31	index + portal	all	.header-search input	outline	0	1	1
+R0024	dist/styles.css	43:74	index + portal	all	.header-search kbd	border	1px solid #e5e0d5	1	1
+R0024	dist/styles.css	43:99	index + portal	all	.header-search kbd	border-radius	7px	1	1
+R0026	dist/styles.css	45:14	index + portal	all	.icon-button	border	0	1	1
+R0028	dist/styles.css	47:79	index + portal	all	.coin-pill	border-radius	14px	1	1
+R0028	dist/styles.css	47:117	index + portal	all	.coin-pill	border	1px solid #f1daa0	1	1
+R0033	dist/styles.css	52:69	index + portal	all	.profile-button	border	0	1	1
+R0034	dist/styles.css	53:77	index + portal	all	.profile-button>span	border-radius	12px	1	1
+R0037	dist/styles.css	57:11	index + portal	all	.nav-rail	border-top	1px solid rgba(20,35,31,.06)	1	1
+R0040	dist/styles.css	60:82	index + portal	all	.nav-link	border-radius	9px	1	1
+R0047	dist/styles.css	68:29	index + portal	all	.hero-orb	border-radius	50%	1	1
+R0047	dist/styles.css	68:47	index + portal	all	.hero-orb	filter	blur(2px)	1	1
+R0052	dist/styles.css	73:62	index + portal	all	.eyebrow>span	border-radius	3px	1	1
+R0059	dist/styles.css	80:22	index + portal	all	.btn	border	0	1	1
+R0059	dist/styles.css	80:31	index + portal	all	.btn	border-radius	13px	1	1
+R0062	dist/styles.css	83:82	index + portal	all	.btn-primary	box-shadow	0 12px 28px rgba(243,108,33,.27)	1	1
+R0063	dist/styles.css	84:12	index + portal	all	.btn-ghost	border	1px solid rgba(255,255,255,.32)	1	1
+R0073	dist/styles.css	95:79	index + portal	all	.hero-console	border	1px solid rgba(255,255,255,.18)	1	1
+R0073	dist/styles.css	95:118	index + portal	all	.hero-console	border-radius	28px	1	1
+R0073	dist/styles.css	95:137	index + portal	all	.hero-console	box-shadow	0 34px 90px rgba(0,0,0,.28)	1	1
+R0073	dist/styles.css	95:176	index + portal	all	.hero-console	backdrop-filter	blur(16px)	1	1
+R0074	dist/styles.css	96:60	index + portal	all	.hero-console:after	border	1px solid rgba(255,255,255,.05)	1	1
+R0074	dist/styles.css	96:99	index + portal	all	.hero-console:after	border-radius	22px	1	1
+R0077	dist/styles.css	99:50	index + portal	all	.live-dot:before	border-radius	50%	1	1
+R0077	dist/styles.css	99:87	index + portal	all	.live-dot:before	box-shadow	0 0 0 5px rgba(80,214,141,.12)	1	1
+R0079	dist/styles.css	101:50	index + portal	all	.journey-card	border-radius	18px	1	1
+R0081	dist/styles.css	103:101	index + portal	all	.journey-card:before	border-radius	50%	1	1
+R0086	dist/styles.css	105:70	index + portal	all	.journey-icon	border-radius	11px	1	1
+R0095	dist/styles.css	115:81	index + portal	all	.proof-strip	border-top	1px solid rgba(255,255,255,.14)	1	1
+R0096	dist/styles.css	116:77	index + portal	all	.proof-strip div	border-right	1px solid rgba(255,255,255,.12)	1	1
+R0097	dist/styles.css	117:29	index + portal	all	.proof-strip div:last-child	border-right	0	1	1
+R0108	dist/styles.css	130:47	index + portal	all	.feature-panel	border-radius	var(--radius)	1	1
+R0109	dist/styles.css	131:29	index + portal	all	.talk-panel	box-shadow	var(--shadow)	1	1
+R0109	dist/styles.css	131:54	index + portal	all	.talk-panel	border	1px solid var(--line)	1	1
+R0110	dist/styles.css	132:78	index + portal	all	.quiz-panel	box-shadow	0 28px 70px rgba(176,119,8,.18)	1	1
+R0113	dist/styles.css	135:82	index + portal	all	.verified,.reward-badge	border-radius	999px	1	1
+R0117	dist/styles.css	139:70	index + portal	all	.feature-icon	border-radius	17px	1	1
+R0126	dist/styles.css	148:19	index + portal	all	.talk-tabs button	border	0	1	1
+R0126	dist/styles.css	148:47	index + portal	all	.talk-tabs button	border-radius	9px	1	1
+R0128	dist/styles.css	150:72	index + portal	all	.discussion-card	border	1px solid #e7ede8	1	1
+R0128	dist/styles.css	150:97	index + portal	all	.discussion-card	border-radius	16px	1	1
+R0129	dist/styles.css	151:85	index + portal	all	.doctor-avatar	border-radius	12px	1	1
+R0132	dist/styles.css	153:104	index + portal	all	.doctor-line span	border-radius	50%	1	1
+R0137	dist/styles.css	157:87	index + portal	all	.text-action	border	0	1	1
+R0138	dist/styles.css	158:47	index + portal	all	.quiz-preview	border-radius	17px	1	1
+R0138	dist/styles.css	158:99	index + portal	all	.quiz-preview	border	1px solid rgba(255,255,255,.6)	1	1
+R0140	dist/styles.css	160:71	index + portal	all	.progress	border-radius	10px	1	1
+R0141	dist/styles.css	160:144	index + portal	all	.progress i	border-radius	10px	1	1
+R0143	dist/styles.css	161:137	index + portal	all	.quiz-rank>div	border-right	1px solid rgba(22,37,31,.12)	1	1
+R0144	dist/styles.css	161:205	index + portal	all	.quiz-rank>div:last-child	border-right	0	1	1
+R0150	dist/styles.css	165:57	index + portal	all	.filter-pills button	border	1px solid var(--line)	1	1
+R0150	dist/styles.css	165:119	index + portal	all	.filter-pills button	border-radius	999px	1	1
+R0151	dist/styles.css	165:233	index + portal	all	.filter-pills button.active	border-color	var(--green)	1	1
+R0153	dist/styles.css	167:47	index + portal	all	.reel-card	border	0	1	1
+R0153	dist/styles.css	167:56	index + portal	all	.reel-card	border-radius	21px	1	1
+R0153	dist/styles.css	167:214	index + portal	all	.reel-card	box-shadow	0 18px 40px rgba(20,35,31,.12)	1	1
+R0156	dist/styles.css	170:73	index + portal	all	.reel-card:before	border-radius	50%	1	1
+R0156	dist/styles.css	170:136	index + portal	all	.reel-card:before	border	34px solid rgba(255,255,255,.14)	1	1
+R0161	dist/styles.css	172:66	index + portal	all	.reel-label	border-radius	7px	1	1
+R0161	dist/styles.css	172:117	index + portal	all	.reel-label	backdrop-filter	blur(8px)	1	1
+R0172	dist/styles.css	182:61	index + portal	all	.simple-steps>div>span	border-radius	11px	1	1
+R0172	dist/styles.css	182:128	index + portal	all	.simple-steps>div>span	border	1px solid var(--line)	1	1
+R0176	dist/styles.css	184:33	index + portal	all	.product-studio	border	1px solid rgba(5,74,62,.14)	1	1
+R0176	dist/styles.css	184:68	index + portal	all	.product-studio	border-radius	28px	1	1
+R0176	dist/styles.css	184:100	index + portal	all	.product-studio	box-shadow	var(--shadow)	1	1
+R0177	dist/styles.css	185:98	index + portal	all	.studio-header	border-bottom	1px solid var(--line)	1	1
+R0181	dist/styles.css	187:115	index + portal	all	.studio-header .gmp	border-radius	999px	1	1
+R0183	dist/styles.css	189:119	index + portal	all	.bottle	border-radius	20px 20px 25px 25px	1	1
+R0183	dist/styles.css	189:153	index + portal	all	.bottle	box-shadow	0 18px 30px rgba(19,44,36,.15)	1	1
+R0184	dist/styles.css	190:105	index + portal	all	.cap	border-radius	9px 9px 5px 5px	1	1
+R0184	dist/styles.css	190:155	index + portal	all	.cap	box-shadow	inset 0 -5px rgba(0,0,0,.08)	1	1
+R0185	dist/styles.css	191:119	index + portal	all	.label	border-radius	11px	1	1
+R0185	dist/styles.css	191:242	index + portal	all	.label	border	2px solid #fff	1	1
+R0192	dist/styles.css	196:12	index + portal	all	.mini-link	border	0	1	1
+R0193	dist/styles.css	197:17	index + portal	all	.quantity-block	border	1px solid var(--line)	1	1
+R0193	dist/styles.css	197:46	index + portal	all	.quantity-block	border-radius	17px	1	1
+R0198	dist/styles.css	199:113	index + portal	all	.quantity-options button	border	1px solid var(--line)	1	1
+R0198	dist/styles.css	199:142	index + portal	all	.quantity-options button	border-radius	9px	1	1
+R0199	dist/styles.css	199:277	index + portal	all	.quantity-options button.active	border-color	var(--green)	1	1
+R0201	dist/styles.css	200:106	index + portal	all	.rate-row>div	border-radius	11px	1	1
+R0212	dist/styles.css	206:61	index + portal	all	.medicine-card	border	1px solid var(--line)	1	1
+R0212	dist/styles.css	206:90	index + portal	all	.medicine-card	border-radius	20px	1	1
+R0212	dist/styles.css	206:138	index + portal	all	.medicine-card	box-shadow	0 14px 36px rgba(17,46,38,.07)	1	1
+R0213	dist/styles.css	207:33	index + portal	all	.medicine-pack	border-radius	14px	1	1
+R0213	dist/styles.css	207:116	index + portal	all	.medicine-pack	box-shadow	inset 0 0 0 1px rgba(255,255,255,.2)	1	1
+R0221	dist/styles.css	210:154	index + portal	all	.stock	border-radius	6px	1	1
+R0231	dist/styles.css	212:147	index + portal	all	.card-action button	border	0	1	1
+R0231	dist/styles.css	212:156	index + portal	all	.card-action button	border-radius	8px	1	1
+R0232	dist/styles.css	213:70	index + portal	all	.view-all	border	0	1	1
+R0236	dist/styles.css	217:79	index + portal	all	.course-feature	border-radius	24px	1	1
+R0236	dist/styles.css	217:114	index + portal	all	.course-feature	border	1px solid var(--line)	1	1
+R0236	dist/styles.css	217:143	index + portal	all	.course-feature	box-shadow	var(--shadow)	1	1
+R0238	dist/styles.css	219:74	index + portal	all	.course-art:before	border	45px solid rgba(255,255,255,.07)	1	1
+R0238	dist/styles.css	219:114	index + portal	all	.course-art:before	border-radius	50%	1	1
+R0240	dist/styles.css	219:355	index + portal	all	.kidney-mark	border	1px solid rgba(255,255,255,.24)	1	1
+R0240	dist/styles.css	219:394	index + portal	all	.kidney-mark	border-radius	50%	1	1
+R0246	dist/styles.css	220:381	index + portal	all	.course-details span	border-left	2px solid var(--orange)	1	1
+R0249	dist/styles.css	221:46	index + portal	all	.live-feature	border-radius	24px	1	1
+R0250	dist/styles.css	221:191	index + portal	all	.live-feature:before	border-radius	50%	1	1
+R0253	dist/styles.css	221:490	index + portal	all	.live-head i	border-radius	50%	1	1
+R0253	dist/styles.css	221:544	index + portal	all	.live-head i	box-shadow	0 0 0 5px rgba(239,77,56,.12)	1	1
+R0259	dist/styles.css	221:1021	index + portal	all	.speaker-stack span	border-radius	50%	1	1
+R0259	dist/styles.css	221:1072	index + portal	all	.speaker-stack span	border	2px solid var(--green)	1	1
+R0267	dist/styles.css	225:121	index + portal	all	.coin-symbol	border-radius	18px	1	1
+R0279	dist/styles.css	227:157	index + portal	all	.coin-note span	border-radius	50%	1	1
+R0282	dist/styles.css	231:56	index + portal	all	.feedback-card	border-radius	26px	1	1
+R0282	dist/styles.css	231:94	index + portal	all	.feedback-card	border	1px solid #e9e1d3	1	1
+R0286	dist/styles.css	234:102	index + portal	all	.hospital-mark	border-radius	13px	1	1
+R0293	dist/styles.css	237:167	index + portal	all	.track-card	border-radius	26px	1	1
+R0293	dist/styles.css	237:186	index + portal	all	.track-card	box-shadow	0 28px 70px rgba(6,63,54,.2)	1	1
+R0296	dist/styles.css	238:194	index + portal	all	.order-progress	border-radius	15px	1	1
+R0296	dist/styles.css	238:246	index + portal	all	.order-progress	border	1px solid rgba(255,255,255,.13)	1	1
+R0301	dist/styles.css	238:537	index + portal	all	.current-status	border-radius	7px	1	1
+R0304	dist/styles.css	239:227	index + portal	all	.track-line i:before	border	2px solid #648a80	1	1
+R0304	dist/styles.css	239:252	index + portal	all	.track-line i:before	border-radius	50%	1	1
+R0306	dist/styles.css	239:448	index + portal	all	.track-line i.done:before,.track-line i.active:before	border-color	#f6bd43	1	1
+R0307	dist/styles.css	239:516	index + portal	all	.track-line i.active:before	box-shadow	0 0 0 5px rgba(246,189,67,.18)	1	1
+R0315	dist/styles.css	244:59	index + portal	all	.why-card	border-radius	19px	1	1
+R0315	dist/styles.css	244:94	index + portal	all	.why-card	border	1px solid var(--line)	1	1
+R0316	dist/styles.css	244:222	index + portal	all	.why-card:hover	box-shadow	0 18px 40px rgba(18,50,41,.08)	1	1
+R0322	dist/styles.css	247:136	index + portal	all	.final-card	border-radius	30px	1	1
+R0323	dist/styles.css	247:313	index + portal	all	.final-card:before	border	55px solid rgba(255,255,255,.05)	1	1
+R0323	dist/styles.css	247:353	index + portal	all	.final-card:before	border-radius	50%	1	1
+R0330	dist/styles.css	250:139	index + portal	all	.footer-brand img	filter	brightness(0) invert(1)	1	1
+R0335	dist/styles.css	250:524	index + portal	all	.footer-grid a,.footer-grid button	border	0	1	1
+R0336	dist/styles.css	250:657	index + portal	all	.footer-bottom	border-top	1px solid rgba(255,255,255,.1)	1	1
+R0340	dist/styles.css	253:207	index + portal	all	.modal-backdrop	backdrop-filter	blur(8px)	1	1
+R0341	dist/styles.css	253:355	index + portal	all	.modal-card	border-radius	25px	1	1
+R0341	dist/styles.css	253:387	index + portal	all	.modal-card	box-shadow	0 35px 90px rgba(0,0,0,.3)	1	1
+R0342	dist/styles.css	253:527	index + portal	all	.modal-close	border	0	1	1
+R0342	dist/styles.css	253:536	index + portal	all	.modal-close	border-radius	50%	1	1
+R0348	dist/styles.css	253:1158	index + portal	all	.phone-field	border	1px solid var(--line)	1	1
+R0348	dist/styles.css	253:1187	index + portal	all	.phone-field	border-radius	12px	1	1
+R0349	dist/styles.css	253:1258	index + portal	all	.phone-field span	border-right	1px solid var(--line)	1	1
+R0350	dist/styles.css	253:1366	index + portal	all	.phone-field input	border	0	1	1
+R0350	dist/styles.css	253:1375	index + portal	all	.phone-field input	outline	0	1	1
+R0352	dist/styles.css	253:1555	index + portal	all	.role-options button	border	1px solid var(--line)	1	1
+R0352	dist/styles.css	253:1600	index + portal	all	.role-options button	border-radius	10px	1	1
+R0353	dist/styles.css	253:1692	index + portal	all	.role-options button.active	border-color	var(--green)	1	1
+R0357	dist/styles.css	254:235	index + portal	all	.quiz-modal-top span:last-child	border-radius	8px	1	1
+R0358	dist/styles.css	254:327	index + portal	all	.quiz-progress	border-radius	10px	1	1
+R0363	dist/styles.css	254:717	index + portal	all	.answer-list button	border	1px solid var(--line)	1	1
+R0363	dist/styles.css	254:746	index + portal	all	.answer-list button	border-radius	11px	1	1
+R0364	dist/styles.css	254:886	index + portal	all	.answer-list button:hover	border-color	var(--green)	1	1
+R0366	dist/styles.css	254:1034	index + portal	all	.result-ring	border-radius	50%	1	1
+R0366	dist/styles.css	254:1084	index + portal	all	.result-ring	border	9px solid #e8f4ee	1	1
+R0366	dist/styles.css	254:1109	index + portal	all	.result-ring	border-top-color	var(--green)	1	1
+R0376	dist/styles.css	256:144	index + portal	all	.toast	border-radius	11px	1	1
+R0376	dist/styles.css	256:163	index + portal	all	.toast	box-shadow	0 12px 35px rgba(0,0,0,.25)	1	1
+R0416	dist/styles.css	273:263	index + portal	@media (max-width:820px)	.proof-strip div:nth-child(2)	border-right	0	1	0
+R0417	dist/styles.css	273:311	index + portal	@media (max-width:820px)	.proof-strip div:nth-child(-n+2)	border-bottom	1px solid rgba(255,255,255,.12)	1	0
+R0447	dist/styles.css	282:106	index + portal	@media (max-width:560px)	.announcement a	border-left	0	1	0
+R0453	dist/styles.css	283:225	index + portal	@media (max-width:560px)	.coin-pill	border	0	1	0
+R0455	dist/styles.css	283:331	index + portal	@media (max-width:560px)	.profile-button>span	border-radius	10px	1	0
+R0467	dist/styles.css	286:30	index + portal	@media (max-width:560px)	.hero-console	border-radius	21px	1	0
+R0469	dist/styles.css	286:153	index + portal	@media (max-width:560px)	.journey-card	border-radius	14px	1	0
+R0470	dist/styles.css	286:209	index + portal	@media (max-width:560px)	.journey-icon	border-radius	9px	1	0
+R0486	dist/styles.css	288:31	index + portal	@media (max-width:560px)	.feature-panel	border-radius	20px	1	0
+R0501	dist/styles.css	290:112	index + portal	@media (max-width:560px)	.product-studio	border-radius	21px	1	0
+R0542	dist/styles.css	295:68	index + portal	@media (max-width:560px)	.track-card	border-radius	20px	1	0
+R0553	dist/styles.css	297:59	index + portal	@media (max-width:560px)	.final-card	border-radius	22px	1	0
+R0561	dist/styles.css	299:216	index + portal	@media (max-width:560px)	.mobile-dock	backdrop-filter	blur(16px)	1	0
+R0561	dist/styles.css	299:243	index + portal	@media (max-width:560px)	.mobile-dock	border-top	1px solid var(--line)	1	0
+R0561	dist/styles.css	299:276	index + portal	@media (max-width:560px)	.mobile-dock	box-shadow	0 -8px 30px rgba(18,45,37,.08)	1	0
+R0562	dist/styles.css	299:438	index + portal	@media (max-width:560px)	.mobile-dock a,.mobile-dock button	border	0	1	0
+R0566	dist/styles.css	300:56	index + portal	@media (max-width:560px)	.modal-card	border-radius	24px 24px 15px 15px	1	0
+R0569	dist/styles.css	300:206	index + portal	@media (max-width:560px)	.reel-modal	border-radius	24px 24px 15px 15px	1	0
+R0576	dist/portal.css	2:131	portal	all	.talk-live-entry	border	1px solid #accbbc	1	1
+R0576	dist/portal.css	2:156	portal	all	.talk-live-entry	border-radius	12px	1	1
+R0577	dist/portal.css	2:269	portal	all	.talk-live-entry .talk-play	border-radius	11px	1	1
+R0585	dist/portal.css	2:765	portal	all	.talk-live-entry:focus-visible,.talk-side a:focus-visible	outline	3px solid #aa4d22	1	1
+R0585	dist/portal.css	2:791	portal	all	.talk-live-entry:focus-visible,.talk-side a:focus-visible	outline-offset	3px	1	1
+R0586	dist/portal.css	3:30	portal	all	.portal-main	outline	0	1	1
+R0590	dist/portal.css	7:74	portal	all	.portal-hero:after	border	58px solid rgba(255,255,255,.05)	1	1
+R0590	dist/portal.css	7:114	portal	all	.portal-hero:after	border-radius	50%	1	1
+R0596	dist/portal.css	13:45	portal	all	.hero-side-note	border-radius	16px	1	1
+R0596	dist/portal.css	13:97	portal	all	.hero-side-note	border	1px solid rgba(255,255,255,.16)	1	1
+R0600	dist/portal.css	15:220	portal	all	.hero-side-note .status-line:before	border-radius	50%	1	1
+R0600	dist/portal.css	15:257	portal	all	.hero-side-note .status-line:before	box-shadow	0 0 0 5px rgba(91,213,155,.12)	1	1
+R0603	dist/portal.css	19:30	portal	all	.portal-card	border	1px solid var(--line)	1	1
+R0603	dist/portal.css	19:59	portal	all	.portal-card	border-radius	21px	1	1
+R0603	dist/portal.css	19:78	portal	all	.portal-card	box-shadow	0 16px 44px rgba(18,49,41,.07)	1	1
+R0608	dist/portal.css	22:212	portal	all	.portal-section-title>a,.portal-section-title>button	border	0	1	1
+R0610	dist/portal.css	23:125	portal	all	.portal-tabs button	border	1px solid var(--line)	1	1
+R0610	dist/portal.css	23:184	portal	all	.portal-tabs button	border-radius	10px	1	1
+R0611	dist/portal.css	23:302	portal	all	.portal-tabs button.active	border-color	var(--green)	1	1
+R0613	dist/portal.css	25:27	portal	all	.soft-btn	border	1px solid var(--line)	1	1
+R0613	dist/portal.css	25:56	portal	all	.soft-btn	border-radius	11px	1	1
+R0614	dist/portal.css	26:29	portal	all	.orange-btn	border	0	1	1
+R0614	dist/portal.css	26:38	portal	all	.orange-btn	border-radius	11px	1	1
+R0614	dist/portal.css	26:139	portal	all	.orange-btn	box-shadow	0 10px 22px rgba(243,108,33,.2)	1	1
+R0615	dist/portal.css	27:13	portal	all	.plain-link	border	0	1	1
+R0617	dist/portal.css	29:54	portal	all	.pill	border-radius	999px	1	1
+R0624	dist/portal.css	33:41	portal	all	.post-card	border	1px solid var(--line)	1	1
+R0624	dist/portal.css	33:70	portal	all	.post-card	border-radius	18px	1	1
+R0626	dist/portal.css	34:83	portal	all	.avatar	border-radius	12px	1	1
+R0630	dist/portal.css	34:447	portal	all	.verify-mark	border-radius	50%	1	1
+R0636	dist/portal.css	34:814	portal	all	.post-tags span	border-radius	6px	1	1
+R0637	dist/portal.css	34:948	portal	all	.post-actions	border-top	1px solid #edf0ec	1	1
+R0638	dist/portal.css	34:998	portal	all	.post-actions button	border	0	1	1
+R0641	dist/portal.css	35:131	portal	all	.verified-person	border	1px solid var(--line)	1	1
+R0641	dist/portal.css	35:160	portal	all	.verified-person	border-radius	13px	1	1
+R0642	dist/portal.css	35:227	portal	all	.verified-person .avatar	border-radius	10px	1	1
+R0646	dist/portal.css	35:448	portal	all	.verified-person button	border	0	1	1
+R0646	dist/portal.css	35:495	portal	all	.verified-person button	border-radius	7px	1	1
+R0647	dist/portal.css	36:47	portal	all	.community-rules	border-radius	14px	1	1
+R0647	dist/portal.css	36:85	portal	all	.community-rules	border	1px solid #f3e1a5	1	1
+R0654	dist/portal.css	39:304	portal	all	.quiz-timer	border-radius	9px	1	1
+R0655	dist/portal.css	39:419	portal	all	.quiz-bar	border-radius	10px	1	1
+R0660	dist/portal.css	39:829	portal	all	.quiz-answer	border	1px solid var(--line)	1	1
+R0660	dist/portal.css	39:858	portal	all	.quiz-answer	border-radius	12px	1	1
+R0661	dist/portal.css	39:1027	portal	all	.quiz-answer span	border-radius	8px	1	1
+R0662	dist/portal.css	39:1151	portal	all	.quiz-answer:hover,.quiz-answer.selected	border-color	var(--green)	1	1
+R0670	dist/portal.css	40:292	portal	all	.leader-tabs button	border	1px solid rgba(255,255,255,.18)	1	1
+R0670	dist/portal.css	40:368	portal	all	.leader-tabs button	border-radius	7px	1	1
+R0672	dist/portal.css	40:605	portal	all	.leader-row	border-bottom	1px solid #eef0ed	1	1
+R0679	dist/portal.css	43:94	portal	all	.stepper	border	1px solid var(--line)	1	1
+R0679	dist/portal.css	43:123	portal	all	.stepper	border-radius	16px	1	1
+R0680	dist/portal.css	43:223	portal	all	.step	border-right	1px solid var(--line)	1	1
+R0681	dist/portal.css	43:289	portal	all	.step:last-child	border-right	0	1	1
+R0682	dist/portal.css	43:338	portal	all	.step span	border-radius	8px	1	1
+R0690	dist/portal.css	44:176	portal	all	.portal-search	border	1px solid var(--line)	1	1
+R0690	dist/portal.css	44:221	portal	all	.portal-search	border-radius	11px	1	1
+R0692	dist/portal.css	44:305	portal	all	.portal-search input	border	0	1	1
+R0692	dist/portal.css	44:314	portal	all	.portal-search input	outline	0	1	1
+R0693	dist/portal.css	44:390	portal	all	.select-control	border	1px solid var(--line)	1	1
+R0693	dist/portal.css	44:435	portal	all	.select-control	border-radius	11px	1	1
+R0700	dist/portal.css	45:310	portal	all	.filter-list button	border	0	1	1
+R0716	dist/portal.css	46:889	portal	all	.catalog-rate	border-top	1px solid #eef0ed	1	1
+R0720	dist/portal.css	46:1131	portal	all	.catalog-info button	border	0	1	1
+R0720	dist/portal.css	46:1140	portal	all	.catalog-info button	border-radius	9px	1	1
+R0723	dist/portal.css	47:146	portal	all	.form-section	border-bottom	1px solid var(--line)	1	1
+R0724	dist/portal.css	47:207	portal	all	.form-section:last-child	border	0	1	1
+R0731	dist/portal.css	47:596	portal	all	.field input,.field textarea,.field select	border	1px solid var(--line)	1	1
+R0731	dist/portal.css	47:625	portal	all	.field input,.field textarea,.field select	border-radius	10px	1	1
+R0731	dist/portal.css	47:696	portal	all	.field input,.field textarea,.field select	outline	0	1	1
+R0733	dist/portal.css	47:815	portal	all	.field input:focus,.field textarea:focus,.field select:focus	border-color	var(--green)	1	1
+R0735	dist/portal.css	48:103	portal	all	.moq-options button	border	1px solid var(--line)	1	1
+R0735	dist/portal.css	48:148	portal	all	.moq-options button	border-radius	9px	1	1
+R0736	dist/portal.css	48:258	portal	all	.moq-options button.active	border-color	var(--green)	1	1
+R0738	dist/portal.css	49:103	portal	all	.label-option	border	2px solid transparent	1	1
+R0738	dist/portal.css	49:132	portal	all	.label-option	border-radius	9px	1	1
+R0739	dist/portal.css	49:234	portal	all	.label-option i	border-radius	6px	1	1
+R0744	dist/portal.css	49:644	portal	all	.label-option.active	border-color	var(--orange)	1	1
+R0749	dist/portal.css	50:398	portal	all	.preview-bottle	border-radius	18px 18px 23px 23px	1	1
+R0749	dist/portal.css	50:432	portal	all	.preview-bottle	box-shadow	0 18px 28px rgba(10,48,40,.14)	1	1
+R0750	dist/portal.css	50:569	portal	all	.preview-bottle:before	border-radius	8px	1	1
+R0751	dist/portal.css	50:659	portal	all	.preview-label	border-radius	10px	1	1
+R0751	dist/portal.css	50:729	portal	all	.preview-label	border	2px solid #fff	1	1
+R0760	dist/portal.css	50:1373	portal	all	.summary-list	border-top	1px solid var(--line)	1	1
+R0763	dist/portal.css	50:1600	portal	all	.summary-row.total	border-top	1px solid var(--line)	1	1
+R0764	dist/portal.css	50:1706	portal	all	.no-pay-note	border-radius	9px	1	1
+R0767	dist/portal.css	51:142	portal	all	.review-summary	border-radius	15px	1	1
+R0769	dist/portal.css	51:268	portal	all	.success-icon	border-radius	50%	1	1
+R0777	dist/portal.css	54:318	portal	all	.shop-bottle	border-radius	11px	1	1
+R0777	dist/portal.css	54:389	portal	all	.shop-bottle	box-shadow	0 12px 20px rgba(20,35,31,.13)	1	1
+R0778	dist/portal.css	54:539	portal	all	.shop-bottle:before	border-radius	6px	1	1
+R0779	dist/portal.css	54:678	portal	all	.shop-bottle:after	border-radius	7px	1	1
+R0792	dist/portal.css	55:597	portal	all	.qty-stepper	border	1px solid var(--line)	1	1
+R0792	dist/portal.css	55:626	portal	all	.qty-stepper	border-radius	8px	1	1
+R0793	dist/portal.css	55:680	portal	all	.qty-stepper button	border	0	1	1
+R0795	dist/portal.css	55:814	portal	all	.add-order	border	0	1	1
+R0795	dist/portal.css	55:823	portal	all	.add-order	border-radius	8px	1	1
+R0796	dist/portal.css	56:77	portal	all	.order-fab	border	0	1	1
+R0796	dist/portal.css	56:86	portal	all	.order-fab	border-radius	14px	1	1
+R0796	dist/portal.css	56:227	portal	all	.order-fab	box-shadow	0 14px 35px rgba(243,108,33,.3)	1	1
+R0797	dist/portal.css	56:306	portal	all	.order-fab i	border-radius	7px	1	1
+R0798	dist/portal.css	57:144	portal	all	.order-drawer	box-shadow	-25px 0 70px rgba(0,0,0,.18)	1	1
+R0802	dist/portal.css	57:518	portal	all	.drawer-head	border-bottom	1px solid var(--line)	1	1
+R0805	dist/portal.css	57:712	portal	all	.drawer-head button	border	0	1	1
+R0805	dist/portal.css	57:763	portal	all	.drawer-head button	border-radius	50%	1	1
+R0806	dist/portal.css	57:904	portal	all	.drawer-item	border-bottom	1px solid #eef0ed	1	1
+R0807	dist/portal.css	57:977	portal	all	.drawer-item-mark	border-radius	8px	1	1
+R0813	dist/portal.css	57:1436	portal	all	.drawer-foot	border-top	1px solid var(--line)	1	1
+R0820	dist/portal.css	60:129	portal	all	.course-filters button	border	1px solid var(--line)	1	1
+R0820	dist/portal.css	60:174	portal	all	.course-filters button	border-radius	11px	1	1
+R0827	dist/portal.css	60:848	portal	all	.course-cover:after	border-radius	50%	1	1
+R0827	dist/portal.css	60:866	portal	all	.course-cover:after	border	28px solid rgba(255,255,255,.08)	1	1
+R0836	dist/portal.css	60:1513	portal	all	.course-meta span	border-left	2px solid #ef8b3e	1	1
+R0839	dist/portal.css	60:1682	portal	all	.course-info button	border	0	1	1
+R0839	dist/portal.css	60:1691	portal	all	.course-info button	border-radius	9px	1	1
+R0842	dist/portal.css	61:122	portal	all	.live-date	border-radius	12px	1	1
+R0858	dist/portal.css	64:591	portal	all	.wallet-signin	border	0	1	1
+R0858	dist/portal.css	64:600	portal	all	.wallet-signin	border-radius	10px	1	1
+R0861	dist/portal.css	64:817	portal	all	.coin-rule .rule-icon	border-radius	11px	1	1
+R0866	dist/portal.css	64:1163	portal	all	.history-head	border-bottom	1px solid var(--line)	1	1
+R0868	dist/portal.css	64:1383	portal	all	.history-row	border-bottom	1px solid #eef0ed	1	1
+R0879	dist/portal.css	67:400	portal	all	.track-result-head	border-bottom	1px solid var(--line)	1	1
+R0888	dist/portal.css	67:1041	portal	all	.track-dot	border-radius	50%	1	1
+R0890	dist/portal.css	67:1280	portal	all	.track-step.active .track-dot	box-shadow	0 0 0 7px #fff2cf	1	1
+R0893	dist/portal.css	67:1459	portal	all	.track-message	border-radius	10px	1	1
+R0894	dist/portal.css	67:1596	portal	all	.past-order	border-bottom	1px solid var(--line)	1	1
+R0899	dist/portal.css	67:1860	portal	all	.past-order button	border	0	1	1
+R0899	dist/portal.css	67:1907	portal	all	.past-order button	border-radius	8px	1	1
+R0901	dist/portal.css	70:82	portal	all	.feedback-filter button	border	1px solid var(--line)	1	1
+R0901	dist/portal.css	70:127	portal	all	.feedback-filter button	border-radius	9px	1	1
+R0907	dist/portal.css	70:620	portal	all	.feedback-badge	border-radius	7px	1	1
+R0913	dist/portal.css	70:1028	portal	all	.feedback-info footer button	border	0	1	1
+R0916	dist/portal.css	73:179	portal	all	.partner-icon,.purpose-icon	border-radius	13px	1	1
+R0920	dist/portal.css	73:523	portal	all	.partner-card button	border	0	1	1
+R0924	dist/portal.css	73:878	portal	all	.trust-band	border-radius	18px	1	1
+R0925	dist/portal.css	73:982	portal	all	.trust-band div	border-right	1px solid rgba(255,255,255,.12)	1	1
+R0926	dist/portal.css	73:1072	portal	all	.trust-band div:last-child	border	0	1	1
+R0931	dist/portal.css	74:138	portal	all	.profile-avatar	border-radius	20px	1	1
+R0934	dist/portal.css	74:443	portal	all	.profile-progress	border-radius	12px	1	1
+R0936	dist/portal.css	74:636	portal	all	.profile-progress i	border-radius	10px	1	1
+R0938	dist/portal.css	74:788	portal	all	.profile-menu button	border	0	1	1
+R0938	dist/portal.css	74:797	portal	all	.profile-menu button	border-top	1px solid var(--line)	1	1
+R0948	dist/portal.css	74:1501	portal	all	.interest-chips button	border	1px solid var(--line)	1	1
+R0948	dist/portal.css	74:1546	portal	all	.interest-chips button	border-radius	999px	1	1
+R0949	dist/portal.css	74:1664	portal	all	.interest-chips button.active	border-color	#b8d7ca	1	1
+R0952	dist/portal.css	77:222	portal	all	.portal-backdrop	backdrop-filter	blur(7px)	1	1
+R0953	dist/portal.css	77:357	portal	all	.portal-dialog	border-radius	23px	1	1
+R0953	dist/portal.css	77:405	portal	all	.portal-dialog	box-shadow	0 34px 90px rgba(0,0,0,.28)	1	1
+R0954	dist/portal.css	77:519	portal	all	.portal-close	border	0	1	1
+R0954	dist/portal.css	77:528	portal	all	.portal-close	border-radius	50%	1	1
+R0955	dist/portal.css	77:615	portal	all	.modal-icon	border-radius	17px	1	1
+R0960	dist/portal.css	77:990	portal	all	.otp-row input	border	1px solid var(--line)	1	1
+R0960	dist/portal.css	77:1019	portal	all	.otp-row input	border-radius	10px	1	1
+R0960	dist/portal.css	77:1053	portal	all	.otp-row input	outline	0	1	1
+R0961	dist/portal.css	77:1091	portal	all	.portal-notice	border-radius	10px	1	1
+R1000	dist/portal.css	90:165	portal	@media(max-width:560px)	.portal-card	border-radius	16px	1	0
+R1012	dist/portal.css	92:44	portal	@media(max-width:560px)	.step	border-right	0	1	0
+R1012	dist/portal.css	92:59	portal	@media(max-width:560px)	.step	border-bottom	1px solid var(--line)	1	0
+R1013	dist/portal.css	92:130	portal	@media(max-width:560px)	.step:last-child	border	0	1	0
+R1040	dist/portal.css	93:854	portal	@media(max-width:560px)	.trust-band div:nth-child(2n)	border-right	0	1	0
+R1043	dist/portal.css	93:985	portal	@media(max-width:560px)	.portal-dialog	border-radius	23px 23px 13px 13px	1	0
+R1046	dist/member-v8.css	1:46	portal	all	.sv8-member	border	1px solid #decead	1	1
+R1046	dist/member-v8.css	1:71	portal	all	.sv8-member	border-radius	22px	1	1
+R1046	dist/member-v8.css	1:152	portal	all	.sv8-member	box-shadow	0 28px 80px #042a2050	1	1
+R1047	dist/member-v8.css	2:53	portal	all	.sv8-member::backdrop	backdrop-filter	blur(4px)	1	1
+R1049	dist/member-v8.css	4:108	portal	all	.sv8-member-x	border	0	1	1
+R1049	dist/member-v8.css	4:136	portal	all	.sv8-member-x	border-radius	50%	1	1
+R1053	dist/member-v8.css	8:115	portal	all	.sv8-member-native,.sv8-member-form button	border-radius	9px	1	1
+R1060	dist/member-v8.css	14:55	portal	all	.sv8-member-form input	border	1px solid #bfc8bf	1	1
+R1060	dist/member-v8.css	14:80	portal	all	.sv8-member-form input	border-radius	7px	1	1
+R1061	dist/member-v8.css	15:25	portal	all	.sv8-member-form button	border	1px solid #b87732	1	1
+R1067	dist/commerce-v8.css	1:211	portal	all	.co-steps li	border	1px solid #e5d8b0	1	1
+R1067	dist/commerce-v8.css	1:236	portal	all	.co-steps li	border-radius	.85rem	1	1
+R1068	dist/commerce-v8.css	1:283	portal	all	.co-steps b	border-radius	50%	1	1
+R1071	dist/commerce-v8.css	1:614	portal	all	.co-topic	border-radius	.65rem	1	1
+R1073	dist/commerce-v8.css	1:730	portal	all	.co-topic select	border	1px solid #a6bbac	1	1
+R1073	dist/commerce-v8.css	1:755	portal	all	.co-topic select	border-radius	.5rem	1	1
+R1076	dist/commerce-v8.css	1:963	portal	all	.co-hero	border-radius	1.2rem	1	1
+R1076	dist/commerce-v8.css	1:1082	portal	all	.co-hero	border-bottom	4px solid #edbe5e	1	1
+R1083	dist/commerce-v8.css	1:1533	portal	all	.co-card	border	1px solid #d5dfd3	1	1
+R1083	dist/commerce-v8.css	1:1591	portal	all	.co-card	border-radius	1rem	1	1
+R1083	dist/commerce-v8.css	1:1647	portal	all	.co-card	box-shadow	0 5px 16px #234b3410	1	1
+R1087	dist/commerce-v8.css	1:1875	portal	all	.co-note	border-radius	.55rem	1	1
+R1088	dist/commerce-v8.css	1:2046	portal	all	.co-btn,.co-filter button	border	1px solid transparent	1	1
+R1088	dist/commerce-v8.css	1:2096	portal	all	.co-btn,.co-filter button	border-radius	.65rem	1	1
+R1090	dist/commerce-v8.css	1:2258	portal	all	.co-btn.quiet,.co-filter button	border-color	#bdcfbf	1	1
+R1094	dist/commerce-v8.css	1:2503	portal	all	.co-row	border-bottom	1px solid #dde5da	1	1
+R1102	dist/commerce-v8.css	1:3071	portal	all	.co-card input:not([type=checkbox])	border	1px solid #acbeaf	1	1
+R1102	dist/commerce-v8.css	1:3096	portal	all	.co-card input:not([type=checkbox])	border-radius	.5rem	1	1
+R1106	dist/commerce-v8.css	1:3508	portal	all	.co-pill	border-radius	2rem	1	1
+R1109	dist/commerce-v8.css	1:3788	portal	all	.co-timeline li	border-left	2px solid #cbd7cd	1	1
+R1110	dist/commerce-v8.css	1:3955	portal	all	.co-timeline li::before	border-radius	50%	1	1
+R1112	dist/commerce-v8.css	1:4061	portal	all	.co-timeline li.done	border-color	#48875a	1	1
+R1113	dist/commerce-v8.css	1:4140	portal	all	.co-timeline li:last-child	border-color	transparent	1	1
+R1118	dist/commerce-v8.css	1:4445	portal	all	.co-wrap :focus-visible,.co-topic select:focus-visible	outline	3px solid #b46523	1	1
+R1118	dist/commerce-v8.css	1:4471	portal	all	.co-wrap :focus-visible,.co-topic select:focus-visible	outline-offset	2px	1	1
+R1132	dist/commerce-v8.css	2:388	portal	all	.ls-steps li	border	1px solid var(--ls-line)	1	1
+R1132	dist/commerce-v8.css	2:439	portal	all	.ls-steps li	border-radius	.8rem	1	1
+R1133	dist/commerce-v8.css	2:642	portal	all	.ls-steps b	border	1px solid currentColor	1	1
+R1133	dist/commerce-v8.css	2:672	portal	all	.ls-steps b	border-radius	50%	1	1
+R1139	dist/commerce-v8.css	2:978	portal	all	.ls-logo-field	border	1px dashed #8ba78c	1	1
+R1139	dist/commerce-v8.css	2:1004	portal	all	.ls-logo-field	border-radius	.85rem	1	1
+R1141	dist/commerce-v8.css	2:1277	portal	all	.ls-logo-field [data-logo-preview] img	border	1px solid #d5dfd4	1	1
+R1141	dist/commerce-v8.css	2:1302	portal	all	.ls-logo-field [data-logo-preview] img	border-radius	.45rem	1	1
+R1143	dist/commerce-v8.css	2:1440	portal	all	.ls-demo-id	border-radius	.65rem	1	1
+R1145	dist/commerce-v8.css	2:1539	portal	all	.ls-message:not(:empty)	border-left	3px solid #bb591e	1	1
+R1154	dist/commerce-v8.css	2:2257	portal	all	.ls-sheet	border	1px solid var(--ls-line)	1	1
+R1154	dist/commerce-v8.css	2:2289	portal	all	.ls-sheet	border-radius	.8rem	1	1
+R1160	dist/commerce-v8.css	2:2914	portal	all	.ls-ref	border-radius	.6rem	1	1
+R1160	dist/commerce-v8.css	2:2952	portal	all	.ls-ref	border	1px solid #e5ece5	1	1
+R1164	dist/commerce-v8.css	2:3212	portal	all	.ls-label	border	2px solid #255c43	1	1
+R1164	dist/commerce-v8.css	2:3237	portal	all	.ls-label	border-top	5px solid #e39632	1	1
+R1164	dist/commerce-v8.css	2:3266	portal	all	.ls-label	outline	1px solid #d9ac5d	1	1
+R1164	dist/commerce-v8.css	2:3292	portal	all	.ls-label	outline-offset	-7px	1	1
+R1170	dist/commerce-v8.css	2:3910	portal	all	.ls-mark	border-top	1px solid #b8c5ad	1	1
+R1172	dist/commerce-v8.css	2:4110	portal	all	.ls-approve	border-radius	.65rem	1	1
+R1173	dist/commerce-v8.css	2:4181	portal	all	.ls-proof-dialog	border	1px solid var(--ls-line)	1	1
+R1173	dist/commerce-v8.css	2:4213	portal	all	.ls-proof-dialog	border-radius	1rem	1	1
+R1173	dist/commerce-v8.css	2:4310	portal	all	.ls-proof-dialog	box-shadow	0 15px 80px #0e342c59	1	1
+R1175	dist/commerce-v8.css	2:4504	portal	all	.ls-toolbar	border-bottom	1px solid var(--ls-line)	1	1
+R1187	dist/commerce-v8.css	3:451	portal	@media(max-width:500px)	.ls-proof-dialog	border	0	1	0
+R1187	dist/commerce-v8.css	3:460	portal	@media(max-width:500px)	.ls-proof-dialog	border-radius	0	1	0
+R1194	dist/commerce-v8.css	4:417	portal	@media print	.ls-proof-dialog[open]	box-shadow	none!important	0	0
+R1194	dist/commerce-v8.css	4:443	portal	@media print	.ls-proof-dialog[open]	border	0!important	0	0
+R1206	dist/classroom-v8.css	2:100	portal	all	.cl8-hero	border-radius	24px	1	1
+R1206	dist/classroom-v8.css	2:167	portal	all	.cl8-hero	border-bottom	4px solid #d79b37	1	1
+R1217	dist/classroom-v8.css	3:177	portal	all	.cl8-classlist a	border	1px solid var(--line)	1	1
+R1217	dist/classroom-v8.css	3:206	portal	all	.cl8-classlist a	border-radius	30px	1	1
+R1219	dist/classroom-v8.css	3:348	portal	all	.cl8-course,.cl8-panel	border	1px solid var(--line)	1	1
+R1219	dist/classroom-v8.css	3:430	portal	all	.cl8-course,.cl8-panel	border-radius	18px	1	1
+R1221	dist/classroom-v8.css	3:591	portal	all	.cl8-meter	border-left	1px solid #d9c58b	1	1
+R1230	dist/classroom-v8.css	3:1165	portal	all	.cl8-tile	border	1px solid var(--line)	1	1
+R1230	dist/classroom-v8.css	3:1219	portal	all	.cl8-tile	border-radius	14px	1	1
+R1231	dist/classroom-v8.css	3:1328	portal	all	.cl8-tile.ready,.cl8-tile.done	border-color	#83ae85	1	1
+R1234	dist/classroom-v8.css	3:1570	portal	all	.cl8-tiletop span	border-radius	9px	1	1
+R1238	dist/classroom-v8.css	3:1869	portal	all	.cl8-btn,.cl8-tileactions button,.cl8 a.cl8-btn	border	0	1	1
+R1238	dist/classroom-v8.css	3:1878	portal	all	.cl8-btn,.cl8-tileactions button,.cl8 a.cl8-btn	border-radius	9px	1	1
+R1241	dist/classroom-v8.css	3:2220	portal	all	.cl8 a:focus-visible,.cl8 button:focus-visible,.cl8 summary:focus-visible	outline	3px solid #ca791d	1	1
+R1241	dist/classroom-v8.css	3:2246	portal	all	.cl8 a:focus-visible,.cl8 button:focus-visible,.cl8 summary:focus-visible	outline-offset	2px	1	1
+R1244	dist/classroom-v8.css	3:2393	portal	all	.cl8-player	border-radius	15px	1	1
+R1247	dist/classroom-v8.css	3:2622	portal	all	.cl8-mark	border-radius	5px	1	1
+R1254	dist/classroom-v8.css	3:3060	portal	all	.cl8-author input:not([type=checkbox]),.cl8-author select	border	1px solid #a8b4a6	1	1
+R1254	dist/classroom-v8.css	3:3085	portal	all	.cl8-author input:not([type=checkbox]),.cl8-author select	border-radius	8px	1	1
+R1257	dist/classroom-v8.css	3:3239	portal	all	.cl8-exam fieldset	border	1px solid var(--line)	1	1
+R1257	dist/classroom-v8.css	3:3281	portal	all	.cl8-exam fieldset	border-radius	10px	1	1
+R1262	dist/classroom-v8.css	3:3621	portal	all	.cl8-status:not(:empty)	border	1px solid #b59742	1	1
+R1262	dist/classroom-v8.css	3:3646	portal	all	.cl8-status:not(:empty)	border-radius	9px	1	1
+R1265	dist/classroom-v8.css	4:64	portal	@media(max-width:580px)	.cl8-hero	border-radius	14px	1	0
+R1267	dist/classroom-v8.css	4:132	portal	@media(max-width:580px)	.cl8-meter	border	0	1	0
+R1286	dist/courses-section.css	11:71	portal	all	.academy :where(a,button,summary,input,select,textarea):focus-visible	outline	3px solid #984322	1	1
+R1286	dist/courses-section.css	11:97	portal	all	.academy :where(a,button,summary,input,select,textarea):focus-visible	outline-offset	3px	1	1
+R1289	dist/courses-section.css	14:104	portal	all	.academy .ac-head	border	1px solid #164a3a	1	1
+R1289	dist/courses-section.css	14:129	portal	all	.academy .ac-head	border-radius	22px	1	1
+R1289	dist/courses-section.css	14:184	portal	all	.academy .ac-head	box-shadow	inset 0 3px 0 #e88f55	1	1
+R1290	dist/courses-section.css	15:111	portal	all	.academy .ac-head::after	border-radius	50%	1	1
+R1290	dist/courses-section.css	15:153	portal	all	.academy .ac-head::after	border	1px solid #879f83	1	1
+R1290	dist/courses-section.css	15:178	portal	all	.academy .ac-head::after	box-shadow	0 0 0 1.5rem #164a3a,0 0 0 calc(1.5rem + 1px) #587f65,0 0 0 3rem #164a3a,0 0 0 calc(3rem + 1px) #587f65,0 0 0 4.5rem #164a3a,0 0 0 calc(4.5rem + 1px) #446e58	1	1
+R1298	dist/courses-section.css	23:48	portal	all	.academy .ac-facts>span	border-inline-start	2px solid #d79a62	1	1
+R1311	dist/courses-section.css	36:85	portal	all	.academy .ac-jump	border-bottom	1px solid var(--ac-line)	1	1
+R1312	dist/courses-section.css	37:118	portal	all	.academy .ac-jump a	border	1px solid var(--ac-line)	1	1
+R1312	dist/courses-section.css	37:150	portal	all	.academy .ac-jump a	border-radius	.6rem	1	1
+R1313	dist/courses-section.css	38:61	portal	all	.academy .ac-jump a:hover,.academy .ac-jump a:focus-visible	border-color	var(--ac-green)	1	1
+R1314	dist/courses-section.css	39:91	portal	all	.academy:not(.ac-is-detail) .ac-jump .ac-jump-home	border-color	var(--ac-green)	1	1
+R1316	dist/courses-section.css	41:36	portal	all	.academy .ac-archive:focus-visible	outline	2px solid var(--ac-clay)	1	1
+R1316	dist/courses-section.css	41:69	portal	all	.academy .ac-archive:focus-visible	outline-offset	3px	1	1
+R1319	dist/courses-section.css	44:66	portal	all	.academy .ac-card	border	1px solid var(--ac-line)	1	1
+R1319	dist/courses-section.css	44:98	portal	all	.academy .ac-card	border-radius	16px	1	1
+R1319	dist/courses-section.css	44:149	portal	all	.academy .ac-card	box-shadow	0 4px 15px #22483308	1	1
+R1320	dist/courses-section.css	45:56	portal	all	.academy .ac-card:hover,.academy .ac-card:focus-within	border-color	#8aa491	1	1
+R1321	dist/courses-section.css	46:170	portal	all	.academy .ac-art	border-bottom	1px solid #314d3d21	1	1
+R1329	dist/courses-section.css	54:138	portal	all	.academy .ac-art-label	border-radius	5px	1	1
+R1333	dist/courses-section.css	58:141	portal	all	.academy .ac-pill,.academy .ac-tag	border-radius	99px	1	1
+R1337	dist/courses-section.css	62:171	portal	all	.academy .ac-a,.academy .ac-back	border	none	1	1
+R1342	dist/courses-section.css	67:240	portal	all	.academy .ac-btn,.academy .ac-more>summary	border	1px solid #9eb1a3	1	1
+R1342	dist/courses-section.css	67:265	portal	all	.academy .ac-btn,.academy .ac-more>summary	border-radius	9px	1	1
+R1344	dist/courses-section.css	69:88	portal	all	.academy .ac-btn.ac-primary,.academy .ac-primary	border-color	var(--ac-green)	1	1
+R1345	dist/courses-section.css	70:81	portal	all	.academy .ac-btn.ac-primary:hover,.academy .ac-primary:hover	border-color	#103829	1	1
+R1346	dist/courses-section.css	71:83	portal	all	.academy .ac-btn:disabled,.academy .ac-btn[aria-disabled=true]	border-color	#ced5cf	1	1
+R1350	dist/courses-section.css	75:60	portal	all	.academy .ac-panel,.academy .ac-side-inner	border	1px solid var(--ac-line)	1	1
+R1350	dist/courses-section.css	75:92	portal	all	.academy .ac-panel,.academy .ac-side-inner	border-radius	16px	1	1
+R1357	dist/courses-section.css	82:25	portal	all	.academy .ac-detail-art	border	1px solid var(--ac-line)	1	1
+R1357	dist/courses-section.css	82:57	portal	all	.academy .ac-detail-art	border-radius	15px	1	1
+R1358	dist/courses-section.css	83:47	portal	all	.academy .ac-panel .ac-art	border-radius	10px	1	1
+R1360	dist/courses-section.css	85:64	portal	all	.academy .ac-head .ac-primary	border-color	#fff0d2	1	1
+R1361	dist/courses-section.css	86:27	portal	all	.academy .ac-main>.ac-art	border-radius	14px	1	1
+R1365	dist/courses-section.css	90:66	portal	all	.academy .ac-side-inner	border-top	3px solid #c76a37	1	1
+R1365	dist/courses-section.css	90:95	portal	all	.academy .ac-side-inner	box-shadow	0 6px 20px #123f3009	1	1
+R1367	dist/courses-section.css	92:60	portal	all	.academy .ac-video	border-radius	12px	1	1
+R1368	dist/courses-section.css	93:123	portal	all	.academy :where(iframe,video).ac-video,.academy .ac-video :where(iframe,video)	border	0	1	1
+R1373	dist/courses-section.css	98:141	portal	all	.academy .ac-mobile-menu	border	1px solid var(--ac-line)	1	1
+R1373	dist/courses-section.css	98:173	portal	all	.academy .ac-mobile-menu	border-radius	12px	1	1
+R1373	dist/courses-section.css	98:209	portal	all	.academy .ac-mobile-menu	box-shadow	0 8px 24px #152c242b	1	1
+R1374	dist/courses-section.css	99:80	portal	all	.academy .ac-mobile-menu :where(button,a)	border	0	1	1
+R1374	dist/courses-section.css	99:89	portal	all	.academy .ac-mobile-menu :where(button,a)	border-radius	6px	1	1
+R1381	dist/courses-section.css	109:35	portal	@media(max-width:750px)	.academy .ac-head	border-radius	16px	1	0
+R1387	dist/courses-section.css	115:349	portal	@media(max-width:750px)	body.sv-course-detail .academy .ac-mobile,.academy.ac-is-detail .ac-mobile	border-top	1px solid var(--ac-line)	1	0
+R1387	dist/courses-section.css	115:385	portal	@media(max-width:750px)	body.sv-course-detail .academy .ac-mobile,.academy.ac-is-detail .ac-mobile	box-shadow	0 -3px 16px #183b2d12	1	0
+R1396	dist/courses-section.css	128:106	portal	@media(max-height:620px)	body.sv-course-detail .academy .ac-mobile,.academy.ac-is-detail .ac-mobile	box-shadow	none	0	0
+R1408	dist/courses-section.css	150:168	portal	all	.academy .ac-shelf-head	border	1px solid #285244	1	1
+R1408	dist/courses-section.css	150:193	portal	all	.academy .ac-shelf-head	border-radius	20px	1	1
+R1408	dist/courses-section.css	150:283	portal	all	.academy .ac-shelf-head	box-shadow	inset 0 -2px #caa252	1	1
+R1415	dist/courses-section.css	157:96	portal	all	.academy .ac-shelf-head>.ac-btn	border-color	#a4aa7f	1	1
+R1415	dist/courses-section.css	157:117	portal	all	.academy .ac-shelf-head>.ac-btn	border-radius	99px	1	1
+R1418	dist/courses-section.css	160:141	portal	all	.academy .ac-hero-medal	border	1px solid #e2c88375	1	1
+R1418	dist/courses-section.css	160:168	portal	all	.academy .ac-hero-medal	border-radius	50%	1	1
+R1418	dist/courses-section.css	160:227	portal	all	.academy .ac-hero-medal	box-shadow	0 0 0 .5rem #23573e,0 0 0 calc(.5rem + 1px) #dac88459,0 0 0 1.5rem #265a4038,0 0 0 calc(1.5rem + 1px) #dac88444,0 0 0 2.8rem #265a401b,0 0 0 calc(2.8rem + 1px) #dac88433	1	1
+R1419	dist/courses-section.css	161:74	portal	all	.academy .ac-hero-medal::before	border	1px dashed #d8c58c8a	1	1
+R1419	dist/courses-section.css	161:102	portal	all	.academy .ac-hero-medal::before	border-radius	inherit	1	1
+R1421	dist/courses-section.css	163:185	portal	all	.academy .ac-jump	border-color	#e1dfd1	1	1
+R1422	dist/courses-section.css	164:64	portal	all	.academy .ac-jump a	border-color	transparent	1	1
+R1422	dist/courses-section.css	164:112	portal	all	.academy .ac-jump a	border-radius	99px	1	1
+R1424	dist/courses-section.css	166:71	portal	all	.academy:not(.ac-is-detail) .ac-jump .ac-jump-home	border-color	#e6c892	1	1
+R1426	dist/courses-section.css	168:302	portal	all	.academy .ac-topic-rail	border	1px solid var(--ac-rule)	1	1
+R1426	dist/courses-section.css	168:334	portal	all	.academy .ac-topic-rail	border-radius	15px	1	1
+R1429	dist/courses-section.css	171:152	portal	all	.academy .ac-topics button	border	1px solid transparent	1	1
+R1429	dist/courses-section.css	171:181	portal	all	.academy .ac-topics button	border-radius	10px	1	1
+R1430	dist/courses-section.css	172:96	portal	all	.academy .ac-topic-mark	border-radius	10px	1	1
+R1437	dist/courses-section.css	179:80	portal	all	.academy .ac-topics button[aria-pressed=true]	border-color	#dac899	1	1
+R1440	dist/courses-section.css	182:205	portal	all	.academy .ac-filter-bar	border-bottom	1px solid var(--ac-rule)	1	1
+R1441	dist/courses-section.css	183:122	portal	all	.academy .ac-filter	border	1px solid #d7d8c9	1	1
+R1441	dist/courses-section.css	183:147	portal	all	.academy .ac-filter	border-radius	.66rem	1	1
+R1442	dist/courses-section.css	184:90	portal	all	.academy .ac-filter::after	border	solid currentColor	1	1
+R1442	dist/courses-section.css	184:116	portal	all	.academy .ac-filter::after	border-width	0 1.5px 1.5px 0	1	1
+R1445	dist/courses-section.css	187:112	portal	all	.academy .ac-filter:focus-within,.academy .ac-topics button:focus-visible,.academy .ac-tile-link:focus-visible	outline	3px solid #aa5b1a	1	1
+R1445	dist/courses-section.css	187:138	portal	all	.academy .ac-filter:focus-within,.academy .ac-topics button:focus-visible,.academy .ac-tile-link:focus-visible	outline-offset	-3px	1	1
+R1446	dist/courses-section.css	188:78	portal	all	.academy .ac-filter:hover,.academy .ac-filter.is-selected	border-color	#cba969	1	1
+R1447	dist/courses-section.css	189:124	portal	all	.academy .ac-clear	border	0	1	1
+R1448	dist/courses-section.css	190:46	portal	all	.academy .ac-search-query	border-radius	7px	1	1
+R1453	dist/courses-section.css	195:31	portal	all	.academy .ac-tile	border	1px solid #dcdfd2	1	1
+R1453	dist/courses-section.css	195:56	portal	all	.academy .ac-tile	border-radius	15px	1	1
+R1453	dist/courses-section.css	195:94	portal	all	.academy .ac-tile	box-shadow	0 3px 9px #18412c07	1	1
+R1454	dist/courses-section.css	196:56	portal	all	.academy .ac-tile:focus-within,.academy .ac-tile:hover	border-color	#bda369	1	1
+R1454	dist/courses-section.css	196:77	portal	all	.academy .ac-tile:focus-within,.academy .ac-tile:hover	box-shadow	0 5px 14px #193e2714	1	1
+R1455	dist/courses-section.css	197:119	portal	all	.academy .ac-tile-link	border-radius	inherit	1	1
+R1456	dist/courses-section.css	198:60	portal	all	.academy .ac-tile .ac-art	border-bottom	1px solid #cbd0b7	1	1
+R1461	dist/courses-section.css	203:162	portal	all	.academy .ac-cover-frame	border	2px solid #f5edcf	1	1
+R1461	dist/courses-section.css	203:187	portal	all	.academy .ac-cover-frame	border-radius	3px 3px 0 0	1	1
+R1461	dist/courses-section.css	203:232	portal	all	.academy .ac-cover-frame	box-shadow	-3px 2px 0 #d3cbaa,-5px 3px 0 #eee6cc,3px 5px 14px #1635296b	1	1
+R1465	dist/courses-section.css	207:98	portal	all	.academy .ac-tile-status	border-radius	99px	1	1
+R1469	dist/courses-section.css	211:118	portal	all	.academy .ac-tile-bottom	border-top	1px solid #e4e5db	1	1
+R1471	dist/courses-section.css	213:55	portal	all	.academy .ac-empty	border	1px dashed #c9cdb8	1	1
+R1471	dist/courses-section.css	213:118	portal	all	.academy .ac-empty	border-radius	1rem	1	1
+R1475	dist/courses-section.css	215:87	portal	all	.academy .ac-shelf-note	border	1px solid #e6dbc1	1	1
+R1475	dist/courses-section.css	215:112	portal	all	.academy .ac-shelf-note	border-radius	14px	1	1
+R1476	dist/courses-section.css	216:114	portal	all	.academy .ac-note-mark	border	1px solid #dfcdac	1	1
+R1476	dist/courses-section.css	216:139	portal	all	.academy .ac-note-mark	border-radius	50%	1	1
+R1479	dist/courses-section.css	218:83	portal	all	.academy .ac-library-resources	border	1px solid var(--ac-rule)	1	1
+R1479	dist/courses-section.css	218:115	portal	all	.academy .ac-library-resources	border-radius	18px	1	1
+R1483	dist/courses-section.css	221:95	portal	all	.academy .ac-library-resources a	border-top	1px solid #e0e2d5	1	1
+R1492	dist/courses-section.css	229:26	portal	@media(max-width:800px)	.academy .ac-shelf-head	border-radius	15px	1	0
+R1495	dist/courses-section.css	232:47	portal	@media(max-width:800px)	.academy .ac-topic-rail	border-radius	12px	1	0
+R1498	dist/courses-section.css	235:178	portal	@media(max-width:800px)	.academy .ac-topics button	border-radius	8px	1	0
+R1499	dist/courses-section.css	236:55	portal	@media(max-width:800px)	.academy .ac-topic-mark	border-radius	8px	1	0
+R1504	dist/courses-section.css	243:106	portal	@media(max-width:550px)	.academy .ac-shelf-head	border-radius	13px	1	0
+R1515	dist/courses-section.css	254:83	portal	@media(max-width:550px)	.academy .ac-topic-rail	border-radius	9px	1	0
+R1519	dist/courses-section.css	258:41	portal	@media(max-width:550px)	.academy .ac-filter	border-radius	.54rem	1	0
+R1526	dist/courses-section.css	264:20	portal	@media(max-width:550px)	.academy .ac-tile	border-radius	10px	1	0
+R1553	dist/saatvik-media.css	1:14	portal	all	.svm-section	border-top	1px solid #d6e1da	1	1
+R1561	dist/saatvik-media.css	9:29	portal	all	.svm-section :focus-visible	outline	3px solid #ad541f	1	1
+R1561	dist/saatvik-media.css	9:55	portal	all	.svm-section :focus-visible	outline-offset	3px	1	1
+R1563	dist/saatvik-media.css	11:23	portal	all	.svm-card	border	1px solid #d5e0d7	1	1
+R1563	dist/saatvik-media.css	11:64	portal	all	.svm-card	border-radius	1rem	1	1
+R1564	dist/saatvik-media.css	12:93	portal	all	.svm-stage	border-bottom	1px solid #d5e0d7	1	1
+R1565	dist/saatvik-media.css	13:104	portal	all	.svm-stage :is(video,iframe,.svm-open)	border	0	1	1
+R1573	dist/saatvik-media.css	21:25	portal	all	.svm-open:focus-visible	outline-offset	-4px	1	1
+R1574	dist/saatvik-media.css	22:143	portal	all	.svm-play	border-radius	50%	1	1
+R1574	dist/saatvik-media.css	22:193	portal	all	.svm-play	border	2px solid #fff	1	1
+R1574	dist/saatvik-media.css	22:232	portal	all	.svm-play	box-shadow	0 3px 11px #1d3d302e	1	1
+R1580	dist/saatvik-media.css	28:145	portal	all	.svm-feedback	border	1px solid #ccd9cf	1	1
+R1580	dist/saatvik-media.css	28:170	portal	all	.svm-feedback	border-inline-start	3px solid #bc6d3e	1	1
+R1580	dist/saatvik-media.css	28:208	portal	all	.svm-feedback	border-radius	.85rem	1	1
+R1585	dist/saatvik-media.css	33:191	portal	all	.svm-section .svm-share	border	1px solid #8aab99	1	1
+R1585	dist/saatvik-media.css	33:216	portal	all	.svm-section .svm-share	border-radius	.6rem	1	1
+R1607	dist/shop-flow.css	16:47	portal	all	.svs :is(button,a,input,select):focus-visible	outline	3px solid #a44714	1	1
+R1607	dist/shop-flow.css	16:73	portal	all	.svs :is(button,a,input,select):focus-visible	outline-offset	2px	1	1
+R1610	dist/shop-flow.css	18:205	portal	all	.svs-head	border-radius	20px	1	1
+R1621	dist/shop-flow.css	25:56	portal	all	.svs-kicker i	border-radius	2px	1	1
+R1624	dist/shop-flow.css	26:243	portal	all	.svs .svs-lang	border-radius	9px	1	1
+R1627	dist/shop-flow.css	28:183	portal	all	.svs-btn,.svs-remove	border	1px solid #c7d3c0	1	1
+R1627	dist/shop-flow.css	28:208	portal	all	.svs-btn,.svs-remove	border-radius	10px	1	1
+R1629	dist/shop-flow.css	29:123	portal	all	.svs .svs-cart	border-color	#efdfb2	1	1
+R1631	dist/shop-flow.css	30:87	portal	all	.svs-num	border-radius	100px	1	1
+R1632	dist/shop-flow.css	31:57	portal	all	.svs .svs-primary	border-color	var(--svs-leaf)	1	1
+R1634	dist/shop-flow.css	32:88	portal	all	.svs-picker	border-bottom	1px solid var(--svs-line)	1	1
+R1635	dist/shop-flow.css	33:150	portal	all	.svs-tablist	border	1px solid #d7d8c7	1	1
+R1635	dist/shop-flow.css	33:175	portal	all	.svs-tablist	border-radius	13px	1	1
+R1636	dist/shop-flow.css	34:113	portal	all	.svs-tablist button	border	none	1	1
+R1636	dist/shop-flow.css	34:125	portal	all	.svs-tablist button	border-radius	9px	1	1
+R1638	dist/shop-flow.css	35:116	portal	all	.svs-tablist button[aria-selected=true]	box-shadow	0 1px 3px #143b2b25	1	1
+R1639	dist/shop-flow.css	35:175	portal	all	.svs-tablist :focus-visible	outline-offset	-3px	1	1
+R1642	dist/shop-flow.css	37:27	portal	all	.svs-systems .svs-tablist	border	0	1	1
+R1643	dist/shop-flow.css	37:115	portal	all	.svs-systems button	border-radius	24px	1	1
+R1643	dist/shop-flow.css	37:134	portal	all	.svs-systems button	border	1px solid var(--svs-line)	1	1
+R1644	dist/shop-flow.css	38:55	portal	all	.svs-systems button[aria-selected=true]	border-color	#d9ad42	1	1
+R1644	dist/shop-flow.css	38:95	portal	all	.svs-systems button[aria-selected=true]	box-shadow	none	1	1
+R1648	dist/shop-flow.css	41:105	portal	all	.svs-search	border-radius	10px	1	1
+R1648	dist/shop-flow.css	41:124	portal	all	.svs-search	border	1px solid var(--svs-line)	1	1
+R1649	dist/shop-flow.css	42:26	portal	all	.svs-search:focus-within	outline	2px solid var(--svs-leaf)	1	1
+R1649	dist/shop-flow.css	42:60	portal	all	.svs-search:focus-within	outline-offset	1px	1	1
+R1650	dist/shop-flow.css	42:97	portal	all	.svs-search input	outline	none!important	1	1
+R1650	dist/shop-flow.css	42:203	portal	all	.svs-search input	border	0	1	1
+R1652	dist/shop-flow.css	44:293	portal	all	.svs-rail	border	1px solid var(--svs-line)	1	1
+R1652	dist/shop-flow.css	44:326	portal	all	.svs-rail	border-radius	14px	1	1
+R1655	dist/shop-flow.css	45:238	portal	all	.svs-railbtn	border	1px solid transparent	1	1
+R1655	dist/shop-flow.css	45:267	portal	all	.svs-railbtn	border-radius	9px	1	1
+R1658	dist/shop-flow.css	46:137	portal	all	.svs-railbtn[aria-pressed=true]	border-color	#cbd9b9	1	1
+R1658	dist/shop-flow.css	46:191	portal	all	.svs-railbtn[aria-pressed=true]	box-shadow	inset 3px 0 0 #59853c	1	1
+R1659	dist/shop-flow.css	47:87	portal	all	.svs-railart	border-radius	50%	1	1
+R1662	dist/shop-flow.css	48:299	portal	all	.svs-strip	border	1px solid var(--svs-line)	1	1
+R1662	dist/shop-flow.css	48:332	portal	all	.svs-strip	border-radius	11px	1	1
+R1662	dist/shop-flow.css	48:351	portal	all	.svs-strip	box-shadow	0 2px 7px #3b52200b	1	1
+R1664	dist/shop-flow.css	49:132	portal	all	.svs-strip button,.svs-sort	border	1px solid #d8ddcf	1	1
+R1664	dist/shop-flow.css	49:157	portal	all	.svs-strip button,.svs-sort	border-radius	8px	1	1
+R1665	dist/shop-flow.css	50:38	portal	all	.svs-strip button[aria-pressed=true]	border-color	#9eb78c	1	1
+R1666	dist/shop-flow.css	50:116	portal	all	.svs-strip button:hover	border-color	#84a271	1	1
+R1667	dist/shop-flow.css	50:163	portal	all	.svs-strip :focus-visible	outline-offset	-2px	1	1
+R1670	dist/shop-flow.css	51:170	portal	all	.svs-sort select	border	none	1	1
+R1670	dist/shop-flow.css	51:182	portal	all	.svs-sort select	border-radius	4px	1	1
+R1674	dist/shop-flow.css	53:257	portal	all	.svs .svs-clear	border	0	1	1
+R1676	dist/shop-flow.css	55:58	portal	all	.svs-card	border	1px solid var(--svs-line)	1	1
+R1676	dist/shop-flow.css	55:107	portal	all	.svs-card	border-radius	13px	1	1
+R1677	dist/shop-flow.css	55:203	portal	all	.svs-card:hover	border-color	#a0b78e	1	1
+R1677	dist/shop-flow.css	55:224	portal	all	.svs-card:hover	box-shadow	0 5px 14px #2f4c2914	1	1
+R1679	dist/shop-flow.css	57:84	portal	all	.svs-glyph	border	1px solid currentColor	1	1
+R1679	dist/shop-flow.css	57:114	portal	all	.svs-glyph	border-radius	50%	1	1
+R1679	dist/shop-flow.css	57:132	portal	all	.svs-glyph	outline	1px dotted currentColor	1	1
+R1679	dist/shop-flow.css	57:164	portal	all	.svs-glyph	outline-offset	4px	1	1
+R1690	dist/shop-flow.css	60:127	portal	all	.svs-art .svs-rep,.svs-pending	border-radius	4px	1	1
+R1699	dist/shop-flow.css	63:162	portal	all	.svs-cardaction	border-radius	7px	1	1
+R1699	dist/shop-flow.css	63:180	portal	all	.svs-cardaction	border	1px solid #c6d7bb	1	1
+R1701	dist/shop-flow.css	63:362	portal	all	.svs-card:hover .svs-cardaction	border-color	#739563	1	1
+R1703	dist/shop-flow.css	64:83	portal	all	.svs-empty	border	1px dashed #d1d6b8	1	1
+R1703	dist/shop-flow.css	64:109	portal	all	.svs-empty	border-radius	14px	1	1
+R1709	dist/shop-flow.css	66:25	portal	all	.svs-detail,.svs-review	border	1px solid var(--svs-line)	1	1
+R1709	dist/shop-flow.css	66:58	portal	all	.svs-detail,.svs-review	border-radius	18px	1	1
+R1711	dist/shop-flow.css	66:292	portal	all	.svs-art-big	border	1px solid #eee9db	1	1
+R1711	dist/shop-flow.css	66:317	portal	all	.svs-art-big	border-radius	13px	1	1
+R1716	dist/shop-flow.css	68:172	portal	all	.svs-field strong	border-radius	7px	1	1
+R1717	dist/shop-flow.css	69:108	portal	all	.svs-field input,.svs-field select,.svs-review li input	border	1px solid #cbd3bf	1	1
+R1717	dist/shop-flow.css	69:133	portal	all	.svs-field input,.svs-field select,.svs-review li input	border-radius	8px	1	1
+R1720	dist/shop-flow.css	70:73	portal	all	.svs-note	border-left	3px solid #e8b13e	1	1
+R1723	dist/shop-flow.css	71:214	portal	all	.svs-review li	border-bottom	1px solid var(--svs-line)	1	1
+R1724	dist/shop-flow.css	71:293	portal	all	.svs-review li .svs-art	border-radius	8px	1	1
+R1729	dist/shop-flow.css	72:188	portal	all	.svs-summary	border-radius	13px	1	1
+R1729	dist/shop-flow.css	72:207	portal	all	.svs-summary	border	1px solid #a9c399	1	1
+R1729	dist/shop-flow.css	72:251	portal	all	.svs-summary	box-shadow	0 6px 25px #25422320	1	1
+R1741	dist/shop-flow.css	79:28	portal	@media(max-width:820px)	.svs-rail	border-radius	11px	1	0
+R1751	dist/shop-flow.css	85:104	portal	@media(max-width:560px)	.svs-head	border-radius	15px	1	0
+R1777	dist/shop-flow.css	90:208	portal	@media(max-width:560px)	.svs-railbtn[aria-pressed=true]	box-shadow	inset 2px 0 #59853c	1	0
+R1778	dist/shop-flow.css	91:33	portal	@media(max-width:560px)	.svs-strip	border-radius	9px	1	0
+R1785	dist/shop-flow.css	92:142	portal	@media(max-width:560px)	.svs-card	border-radius	10px	1	0
+R1807	dist/shop-flow.css	101:70	portal	all	.svs-proofoptions button	border	1px solid #ccd7c7	1	1
+R1807	dist/shop-flow.css	101:112	portal	all	.svs-proofoptions button	border-radius	9px	1	1
+R1808	dist/shop-flow.css	102:45	portal	all	.svs-proofoptions button[aria-pressed=true]	border	2px solid #286d41	1	1
+R1810	dist/shop-flow.css	102:272	portal	all	.svs-proofoptions span	border-radius	5px	1	1
+R1812	dist/shop-flow.css	104:191	portal	all	.svs-build .svs-railart	border	1px solid var(--tile-glow)	1	1
+R1812	dist/shop-flow.css	104:225	portal	all	.svs-build .svs-railart	box-shadow	inset 0 1px 1px #ffffffb0	1	1
+R1830	dist/shop-flow.css	112:73	portal	all	.svs-cardprice	border-top	1px solid #e9ecdf	1	1
+R1835	dist/shop-flow.css	114:144	portal	all	.svs-baseprice	border	1px solid #d9e3ca	1	1
+R1835	dist/shop-flow.css	114:169	portal	all	.svs-baseprice	border-radius	10px	1	1
+R1839	dist/shop-flow.css	115:222	portal	all	.svs-verifynote button,.svs-retry	border	0	1	1
+R1842	dist/shop-flow.css	116:167	portal	all	.svs-slabs	border	none	1	1
+R1845	dist/shop-flow.css	117:85	portal	all	.svs-slabs button	border	1px solid #c8d5c1	1	1
+R1845	dist/shop-flow.css	117:129	portal	all	.svs-slabs button	border-radius	9px	1	1
+R1848	dist/shop-flow.css	118:184	portal	all	.svs-slabs button[aria-pressed=true]	border-color	#18513a	1	1
+R1848	dist/shop-flow.css	118:205	portal	all	.svs-slabs button[aria-pressed=true]	box-shadow	0 2px 5px #143b291b	1	1
+R1849	dist/shop-flow.css	118:325	portal	all	.svs-slabs button:disabled	border-style	dashed	1	1
+R1852	dist/shop-flow.css	119:127	portal	all	.svs-batchquote	border	1px solid #e3d3a2	1	1
+R1852	dist/shop-flow.css	119:152	portal	all	.svs-batchquote	border-radius	10px	1	1
+R1863	dist/platform-sections.css	1:107	portal	all	.ss-surface	--ss-border	#dedac9	1	1
+R1868	dist/platform-sections.css	4:129	portal	all	.ss-wrap :is(button,a,select,summary):focus-visible,.ss-wrap h2:focus-visible	outline	3px solid #ac5020	1	1
+R1868	dist/platform-sections.css	4:155	portal	all	.ss-wrap :is(button,a,select,summary):focus-visible,.ss-wrap h2:focus-visible	outline-offset	3px	1	1
+R1869	dist/platform-sections.css	5:114	portal	all	.ss-head	border-radius	22px	1	1
+R1869	dist/platform-sections.css	5:286	portal	all	.ss-head	box-shadow	0 7px 22px #37432315	1	1
+R1869	dist/platform-sections.css	5:318	portal	all	.ss-head	border	1px solid #264534	1	1
+R1879	dist/platform-sections.css	7:848	portal	all	.ss-head-icon	border	1px solid #b8b185	1	1
+R1879	dist/platform-sections.css	7:894	portal	all	.ss-head-icon	border-radius	19px	1	1
+R1881	dist/platform-sections.css	8:137	portal	all	.ss-lang	border	1px solid #b0bc9d	1	1
+R1881	dist/platform-sections.css	8:162	portal	all	.ss-lang	border-radius	99px	1	1
+R1887	dist/platform-sections.css	9:350	portal	all	.ss-tag,.ss-badge	border-radius	99px	1	1
+R1890	dist/platform-sections.css	10:130	portal	all	.ss-button	border	1px solid #cccfbb	1	1
+R1890	dist/platform-sections.css	10:155	portal	all	.ss-button	border-radius	10px	1	1
+R1891	dist/platform-sections.css	10:415	portal	all	.ss-button.primary,.ss-button.selected	border-color	var(--ss-green)	1	1
+R1892	dist/platform-sections.css	10:498	portal	all	.ss-button.quiet	border-color	transparent	1	1
+R1895	dist/platform-sections.css	10:730	portal	all	.ss-button:hover:not(:disabled),.ss-metric:hover	border-color	#926637	1	1
+R1897	dist/platform-sections.css	10:900	portal	all	.ss-tabs .ss-button	border-radius	99px	1	1
+R1898	dist/platform-sections.css	10:976	portal	all	.ss-count	border-radius	99px	1	1
+R1899	dist/platform-sections.css	10:1059	portal	all	.ss-toolbar	border	1px solid var(--ss-border)	1	1
+R1899	dist/platform-sections.css	10:1093	portal	all	.ss-toolbar	border-radius	15px	1	1
+R1906	dist/platform-sections.css	12:244	portal	all	.ss-card,.ss-panel,.ss-info	border	1px solid var(--ss-border)	1	1
+R1906	dist/platform-sections.css	12:278	portal	all	.ss-card,.ss-panel,.ss-info	border-radius	17px	1	1
+R1906	dist/platform-sections.css	12:316	portal	all	.ss-card,.ss-panel,.ss-info	box-shadow	0 3px 12px #44492508	1	1
+R1916	dist/platform-sections.css	13:566	portal	all	.ss-icon,.ss-item-icon	border-radius	12px	1	1
+R1921	dist/platform-sections.css	14:98	portal	all	.ss-line	border-bottom	1px dashed #dcd9c8	1	1
+R1930	dist/platform-sections.css	15:451	portal	all	.ss-field select	border	1px solid #c5cbb7	1	1
+R1930	dist/platform-sections.css	15:476	portal	all	.ss-field select	border-radius	9px	1	1
+R1932	dist/platform-sections.css	16:84	portal	all	.ss-item	border-bottom	1px solid #e3dfcb	1	1
+R1934	dist/platform-sections.css	16:213	portal	all	.ss-item-icon	border-radius	9px	1	1
+R1941	dist/platform-sections.css	16:570	portal	all	.ss-flash:not([hidden])	border-left	3px solid #62824c	1	1
+R1941	dist/platform-sections.css	16:600	portal	all	.ss-flash:not([hidden])	border-radius	5px	1	1
+R1944	dist/platform-sections.css	17:211	portal	all	.ss-metric	border-radius	13px	1	1
+R1944	dist/platform-sections.css	17:230	portal	all	.ss-metric	border	1px solid var(--ss-border)	1	1
+R1949	dist/platform-sections.css	17:660	portal	all	.ss-metric.active	border-color	#7c875a	1	1
+R1949	dist/platform-sections.css	17:700	portal	all	.ss-metric.active	box-shadow	inset 0 3px 0 #927338	1	1
+R1950	dist/platform-sections.css	18:9	portal	all	.ss-faq	border-bottom	1px solid var(--ss-border)	1	1
+R1960	dist/platform-sections.css	20:108	portal	@media(max-width:640px)	.ss-head	border-radius	15px	1	0
+R1984	dist/platform-sections.css	21:68	portal	@media(forced-colors:active)	.ss-button.selected,.ss-metric.active	outline	2px solid SelectedItem	0	0
+R1985	dist/platform-sections.css	21:123	portal	@media(forced-colors:active)	.ss-wrap :focus-visible	outline	3px solid Highlight	0	0
+R1988	dist/platform-sections.css	22:213	portal	all	.po-field input	border	1px solid #bdc9b6	1	1
+R1988	dist/platform-sections.css	22:238	portal	all	.po-field input	border-radius	9px	1	1
+R1989	dist/platform-sections.css	22:357	portal	all	.po-field input:focus-visible	outline	3px solid #a74b1b	1	1
+R1989	dist/platform-sections.css	22:383	portal	all	.po-field input:focus-visible	outline-offset	2px	1	1
+R1992	dist/platform-sections.css	22:658	portal	all	.po-pack	border	1px solid #d7dfce	1	1
+R1992	dist/platform-sections.css	22:683	portal	all	.po-pack	border-radius	14px	1	1
+R1995	dist/platform-sections.css	22:982	portal	all	.po-thumb	border-radius	9px	1	1
+R2006	dist/platform-sections.css	22:1672	portal	all	.po-medline,.po-foodline	border-top	2px solid #eadbb5	1	1
+R2008	dist/platform-sections.css	22:1806	portal	all	.po-chips .ss-button	border-radius	99px	1	1
+R2010	dist/platform-sections.css	22:1899	portal	all	.po-watermark	border-left	4px solid #d79523	1	1
+R2012	dist/platform-sections.css	22:2036	portal	all	.po-summary>div	border-bottom	1px solid #d9dece	1	1
+R2050	dist/partner-v9.css	1:311	portal	all	.pg9-intro	border-radius	1.1rem	1	1
+R2050	dist/partner-v9.css	1:364	portal	all	.pg9-intro	border-bottom	.3rem solid #e4b94e	1	1
+R2051	dist/partner-v9.css	1:524	portal	all	.pg9-intro::after	border	1px solid #ffffff28	1	1
+R2051	dist/partner-v9.css	1:551	portal	all	.pg9-intro::after	box-shadow	0 0 0 1.8rem #ffffff07,0 0 0 4rem #ffffff05	1	1
+R2060	dist/partner-v9.css	1:1399	portal	all	.pg9 button:focus-visible,.pg9 summary:focus-visible,.pg9 input:focus-visible,.pg9 select:focus-visible,.pg9 textarea:focus-visible	outline	3px solid #a83e0c	1	1
+R2060	dist/partner-v9.css	1:1425	portal	all	.pg9 button:focus-visible,.pg9 summary:focus-visible,.pg9 input:focus-visible,.pg9 select:focus-visible,.pg9 textarea:focus-visible	outline-offset	2px	1	1
+R2061	dist/partner-v9.css	1:1550	portal	all	.pg9-nav button,.pg9-subs button,.pg9 .pg9-small	border	1px solid var(--pg-line)	1	1
+R2061	dist/partner-v9.css	1:1582	portal	all	.pg9-nav button,.pg9-subs button,.pg9 .pg9-small	border-radius	.6rem	1	1
+R2062	dist/partner-v9.css	1:1722	portal	all	.pg9-nav button[aria-pressed=true]	border-color	#a94313	1	1
+R2063	dist/partner-v9.css	1:1812	portal	all	.pg9-subs button[aria-pressed=true]	border-color	#67967b	1	1
+R2065	dist/partner-v9.css	1:2033	portal	all	.pg9-choice	border	1px solid var(--pg-line)	1	1
+R2065	dist/partner-v9.css	1:2065	portal	all	.pg9-choice	border-radius	1rem	1	1
+R2066	dist/partner-v9.css	1:2163	portal	all	.pg9-choice[aria-pressed=true]	border-color	#36765a	1	1
+R2066	dist/partner-v9.css	1:2184	portal	all	.pg9-choice[aria-pressed=true]	box-shadow	inset 0 0 0 1px #36765a	1	1
+R2067	dist/partner-v9.css	1:2275	portal	all	.pg9-icon	border-radius	.7rem	1	1
+R2075	dist/partner-v9.css	1:2940	portal	all	.pg9-detail,.pg9-done	border	1px solid var(--pg-line)	1	1
+R2075	dist/partner-v9.css	1:2972	portal	all	.pg9-detail,.pg9-done	border-radius	1rem	1	1
+R2076	dist/partner-v9.css	1:3129	portal	all	.pg9-detail-head	border-bottom	1px solid var(--pg-line)	1	1
+R2087	dist/partner-v9.css	1:3745	portal	all	.pg9-terms	border-radius	.7rem	1	1
+R2088	dist/partner-v9.css	1:3780	portal	all	.pg9 .pg9-next	border-top	1px solid var(--pg-line)	1	1
+R2089	dist/partner-v9.css	1:3868	portal	all	.pg9 .pg9-primary	border	0	1	1
+R2089	dist/partner-v9.css	1:3877	portal	all	.pg9 .pg9-primary	border-radius	.65rem	1	1
+R2093	dist/partner-v9.css	1:4269	portal	all	.pg9-fields input,.pg9-fields select,.pg9-fields textarea	border	1px solid #adbfaf	1	1
+R2093	dist/partner-v9.css	1:4294	portal	all	.pg9-fields input,.pg9-fields select,.pg9-fields textarea	border-radius	.55rem	1	1
+R2099	dist/partner-v9.css	1:4672	portal	all	.pg9-record	border-top	1px solid var(--pg-line)	1	1
+R2103	dist/partner-v9.css	1:4906	portal	all	.pg9-status	border-radius	2rem	1	1
+R2106	dist/partner-v9.css	1:5115	portal	all	.pg9-done	border-left	.3rem solid #428256	1	1
+R2129	dist/live-room.css	2:388	portal	all	.svl :is(a,button,summary,input,select,textarea):focus-visible	outline	3px solid #ba531d	1	1
+R2129	dist/live-room.css	2:414	portal	all	.svl :is(a,button,summary,input,select,textarea):focus-visible	outline-offset	3px	1	1
+R2134	dist/live-room.css	3:390	portal	all	.svl-lang,.svl-outline,.svl-btn,.svl-tabs a	border	1px solid var(--line)	1	1
+R2134	dist/live-room.css	3:419	portal	all	.svl-lang,.svl-outline,.svl-btn,.svl-tabs a	border-radius	12px	1	1
+R2135	dist/live-room.css	3:677	portal	all	.svl a.svl-btn,.svl .svl-btn,.svl .svl-tabs .selected	border-color	var(--green)	1	1
+R2137	dist/live-room.css	3:816	portal	all	.svl .svl-outline[aria-pressed=true]	border-color	var(--green)	1	1
+R2141	dist/live-room.css	3:1029	portal	all	.svl .svl-inline	border	0	1	1
+R2142	dist/live-room.css	4:111	portal	all	.svl-hero	border-radius	20px	1	1
+R2153	dist/live-room.css	5:72	portal	all	.svl-event,.svl-history,.svl-panel,.svl-account	border	1px solid var(--line)	1	1
+R2153	dist/live-room.css	5:101	portal	all	.svl-event,.svl-history,.svl-panel,.svl-account	border-radius	16px	1	1
+R2160	dist/live-room.css	5:597	portal	all	.svl-tag	border-radius	999px	1	1
+R2167	dist/live-room.css	5:1057	portal	all	.svl-footlinks	border-top	1px solid var(--line)	1	1
+R2169	dist/live-room.css	5:1247	portal	all	.svl-warn,.svl-notice.has	border	1px solid #e7c681	1	1
+R2169	dist/live-room.css	5:1272	portal	all	.svl-warn,.svl-notice.has	border-radius	12px	1	1
+R2171	dist/live-room.css	5:1411	portal	all	.svl-notice.has	box-shadow	0 3px 15px #2a220d1b	1	1
+R2174	dist/live-room.css	6:195	portal	all	.svl-screen	border-radius	16px	1	1
+R2175	dist/live-room.css	6:275	portal	all	.svl-screen iframe	border	0	1	1
+R2185	dist/live-room.css	6:827	portal	all	.svl form+form	border-top	1px solid var(--line)	1	1
+R2188	dist/live-room.css	6:1106	portal	all	.svl input,.svl select,.svl textarea	border	1px solid #a4b6a9	1	1
+R2188	dist/live-room.css	6:1131	portal	all	.svl input,.svl select,.svl textarea	border-radius	8px	1	1
+R2195	dist/live-room.css	6:1513	portal	all	.svl-questions li	border-top	1px solid var(--line)	1	1
+R2199	dist/live-room.css	6:1807	portal	all	.svl-viewers i	border-radius	50%	1	1
+R2215	dist/league.css	2:245	portal	all	.lg-wrap :focus-visible	outline	3px solid #bc5416	1	1
+R2215	dist/league.css	2:271	portal	all	.lg-wrap :focus-visible	outline-offset	4px	1	1
+R2221	dist/league.css	3:206	portal	all	.lg-lang,.lg-link	border	0	1	1
+R2223	dist/league.css	4:100	portal	all	.lg-hero	border-radius	24px	1	1
+R2226	dist/league.css	4:498	portal	all	.lg-lozenge	border-radius	100px	1	1
+R2227	dist/league.css	4:645	portal	all	.lg-lozenge:before	border-radius	50%	1	1
+R2231	dist/league.css	4:1080	portal	all	.lg-btn	border-radius	10px	1	1
+R2231	dist/league.css	4:1099	portal	all	.lg-btn	border	1px solid transparent	1	1
+R2233	dist/league.css	4:1290	portal	all	.lg-btn.light	border-color	#bdcfc0	1	1
+R2235	dist/league.css	4:1404	portal	all	.lg-btn.ghost	border-color	#b5ccb9	1	1
+R2237	dist/league.css	5:315	portal	all	.lg-art:before,.lg-art:after	border	1px solid #b2d08b56	1	1
+R2237	dist/league.css	5:342	portal	all	.lg-art:before,.lg-art:after	border-radius	19%	1	1
+R2238	dist/league.css	5:431	portal	all	.lg-art:after	border-radius	23%	1	1
+R2239	dist/league.css	5:503	portal	all	.lg-art svg	filter	drop-shadow(2px 8px 0 #0c352c66)	1	1
+R2240	dist/league.css	5:662	portal	all	.lg-stats	border	1px solid var(--line)	1	1
+R2240	dist/league.css	5:691	portal	all	.lg-stats	border-radius	15px	1	1
+R2242	dist/league.css	5:854	portal	all	.lg-stats div+div	border-left	1px solid var(--line)	1	1
+R2249	dist/league.css	6:298	portal	all	.lg-filter button	border	1px solid var(--line)	1	1
+R2249	dist/league.css	6:343	portal	all	.lg-filter button	border-radius	100px	1	1
+R2250	dist/league.css	6:500	portal	all	.lg-filter button[aria-pressed=true]	border-color	var(--forest)	1	1
+R2252	dist/league.css	7:109	portal	all	.lg-card	border	1px solid var(--line)	1	1
+R2252	dist/league.css	7:138	portal	all	.lg-card	border-radius	16px	1	1
+R2254	dist/league.css	7:396	portal	all	.lg-sigil	border-radius	9px	1	1
+R2254	dist/league.css	7:510	portal	all	.lg-sigil	border	1px solid #0001	1	1
+R2261	dist/league.css	7:974	portal	all	.lg-panel	border	1px solid var(--line)	1	1
+R2261	dist/league.css	7:1003	portal	all	.lg-panel	border-radius	20px	1	1
+R2265	dist/league.css	8:130	portal	all	.lg-summary span	border-radius	8px	1	1
+R2271	dist/league.css	8:509	portal	all	.lg-field input,.lg-field select	border	1px solid #a5b9ab	1	1
+R2271	dist/league.css	8:534	portal	all	.lg-field input,.lg-field select	border-radius	8px	1	1
+R2272	dist/league.css	8:659	portal	all	.lg-note	border-radius	10px	1	1
+R2278	dist/league.css	9:55	portal	all	.lg-boardtable	border-collapse	collapse	1	1
+R2279	dist/league.css	9:213	portal	all	.lg-boardtable th,.lg-boardtable td	border-bottom	1px solid #dce7dd	1	1
+R2283	dist/league.css	9:457	portal	all	.lg-avatar	border-radius	50%	1	1
+R2286	dist/league.css	9:855	portal	all	.lg-clock	border-radius	8px	1	1
+R2290	dist/league.css	9:1106	portal	all	.lg-options button	border	1px solid #bfcec1	1	1
+R2290	dist/league.css	9:1147	portal	all	.lg-options button	border-radius	10px	1	1
+R2291	dist/league.css	9:1329	portal	all	.lg-options button span	border-radius	6px	1	1
+R2292	dist/league.css	9:1415	portal	all	.lg-options button[aria-pressed=true]	border	2px solid #265b42	1	1
+R2293	dist/league.css	9:1531	portal	all	.lg-fact	border-radius	10px	1	1
+R2295	dist/league.css	9:1634	portal	all	.lg-score	border-radius	13px	1	1
+R2326	dist/league.css	12:570	portal	all	.lg-bonus-card	border	1px solid var(--edge)	1	1
+R2326	dist/league.css	12:599	portal	all	.lg-bonus-card	border-radius	20px	1	1
+R2331	dist/league.css	12:1140	portal	all	.lg-bonus-copy .lg-btn	border-color	var(--edge)	1	1
+R2333	dist/league.css	12:1310	portal	all	.lg-bonus-art:has(>svg)	filter	drop-shadow(3px 5px 0 #ad710c33)	1	1
+R2334	dist/league.css	12:1422	portal	all	.lg-wheel-box	border-radius	50%	1	1
+R2334	dist/league.css	12:1440	portal	all	.lg-wheel-box	border	3px solid #fff5c6	1	1
+R2334	dist/league.css	12:1484	portal	all	.lg-wheel-box	box-shadow	0 0 0 2px #245d42,0 5px 0 #1f4a332f	1	1
+R2335	dist/league.css	12:1584	portal	all	.lg-wheel,.lg-wheel:before	border-radius	50%	1	1
+R2337	dist/league.css	12:1836	portal	all	.lg-wheel:before	border	2px dashed #fff8	1	1
+R2338	dist/league.css	12:1993	portal	all	.lg-wheel-hub	border	2px solid #ffefb6	1	1
+R2338	dist/league.css	12:2018	portal	all	.lg-wheel-hub	border-radius	50%	1	1
+R2341	dist/league.css	12:2399	portal	all	.lg-bonus-room	border-radius	22px	1	1
+R2341	dist/league.css	12:2418	portal	all	.lg-bonus-room	border	1px solid var(--edge)	1	1
+R2345	dist/league.css	12:2741	portal	all	.lg-bonus-body .lg-bonus-disclaimer	border-top	1px solid #e4eae0	1	1
+R2351	dist/league.css	12:3300	portal	all	.lg-scratch-art	border	3px solid #a76808	1	1
+R2351	dist/league.css	12:3325	portal	all	.lg-scratch-art	border-radius	14px	1	1
+R2354	dist/league.css	12:3656	portal	all	.lg-scratch-mask i	border	1px solid #b9832042	1	1
+R2355	dist/league.css	12:3732	portal	all	.lg-scratch-mask i.rubbed	border-color	transparent	1	1
+R2359	dist/league.css	12:4009	portal	all	.lg-card	border-color	color-mix(in srgb,var(--lg-color) 78%,#46634a)	1	1
+R2360	dist/league.css	12:4115	portal	all	.lg-card .lg-sigil	box-shadow	0 2px 0 #37582c25	1	1
+R2368	dist/league.css	14:143	portal	all	.lg-standing	border	1px solid #d8ce92	1	1
+R2368	dist/league.css	14:168	portal	all	.lg-standing	border-top	4px solid #c88a20	1	1
+R2368	dist/league.css	14:197	portal	all	.lg-standing	border-radius	18px	1	1
+R2372	dist/league.css	14:526	portal	all	.lg-standing select	border	1px solid #ada88e	1	1
+R2372	dist/league.css	14:551	portal	all	.lg-standing select	border-radius	8px	1	1
+R2373	dist/league.css	14:624	portal	all	.lg-standing-results	border-top	1px solid #ded8b5	1	1
+R2383	dist/discussion.css	6:44	portal	all	.dt-desk :is(button,a,input):focus-visible	outline	3px solid #b36622	1	1
+R2383	dist/discussion.css	6:70	portal	all	.dt-desk :is(button,a,input):focus-visible	outline-offset	2px	1	1
+R2384	dist/discussion.css	7:143	portal	all	.dt-hero	border	1px solid #daca9e	1	1
+R2384	dist/discussion.css	7:168	portal	all	.dt-hero	border-radius	20px	1	1
+R2391	dist/discussion.css	14:123	portal	all	.dt-btn	border	1px solid transparent	1	1
+R2391	dist/discussion.css	14:152	portal	all	.dt-btn	border-radius	.6rem	1	1
+R2392	dist/discussion.css	15:58	portal	all	.dt-btn.dt-primary	border-color	var(--dt-green)	1	1
+R2394	dist/discussion.css	17:63	portal	all	.dt-btn.dt-secondary	border-color	#c8c6a8	1	1
+R2397	dist/discussion.css	20:126	portal	all	.dt-emblem	border-radius	50%	1	1
+R2397	dist/discussion.css	20:207	portal	all	.dt-emblem	box-shadow	0 0 0 .35rem #f4e4b3,0 0 0 calc(.35rem + 1px) #ad925f,0 0 0 1.2rem #f3dfaa,0 0 0 calc(1.2rem + 1px) #bfa976	1	1
+R2398	dist/discussion.css	21:80	portal	all	.dt-emblem::before,.dt-emblem::after	border	1px solid #d8c389	1	1
+R2398	dist/discussion.css	21:105	portal	all	.dt-emblem::before,.dt-emblem::after	border-radius	50%	1	1
+R2399	dist/discussion.css	21:153	portal	all	.dt-emblem::after	border-style	dashed	1	1
+R2399	dist/discussion.css	21:173	portal	all	.dt-emblem::after	border-color	#bcc38d91	1	1
+R2406	dist/discussion.css	27:271	portal	all	.dt-tabs button,.dt-tools button	border	1px solid #d9ddcf	1	1
+R2406	dist/discussion.css	27:296	portal	all	.dt-tabs button,.dt-tools button	border-radius	99px	1	1
+R2407	dist/discussion.css	28:66	portal	all	.dt-tabs button[aria-pressed=true]	border-color	#194c38	1	1
+R2409	dist/discussion.css	30:102	portal	all	.dt-card,.dt-response,.dt-gate,.dt-empty,.dt-standards,.dt-live	border-radius	15px	1	1
+R2409	dist/discussion.css	30:121	portal	all	.dt-card,.dt-response,.dt-gate,.dt-empty,.dt-standards,.dt-live	border	1px solid var(--dt-line)	1	1
+R2411	dist/discussion.css	32:22	portal	all	.dt-card.dt-featured	border-color	#dacc9e	1	1
+R2411	dist/discussion.css	32:43	portal	all	.dt-card.dt-featured	box-shadow	inset 3px 0 #c49846	1	1
+R2413	dist/discussion.css	34:97	portal	all	.dt-card-meta span,.dt-card-meta em	border-radius	99px	1	1
+R2420	dist/discussion.css	40:41	portal	all	.dt-byline i	border-radius	50%	1	1
+R2422	dist/discussion.css	42:57	portal	all	.dt-tools	border-top	1px solid #e5e6db	1	1
+R2423	dist/discussion.css	43:18	portal	all	.dt-tools button	border-color	transparent	1	1
+R2423	dist/discussion.css	43:104	portal	all	.dt-tools button	border-radius	.45rem	1	1
+R2426	dist/discussion.css	46:126	portal	all	.dt-tools a	border	1px solid transparent	1	1
+R2426	dist/discussion.css	46:155	portal	all	.dt-tools a	border-radius	.45rem	1	1
+R2429	dist/discussion.css	47:68	portal	all	.dt-reading	border-radius	.65rem	1	1
+R2437	dist/discussion.css	52:75	portal	all	.dt-live	border-color	#22553f	1	1
+R2442	dist/discussion.css	55:146	portal	all	.dt-feedback:not(:empty),.dt-manual	border-radius	10px	1	1
+R2442	dist/discussion.css	55:185	portal	all	.dt-feedback:not(:empty),.dt-manual	box-shadow	0 5px 22px #16372d26	1	1
+R2443	dist/discussion.css	56:31	portal	all	.dt-manual	border	1px solid #cbd0ba	1	1
+R2446	dist/discussion.css	56:237	portal	all	.dt-manual button	border	0	1	1
+R2450	dist/discussion.css	58:109	portal	@media(max-width:700px)	.dt-hero	border-radius	14px	1	0
+R2458	dist/discussion.css	58:512	portal	@media(max-width:700px)	.dt-card,.dt-response,.dt-gate,.dt-empty,.dt-live,.dt-standards	border-radius	12px	1	0
+R2462	dist/discussion.css	59:154	portal	all	.dt-specimen	border	1px solid #ddd0a5	1	1
+R2462	dist/discussion.css	59:179	portal	all	.dt-specimen	border-radius	.8rem	1	1
+R2472	dist/discussion.css	59:957	portal	all	.dt-ednote	border-left	3px solid #c48c2a	1	1
+R2474	dist/discussion.css	59:1218	portal	all	.dt-desk .dt-reel	border-radius	.8rem	1	1
+R2480	dist/discussion.css	59:1586	portal	all	.dt-reel-open iframe	border	0	1	1
+R2481	dist/discussion.css	59:1743	portal	all	.dt-survey	border-radius	.8rem	1	1
+R2482	dist/discussion.css	59:1783	portal	all	.dt-survey fieldset	border	0	1	1
+R2484	dist/discussion.css	59:2111	portal	all	.dt-ballot	border	1px solid #ced8b9	1	1
+R2484	dist/discussion.css	59:2136	portal	all	.dt-ballot	border-radius	.55rem	1	1
+R2486	dist/discussion.css	59:2289	portal	all	.dt-ballot:has(input:checked)	border-color	#367847	1	1
+R2487	dist/discussion.css	59:2391	portal	all	.dt-demo-bullet	border	1px solid #8eaa88	1	1
+R2487	dist/discussion.css	59:2416	portal	all	.dt-demo-bullet	border-radius	50%	1	1
+R2498	dist/discussion.css	62:181	portal	all	.ds-live	border-radius	999px	1	1
+R2498	dist/discussion.css	62:326	portal	all	.ds-live	box-shadow	0 2px 6px #713b221a	1	1
+R2500	dist/discussion.css	62:441	portal	all	.ds-live i	border-radius	50%	1	1
+R2500	dist/discussion.css	62:478	portal	all	.ds-live i	box-shadow	0 0 0 3px #ffffff26	1	1
+R2501	dist/discussion.css	63:27	portal	all	.ds-panel	border	1px solid var(--ds-line)	1	1
+R2501	dist/discussion.css	63:59	portal	all	.ds-panel	border-radius	17px	1	1
+R2501	dist/discussion.css	63:78	portal	all	.ds-panel	box-shadow	0 2px 10px #264e1910	1	1
+R2505	dist/discussion.css	63:405	portal	all	.ds-avatar	border-radius	50%	1	1
+R2505	dist/discussion.css	63:423	portal	all	.ds-avatar	border	1px solid #d7dfce	1	1
+R2511	dist/discussion.css	63:988	portal	all	.ds-prompt	border	1px solid #e0e3da	1	1
+R2511	dist/discussion.css	63:1013	portal	all	.ds-prompt	border-radius	999px	1	1
+R2512	dist/discussion.css	64:21	portal	all	.ds-compose-actions	border-top	1px solid #edf0e9	1	1
+R2513	dist/discussion.css	64:124	portal	all	.ds-compose-actions button	border	0	1	1
+R2522	dist/discussion.css	65:149	portal	all	.ds-chip,.ds-clear,.ds-read,.ds-follow,.ds-selectrow select,.ds-load	border	0	1	1
+R2523	dist/discussion.css	65:278	portal	all	.ds-chip	border-radius	999px	1	1
+R2525	dist/discussion.css	65:459	portal	all	.ds-find	border	1px solid #dfe3d9	1	1
+R2525	dist/discussion.css	65:484	portal	all	.ds-find	border-radius	999px	1	1
+R2526	dist/discussion.css	65:578	portal	all	.ds-find input	border	0	1	1
+R2528	dist/discussion.css	65:773	portal	all	.ds-selectrow	border-top	1px solid #edf0e9	1	1
+R2530	dist/discussion.css	65:911	portal	all	.ds-selectrow select	border-radius	.35rem	1	1
+R2534	dist/discussion.css	66:125	portal	all	.ds-author	border	0	1	1
+R2540	dist/discussion.css	66:864	portal	all	.ds-follow	border-radius	999px	1	1
+R2549	dist/discussion.css	67:802	portal	all	.ds-card .ds-photo	border-radius	10px	1	1
+R2550	dist/discussion.css	67:1015	portal	all	.ds-video	border-radius	.8rem	1	1
+R2551	dist/discussion.css	67:1052	portal	all	.ds-video iframe	border	0	1	1
+R2553	dist/discussion.css	67:1199	portal	all	.ds-poll	border	1px solid #dfe7d3	1	1
+R2553	dist/discussion.css	67:1224	portal	all	.ds-poll	border-radius	12px	1	1
+R2557	dist/discussion.css	67:1624	portal	all	.ds-desk .ds-ballot	border	1px solid #c5d4bd	1	1
+R2557	dist/discussion.css	67:1739	portal	all	.ds-desk .ds-ballot	border-radius	9px	1	1
+R2558	dist/discussion.css	67:1846	portal	all	.ds-ballot:not(:disabled):hover	border-color	#5b8758	1	1
+R2560	dist/discussion.css	67:1954	portal	all	.ds-dot	border	1.5px solid #759771	1	1
+R2560	dist/discussion.css	67:1981	portal	all	.ds-dot	border-radius	50%	1	1
+R2562	dist/discussion.css	68:11	portal	all	.ds-tools	border-top	1px solid #ebeee8	1	1
+R2563	dist/discussion.css	68:132	portal	all	.ds-tools button	border	0	1	1
+R2563	dist/discussion.css	68:249	portal	all	.ds-tools button	border-radius	6px	1	1
+R2569	dist/discussion.css	68:574	portal	all	.ds-thread	border-top	1px solid #dae2d5	1	1
+R2573	dist/discussion.css	68:878	portal	all	.ds-comment>div	border-radius	10px	1	1
+R2576	dist/discussion.css	68:1159	portal	all	.ds-thread input,.ds-dialog input,.ds-dialog textarea,.ds-dialog select	border	1px solid #becbbf	1	1
+R2576	dist/discussion.css	68:1184	portal	all	.ds-thread input,.ds-dialog input,.ds-dialog textarea,.ds-dialog select	border-radius	7px	1	1
+R2577	dist/discussion.css	68:1296	portal	all	.ds-thread form button,.ds-primary,.ds-load	border	0	1	1
+R2577	dist/discussion.css	68:1305	portal	all	.ds-thread form button,.ds-primary,.ds-load	border-radius	8px	1	1
+R2579	dist/discussion.css	69:111	portal	all	.ds-gate	border	1px solid #d8decf	1	1
+R2579	dist/discussion.css	69:136	portal	all	.ds-gate	border-radius	14px	1	1
+R2580	dist/discussion.css	69:228	portal	all	.ds-blur	filter	blur(5px)	1	1
+R2581	dist/discussion.css	69:372	portal	all	.ds-blur i	border-radius	10px	1	1
+R2583	dist/discussion.css	69:503	portal	all	.ds-gate>div:last-child	border-radius	12px	1	1
+R2587	dist/discussion.css	69:657	portal	all	.ds-empty	border	1px dashed #cbd8c5	1	1
+R2587	dist/discussion.css	69:683	portal	all	.ds-empty	border-radius	10px	1	1
+R2589	dist/discussion.css	70:47	portal	all	.ds-dialog	border	1px solid #c5cfbc	1	1
+R2589	dist/discussion.css	70:72	portal	all	.ds-dialog	border-radius	17px	1	1
+R2589	dist/discussion.css	70:138	portal	all	.ds-dialog	box-shadow	0 20px 90px #15321b42	1	1
+R2590	dist/discussion.css	70:246	portal	all	.ds-dialog::backdrop	backdrop-filter	blur(3px)	1	1
+R2593	dist/discussion.css	70:481	portal	all	.ds-x	border	0	1	1
+R2593	dist/discussion.css	70:490	portal	all	.ds-x	border-radius	50%	1	1
+R2598	dist/discussion.css	70:824	portal	all	.ds-dialog fieldset	border	1px solid #cbd6c6	1	1
+R2598	dist/discussion.css	70:873	portal	all	.ds-dialog fieldset	border-radius	6px	1	1
+R2603	dist/discussion.css	71:35	portal	@media(max-width:600px)	.ds-panel	border-radius	13px	1	0
+R2621	dist/discussion.css	72:59	portal	all	.ds-checklink,.ds-menubtn,.ds-menu	border	0	1	1
+R2623	dist/discussion.css	72:312	portal	all	.ds-menubtn	border-bottom	1px solid #dce2d6	1	1
+R2624	dist/discussion.css	72:371	portal	all	.ds-review	border-bottom	1px solid #dce2d6	1	1
+R2630	dist/tool-access.css	1:76	portal	all	.dtool-page	--dtool-border	#d9e5da	1	1
+R2639	dist/tool-access.css	2:570	portal	all	.dtool-page button:focus-visible,.dtool-page a:focus-visible,.dtool-page summary:focus-visible	outline	3px solid #cd6819	1	1
+R2639	dist/tool-access.css	2:596	portal	all	.dtool-page button:focus-visible,.dtool-page a:focus-visible,.dtool-page summary:focus-visible	outline-offset	4px	1	1
+R2640	dist/tool-access.css	3:114	portal	all	.dtool-hero	border-radius	24px	1	1
+R2645	dist/tool-access.css	3:626	portal	all	.dtool-start	border	1px solid #c4df9e80	1	1
+R2645	dist/tool-access.css	3:674	portal	all	.dtool-start	border-radius	17px	1	1
+R2649	dist/tool-access.css	4:202	portal	all	.dtool-btn	border	1px solid #a7bfac	1	1
+R2649	dist/tool-access.css	4:227	portal	all	.dtool-btn	border-radius	11px	1	1
+R2650	dist/tool-access.css	4:386	portal	all	.dtool-btn:hover	border-color	#1a7951	1	1
+R2651	dist/tool-access.css	4:485	portal	all	.dtool-btn.solid	border-color	var(--dtool-green)	1	1
+R2652	dist/tool-access.css	4:566	portal	all	.dtool-btn.gold	border-color	#ffdb76	1	1
+R2653	dist/tool-access.css	4:616	portal	all	.dtool-btn.glass	border-color	#ffffff60	1	1
+R2655	dist/tool-access.css	5:153	portal	all	.dtool-show	border	1px solid #e1dfc6	1	1
+R2655	dist/tool-access.css	5:178	portal	all	.dtool-show	border-radius	22px	1	1
+R2657	dist/tool-access.css	5:391	portal	all	.dtool-show-rule,.dtool-seat,.dtool-off	border-radius	7px	1	1
+R2659	dist/tool-access.css	5:543	portal	all	.dtool-board	border	1px solid var(--dtool-border)	1	1
+R2659	dist/tool-access.css	5:580	portal	all	.dtool-board	border-radius	16px	1	1
+R2659	dist/tool-access.css	5:618	portal	all	.dtool-board	box-shadow	0 6px 24px #253c250e	1	1
+R2664	dist/tool-access.css	5:922	portal	all	.dtool-sample-tabs button	border	1px solid var(--dtool-border)	1	1
+R2664	dist/tool-access.css	5:959	portal	all	.dtool-sample-tabs button	border-radius	8px	1	1
+R2665	dist/tool-access.css	5:1127	portal	all	.dtool-sample-tabs button[aria-pressed=true]	border-color	var(--dtool-green)	1	1
+R2667	dist/tool-access.css	5:1321	portal	all	.dtool-queue li	border-top	1px solid var(--dtool-border)	1	1
+R2670	dist/tool-access.css	5:1505	portal	all	.dtool-bigicon,.dtool-plan-icon	border-radius	12px	1	1
+R2673	dist/tool-access.css	6:117	portal	all	.dtool-plan	border	1px solid var(--dtool-border)	1	1
+R2673	dist/tool-access.css	6:154	portal	all	.dtool-plan	border-top	4px solid #61a563	1	1
+R2673	dist/tool-access.css	6:183	portal	all	.dtool-plan	border-radius	18px	1	1
+R2674	dist/tool-access.css	6:284	portal	all	.dtool-plan-1	border-top-color	#e8a82d	1	1
+R2676	dist/tool-access.css	6:432	portal	all	.dtool-plan-2	border-top-color	#de7536	1	1
+R2693	dist/tool-access.css	6:1381	portal	all	.dtool-request	border	1px solid #c6dfb2	1	1
+R2693	dist/tool-access.css	6:1425	portal	all	.dtool-request	border-radius	12px	1	1
+R2696	dist/tool-access.css	6:1614	portal	all	.dtool-dialog	border	1px solid var(--dtool-border)	1	1
+R2696	dist/tool-access.css	6:1651	portal	all	.dtool-dialog	border-radius	20px	1	1
+R2696	dist/tool-access.css	6:1803	portal	all	.dtool-dialog	box-shadow	0 20px 80px #101f2640	1	1
+R2700	dist/tool-access.css	6:2032	portal	all	.dtool-dialog video	border-radius	12px	1	1
+R2701	dist/tool-access.css	6:2116	portal	all	.dtool-x	border	1px solid var(--dtool-border)	1	1
+R2701	dist/tool-access.css	6:2153	portal	all	.dtool-x	border-radius	10px	1	1
+R2715	dist/tool-access.css	8:116	portal	@media(max-width:530px)	.dtool-start	border	0	1	0
+R2735	dist/tool-access.css	19:27	portal	all	.dtool-grid:focus-visible	outline	3px solid #a83f09	1	1
+R2735	dist/tool-access.css	19:53	portal	all	.dtool-grid:focus-visible	outline-offset	2px	1	1
+R2735	dist/tool-access.css	19:72	portal	all	.dtool-grid:focus-visible	border-radius	12px	1	1
+R2749	dist/tool-access.css	32:86	portal	all	.dt-workline	border-top	1px solid var(--dtool-border)	1	1
+R2764	dist/tool-access.css	38:157	portal	all	.dt-library-grid button	border	1px solid #d8dcbf	1	1
+R2764	dist/tool-access.css	38:182	portal	all	.dt-library-grid button	border-radius	14px	1	1
+R2765	dist/tool-access.css	39:31	portal	all	.dt-library-grid button:hover	border-color	var(--dtool-green)	1	1
+R2768	dist/tool-access.css	40:104	portal	all	.dt-feature-icon	border-radius	12px	1	1
+R2779	dist/desk-refresh.css	1:285	portal	all	.svf-controls button	border	1px solid #a2b598	1	1
+R2779	dist/desk-refresh.css	1:310	portal	all	.svf-controls button	border-radius	50%	1	1
+R2782	dist/desk-refresh.css	1:721	portal	all	.svf-rail:focus-visible	outline	3px solid #ac580a	1	1
+R2783	dist/desk-refresh.css	1:781	portal	all	.svf-card	border	1px solid #d8ca9e	1	1
+R2783	dist/desk-refresh.css	1:806	portal	all	.svf-card	border-radius	18px	1	1
+R2783	dist/desk-refresh.css	1:860	portal	all	.svf-card	box-shadow	0 6px 16px #473a1412	1	1
+R2787	dist/desk-refresh.css	1:1213	portal	all	.svf-cover img	box-shadow	0 3px 8px #172b2433	1	1
+R2796	dist/experience.css	1:101	index + portal	all	:root	--sx-border	#dbdccd	1	1
+R2800	dist/experience.css	2:281	index + portal	all	a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible	outline	3px solid #bf6912	1	1
+R2800	dist/experience.css	2:307	index + portal	all	a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible	outline-offset	3px	1	1
+R2803	dist/experience.css	3:131	index + portal	all	.sx-header	border-top	3px solid #dca846	1	1
+R2803	dist/experience.css	3:160	index + portal	all	.sx-header	box-shadow	0 2px 9px #28331a18	1	1
+R2811	dist/experience.css	3:919	index + portal	all	.sx-search-trigger	border	1px solid #d8dbc9	1	1
+R2811	dist/experience.css	3:944	index + portal	all	.sx-search-trigger	border-radius	30px	1	1
+R2816	dist/experience.css	4:159	index + portal	all	.sx-link	border-radius	8px	1	1
+R2818	dist/experience.css	4:282	index + portal	all	.sx-lang	border	1px solid #d9d9c4	1	1
+R2818	dist/experience.css	4:307	index + portal	all	.sx-lang	border-radius	9px	1	1
+R2819	dist/experience.css	4:356	index + portal	all	.sx-mainbar	border-block	1px solid #ded7be	1	1
+R2825	dist/experience.css	4:715	index + portal	all	.sx-green.is-selected	box-shadow	inset 0 -3px #efb94e	1	1
+R2826	dist/experience.css	4:778	index + portal	all	.sx-workbar	border-bottom	1px solid #dadac5	1	1
+R2835	dist/experience.css	4:1375	index + portal	all	.sx-foot-logo	border-radius	6px	1	1
+R2839	dist/experience.css	5:87	index + portal	all	.sx-finder	border	1px solid var(--sx-wheat)	1	1
+R2839	dist/experience.css	5:120	index + portal	all	.sx-finder	border-radius	20px	1	1
+R2839	dist/experience.css	5:230	index + portal	all	.sx-finder	box-shadow	0 18px 90px #17281b48	1	1
+R2842	dist/experience.css	5:437	index + portal	all	.sx-finder form button	border	0	1	1
+R2842	dist/experience.css	5:488	index + portal	all	.sx-finder form button	border-radius	50%	1	1
+R2844	dist/experience.css	5:591	index + portal	all	.sx-finder input	border-radius	9px	1	1
+R2844	dist/experience.css	5:609	index + portal	all	.sx-finder input	border	1px solid #a9b5a2	1	1
+R2849	dist/experience.css	6:128	index + portal	all	.sx-cover	border	1px solid #dfd4ae	1	1
+R2849	dist/experience.css	6:153	index + portal	all	.sx-cover	border-radius	21px	1	1
+R2852	dist/experience.css	6:474	index + portal	all	.sx-eyebrow i	border-radius	50%	1	1
+R2859	dist/experience.css	6:1131	index + portal	all	.sx-button,.sx-inline,.sx-coin-submit	border-radius	8px	1	1
+R2859	dist/experience.css	6:1303	index + portal	all	.sx-button,.sx-inline,.sx-coin-submit	border	1px solid var(--sx-pine)	1	1
+R2862	dist/experience.css	6:1508	index + portal	all	.sx-cover-photo	border-radius	13px	1	1
+R2872	dist/experience.css	7:503	index + portal	all	.sx-cat	border-radius	13px	1	1
+R2872	dist/experience.css	7:522	index + portal	all	.sx-cat	border	1px solid color-mix(in srgb,var(--tile) 77%,#79805d)	1	1
+R2873	dist/experience.css	7:729	index + portal	all	.sx-cat:hover	box-shadow	0 6px 13px #26331517	1	1
+R2879	dist/experience.css	7:1017	index + portal	all	.sx-cat-icon	border	1px solid #a7b29570	1	1
+R2879	dist/experience.css	7:1099	index + portal	all	.sx-cat-icon	border-radius	11px	1	1
+R2886	dist/experience.css	8:93	index + portal	all	.sx-practice-block	border-radius	17px	1	1
+R2890	dist/experience.css	8:394	index + portal	all	.sx-practice-block nav a	border	1px solid #ffffff3d	1	1
+R2890	dist/experience.css	8:434	index + portal	all	.sx-practice-block nav a	border-radius	8px	1	1
+R2893	dist/experience.css	8:648	index + portal	all	.sx-note-grid article	border-radius	14px	1	1
+R2895	dist/experience.css	8:791	index + portal	all	.sx-inline	border	0	1	1
+R2895	dist/experience.css	8:800	index + portal	all	.sx-inline	border-bottom	1px solid currentColor	1	1
+R2895	dist/experience.css	8:837	index + portal	all	.sx-inline	border-radius	0	1	1
+R2896	dist/experience.css	9:77	index + portal	all	.portal-hero	border-bottom	4px solid #c49b45	1	1
+R2900	dist/experience.css	9:288	index + portal	all	.portal-card,.post-card	border-color	#dcdcc9	1	1
+R2907	dist/experience.css	11:69	index + portal	@media(max-width:760px)	.sx-header	border-top-width	2px	1	0
+R2919	dist/experience.css	11:841	index + portal	@media(max-width:760px)	.sx-dock	border-top	1px solid #cacbb5	1	0
+R2919	dist/experience.css	11:942	index + portal	@media(max-width:760px)	.sx-dock	box-shadow	0 -4px 15px #2331240e	1	0
+R2952	dist/experience.css	13:184	index + portal	all	.svs .svs-tablist button[aria-selected=true],.dt-tabs button[aria-pressed=true],.lg-filter button[aria-pressed=true],.ss-wrap .ss-button.selected	border-color	#a4440f	1	1
+R2952	dist/experience.css	13:205	index + portal	all	.svs .svs-tablist button[aria-selected=true],.dt-tabs button[aria-pressed=true],.lg-filter button[aria-pressed=true],.ss-wrap .ss-button.selected	box-shadow	none	1	1
+R2953	dist/experience.css	14:117	index + portal	all	.svs .svs-railbtn[aria-pressed=true],.academy .ac-topics button[aria-pressed=true]	border-color	#dbaf88	1	1
+R2953	dist/experience.css	14:138	index + portal	all	.svs .svs-railbtn[aria-pressed=true],.academy .ac-topics button[aria-pressed=true]	box-shadow	inset 3px 0 #b64b10	1	1
+R2955	dist/experience.css	16:177	index + portal	all	.sx-story	border	1px solid #d8c99c	1	1
+R2955	dist/experience.css	16:202	index + portal	all	.sx-story	border-radius	16px	1	1
+R2964	dist/experience.css	17:119	index + portal	all	.sx-desk-intro	border-bottom	1px solid #daceab	1	1
+R2969	dist/experience.css	17:507	index + portal	all	.sx-desk-panel	border	1px solid #d9d7bd	1	1
+R2969	dist/experience.css	17:532	index + portal	all	.sx-desk-panel	border-radius	16px	1	1
+R2975	dist/experience.css	17:1108	index + portal	all	.sx-calc input:not([type=checkbox]),.sx-calc select	border-radius	7px	1	1
+R2975	dist/experience.css	17:1126	index + portal	all	.sx-calc input:not([type=checkbox]),.sx-calc select	border	1px solid #a6b19e	1	1
+R2978	dist/experience.css	17:1367	index + portal	all	.sx-calc output	border-radius	10px	1	1
+R2983	dist/experience.css	17:1699	index + portal	all	.sx-wallet .sx-button	border	0	1	1
+R2986	dist/experience.css	17:1818	index + portal	all	.sx-rules>div	border-left	3px solid #d4b161	1	1
+R2989	dist/experience.css	17:1981	index + portal	all	.sx-feedback-filters button	border-radius	25px	1	1
+R2989	dist/experience.css	17:2017	index + portal	all	.sx-feedback-filters button	border	1px solid #b0b59e	1	1
+R2992	dist/experience.css	17:2295	index + portal	all	.sx-letters img	border-radius	8px	1	1
+R3004	dist/experience.css	38:46	index + portal	all	.sx-cover .sx-cover-photo	box-shadow	0 4px 16px #3c46131c	1	1
+R3006	dist/experience.css	47:46	index + portal	all	.sx-cover .sx-cover-photo figcaption	border-top	2px solid #f0bb40	1	1
+R3012	dist/experience.css	57:3	index + portal	all	.sx-cat	border	1px solid color-mix(in srgb,var(--card-base) 86%,#46360e)	1	1
+R3012	dist/experience.css	58:3	index + portal	all	.sx-cat	box-shadow	inset 0 1px #ffffff40,0 3px 10px #35360d0c	1	1
+R3019	dist/experience.css	75:3	index + portal	all	.sx-cat:is(.sx-topic-marigold,.sx-topic-orange,.sx-topic-lime,.sx-topic-lilac)	border-color	color-mix(in srgb,var(--icon-surface) 78%,#46634a)	1	1
+R3019	dist/experience.css	76:3	index + portal	all	.sx-cat:is(.sx-topic-marigold,.sx-topic-orange,.sx-topic-lime,.sx-topic-lilac)	box-shadow	none	1	1
+R3021	dist/experience.css	79:23	index + portal	all	.sx-cat:focus-visible	outline	3px solid #174637	1	1
+R3021	dist/experience.css	79:49	index + portal	all	.sx-cat:focus-visible	outline-offset	3px	1	1
+R3022	dist/experience.css	80:45	index + portal	all	.sx-cat .sx-cat-icon	border	0	1	1
+R3022	dist/experience.css	80:107	index + portal	all	.sx-cat .sx-cat-icon	box-shadow	0 2px 4px #0002	1	1
+R3026	dist/experience.css	84:47	index + portal	all	.sx-practice-block nav a	border-color	#ffffff5e	1	1
+R3029	dist/experience.css	87:53	index + portal	all	.sx-note-grid article	border	1px solid #eace8e	1	1
+R3030	dist/experience.css	88:62	index + portal	all	.sx-note-grid article+article	border-color	#c7d8a8	1	1
+R3032	dist/experience.css	90:58	index + portal	all	.sx-desk-intro,.dt-hero	border-color	#e9be68	1	1
+R3035	dist/experience.css	93:127	index + portal	all	.academy .ac-shelf-head,.academy .ac-head,.ss-surface .ss-head,.svl .svl-hero,.portal-hero	box-shadow	inset 0 -3px #e6ae38	1	1
+R3051	dist/experience.css	110:47	index + portal	@media(max-width:760px)	.sx-cat .sx-cat-icon	border-radius	10px	1	0
+R3053	dist/experience.css	113:52	index + portal	@media (forced-colors:active)	.sx-cat,.sx-cat-icon	border	1px solid CanvasText	0	0
+R3054	dist/experience.css	114:125	index + portal	@media print	.sx-cover,.sx-desk-intro,.dt-hero,.ss-surface .ss-head,.academy .ac-shelf-head,.svl .svl-hero	box-shadow	none	0	0
+R3055	dist/experience.css	114:191	index + portal	@media print	.sx-directory .sx-cat	border-color	#666	0	0
+R3057	dist/sidebar.css	7:44	portal	all	.svs .svs-rail,.academy .ac-topic-rail	border	1px solid #e4d9c5	1	1
+R3057	dist/sidebar.css	7:69	portal	all	.svs .svs-rail,.academy .ac-topic-rail	border-radius	.8rem	1	1
+R3060	dist/sidebar.css	19:51	portal	all	".portal-body :is(.svs-rail,.ac-topics,.sx-profile-links) .sv-side-item,
+.academy .ac-action-stack .ac-btn"	border	1px solid transparent	1	1
+R3060	dist/sidebar.css	19:80	portal	all	".portal-body :is(.svs-rail,.ac-topics,.sx-profile-links) .sv-side-item,
+.academy .ac-action-stack .ac-btn"	border-radius	.55rem	1	1
+R3064	dist/sidebar.css	34:3	portal	all	".portal-body :is(.svs-rail,.ac-topics) .sv-side-item[aria-pressed=""true""],
+.academy .ac-action-stack .ac-primary"	border-color	#d4a878	1	1
+R3064	dist/sidebar.css	34:54	portal	all	".portal-body :is(.svs-rail,.ac-topics) .sv-side-item[aria-pressed=""true""],
+.academy .ac-action-stack .ac-primary"	box-shadow	inset 3px 0 #b44b12	1	1
+R3065	dist/sidebar.css	38:3	portal	all	":is(.svs-rail,.ac-topics,.sx-profile-links) .sv-side-item:focus-visible,
+.academy .ac-action-stack .ac-btn:focus-visible"	outline	2px solid #124c39	1	1
+R3065	dist/sidebar.css	38:29	portal	all	":is(.svs-rail,.ac-topics,.sx-profile-links) .sv-side-item:focus-visible,
+.academy .ac-action-stack .ac-btn:focus-visible"	outline-offset	-2px	1	1
+R3066	dist/sidebar.css	43:3	portal	all	.sv-side-icon	border-radius	50%	1	1
+R3066	dist/sidebar.css	43:21	portal	all	.sv-side-icon	border	1px solid var(--glow)	1	1
+R3066	dist/sidebar.css	45:3	portal	all	.sv-side-icon	box-shadow	inset 0 1px 1px #ffffffba	1	1
+R3084	dist/sidebar.css	87:24	portal	@media screen and (max-width:820px)	:is(.svs-rail,.ac-topics) .sv-side-item .sv-side-count	border	1px solid #e4d9c5	1	0
+R3084	dist/sidebar.css	87:49	portal	@media screen and (max-width:820px)	:is(.svs-rail,.ac-topics) .sv-side-item .sv-side-count	border-radius	.4rem	1	0
+R3085	dist/sidebar.css	92:78	portal	@media(forced-colors:active)	".portal-body :is(.svs-rail,.ac-topics) .sv-side-item[aria-pressed=""true""]"	border	2px solid Highlight	0	0
+R3087	dist/global-nav.css	1:144	unlinked	all	.sv-utilities .sv-utility	border	0	1	1
+R3087	dist/global-nav.css	1:153	unlinked	all	.sv-utilities .sv-utility	border-radius	10px	1	1
+R3091	dist/global-nav.css	4:138	unlinked	all	.sv-workspace summary	border	1px solid #ccdad2	1	1
+R3091	dist/global-nav.css	4:163	unlinked	all	.sv-workspace summary	border-radius	10px	1	1
+R3092	dist/global-nav.css	5:125	unlinked	all	.sv-workspace nav	border	1px solid #d4dfd7	1	1
+R3092	dist/global-nav.css	5:150	unlinked	all	.sv-workspace nav	border-radius	12px	1	1
+R3092	dist/global-nav.css	5:169	unlinked	all	.sv-workspace nav	box-shadow	0 10px 28px #142f231c	1	1
+R3094	dist/global-nav.css	6:138	unlinked	all	.sv-workspace nav a	border-radius	8px	1	1
+R3098	dist/global-nav.css	8:118	unlinked	all	.sv-utilities :is(a,button,summary):focus-visible,.site-header .nav-link:focus-visible,.sv-work-dock a:focus-visible	outline	3px solid #ae521e	1	1
+R3098	dist/global-nav.css	8:144	unlinked	all	.sv-utilities :is(a,button,summary):focus-visible,.site-header .nav-link:focus-visible,.sv-work-dock a:focus-visible	outline-offset	-2px	1	1
+R3107	dist/global-nav.css	10:552	unlinked	@media(max-width:820px)	.mobile-dock.sv-work-dock	border-top	1px solid #ccdacf	1	0
+R3107	dist/global-nav.css	10:581	unlinked	@media(max-width:820px)	.mobile-dock.sv-work-dock	box-shadow	0 -4px 18px #193d2410	1	0
+R3110	dist/global-nav.css	10:1065	unlinked	@media(max-width:820px)	.sv-work-dock a.active	border-radius	11px	1	0
+R3111	dist/global-nav.css	10:1153	unlinked	@media(max-width:820px)	.sv-work-dock a.sv-clinic-tab svg	border-radius	10px	1	0

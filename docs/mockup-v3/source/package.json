@@ -1,0 +1,11 @@
+{
+  "name": "saatvik-clinical-learning",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build-worker.mjs",
+    "dev": "node scripts/preview-worker.mjs",
+    "test": "node --test scripts/*.test.mjs live-server/*.test.mjs",
+    "validate": "node scripts/validate-worker.mjs"
+  }
+}
