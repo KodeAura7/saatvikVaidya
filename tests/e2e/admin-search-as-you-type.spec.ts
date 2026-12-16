@@ -123,3 +123,35 @@ test("Refresh reloads the catalogue list and keeps the filters", async ({ page, 
   await expect(page).toHaveURL(/perPage=50/);
   await expect(page.getByRole("searchbox", { name: admin.catalogue.searchLabel })).toHaveValue("e2e");
 });
+
+test("the categories list shows how many items each category has and links to them", async ({ page, baseURL }) => {
+  const adminSite = await import("../../src/content/admin-site");
+  const db = e2eDb();
+  const token = `${Date.now().toString(36)}${randomInt(10_000)}`;
+  const base = await db.category.findFirstOrThrow({ where: { kind: "FORM", active: true } });
+  await db.product.create({
+    data: {
+      slug: `${E2E_CONTENT_PREFIX}cat-count-${token}`,
+      name: `E2E Counted ${token}`,
+      formId: base.id,
+      description: "A product made by the category count e2e test.",
+      packSize: "60 g",
+      mrpPaise: 20_000,
+      professionalPricePaise: 15_000,
+      gstRate: 5,
+      hsnCode: "30049011",
+      stockItem: stockCreate("E2E Counted", 1),
+    },
+  });
+  const form = await db.category.findUniqueOrThrow({
+    where: { id: base.id },
+    include: { _count: { select: { formProducts: true } } },
+  });
+  await signInAs(page, baseURL!, { role: "admin", adminRole: "content" });
+  await page.goto("/admin/content/categories");
+  await expect(page.getByRole("columnheader", { name: adminSite.adminHome.columns.items })).toBeVisible();
+  const link = page.getByRole("link", { name: adminSite.adminHome.viewItems(form._count.formProducts, form.name), exact: true });
+  await expect(link).toHaveText(String(form._count.formProducts));
+  await link.click();
+  await expect(page).toHaveURL(new RegExp(`/admin/catalogue\\?form=${form.id}$`));
+});
