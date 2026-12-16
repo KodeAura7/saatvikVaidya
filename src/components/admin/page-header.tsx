@@ -11,7 +11,8 @@ export type AdminPageHeaderProps = {
   className?: string;
 };
 
-/** Eyebrow, page title and an optional action, stacked on phones. */
+/** Eyebrow, page title and an optional action, stacked on phones. A wide action
+ * (several buttons) wraps below the title instead of squeezing it. */
 export function AdminPageHeader({
   eyebrow,
   title,
@@ -22,11 +23,11 @@ export function AdminPageHeader({
   return (
     <div
       className={cn(
-        "flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between",
+        "flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between",
         className,
       )}
     >
-      <div className="min-w-0">
+      <div className="min-w-0 sm:min-w-80 sm:flex-1">
         <Eyebrow>{eyebrow}</Eyebrow>
         <h1 className="mt-1.5 text-2xl leading-tight font-extrabold tracking-[-0.03em] break-words text-ink sm:text-3xl">
           {title}
