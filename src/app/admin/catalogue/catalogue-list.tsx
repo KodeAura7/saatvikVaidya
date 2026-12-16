@@ -327,6 +327,30 @@ export async function CatalogueList({
             sort={filters.sort}
             options={text.sorts}
           />
+          <fieldset className="sm:col-span-2">
+            <legend className="mb-1 text-xs font-extrabold text-ink">
+              {text.moreColumns}
+            </legend>
+            <div className="flex flex-wrap gap-x-5 gap-y-2">
+              {PRODUCT_EXTRA_COLUMNS.filter(
+                (c) => c !== "brandPrice" || line === "brand",
+              ).map((c) => (
+                <label
+                  key={c}
+                  className="flex cursor-pointer items-center gap-2 text-sm text-ink"
+                >
+                  <input
+                    type="checkbox"
+                    name="cols"
+                    value={c}
+                    defaultChecked={showCol(c)}
+                    className="size-4 accent-brand"
+                  />
+                  {text.extraColumns[c]}
+                </label>
+              ))}
+            </div>
+          </fieldset>
         </FilterPopover>
         {filtered && (
           <Link
