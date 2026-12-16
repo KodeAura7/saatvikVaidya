@@ -6,6 +6,7 @@ import {
   linkHost,
   normalizeLink,
   profilePinLimit,
+  reportReasons,
   threadImageUpload,
   threadLimits,
   type PollView,
@@ -15,6 +16,7 @@ import {
   type ThreadView,
 } from "@/lib/threads";
 import { threads as copy } from "@/content/threads";
+import { logAdminAction } from "@/server/admin/audit";
 import { db } from "@/server/db";
 import { deleteFilesQuietly, getStorage, newFileKey } from "@/server/storage";
 import { checkUpload } from "@/server/storage/files";
@@ -82,7 +84,7 @@ type ThreadRow = {
   title: string;
   body: string;
   createdAt: Date;
-  author: AuthorRow;
+  author: AuthorRow & { followers: { followerId: string }[] };
   _count: { replies: number; likes: number };
   likes: { userId: string }[];
   saves: { userId: string }[];
@@ -103,7 +105,12 @@ const threadSelect = (viewerId: string) =>
     title: true,
     body: true,
     createdAt: true,
-    author: authorSelect,
+    author: {
+      select: {
+        ...authorSelect.select,
+        followers: { where: { followerId: viewerId }, select: { followerId: true } },
+      },
+    },
     _count: { select: { replies: { where: { hidden: false } }, likes: true } },
     likes: { where: { userId: viewerId }, select: { userId: true } },
     saves: { where: { userId: viewerId }, select: { userId: true } },
@@ -148,6 +155,7 @@ const toThread = (row: ThreadRow, viewerId: string): ThreadView => ({
   likeCount: row._count.likes,
   likedByMe: row.likes.length > 0,
   savedByMe: row.saves.length > 0,
+  authorFollowedByMe: row.author.followers.length > 0,
   poll: toPoll(row, viewerId),
   images: row.images.map((image) => image.id),
   link: row.linkUrl
@@ -202,6 +210,8 @@ export async function listThreads(
   const rows = await db.thread.findMany({
     where: {
       hidden: false,
+      // A talk the viewer hid from their own feed stays out of the feed (not off profiles).
+      ...(!authorId && { hides: { none: { userId: viewerId } } }),
       ...(categoryKey && { category: { key: categoryKey, active: true } }),
       ...(authorId && { authorId }),
       ...(following && {
@@ -693,6 +703,67 @@ export async function setProfilePin(
   await db.thread.update({
     where: { id: threadId },
     data: { profilePinnedAt: pinned ? (thread.profilePinnedAt ?? new Date()) : null },
+  });
+  return { ok: true };
+}
+
+/**
+ * Deletes a talk with its replies, likes, poll and images. Only the author or
+ * an admin may. `isAdmin` comes from the caller's checked session. An admin
+ * deleting someone else's talk is written to the admin log.
+ */
+export async function deleteThread(
+  userId: string,
+  isAdmin: boolean,
+  threadId: number,
+): Promise<ThreadResult> {
+  const thread = await db.thread.findUnique({
+    where: { id: threadId },
+    select: { id: true, authorId: true, title: true, images: { select: { fileKey: true } } },
+  });
+  if (!thread) return { ok: false, error: "notFound" };
+  const isAuthor = thread.authorId === userId;
+  if (!isAuthor && !isAdmin) return { ok: false, error: "forbidden" };
+  await db.$transaction(async (tx) => {
+    await tx.thread.delete({ where: { id: threadId } });
+    if (!isAuthor) {
+      await logAdminAction(tx, {
+        actorId: userId,
+        action: "thread.delete",
+        resource: "Thread",
+        resourceId: threadId,
+        note: `Deleted "${thread.title}" by ${thread.authorId}`,
+      });
+    }
+  });
+  await deleteFilesQuietly(thread.images.map((image) => image.fileKey));
+  return { ok: true };
+}
+
+/** Hides a talk from the member's own feed. Others still see it. */
+export async function hideThread(userId: string, threadId: number): Promise<ThreadResult> {
+  const thread = await db.thread.findFirst({ where: { id: threadId, hidden: false }, select: { id: true } });
+  if (!thread) return { ok: false, error: "notFound" };
+  await db.threadHide.upsert({
+    where: { threadId_userId: { threadId, userId } },
+    create: { threadId, userId },
+    update: {},
+  });
+  return { ok: true };
+}
+
+/** Sends a talk to the moderators. One report per member per talk; reporting again changes the reason. */
+export async function reportThread(userId: string, threadId: number, reason: string): Promise<ThreadResult> {
+  const parsed = z.enum(reportReasons).safeParse(reason);
+  if (!parsed.success) {
+    return { ok: false, error: "invalid", fieldErrors: { reason: copy.errors.generic } };
+  }
+  const thread = await db.thread.findFirst({ where: { id: threadId, hidden: false }, select: { id: true } });
+  if (!thread) return { ok: false, error: "notFound" };
+  await db.threadReport.upsert({
+    where: { threadId_reporterId: { threadId, reporterId: userId } },
+    create: { threadId, reporterId: userId, reason: parsed.data },
+    update: { reason: parsed.data },
   });
   return { ok: true };
 }

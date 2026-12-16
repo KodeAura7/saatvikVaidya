@@ -28,6 +28,8 @@ import { FeedImages } from "./image-viewer";
 import { LinkCard } from "./link-card";
 import { ExpandableBody } from "./expandable-body";
 import { CommentsButton } from "./comments-sheet";
+import { FollowButton } from "./follow-button";
+import { PostMenu } from "./post-menu";
 
 /**
  * The author's avatar, name and time. A verified doctor's avatar and name
@@ -402,6 +404,7 @@ export function ThreadCard({
   canProfilePin = false,
   profilePinFull = false,
   detail = false,
+  viewerId,
 }: {
   thread: ThreadView;
   /** The thread's own page: h1 title, the whole body, and the reply count as plain text. */
@@ -415,6 +418,8 @@ export function ThreadCard({
   canProfilePin?: boolean;
   /** The author already pinned the most talks they may. */
   profilePinFull?: boolean;
+  /** The signed-in viewer; the author of the talk may delete it, and so may an admin. */
+  viewerId?: string;
 }) {
   const pinnedHere =
     context === "profile" ? thread.profilePinned : thread.pinned;
@@ -441,6 +446,24 @@ export function ThreadCard({
           <span className="ds-author">
             <AuthorFace author={thread.author} meta={metaLine} />
           </span>
+        )}
+        {viewerId !== undefined && (
+          <div className="ml-auto flex shrink-0 items-center gap-1">
+            {thread.author.isDoctor && thread.author.id !== viewerId && (
+              <FollowButton
+                userId={thread.author.id}
+                name={thread.author.name}
+                following={thread.authorFollowedByMe}
+                size="sm"
+              />
+            )}
+            <PostMenu
+              threadId={thread.id}
+              ownPost={thread.author.id === viewerId}
+              canDelete={isAdmin || thread.author.id === viewerId}
+              fromDetail={detail}
+            />
+          </div>
         )}
       </header>
       {detail ? (

@@ -5,7 +5,7 @@ import { clearAuthTables, clearContentTables } from "../../../tests/setup/conten
 import { makeUser } from "../../../tests/setup/shop";
 import { linkHost, normalizeLink, youtubeVideoId } from "@/lib/threads";
 import { isPrivateAddress } from "./link-preview";
-import { createThread, listThreads, setAdminPin, setProfilePin } from "./threads";
+import { createThread, deleteThread, hideThread, listThreads, reportThread, setAdminPin, setProfilePin } from "./threads";
 
 // Dr. Talk links and pins: a link replaces images and brings its thumbnail,
 // an admin pins to the top of Dr. Talk, an author pins to their own profile.
@@ -110,5 +110,52 @@ describe("pins", () => {
     expect(profile.slice(0, 3).every((t) => t.profilePinned)).toBe(true);
     expect(profile[3]?.profilePinned).toBe(false);
     expect(await setProfilePin(author, ids[0]!, false)).toEqual({ ok: true });
+  });
+});
+
+describe("deleting a talk", () => {
+  it("lets the author or an admin delete it, and nobody else", async () => {
+    const author = await doctor();
+    const other = await doctor();
+    const admin = await doctor();
+    const made = async () => {
+      const result = await createThread(author, valid);
+      if (!result.ok) throw new Error("create failed");
+      return result.id;
+    };
+    const first = await made();
+    expect(await deleteThread(other, false, first)).toEqual({ ok: false, error: "forbidden" });
+    expect(await db.thread.count({ where: { id: first } })).toBe(1);
+    expect(await deleteThread(author, false, first)).toEqual({ ok: true });
+    expect(await db.thread.count({ where: { id: first } })).toBe(0);
+    const second = await made();
+    expect(await deleteThread(admin, true, second)).toEqual({ ok: true });
+    expect(await db.thread.count({ where: { id: second } })).toBe(0);
+    expect(await db.adminLog.count({ where: { action: "thread.delete", resourceId: String(second) } })).toBe(1);
+    expect(await deleteThread(author, false, second)).toEqual({ ok: false, error: "notFound" });
+  });
+});
+
+describe("hide and report", () => {
+  it("hides a talk only from the member who hid it", async () => {
+    const author = await doctor();
+    const reader = await doctor();
+    const made = await createThread(author, valid);
+    if (!made.ok) throw new Error("create failed");
+    expect(await hideThread(reader, made.id)).toEqual({ ok: true });
+    expect((await listThreads(reader)).map((t) => t.id)).not.toContain(made.id);
+    expect((await listThreads(author)).map((t) => t.id)).toContain(made.id);
+    expect((await listThreads(reader, { authorId: author })).map((t) => t.id)).toContain(made.id);
+  });
+  it("keeps one report per member and refuses an unknown reason", async () => {
+    const author = await doctor();
+    const reader = await doctor();
+    const made = await createThread(author, valid);
+    if (!made.ok) throw new Error("create failed");
+    expect((await reportThread(reader, made.id, "Spam or promotion")).ok).toBe(true);
+    expect((await reportThread(reader, made.id, "Abusive content")).ok).toBe(true);
+    expect(await db.threadReport.count({ where: { threadId: made.id } })).toBe(1);
+    expect((await reportThread(reader, made.id, "nonsense")).ok).toBe(false);
+    expect(await reportThread(reader, 999999, "Spam or promotion")).toEqual({ ok: false, error: "notFound" });
   });
 });

@@ -16,6 +16,7 @@ export type AdminAction =
   | "reel.update"
   | "reel.delete"
   | "brand.create"
+  | "category.create"
   | "brand.update"
   | "brand.delete"
   | "course.create"
@@ -77,12 +78,14 @@ export type AdminAction =
   | "report.unlink"
   | "inventory.item.create"
   | "inventory.item.update"
-  | "inventory.recipe.update";
+  | "inventory.recipe.update"
+  | "thread.delete";
 
 export type AdminResource =
   | "User"
   | "Reel"
   | "Brand"
+  | "Category"
   | "CourseTeaser"
   | "CourseFeedback"
   | "LearningResource"
@@ -107,7 +110,8 @@ export type AdminResource =
   | "AdminInvite"
   | "ErrorGroup"
   | "BugReport"
-  | "StockItem";
+  | "StockItem"
+  | "Thread";
 
 /** `{ field: { from, to } }` for the fields that changed. */
 export type FieldChanges = Record<string, { from: unknown; to: unknown }>;
