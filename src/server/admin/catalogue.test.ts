@@ -565,3 +565,19 @@ describe("listPhotoUploadProducts", () => {
     expect(list.filter((p) => !p.brandEligible).every((p) => p.variants.length === 0)).toBe(true);
   });
 });
+
+describe("product list filters and columns", () => {
+  it("reads several values per filter and ignores unknown ones", async () => {
+    const { productFiltersSchema, parseProductColumns } = await import("./catalogue");
+    const f = productFiltersSchema.parse({ status: "active,hidden,x", brand: ["3", "5,0,abc"], stock: "in", images: undefined });
+    expect(f.status).toEqual(["active", "hidden"]);
+    expect(f.brand).toEqual([3, 5]);
+    expect(f.stock).toEqual(["in"]);
+    expect(f.images).toEqual([]);
+    expect(productFiltersSchema.parse({}).status).toEqual([]);
+    expect(parseProductColumns(undefined)).toEqual(["image", "brand", "prices", "stock", "status"]);
+    expect(parseProductColumns("gst,nope,image", "top")).toEqual(["image", "gst"]);
+    expect(parseProductColumns("brand,brandPrice", "brand")).toEqual(["brandPrice"]);
+    expect(parseProductColumns("none")).toEqual([]);
+  });
+});

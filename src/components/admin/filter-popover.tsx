@@ -44,8 +44,12 @@ export function FilterPopover({
       if (value) next.set(name, value);
     }
     if (values) {
+      // A field that appears more than once (a group of checkboxes) becomes one
+      // comma-separated value.
       for (const [name, value] of values) {
-        if (typeof value === "string" && value !== "") next.set(name, value);
+        if (typeof value !== "string" || value === "") continue;
+        const before = next.get(name);
+        next.set(name, before ? `${before},${value}` : value);
       }
     }
     const query = next.toString();
