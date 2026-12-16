@@ -18,6 +18,7 @@ import {
   KeyRound,
   LayoutDashboard,
   LayoutList,
+  Library,
   LineChart,
   ListChecks,
   ListOrdered,
@@ -228,6 +229,20 @@ export const adminLinkGroups: AdminLinkGroup[] = [
         label: home.threadCategories,
         icon: MessagesSquare,
         keywords: words.threadCategories,
+      },
+      {
+        href: "/admin/content/resources",
+        area: "content",
+        label: home.resources,
+        icon: Library,
+        keywords: words.courses,
+      },
+      {
+        href: "/admin/content/course-feedback",
+        area: "content",
+        label: home.courseFeedback,
+        icon: MessageSquareQuote,
+        keywords: words.courses,
       },
       {
         href: "/admin/content/reels",

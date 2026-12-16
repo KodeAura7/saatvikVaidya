@@ -17,8 +17,6 @@ export const courses = {
     imprint: "Saatvik Vaidya Academy",
     title: "Courses for AYUSH practice",
     intro: "Explore courses by Ayurveda doctors and proposed topics for your practice.",
-    jumpLabel: "Learning shortcuts",
-    jump: { courses: "Courses", classroom: "My classroom", live: "Saatvik Live", ebooks: "Ebooks & resources", teach: "Teach on Saatvik" },
     topicsTitle: "Topics",
     allCourses: "All courses",
     filterLabel: "Filter and sort courses",
@@ -37,7 +35,6 @@ export const courses = {
     noteTitle: "About these courses",
     noteText: "Courses are listed once the Saatvik team has reviewed them. A price means you can enrol online; otherwise call us to register your interest.",
     liveTitle: "Saatvik Live",
-    teachTitle: "Teach on Saatvik",
   },
 
   categories: {
@@ -122,12 +119,6 @@ export const courses = {
     browse: "Browse courses",
     open: "Open course",
     enrolledOn: (date: string) => `Enrolled ${date}`,
-  },
-
-  teachCallout: {
-    title: "Are you an Ayurveda doctor?",
-    text: "Create your own course. Our team checks it, then it's listed here for everyone to buy.",
-    action: "Teach a course",
   },
 
   doctor: {

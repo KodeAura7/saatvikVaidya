@@ -137,6 +137,7 @@ model User {
   following               UserFollow[]           @relation("FollowFollower")
   followers               UserFollow[]           @relation("FollowFollowing")
   coursesAuthored         CourseTeaser[]         @relation("CourseAuthor")
+  courseFeedback          CourseFeedback[]
   /// Orders our staff prepared for this customer.
   assistedOrders          AssistedOrder[]        @relation("AssistedOrderCustomer")
   /// Orders this staff member prepared for customers.
@@ -780,9 +781,52 @@ model CourseTeaser {
   updatedAt       DateTime     @updatedAt
   cartItems       CartItem[]
   orderItems      OrderItem[]
+  feedback        CourseFeedback[]
 
   @@index([authorId])
   @@index([status])
+}
+
+/// A learner's rating and note on a course they enrolled in ("Past batches &
+/// feedback" on /courses). One per learner and course; staff can hide it.
+model CourseFeedback {
+  id        Int          @id @default(autoincrement())
+  courseId  Int
+  course    CourseTeaser @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  userId    String       @db.VarChar(64)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// 1 to 5 stars.
+  rating    Int
+  comment   String       @db.VarChar(1000)
+  /// Hidden by staff: not shown on the site.
+  hidden    Boolean      @default(false)
+  createdAt DateTime     @default(now())
+  updatedAt DateTime     @updatedAt
+
+  @@unique([courseId, userId])
+  @@index([hidden, createdAt])
+  @@index([userId])
+}
+
+/// A link on the "Ebooks & resources" tab of /courses (a PDF, video, article
+/// or website), edited in Admin > Learning resources.
+model LearningResource {
+  id           Int      @id @default(autoincrement())
+  key          String   @unique @db.VarChar(64)
+  sortOrder    Int      @default(0)
+  active       Boolean  @default(true)
+  title        String   @db.VarChar(160)
+  description  String?  @db.VarChar(400)
+  /// http(s) address or a site path such as "/media/guide.pdf".
+  url          String   @db.VarChar(500)
+  /// "pdf", "video", "article" or "link" (src/lib/learning.ts).
+  resourceType String   @db.VarChar(20)
+  /// Free text used as a filter, e.g. "Kidney care".
+  topic        String   @db.VarChar(60)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([active, sortOrder])
 }
 
 enum CourseStatus {

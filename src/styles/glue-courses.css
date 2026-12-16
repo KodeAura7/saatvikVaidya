@@ -35,3 +35,69 @@
 .ac-panel ol{margin:.6rem 0 0;padding-left:1.4rem;list-style:decimal}
 .ac-panel ol li{margin:.35rem 0;padding-left:.25rem}
 .ac-panel ol li::marker{color:#a83f09}
+
+/* /courses tabs (v10 has jump links, not tabs): the current tab uses the v10 "home" pill; each tab's panel below. */
+.academy .ac-tab-panel { margin: clamp(1.2rem, 2.6vw, 2rem) 0; }
+.academy .ac-panel-head h2 { margin: 0 0 .25rem; font-size: clamp(1.35rem, 2.2vw, 1.9rem); }
+.academy .ac-panel-head p { margin: 0 0 1rem; color: var(--ac-quiet); max-width: 70ch; }
+.academy .ac-tab-panel .ac-shelf-note h3 { margin: 0 0 .2rem; font-size: 1.1rem; }
+.academy .ac-tab-panel .ac-shelf-note p { margin: 0; }
+.academy .ac-tab-panel .ac-shelf-note .ac-btn { margin-top: .7rem; }
+/* "Create a course" in the banner: the v10 banner button, kept on one line. */
+.academy .ac-shelf-head > .ac-btn { align-self: center; white-space: nowrap; font-size: .9rem; }
+.academy .ac-shelf-head > .ac-btn .ac-icon { width: 1rem; height: 1rem; }
+@media (max-width: 560px) {
+  .academy .ac-shelf-head { grid-template-columns: minmax(0, 1fr); row-gap: .9rem; }
+  .academy .ac-shelf-head > .ac-btn { justify-self: start; }
+}
+
+/* My classroom */
+.academy .ac-class-list, .academy .ac-resource-list, .academy .ac-archive-list, .academy .ac-feedback-list, .academy .ac-learners { list-style: none; margin: 0; padding: 0; }
+.academy .ac-class-list { display: grid; gap: .85rem; }
+.academy .ac-class-card, .academy .ac-archive-card, .academy .ac-feedback-card { padding: 1rem 1.15rem; gap: .5rem; overflow: visible; }
+.academy .ac-class-top { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: .6rem 1rem; }
+.academy .ac-class-top h3, .academy .ac-class-top h4 { margin: .35rem 0 .2rem; font-size: clamp(1.05rem, 1.8vw, 1.3rem); }
+.academy .ac-class-top h4 { margin: 0; }
+.academy .ac-class-top p { margin: 0; }
+.academy .ac-class-rating { margin: 0; font-size: .9rem; color: var(--ac-quiet); }
+.academy .ac-class-feedback { border-top: 1px solid var(--ac-line); padding-top: .4rem; }
+.academy .ac-class-feedback > summary, .academy .ac-batch > summary { min-height: 2.75rem; display: flex; align-items: center; gap: .6rem; cursor: pointer; font-weight: 750; color: var(--ac-link); }
+.academy .ac-feedback-form { display: grid; gap: .45rem; max-width: 36rem; padding: .3rem 0 .6rem; }
+.academy .ac-feedback-form .ac-btn { justify-self: start; }
+.academy .ac-field { display: grid; gap: .3rem; font-weight: 700; font-size: .92rem; color: var(--ac-ink); }
+.academy .ac-field select, .academy .ac-field textarea, .academy .ac-search-field input, .academy .ac-select select {
+  min-height: 2.75rem; width: 100%; border: 1px solid #b9c6bb; border-radius: 9px; background: #fff; color: var(--ac-text);
+  font: inherit; font-weight: 400; padding: .5rem .7rem;
+}
+.academy .ac-field textarea { resize: vertical; }
+.academy .ac-field-help { margin: 0; font-size: .85rem; color: var(--ac-quiet); }
+.academy .ac-field-error { margin: 0; font-size: .88rem; font-weight: 700; color: #a3361b; }
+
+/* Ebooks & resources, and the course picker on Past batches: a plain GET form (not the sticky v10 bar). */
+.academy .ac-resource-filters { position: static; flex-wrap: wrap; overflow: visible; border: 1px solid var(--ac-rule); border-radius: 12px; padding: .6rem; }
+.academy .ac-search-field { flex: 1 1 16rem; min-width: 0; }
+.academy .ac-select { display: inline-flex; align-items: center; gap: .45rem; flex: 0 1 auto; font-size: .9rem; font-weight: 700; color: #2c493a; }
+.academy .ac-select select { width: auto; max-width: 16rem; }
+.academy .ac-result-line h3 { margin: 0; font-size: clamp(1.1rem, 1.8vw, 1.45rem); }
+.academy .ac-resource-list { display: grid; gap: .7rem; }
+.academy .ac-resource { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .7rem 1rem; padding: .95rem 1.1rem; }
+.academy .ac-resource-copy { flex: 1 1 18rem; min-width: 0; }
+.academy .ac-resource-tags { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.academy .ac-resource h4 { margin: .35rem 0 .15rem; font-size: 1.08rem; }
+.academy .ac-resource p { margin: 0; font-size: .93rem; color: var(--ac-quiet); }
+
+/* Past batches & feedback: two columns from 900 px. */
+.academy .ac-batches-layout { display: grid; gap: 1.5rem; margin-top: 1.1rem; }
+@media (min-width: 900px) { .academy .ac-batches-layout { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.academy .ac-sub-title { margin: 0 0 .7rem; font-size: 1.2rem; }
+.academy .ac-archive-list, .academy .ac-feedback-list { display: grid; gap: .75rem; }
+.academy .ac-text-link { min-height: 2.75rem; display: inline-flex; align-items: center; color: var(--ac-link); font-weight: 750; text-decoration: underline; text-underline-offset: 3px; }
+.academy .ac-batch { border-top: 1px solid var(--ac-line); }
+.academy .ac-batch > summary { justify-content: space-between; color: var(--ac-ink); }
+.academy .ac-learners { display: flex; flex-wrap: wrap; gap: .35rem; padding: 0 0 .7rem; }
+.academy .ac-learners li { background: var(--ac-tint); border-radius: 99px; padding: .15rem .6rem; font-size: .85rem; }
+.academy .ac-archive-card > .ac-tile-meta { margin: 0; }
+.academy .ac-feedback-card blockquote { margin: 0; white-space: pre-line; color: var(--ac-text); }
+.academy .ac-feedback-card p { margin: 0; }
+.academy .ac-stars { color: #b26a12; letter-spacing: .1em; font-size: 1.05rem; }
+.academy .ac-stars-off { color: #cfcfc0; }

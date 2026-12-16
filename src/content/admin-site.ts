@@ -132,7 +132,7 @@ export const adminSettings = {
 };
 
 export const adminHome = {
-  nav: { sections: "Sections", hero: "Hero slides", offers: "Offers", stats: "Trust stats", quickActions: "Quick actions", categories: "Categories", feedback: "Feedback", why: "Why Saatvik", quizCategories: "Quiz categories", threadCategories: "Dr. Talk categories" },
+  nav: { sections: "Sections", hero: "Hero slides", offers: "Offers", stats: "Trust stats", quickActions: "Quick actions", categories: "Categories", feedback: "Feedback", why: "Why Saatvik", quizCategories: "Quiz categories", threadCategories: "Dr. Talk categories", resources: "Learning resources", courseFeedback: "Course feedback" },
   notFound: "That item could not be found.",
   keyTaken: "That key is already used. Choose another.",
   keyInvalid: "Use lowercase letters, numbers and dashes only.",
@@ -194,7 +194,8 @@ export type HomeKindKey =
   | "feedback"
   | "why"
   | "quiz-category"
-  | "thread-category";
+  | "thread-category"
+  | "resource";
 
 export type HomeFieldType = "text" | "textarea" | "select" | "checkbox" | "number" | "json";
 
@@ -380,6 +381,37 @@ export const homeKinds: Record<HomeKindKey, HomeKindSpec> = {
       { name: "name", label: "Name", type: "text", max: 80, help: 'Doctors pick it when they start a thread, and it is a filter on /doctor-talk, such as "Kidney care".' },
       { name: "sortOrder", label: "Sort order", type: "number", help: "Lower numbers show first." },
       { name: "active", label: "Show on the site", type: "checkbox", help: "Hidden categories are not offered for new threads; their threads still show under Latest." },
+    ],
+  },
+  resource: {
+    label: "learning resource",
+    plural: "Learning resources",
+    path: "resources",
+    titleField: "title",
+    fields: [
+      { name: "title", label: "Title", type: "text", max: 160 },
+      { name: "description", label: "Short description", type: "textarea", max: 400, optional: true, wide: true },
+      {
+        name: "url",
+        label: "Link",
+        type: "text",
+        max: 500,
+        wide: true,
+        help: 'A full address such as "https://…/guide.pdf", or a site path such as "/media/guide.pdf". Shown under Ebooks & resources on /courses.',
+      },
+      {
+        name: "resourceType",
+        label: "Type",
+        type: "select",
+        options: [
+          { value: "pdf", label: "PDF (download)" },
+          { value: "video", label: "Video" },
+          { value: "article", label: "Article" },
+          { value: "link", label: "Website" },
+        ],
+      },
+      { name: "topic", label: "Topic", type: "text", max: 60, help: 'Used as a filter, such as "Kidney care". Use the same spelling for the same topic.' },
+      ...placement,
     ],
   },
 };
