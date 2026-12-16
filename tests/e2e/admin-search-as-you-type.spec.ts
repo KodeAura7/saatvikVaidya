@@ -69,6 +69,13 @@ test("catalogue columns can be switched on and off from the Columns menu", async
   await page.getByRole("menuitemcheckbox", { name: c.columnLabels.stock }).click();
   await expect(header(c.columnLabels.stock)).toHaveCount(0);
   await expect(page).toHaveURL(/cols=/);
+  // The arrows move a column: Brand goes one place to the left of Product's neighbour.
+  const order = async () => (await page.getByRole("columnheader").allInnerTexts()).map((t) => t.trim().toLowerCase());
+  const before = await order();
+  const brandAt = before.indexOf(c.columnLabels.brand.toLowerCase());
+  await page.getByRole("menuitem", { name: c.moveUp.replace("{label}", c.columnLabels.brand) }).click();
+  await expect.poll(async () => (await order()).indexOf(c.columnLabels.brand.toLowerCase())).toBe(brandAt - 1);
+  await expect(page).toHaveURL(/cols=/);
   await page.getByRole("menuitem", { name: c.columnsReset }).click();
   await expect(header(c.columnLabels.stock)).toBeVisible();
   await expect(header(c.columnLabels.gst)).toHaveCount(0);

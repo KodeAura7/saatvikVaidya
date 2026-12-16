@@ -575,9 +575,10 @@ describe("product list filters and columns", () => {
     expect(f.stock).toEqual(["in"]);
     expect(f.images).toEqual([]);
     expect(productFiltersSchema.parse({}).status).toEqual([]);
-    expect(parseProductColumns(undefined)).toEqual(["image", "brand", "prices", "stock", "status"]);
-    expect(parseProductColumns("gst,nope,image", "top")).toEqual(["image", "gst"]);
-    expect(parseProductColumns("brand,brandPrice", "brand")).toEqual(["brandPrice"]);
-    expect(parseProductColumns("none")).toEqual([]);
+    expect(parseProductColumns(undefined)).toEqual(["image", "name", "brand", "prices", "stock", "status"]);
+    expect(parseProductColumns("gst,nope,image", "top")).toEqual(["name", "gst", "image"]);
+    expect(parseProductColumns("brand,brandPrice", "brand")).toEqual(["name", "brandPrice"])
+    expect(parseProductColumns("image,gst,name,brand")).toEqual(["image", "gst", "name", "brand"]);
+    expect(parseProductColumns("none")).toEqual(["name"]);
   });
 });
