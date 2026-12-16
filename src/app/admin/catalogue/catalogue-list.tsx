@@ -23,6 +23,7 @@ import { AutoSubmit } from "@/components/admin/auto-submit";
 import { Pagination } from "@/components/admin/pagination";
 import { SortTh } from "@/components/admin/sort-header";
 import { SortSelect } from "@/components/admin/sort-select";
+import { ProductPreview } from "@/components/admin/product-preview";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonClasses } from "@/components/ui/button";
 import { inputClasses } from "@/components/ui/field";
@@ -30,10 +31,12 @@ import { admin as copy } from "@/content/admin";
 import { brand as brandCopy } from "@/content/brand";
 import { productImport } from "@/content/product-import";
 import { listHref, sortParam } from "@/lib/admin-sort";
-import { productImageSrc } from "@/lib/catalogue";
+import { productHref, productImageSrc } from "@/lib/catalogue";
 import { cn } from "@/lib/cn";
 import { formatNumber, formatPaise } from "@/lib/format";
 import {
+  ADMIN_PRODUCTS_PAGE_SIZE,
+  ADMIN_PRODUCTS_PAGE_SIZES,
   PRODUCT_SORT_DEFAULT,
   listAdminProducts,
   readProductFormOptions,
@@ -64,10 +67,17 @@ export async function CatalogueList({
     line,
   );
   const { brands, forms } = await readProductFormOptions();
-  const filtered = Boolean(filters.q || filters.status);
+  const filtered = Boolean(
+    filters.q || filters.status || filters.brand || filters.stock || filters.images,
+  );
   const listParams = {
     q: filters.q,
     status: filters.status,
+    brand: filters.brand ? String(filters.brand) : undefined,
+    stock: filters.stock,
+    images: filters.images,
+    perPage:
+      filters.perPage === ADMIN_PRODUCTS_PAGE_SIZE ? undefined : String(filters.perPage),
     sort: sortParam(filters.sort, PRODUCT_SORT_DEFAULT),
   };
   const sortHref = (sort: typeof filters.sort) =>
@@ -126,7 +136,7 @@ export async function CatalogueList({
         method="get"
         role="search"
         aria-label={text.searchLabel}
-        className="mt-6 grid gap-3 rounded-xl border border-line bg-surface p-4 shadow-card sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1.2fr_auto]"
+        className="mt-6 grid gap-3 rounded-xl border border-line bg-surface p-4 shadow-card sm:grid-cols-2 lg:grid-cols-4"
       >
         <div className="flex flex-col">
           <label
@@ -169,6 +179,85 @@ export async function CatalogueList({
             <option value="hidden">{text.statuses.hidden}</option>
           </select>
         </div>
+        {line !== "brand" && (
+          <div className="flex flex-col">
+            <label
+              htmlFor="filter-brand"
+              className="mb-1.5 text-xs font-extrabold text-ink"
+            >
+              {text.brandFilter}
+            </label>
+            <select
+              id="filter-brand"
+              name="brand"
+              defaultValue={filters.brand ?? ""}
+              className={cn(inputClasses, "cursor-pointer")}
+            >
+              <option value="">{copy.common.all}</option>
+              {brands.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+        <div className="flex flex-col">
+          <label
+            htmlFor="filter-stock"
+            className="mb-1.5 text-xs font-extrabold text-ink"
+          >
+            {text.stockFilter}
+          </label>
+          <select
+            id="filter-stock"
+            name="stock"
+            defaultValue={filters.stock ?? ""}
+            className={cn(inputClasses, "cursor-pointer")}
+          >
+            <option value="">{copy.common.all}</option>
+            <option value="in">{text.stockOptions.in}</option>
+            <option value="out">{text.stockOptions.out}</option>
+          </select>
+        </div>
+        <div className="flex flex-col">
+          <label
+            htmlFor="filter-images"
+            className="mb-1.5 text-xs font-extrabold text-ink"
+          >
+            {text.imagesFilter}
+          </label>
+          <select
+            id="filter-images"
+            name="images"
+            defaultValue={filters.images ?? ""}
+            className={cn(inputClasses, "cursor-pointer")}
+          >
+            <option value="">{copy.common.all}</option>
+            <option value="with">{text.imagesOptions.with}</option>
+            <option value="without">{text.imagesOptions.without}</option>
+          </select>
+        </div>
+        <div className="flex flex-col">
+          <label
+            htmlFor="filter-per-page"
+            className="mb-1.5 text-xs font-extrabold text-ink"
+          >
+            {text.perPageLabel}
+          </label>
+          <select
+            id="filter-per-page"
+            name="perPage"
+            defaultValue={filters.perPage}
+            className={cn(inputClasses, "cursor-pointer")}
+          >
+            {ADMIN_PRODUCTS_PAGE_SIZES.map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </select>
+        </div>
         <SortSelect id="filter-sort" sort={filters.sort} options={text.sorts} />
         <div className="flex items-end gap-2">
           <Button
@@ -180,7 +269,7 @@ export async function CatalogueList({
           </Button>
           {filtered && (
             <Link
-              href={listHref(basePath, { sort: listParams.sort })}
+              href={listHref(basePath, { sort: listParams.sort, perPage: listParams.perPage })}
               className={buttonClasses({ variant: "link" })}
             >
               {copy.common.clearFilters}
@@ -232,6 +321,11 @@ export async function CatalogueList({
                   <RowCheck id={product.id} name={product.name} />
                 </Td>
                 <Td label={text.columns.image}>
+                  <Link
+                    href={`/admin/catalogue/${product.id}/edit`}
+                    aria-label={`${copy.common.edit} ${product.name}`}
+                    className="inline-block rounded-md"
+                  >
                   {product.images[0] ? (
                     // eslint-disable-next-line @next/next/no-img-element -- our own image route
                     <img
@@ -245,10 +339,16 @@ export async function CatalogueList({
                       className="block size-10 rounded-md bg-brand-soft"
                     />
                   )}
+                  </Link>
                 </Td>
                 <Td>
                   <span className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold text-ink">{product.name}</span>
+                    <Link
+                      href={`/admin/catalogue/${product.id}/edit`}
+                      className="font-bold text-ink hover:text-brand hover:underline"
+                    >
+                      {product.name}
+                    </Link>
                     {product.featured && (
                       <Badge variant="gold">{text.featured}</Badge>
                     )}
@@ -304,6 +404,10 @@ export async function CatalogueList({
                       <Pencil aria-hidden className="size-4" />
                       {copy.common.edit}
                     </Link>
+                    <ProductPreview
+                      name={product.name}
+                      href={product.active ? productHref(product.slug) : null}
+                    />
                     <ConfirmDelete
                       action={deleteProductAction}
                       id={product.id}

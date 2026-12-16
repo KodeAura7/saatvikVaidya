@@ -7,9 +7,11 @@ import { IMPORT_FIELDS, IMPORT_MAX_BYTES, IMPORT_MAX_ROWS } from "@/lib/product-
 import {
   applyImportRows,
   checkImportRows,
+  createImportLookup,
   readImportCsv,
   type RowCheck,
 } from "@/server/admin/product-import";
+import { readProductFormOptions } from "@/server/admin/catalogue";
 import { requireAdmin } from "@/server/auth/session";
 
 // Server actions for /admin/catalogue/import. Each checks the admin session
@@ -42,8 +44,15 @@ const rowsSchema = z
   .max(IMPORT_MAX_ROWS);
 const lineSchema = z.enum(["top", "brand"]);
 
+export type LookupOption = { id: number; name: string };
+
 export type CheckState =
-  | { ok: true; checks: RowCheck[] }
+  | {
+      ok: true;
+      checks: RowCheck[];
+      /** The catalogue's brands, forms and care areas as they are right now. */
+      options: { brands: LookupOption[]; forms: LookupOption[]; areas: LookupOption[] };
+    }
   | { ok: false; error: string };
 
 /** Checks the table's rows. Changes nothing. */
@@ -52,8 +61,18 @@ export async function checkImportAction(rows: unknown, line: unknown): Promise<C
   const parsedRows = rowsSchema.safeParse(rows);
   const parsedLine = lineSchema.safeParse(line);
   if (!parsedRows.success || !parsedLine.success) return { ok: false, error: copy.errors.session };
-  const { checks } = await checkImportRows(parsedRows.data, parsedLine.data);
-  return { ok: true, checks };
+  // Read the lists fresh on every check, so brands and categories added in
+  // another tab show up in the dropdowns without reloading this page.
+  const [{ checks }, fresh] = await Promise.all([
+    checkImportRows(parsedRows.data, parsedLine.data),
+    readProductFormOptions(),
+  ]);
+  const pick = (items: { id: number; name: string }[]) => items.map(({ id, name }) => ({ id, name }));
+  return {
+    ok: true,
+    checks,
+    options: { brands: pick(fresh.brands), forms: pick(fresh.forms), areas: pick(fresh.areas) },
+  };
 }
 
 export type ApplyState =
@@ -72,5 +91,20 @@ export async function applyImportAction(rows: unknown, line: unknown): Promise<A
     revalidatePath("/products");
     revalidatePath("/launch");
   }
+  return result;
+}
+
+const lookupSchema = z.object({ kind: z.enum(["brand", "form", "area"]), name: z.string().trim().min(1).max(80) });
+
+export type LookupState = { ok: true; id: number; name: string } | { ok: false; error: string };
+
+/** Adds a brand, form or care area the file named but the catalogue lacks. */
+export async function createLookupAction(kind: unknown, name: unknown): Promise<LookupState> {
+  const { user } = await requireAdmin("catalogue", PATH);
+  const parsed = lookupSchema.safeParse({ kind, name });
+  if (!parsed.success) return { ok: false, error: copy.errors.session };
+  const result = await createImportLookup(parsed.data.kind, parsed.data.name, user.id);
+  if (!result.ok) return { ok: false, error: copy.errors.session };
+  revalidatePath("/admin", "layout");
   return result;
 }

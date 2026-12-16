@@ -41,7 +41,7 @@ export function TableSorter({
     if (!root || !table) return;
     const heads = Array.from(
       table.querySelectorAll<HTMLTableCellElement>("thead th"),
-    ).filter((th) => cellText(th) !== "");
+    ).filter((th) => cellText(th) !== "" && !th.querySelector("a, input"));
 
     const sortBy = (th: HTMLTableCellElement) => {
       const tbody = table.querySelector("tbody");

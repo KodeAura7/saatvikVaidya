@@ -63,7 +63,9 @@ const errors = copy.catalogue.errors;
 const brandErrors = brandCopy.catalogue.errors;
 const imageErrors = copy.catalogue.images.errors;
 
-export const ADMIN_PRODUCTS_PAGE_SIZE = 25;
+export const ADMIN_PRODUCTS_PAGE_SIZE = 20;
+/** Rows-per-page choices on the catalogue list. */
+export const ADMIN_PRODUCTS_PAGE_SIZES = [15, 20, 50, 100] as const;
 
 /** ₹10,00,000: far above any single product, well inside an INT column. */
 const MAX_PAISE = 100_000_000;
@@ -345,6 +347,15 @@ export type ProductLine = "top" | "brand";
 export const productFiltersSchema = z.object({
   q: z.preprocess(first, z.string().trim().max(100).optional()).catch(undefined),
   status: z.preprocess(first, z.enum(["active", "hidden"]).optional()).catch(undefined),
+  brand: z.preprocess(first, z.coerce.number().int().min(1).optional()).catch(undefined),
+  stock: z.preprocess(first, z.enum(["in", "out"]).optional()).catch(undefined),
+  images: z.preprocess(first, z.enum(["with", "without"]).optional()).catch(undefined),
+  perPage: z
+    .preprocess(
+      first,
+      z.coerce.number().refine((n): n is (typeof ADMIN_PRODUCTS_PAGE_SIZES)[number] => (ADMIN_PRODUCTS_PAGE_SIZES as readonly number[]).includes(n)),
+    )
+    .catch(ADMIN_PRODUCTS_PAGE_SIZE),
   page: z.preprocess(first, z.coerce.number().int().min(1).max(10_000)).catch(1),
   sort: sortField(PRODUCT_SORTS, PRODUCT_SORT_DEFAULT),
 });
@@ -374,15 +385,26 @@ export async function listAdminProducts(filters: ProductFilters, line: ProductLi
     ...(filters.q && {
       OR: [{ name: { contains: filters.q } }, { slug: { contains: filters.q } }],
     }),
+    ...(filters.brand && { brandId: filters.brand }),
+    ...(filters.images && { images: { [filters.images === "with" ? "some" : "none"]: { variant: null } } }),
   };
+  if (filters.stock) {
+    // Stock is worked out per product (batches, holds, expiry), so find the
+    // products on sale first and narrow the list to them (or to the rest).
+    const all = await db.product.findMany({ where, select: { id: true } });
+    const free = await sellableByProduct(all.map((product) => product.id));
+    const inStock = all.filter((product) => (free.get(product.id) ?? 0) > 0).map((product) => product.id);
+    where.id = filters.stock === "in" ? { in: inStock } : { notIn: inStock };
+  }
+  const pageSize = filters.perPage;
   const total = await db.product.count({ where });
-  const pageCount = Math.max(1, Math.ceil(total / ADMIN_PRODUCTS_PAGE_SIZE));
+  const pageCount = Math.max(1, Math.ceil(total / pageSize));
   const page = Math.min(filters.page, pageCount);
   const products = await db.product.findMany({
     where,
     orderBy: productsOrderBy(filters.sort),
-    skip: (page - 1) * ADMIN_PRODUCTS_PAGE_SIZE,
-    take: ADMIN_PRODUCTS_PAGE_SIZE,
+    skip: (page - 1) * pageSize,
+    take: pageSize,
     select: {
       id: true,
       slug: true,
