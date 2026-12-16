@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { buttonClasses } from "@/components/ui/button";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { ErrorStatusBadge } from "@/components/admin/error-status-badge";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { FormAlert } from "@/components/site/auth/form-alert";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonClasses } from "@/components/ui/button";
 import { inputClasses } from "@/components/ui/field";
 import { bugReportsAdmin } from "@/content/bug-reports";
 import { errorLog as text } from "@/content/errors";
@@ -17,6 +17,7 @@ import { errorStatuses, getError } from "@/server/admin/errors";
 import { requireAdmin } from "@/server/auth/session";
 import { occurrencesKept, retentionDays } from "@/server/errors/record";
 import { setErrorStatusAction } from "../actions";
+import { SubmitButton } from "@/components/admin/submit-button";
 
 export const metadata: Metadata = { title: text.detail.metaTitle };
 
@@ -86,7 +87,7 @@ export default async function AdminErrorDetailPage({
               ))}
             </select>
           </div>
-          <Button type="submit">{d.save}</Button>
+          <SubmitButton type="submit">{d.save}</SubmitButton>
         </form>
       </section>
 

@@ -11,6 +11,7 @@ import { admin as copy } from "@/content/admin";
 import { cn } from "@/lib/cn";
 import { idleForm, type FormState } from "@/server/admin/form";
 import { dangerButtonClasses } from "./confirm-delete";
+import { SubmitButton } from "@/components/admin/submit-button";
 
 export type DecisionFormProps = {
   userId: string;
@@ -84,7 +85,7 @@ export function DecisionForm({
           >
             {copy.userDetail.decide.approve}
           </Button>
-          <Button
+          <SubmitButton
             type="submit"
             name="decision"
             value="rejected"
@@ -96,7 +97,7 @@ export function DecisionForm({
             className={dangerButtonClasses}
           >
             {copy.userDetail.decide.reject}
-          </Button>
+          </SubmitButton>
         </div>
       </div>
       {state.message && (

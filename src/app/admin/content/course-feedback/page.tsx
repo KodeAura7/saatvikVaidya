@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { SubmitButton } from "@/components/admin/submit-button";
 import { ActiveBadge } from "@/components/admin/badges";
 import { DataTable, EmptyRow, TBody, THead, Td, Th, Tr } from "@/components/admin/data-table";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { FormAlert } from "@/components/site/auth/form-alert";
-import { buttonClasses } from "@/components/ui/button";
 import { learning } from "@/content/learning";
 import { courseHref } from "@/lib/courses";
 import { formatDate } from "@/lib/format";
@@ -74,13 +74,13 @@ export default async function CourseFeedbackAdminPage({
                 <form action={setFeedbackHiddenAction}>
                   <input type="hidden" name="id" value={row.id} />
                   <input type="hidden" name="hidden" value={row.hidden ? "0" : "1"} />
-                  <button
-                    type="submit"
-                    className={buttonClasses({ variant: "secondary", size: "sm" })}
+                  <SubmitButton
+                    variant="secondary"
+                    size="sm"
                     aria-label={`${row.hidden ? copy.show : copy.hide}: ${row.learnerName}, ${row.courseTitle}`}
                   >
                     {row.hidden ? copy.show : copy.hide}
-                  </button>
+                  </SubmitButton>
                 </form>
               </Td>
             </Tr>

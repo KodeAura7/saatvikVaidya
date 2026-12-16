@@ -18,6 +18,7 @@ import {
   type ShipmentStatusKey,
 } from "@/lib/shipping";
 import { dangerButtonClasses } from "./confirm-delete";
+import { SubmitButton } from "@/components/admin/submit-button";
 
 const text = copy.orderDetail;
 
@@ -127,7 +128,7 @@ export function ShipmentPanel({ orderId, canCreate, shipment, manual = false }: 
               </Button>
             )}
             {can("undelivered") && (
-              <Button
+              <SubmitButton
                 type="submit"
                 name="step"
                 value="undelivered"
@@ -137,10 +138,10 @@ export function ShipmentPanel({ orderId, canCreate, shipment, manual = false }: 
                 className={dangerButtonClasses}
               >
                 {text.markUndelivered}
-              </Button>
+              </SubmitButton>
             )}
             {can("returned") && (
-              <Button
+              <SubmitButton
                 type="submit"
                 name="step"
                 value="returned"
@@ -150,7 +151,7 @@ export function ShipmentPanel({ orderId, canCreate, shipment, manual = false }: 
                 className={dangerButtonClasses}
               >
                 {text.markReturned}
-              </Button>
+              </SubmitButton>
             )}
             {!next && <p className="text-sm text-muted">{text.finished}</p>}
           </>

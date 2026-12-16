@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useState, type FormEvent } from "react";
+import { useActionState, useEffect, useState, type FormEvent } from "react";
 import { admin as copy } from "@/content/admin";
 import { cn } from "@/lib/cn";
 import { brand as brandCopy } from "@/content/brand";
@@ -65,6 +65,8 @@ const choices = (placeholder: string, items: Option[], sorted = false) => [
 
 /** The product form's id: the edit page's Save button (in the tab bar) submits it. */
 export const PRODUCT_FORM_ID = "product-form";
+/** Fired on `window` with `detail: boolean` while the product form is saving. */
+export const PRODUCT_FORM_PENDING_EVENT = "product-form-pending";
 
 export function ProductForm({
   action,
@@ -73,6 +75,11 @@ export function ProductForm({
   options,
 }: ProductFormProps) {
   const [state, formAction, pending] = useActionState(action, idleForm);
+  // The edit page's Save button sits outside this form (in the tab bar), so it
+  // is told through an event when a save is under way.
+  useEffect(() => {
+    window.dispatchEvent(new CustomEvent(PRODUCT_FORM_PENDING_EVENT, { detail: pending }));
+  }, [pending]);
   const values = useFormValues(initial, state);
   const areasError = values.error("practiceAreaIds");
   const submitted = state.status === "error" ? state.values : undefined;

@@ -10,6 +10,7 @@ import { formatPaise } from "@/lib/format";
 import { idleForm, type FormState } from "@/server/admin/form";
 import type { AdminSizes, SizeNotice } from "@/server/admin/product-sizes";
 import { SelectField, TextField, useFormValues } from "./form-fields";
+import { SubmitButton } from "@/components/admin/submit-button";
 
 const text = copy.catalogue.sizes;
 
@@ -133,7 +134,7 @@ export function ProductSizes({
                   <form action={changeAction} className="contents">
                     <input type="hidden" name="sizeId" value={size.id} />
                     {!size.main && (
-                      <Button
+                      <SubmitButton
                         type="submit"
                         name="change"
                         value="main"
@@ -142,9 +143,9 @@ export function ProductSizes({
                         aria-label={text.makeMainLabel(size.packSize)}
                       >
                         {text.makeMain}
-                      </Button>
+                      </SubmitButton>
                     )}
-                    <Button
+                    <SubmitButton
                       type="submit"
                       name="change"
                       value="unlink"
@@ -153,7 +154,7 @@ export function ProductSizes({
                       aria-label={text.unlinkLabel(size.packSize)}
                     >
                       {text.unlink}
-                    </Button>
+                    </SubmitButton>
                   </form>
                 </div>
               </li>

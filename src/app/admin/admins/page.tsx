@@ -4,7 +4,6 @@ import { dangerButtonClasses } from "@/components/admin/confirm-delete";
 import { InviteAdminForm } from "@/components/admin/invite-admin-form";
 import { FormAlert } from "@/components/site/auth/form-alert";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { adminSecurity as copy } from "@/content/admin-security";
 import { adminRoles } from "@/lib/admin-permissions";
 import { formatDateTime } from "@/lib/format";
@@ -16,6 +15,7 @@ import {
   resetTwoFactorAction,
   revokeInviteAction,
 } from "./actions";
+import { SubmitButton } from "@/components/admin/submit-button";
 
 const text = copy.admins;
 
@@ -88,19 +88,19 @@ export default async function AdminsPage({ searchParams }: PageProps<"/admin/adm
                           ))}
                         </select>
                       </label>
-                      <Button type="submit" variant="secondary" size="sm">
+                      <SubmitButton type="submit" variant="secondary" size="sm">
                         {text.saveRole}
-                      </Button>
+                      </SubmitButton>
                     </form>
                     <form action={resetTwoFactorAction}>
                       <input type="hidden" name="id" value={admin.id} />
-                      <Button type="submit" variant="secondary" size="sm" title={text.resetHelp}>
+                      <SubmitButton type="submit" variant="secondary" size="sm" title={text.resetHelp}>
                         {text.resetTwoFactor}
-                      </Button>
+                      </SubmitButton>
                     </form>
                     <form action={removeAdminAction}>
                       <input type="hidden" name="id" value={admin.id} />
-                      <Button
+                      <SubmitButton
                         type="submit"
                         variant="secondary"
                         size="sm"
@@ -108,7 +108,7 @@ export default async function AdminsPage({ searchParams }: PageProps<"/admin/adm
                         className={dangerButtonClasses}
                       >
                         {text.remove}
-                      </Button>
+                      </SubmitButton>
                     </form>
                   </div>
                 )}
@@ -146,9 +146,9 @@ export default async function AdminsPage({ searchParams }: PageProps<"/admin/adm
                 </div>
                 <form action={revokeInviteAction}>
                   <input type="hidden" name="id" value={invite.id} />
-                  <Button type="submit" variant="secondary" size="sm" className="max-sm:w-full">
+                  <SubmitButton type="submit" variant="secondary" size="sm" className="max-sm:w-full">
                     {text.revoke}
-                  </Button>
+                  </SubmitButton>
                 </form>
               </li>
             ))}
