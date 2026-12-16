@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contentSecurityPolicy, securityHeaders } from "@/lib/security-headers";
+import { contentSecurityPolicy, productPageHeaders, securityHeaders } from "@/lib/security-headers";
 
 function header(isDev: boolean, key: string): string | undefined {
   return securityHeaders({ isDev }).find((h) => h.key === key)?.value;
@@ -11,6 +11,13 @@ describe("security headers", () => {
       "frame-ancestors 'none'",
     );
     expect(header(false, "X-Frame-Options")).toBe("DENY");
+  });
+
+  it("lets only the site itself frame a product page (admin preview)", () => {
+    const headers = productPageHeaders({ isDev: false });
+    const get = (key: string) => headers.find((h) => h.key === key)?.value;
+    expect(get("Content-Security-Policy")).toContain("frame-ancestors 'self'");
+    expect(get("X-Frame-Options")).toBe("SAMEORIGIN");
   });
 
   it("only allows eval and websockets in development", () => {

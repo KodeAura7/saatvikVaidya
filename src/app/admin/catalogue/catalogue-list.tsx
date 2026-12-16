@@ -23,6 +23,7 @@ import { AutoSubmit } from "@/components/admin/auto-submit";
 import { Pagination } from "@/components/admin/pagination";
 import { SortTh } from "@/components/admin/sort-header";
 import { SortSelect } from "@/components/admin/sort-select";
+import { ProductPhotoUpload } from "@/components/admin/product-photo-upload";
 import { ProductPreview } from "@/components/admin/product-preview";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonClasses } from "@/components/ui/button";
@@ -399,7 +400,7 @@ export async function CatalogueList({
                   <ActiveBadge active={product.active} />
                 </Td>
                 <Td>
-                  <div className="flex flex-nowrap gap-1.5 max-md:mt-2 max-md:*:flex-1 md:justify-end">
+                  <div className="flex gap-1.5 max-md:mt-2 max-md:flex-wrap max-md:*:flex-1 md:flex-nowrap md:justify-end">
                     <Link
                       href={`/admin/catalogue/${product.id}/edit`}
                       aria-label={`${copy.common.edit} ${product.name}`}
@@ -413,6 +414,12 @@ export async function CatalogueList({
                       <Pencil aria-hidden className="size-4" />
                       <span className="md:sr-only">{copy.common.edit}</span>
                     </Link>
+                    <ProductPhotoUpload
+                      productId={product.id}
+                      name={product.name}
+                      imageCount={product.imageCount}
+                      variants={product.variants}
+                    />
                     <ProductPreview
                       name={product.name}
                       href={product.active ? productHref(product.slug) : null}

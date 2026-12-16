@@ -8,6 +8,8 @@ import { PHASE_DEVELOPMENT_SERVER } from "next/constants.js";
 import {
   documentFileHeaders,
   documentFilePath,
+  productPageHeaders,
+  productPagePath,
   securityHeaders,
 } from "./src/lib/security-headers.ts";
 
@@ -54,6 +56,7 @@ export default function config(phase) {
       return [
         { source: "/:path*", headers: securityHeaders({ isDev, siteOrigin }) },
         // Later entries override earlier ones for the same header.
+        { source: productPagePath, headers: productPageHeaders({ isDev, siteOrigin }) },
         { source: documentFilePath, headers: documentFileHeaders() },
       ];
     },

@@ -16,6 +16,8 @@ export type SecurityHeaderOptions = {
    * requests that fail.
    */
   siteOrigin?: string;
+  /** Let the site's own pages frame this one (the admin product preview). Default: nobody may. */
+  frameSelf?: boolean;
 };
 
 /** True unless the site is known to be served over plain http. */
@@ -55,7 +57,7 @@ export function contentSecurityPolicy(options: SecurityHeaderOptions): string {
     "object-src": ["'none'"],
     "base-uri": ["'self'"],
     "form-action": ["'self'"],
-    "frame-ancestors": ["'none'"],
+    "frame-ancestors": [options.frameSelf ? "'self'" : "'none'"],
   };
 
   const policy = Object.entries(directives).map(
@@ -84,7 +86,7 @@ export function securityHeaders(options: SecurityHeaderOptions): Header[] {
     ...strictTransportSecurity(options),
     { key: "Content-Security-Policy", value: contentSecurityPolicy(options) },
     // Legacy twin of frame-ancestors 'none' for older browsers.
-    { key: "X-Frame-Options", value: "DENY" },
+    { key: "X-Frame-Options", value: options.frameSelf ? "SAMEORIGIN" : "DENY" },
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
     {
@@ -123,4 +125,15 @@ export function documentFileHeaders(): Header[] {
     },
     { key: "X-Frame-Options", value: "SAMEORIGIN" },
   ];
+}
+
+/** Path of the public product pages (see next.config.mjs). */
+export const productPagePath = "/products/:slug";
+
+/**
+ * Product pages may be framed by the site itself (and nothing else): the admin
+ * catalogue's "Preview" shows the live page in a modal.
+ */
+export function productPageHeaders(options: SecurityHeaderOptions): Header[] {
+  return securityHeaders({ ...options, frameSelf: true });
 }
