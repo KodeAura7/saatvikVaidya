@@ -6,6 +6,7 @@ import {
   Plus,
   Search,
   Upload,
+  X,
 } from "lucide-react";
 import { ActiveBadge } from "@/components/admin/badges";
 import {
@@ -29,8 +30,11 @@ import {
 import { AutoSubmit } from "@/components/admin/auto-submit";
 import { Pagination } from "@/components/admin/pagination";
 import { SortTh } from "@/components/admin/sort-header";
-import { SortSelect } from "@/components/admin/sort-select";
-import { FilterPopover } from "@/components/admin/filter-popover";
+import {
+  ColumnsMenu,
+  MultiFilter,
+  UrlSelect,
+} from "@/components/admin/list-filters";
 import { ProductPhotoUpload } from "@/components/admin/product-photo-upload";
 import { ProductPreview } from "@/components/admin/product-preview";
 import { Badge } from "@/components/ui/badge";
@@ -39,19 +43,21 @@ import { inputClasses } from "@/components/ui/field";
 import { admin as copy } from "@/content/admin";
 import { brand as brandCopy } from "@/content/brand";
 import { productImport } from "@/content/product-import";
-import { listHref, sortParam } from "@/lib/admin-sort";
+import { listHref, sortParam, sortValue } from "@/lib/admin-sort";
 import { productHref, productImageSrc } from "@/lib/catalogue";
 import { cn } from "@/lib/cn";
 import { formatDate, formatNumber, formatPaise } from "@/lib/format";
 import {
   ADMIN_PRODUCTS_PAGE_SIZE,
   ADMIN_PRODUCTS_PAGE_SIZES,
-  PRODUCT_EXTRA_COLUMNS,
+  PRODUCT_COLUMN_DEFAULTS,
   PRODUCT_SORT_DEFAULT,
   parseProductColumns,
+  productColumnsFor,
   listAdminProducts,
   readProductFormOptions,
   productFiltersSchema,
+  type ProductColumn,
   type ProductLine,
 } from "@/server/admin/catalogue";
 import { deleteProductAction } from "./actions";
@@ -73,41 +79,110 @@ export async function CatalogueList({
   const lineText = text.lines[line];
   const params = await searchParams;
   const filters = productFiltersSchema.parse(params);
-  const cols = parseProductColumns(params.cols);
-  const showCol = (c: (typeof PRODUCT_EXTRA_COLUMNS)[number]) =>
-    cols.includes(c);
-  const extraHeads = PRODUCT_EXTRA_COLUMNS.filter(showCol);
+  const cols = parseProductColumns(params.cols, line);
+  const show = (c: ProductColumn) => cols.includes(c);
+  const extraCols = cols.filter((c) => !PRODUCT_COLUMN_DEFAULTS.includes(c));
   const { products, total, page, pageCount } = await listAdminProducts(
     filters,
     line,
   );
   const { brands, forms } = await readProductFormOptions();
+  const colsDefault =
+    cols.length === parseProductColumns(undefined, line).length &&
+    cols.every((c) => PRODUCT_COLUMN_DEFAULTS.includes(c));
   const filtered = Boolean(
     filters.q ||
-    filters.status ||
-    filters.brand ||
-    filters.stock ||
-    filters.images,
+    filters.status.length ||
+    filters.brand.length ||
+    filters.stock.length ||
+    filters.images.length,
   );
-  const activeFilters = [
-    filters.status,
-    filters.brand,
-    filters.stock,
-    filters.images,
-  ].filter(Boolean).length;
   const listParams = {
     q: filters.q,
-    status: filters.status,
-    brand: filters.brand ? String(filters.brand) : undefined,
-    stock: filters.stock,
-    images: filters.images,
+    status: filters.status.join(",") || undefined,
+    brand: filters.brand.join(",") || undefined,
+    stock: filters.stock.join(",") || undefined,
+    images: filters.images.join(",") || undefined,
     perPage:
       filters.perPage === ADMIN_PRODUCTS_PAGE_SIZE
         ? undefined
         : String(filters.perPage),
     sort: sortParam(filters.sort, PRODUCT_SORT_DEFAULT),
-    cols: cols.length ? cols.join(",") : undefined,
+    cols: colsDefault ? undefined : cols.join(",") || "none",
   };
+  const statusOptions = [
+    { value: "active", label: text.statuses.active },
+    { value: "hidden", label: text.statuses.hidden },
+  ];
+  const brandOptions = brands.map((b) => ({
+    value: String(b.id),
+    label: b.name,
+  }));
+  const stockOptions = [
+    { value: "in", label: text.stockOptions.in },
+    { value: "out", label: text.stockOptions.out },
+  ];
+  const imageOptions = [
+    { value: "with", label: text.imagesOptions.with },
+    { value: "without", label: text.imagesOptions.without },
+  ];
+  // Every picked value, as a chip that removes just that value.
+  const chipGroups = [
+    {
+      name: "status",
+      label: text.statusFilter,
+      options: statusOptions,
+      picked: filters.status.map(String),
+    },
+    ...(line !== "brand"
+      ? [
+          {
+            name: "brand",
+            label: text.brandFilter,
+            options: brandOptions,
+            picked: filters.brand.map(String),
+          },
+        ]
+      : []),
+    {
+      name: "stock",
+      label: text.stockFilter,
+      options: stockOptions,
+      picked: filters.stock.map(String),
+    },
+    {
+      name: "images",
+      label: text.imagesFilter,
+      options: imageOptions,
+      picked: filters.images.map(String),
+    },
+  ];
+  const chips = [
+    ...(filters.q
+      ? [
+          {
+            key: "q",
+            label: `${text.searchLabel}: ${filters.q}`,
+            href: listHref(basePath, { ...listParams, q: undefined }),
+          },
+        ]
+      : []),
+    ...chipGroups.flatMap((group) =>
+      group.picked.map((value) => {
+        const optionLabel =
+          group.options.find((o) => o.value === value)?.label ?? value;
+        return {
+          key: `${group.name}:${value}`,
+          label: `${group.label}: ${optionLabel}`,
+          href: listHref(basePath, {
+            ...listParams,
+            [group.name]:
+              group.picked.filter((v) => v !== value).join(",") || undefined,
+          }),
+        };
+      }),
+    ),
+  ];
   const sortHref = (sort: typeof filters.sort) =>
     listHref(basePath, {
       ...listParams,
@@ -190,182 +265,145 @@ export async function CatalogueList({
       />
       <Notice notice={parseNotice(params.notice)} />
 
-      <div className="mt-4 flex flex-wrap items-center gap-2 rounded-lg border border-line bg-surface p-3 shadow-card">
-        <form
-          method="get"
-          role="search"
-          aria-label={text.searchLabel}
-          className="min-w-52 flex-1"
-        >
-          <label htmlFor="filter-q" className="sr-only">
-            {text.searchLabel}
-          </label>
-          <span className="relative block">
-            <Search
-              aria-hidden
-              className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted"
-            />
-            <input
-              id="filter-q"
-              type="search"
-              name="q"
-              defaultValue={filters.q ?? ""}
-              placeholder={text.searchPlaceholder}
-              maxLength={100}
-              className={cn(inputClasses, "h-10 pl-10 text-sm")}
-            />
-          </span>
-          {/* The filters set in the window stay while the search changes. */}
-          {Object.entries(listParams).map(([name, value]) =>
-            name !== "q" && value ? (
-              <input key={name} type="hidden" name={name} value={value} />
-            ) : null,
-          )}
-          <AutoSubmit />
-        </form>
-        <FilterPopover basePath={basePath} activeCount={activeFilters}>
-          <div className="flex flex-col">
-            <label
-              htmlFor="filter-status"
-              className="mb-1 text-xs font-extrabold text-ink"
-            >
-              {text.statusFilter}
-            </label>
-            <select
-              id="filter-status"
-              name="status"
-              defaultValue={filters.status ?? ""}
-              className={cn(inputClasses, "h-10 cursor-pointer text-sm")}
-            >
-              <option value="">{copy.common.all}</option>
-              <option value="active">{text.statuses.active}</option>
-              <option value="hidden">{text.statuses.hidden}</option>
-            </select>
-          </div>
-          {line !== "brand" && (
-            <div className="flex flex-col">
-              <label
-                htmlFor="filter-brand"
-                className="mb-1 text-xs font-extrabold text-ink"
-              >
-                {text.brandFilter}
-              </label>
-              <select
-                id="filter-brand"
-                name="brand"
-                defaultValue={filters.brand ?? ""}
-                className={cn(inputClasses, "h-10 cursor-pointer text-sm")}
-              >
-                <option value="">{copy.common.all}</option>
-                {brands.map((b) => (
-                  <option key={b.id} value={b.id}>
-                    {b.name}
-                  </option>
-                ))}
-              </select>
-            </div>
-          )}
-          <div className="flex flex-col">
-            <label
-              htmlFor="filter-stock"
-              className="mb-1 text-xs font-extrabold text-ink"
-            >
-              {text.stockFilter}
-            </label>
-            <select
-              id="filter-stock"
-              name="stock"
-              defaultValue={filters.stock ?? ""}
-              className={cn(inputClasses, "h-10 cursor-pointer text-sm")}
-            >
-              <option value="">{copy.common.all}</option>
-              <option value="in">{text.stockOptions.in}</option>
-              <option value="out">{text.stockOptions.out}</option>
-            </select>
-          </div>
-          <div className="flex flex-col">
-            <label
-              htmlFor="filter-images"
-              className="mb-1 text-xs font-extrabold text-ink"
-            >
-              {text.imagesFilter}
-            </label>
-            <select
-              id="filter-images"
-              name="images"
-              defaultValue={filters.images ?? ""}
-              className={cn(inputClasses, "h-10 cursor-pointer text-sm")}
-            >
-              <option value="">{copy.common.all}</option>
-              <option value="with">{text.imagesOptions.with}</option>
-              <option value="without">{text.imagesOptions.without}</option>
-            </select>
-          </div>
-          <div className="flex flex-col">
-            <label
-              htmlFor="filter-per-page"
-              className="mb-1 text-xs font-extrabold text-ink"
-            >
-              {text.perPageLabel}
-            </label>
-            <select
-              id="filter-per-page"
-              name="perPage"
-              defaultValue={filters.perPage}
-              className={cn(inputClasses, "h-10 cursor-pointer text-sm")}
-            >
-              {ADMIN_PRODUCTS_PAGE_SIZES.map((n) => (
-                <option key={n} value={n}>
-                  {n}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <SortSelect
-            id="filter-sort"
-            sort={filters.sort}
-            options={text.sorts}
-          />
-          <fieldset className="sm:col-span-2">
-            <legend className="mb-1 text-xs font-extrabold text-ink">
-              {text.moreColumns}
-            </legend>
-            <div className="flex flex-wrap gap-x-5 gap-y-2">
-              {PRODUCT_EXTRA_COLUMNS.filter(
-                (c) => c !== "brandPrice" || line === "brand",
-              ).map((c) => (
-                <label
-                  key={c}
-                  className="flex cursor-pointer items-center gap-2 text-sm text-ink"
-                >
-                  <input
-                    type="checkbox"
-                    name="cols"
-                    value={c}
-                    defaultChecked={showCol(c)}
-                    className="size-4 accent-brand"
-                  />
-                  {text.extraColumns[c]}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        </FilterPopover>
-        {filtered && (
-          <Link
-            href={listHref(basePath, {
-              sort: listParams.sort,
-              perPage: listParams.perPage,
-            })}
-            className={buttonClasses({ variant: "link" })}
+      <div className="mt-4 rounded-lg border border-line bg-surface p-3 shadow-card">
+        <div className="flex flex-wrap items-center gap-2">
+          <form
+            method="get"
+            role="search"
+            aria-label={text.searchLabel}
+            className="min-w-52 flex-1"
           >
-            {copy.common.clearFilters}
-          </Link>
+            <label htmlFor="filter-q" className="sr-only">
+              {text.searchLabel}
+            </label>
+            <span className="relative block">
+              <Search
+                aria-hidden
+                className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted"
+              />
+              <input
+                id="filter-q"
+                type="search"
+                name="q"
+                defaultValue={filters.q ?? ""}
+                placeholder={text.searchPlaceholder}
+                maxLength={100}
+                className={cn(inputClasses, "h-10 pl-10 text-sm")}
+              />
+            </span>
+            {/* The picked filters stay while the search changes. */}
+            {Object.entries(listParams).map(([name, value]) =>
+              name !== "q" && value ? (
+                <input key={name} type="hidden" name={name} value={value} />
+              ) : null,
+            )}
+            <AutoSubmit />
+          </form>
+          <MultiFilter
+            name="status"
+            label={text.statusFilter}
+            options={statusOptions}
+            selected={filters.status}
+            allLabel={copy.common.all}
+          />
+          {line !== "brand" && (
+            <MultiFilter
+              name="brand"
+              label={text.brandFilter}
+              options={brandOptions}
+              selected={filters.brand.map(String)}
+              allLabel={copy.common.all}
+            />
+          )}
+          <MultiFilter
+            name="stock"
+            label={text.stockFilter}
+            options={stockOptions}
+            selected={filters.stock}
+            allLabel={copy.common.all}
+          />
+          <MultiFilter
+            name="images"
+            label={text.imagesFilter}
+            options={imageOptions}
+            selected={filters.images}
+            allLabel={copy.common.all}
+          />
+          <UrlSelect
+            name="perPage"
+            label={text.perPageLabel}
+            value={String(filters.perPage)}
+            defaultValue={String(ADMIN_PRODUCTS_PAGE_SIZE)}
+            options={ADMIN_PRODUCTS_PAGE_SIZES.map((n) => ({
+              value: String(n),
+              label: String(n),
+            }))}
+          />
+          <UrlSelect
+            name="sort"
+            label={copy.common.sortBy}
+            value={sortValue(filters.sort)}
+            defaultValue={sortValue(PRODUCT_SORT_DEFAULT)}
+            options={
+              text.sorts.some((o) => o.value === sortValue(filters.sort))
+                ? text.sorts
+                : [
+                    ...text.sorts,
+                    {
+                      value: sortValue(filters.sort),
+                      label: copy.common.customSort,
+                    },
+                  ]
+            }
+          />
+        </div>
+        {chips.length > 0 && (
+          <div
+            role="group"
+            aria-label={text.activeFilters}
+            className="mt-3 flex flex-wrap items-center gap-2 border-t border-line pt-3"
+          >
+            {chips.map((chip) => (
+              <Link
+                key={chip.key}
+                href={chip.href}
+                scroll={false}
+                aria-label={text.removeFilter(chip.label)}
+                className="inline-flex min-h-8 items-center gap-1.5 rounded-full border border-brand bg-brand-soft py-1 pr-2 pl-3 text-sm font-bold text-brand hover:bg-brand hover:text-white"
+              >
+                {chip.label}
+                <X aria-hidden className="size-3.5" />
+              </Link>
+            ))}
+            <Link
+              href={listHref(basePath, {
+                sort: listParams.sort,
+                perPage: listParams.perPage,
+                cols: listParams.cols,
+              })}
+              scroll={false}
+              className={buttonClasses({ variant: "link" })}
+            >
+              {text.clearAllFilters}
+            </Link>
+          </div>
         )}
       </div>
 
-      <p className="mt-3 text-[13px] text-muted">{text.count(total)}</p>
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <p className="text-[13px] text-muted">{text.count(total)}</p>
+        <ColumnsMenu
+          label={text.columnsButton}
+          title={text.columnsTitle}
+          resetLabel={text.columnsReset}
+          options={productColumnsFor(line).map((c) => ({
+            value: c,
+            label: text.columnLabels[c],
+          }))}
+          selected={cols}
+          defaults={parseProductColumns(undefined, line)}
+        />
+      </div>
       <BulkProvider pageIds={products.map((product) => product.id)}>
         <BulkBar
           line={line}
@@ -377,22 +415,24 @@ export async function CatalogueList({
             <Th className="w-12">
               <SelectAllCheck />
             </Th>
-            <Th className="w-16">{text.columns.image}</Th>
+            {show("image") && <Th className="w-16">{text.columns.image}</Th>}
             <SortTh column="name" sort={filters.sort} href={sortHref}>
               {text.columns.name}
             </SortTh>
-            {line !== "brand" && (
+            {show("brand") && (
               <SortTh column="brand" sort={filters.sort} href={sortHref}>
                 {text.columns.brand}
               </SortTh>
             )}
-            <SortTh column="price" sort={filters.sort} href={sortHref}>
-              {text.columns.prices}
-            </SortTh>
-            <Th>{text.columns.stock}</Th>
-            <Th>{text.columns.status}</Th>
-            {extraHeads.map((c) => (
-              <Th key={c}>{text.extraColumns[c]}</Th>
+            {show("prices") && (
+              <SortTh column="price" sort={filters.sort} href={sortHref}>
+                {text.columns.prices}
+              </SortTh>
+            )}
+            {show("stock") && <Th>{text.columns.stock}</Th>}
+            {show("status") && <Th>{text.columns.status}</Th>}
+            {extraCols.map((c) => (
+              <Th key={c}>{text.columnLabels[c]}</Th>
             ))}
             <Th>
               <span className="sr-only">{text.columns.actions}</span>
@@ -400,9 +440,7 @@ export async function CatalogueList({
           </THead>
           <TBody>
             {products.length === 0 && (
-              <EmptyRow
-                colSpan={(line === "brand" ? 7 : 8) + extraHeads.length}
-              >
+              <EmptyRow colSpan={3 + cols.length}>
                 {filtered ? copy.common.noResults : text.empty}
               </EmptyRow>
             )}
@@ -411,27 +449,29 @@ export async function CatalogueList({
                 <Td>
                   <RowCheck id={product.id} name={product.name} />
                 </Td>
-                <Td label={text.columns.image}>
-                  <Link
-                    href={`/admin/catalogue/${product.id}/edit`}
-                    aria-label={`${copy.common.edit} ${product.name}`}
-                    className="inline-block rounded-md"
-                  >
-                    {product.images[0] ? (
-                      // eslint-disable-next-line @next/next/no-img-element -- our own image route
-                      <img
-                        src={productImageSrc(product.images[0].id)}
-                        alt=""
-                        className="size-8 rounded-md border border-line bg-surface-alt object-contain"
-                      />
-                    ) : (
-                      <span
-                        aria-hidden
-                        className="block size-8 rounded-md bg-brand-soft"
-                      />
-                    )}
-                  </Link>
-                </Td>
+                {show("image") && (
+                  <Td label={text.columns.image}>
+                    <Link
+                      href={`/admin/catalogue/${product.id}/edit`}
+                      aria-label={`${copy.common.edit} ${product.name}`}
+                      className="inline-block rounded-md"
+                    >
+                      {product.images[0] ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- our own image route
+                        <img
+                          src={productImageSrc(product.images[0].id)}
+                          alt=""
+                          className="size-8 rounded-md border border-line bg-surface-alt object-contain"
+                        />
+                      ) : (
+                        <span
+                          aria-hidden
+                          className="block size-8 rounded-md bg-brand-soft"
+                        />
+                      )}
+                    </Link>
+                  </Td>
+                )}
                 <Td>
                   <span className="flex flex-wrap items-center gap-2">
                     <Link
@@ -459,37 +499,43 @@ export async function CatalogueList({
                     {product.slug}
                   </code>
                 </Td>
-                {line !== "brand" && (
+                {show("brand") && (
                   <Td label={text.columns.brand}>
                     {product.brand?.name ?? text.noBrand}
                   </Td>
                 )}
-                <Td label={text.columns.prices} className="whitespace-nowrap">
-                  {product.mrpPaise > 0
-                    ? `${formatPaise(product.mrpPaise)} / ${formatPaise(product.professionalPricePaise)}`
-                    : text.pricesTba}
-                </Td>
-                <Td label={text.columns.stock}>
-                  <span className="block">
-                    {text.stockShop(formatNumber(product.shopStock))}
-                  </span>
-                  {product.launchMakeable !== undefined && (
-                    <span className="block text-small text-muted">
-                      {product.launchMakeable === null
-                        ? text.stockLaunchUnlimited
-                        : text.stockLaunch(
-                            formatNumber(product.launchMakeable),
-                          )}
+                {show("prices") && (
+                  <Td label={text.columns.prices} className="whitespace-nowrap">
+                    {product.mrpPaise > 0
+                      ? `${formatPaise(product.mrpPaise)} / ${formatPaise(product.professionalPricePaise)}`
+                      : text.pricesTba}
+                  </Td>
+                )}
+                {show("stock") && (
+                  <Td label={text.columns.stock}>
+                    <span className="block">
+                      {text.stockShop(formatNumber(product.shopStock))}
                     </span>
-                  )}
-                </Td>
-                <Td label={text.columns.status}>
-                  <ActiveBadge active={product.active} />
-                </Td>
-                {extraHeads.map((c) => (
+                    {product.launchMakeable !== undefined && (
+                      <span className="block text-small text-muted">
+                        {product.launchMakeable === null
+                          ? text.stockLaunchUnlimited
+                          : text.stockLaunch(
+                              formatNumber(product.launchMakeable),
+                            )}
+                      </span>
+                    )}
+                  </Td>
+                )}
+                {show("status") && (
+                  <Td label={text.columns.status}>
+                    <ActiveBadge active={product.active} />
+                  </Td>
+                )}
+                {extraCols.map((c) => (
                   <Td
                     key={c}
-                    label={text.extraColumns[c]}
+                    label={text.columnLabels[c]}
                     className="whitespace-nowrap"
                   >
                     {c === "form" && product.form.name}

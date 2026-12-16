@@ -37,21 +37,41 @@ test("typing in the catalogue search filters the list without pressing a button"
   await expect(box).toBeFocused();
 });
 
-test("catalogue filters live in a window", async ({ page, baseURL }) => {
+test("catalogue filters are dropdowns with several values, shown as chips", async ({ page, baseURL }) => {
   await signInAs(page, baseURL!, { role: "admin", adminRole: "catalogue" });
   await page.goto("/admin/catalogue");
-  // Only the search box and a Filters button are on the page.
-  await expect(page.getByLabel(admin.catalogue.statusFilter)).toHaveCount(0);
-  await page.getByRole("button", { name: admin.common.filters }).click();
-  const dialog = page.getByRole("dialog");
-  await dialog.getByLabel(admin.catalogue.statusFilter).selectOption("hidden");
-  await dialog.getByLabel(admin.catalogue.perPageLabel).selectOption("50");
-  await dialog.getByRole("button", { name: admin.common.filter }).click();
+  const c = admin.catalogue;
+  // The filters sit on top of the table; pick two values in one dropdown.
+  await page.getByRole("button", { name: c.statusFilter }).click();
+  await page.getByRole("menuitemcheckbox", { name: c.statuses.hidden }).click();
   await expect(page).toHaveURL(/status=hidden/);
-  await expect(page).toHaveURL(/perPage=50/);
-  await expect(dialog).toBeHidden();
-  // The button counts the filters set.
-  await expect(page.getByRole("button", { name: new RegExp(`${admin.common.filters}\\s*1`) })).toBeVisible();
+  await page.getByRole("menuitemcheckbox", { name: c.statuses.active }).click();
+  await expect(page).toHaveURL(/status=active%2Chidden|status=active,hidden/);
+  await page.keyboard.press("Escape");
+  // Each picked value is a chip that removes itself.
+  const chips = page.getByRole("group", { name: c.activeFilters });
+  await expect(chips.getByRole("link")).toHaveCount(3); // two chips and "Clear all"
+  await page.getByRole("link", { name: c.removeFilter(`${c.statusFilter}: ${c.statuses.hidden}`) }).click();
+  await expect(page).toHaveURL(/status=active($|&)/);
+  await chips.getByRole("link", { name: c.clearAllFilters }).click();
+  await expect(chips).toHaveCount(0);
+});
+
+test("catalogue columns can be switched on and off from the Columns menu", async ({ page, baseURL }) => {
+  await signInAs(page, baseURL!, { role: "admin", adminRole: "catalogue" });
+  await page.goto("/admin/catalogue");
+  const c = admin.catalogue;
+  const header = (name: string) => page.getByRole("columnheader", { name, exact: true });
+  await expect(header(c.columnLabels.gst)).toHaveCount(0);
+  await page.getByRole("button", { name: c.columnsButton }).click();
+  await page.getByRole("menuitemcheckbox", { name: c.columnLabels.gst }).click();
+  await expect(header(c.columnLabels.gst)).toBeVisible();
+  await page.getByRole("menuitemcheckbox", { name: c.columnLabels.stock }).click();
+  await expect(header(c.columnLabels.stock)).toHaveCount(0);
+  await expect(page).toHaveURL(/cols=/);
+  await page.getByRole("menuitem", { name: c.columnsReset }).click();
+  await expect(header(c.columnLabels.stock)).toBeVisible();
+  await expect(header(c.columnLabels.gst)).toHaveCount(0);
 });
 
 test("the homepage category list has the same search bar", async ({ page, baseURL }) => {

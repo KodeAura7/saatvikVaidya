@@ -350,6 +350,16 @@ export function parseProductForm(
 
 const first = (value: unknown) => (Array.isArray(value) ? value[0] : value);
 
+/** A multi-select filter in the URL: `status=active,hidden` (or repeated). */
+const many = (value: unknown): string[] =>
+  (Array.isArray(value) ? value : [value])
+    .filter((v): v is string => typeof v === "string")
+    .flatMap((v) => v.split(","))
+    .map((v) => v.trim())
+    .filter(Boolean);
+const manyOf = <T extends string>(allowed: readonly T[]) =>
+  z.unknown().optional().transform((raw): T[] => [...new Set(many(raw).filter((v): v is T => (allowed as readonly string[]).includes(v)))]);
+
 export const PRODUCT_SORTS = ["order", "name", "brand", "price", "added"] as const;
 export const PRODUCT_SORT_DEFAULT: Sort<(typeof PRODUCT_SORTS)[number]> = { key: "order", dir: "asc" };
 
@@ -358,10 +368,13 @@ export type ProductLine = "top" | "brand";
 
 export const productFiltersSchema = z.object({
   q: z.preprocess(first, z.string().trim().max(100).optional()).catch(undefined),
-  status: z.preprocess(first, z.enum(["active", "hidden"]).optional()).catch(undefined),
-  brand: z.preprocess(first, z.coerce.number().int().min(1).optional()).catch(undefined),
-  stock: z.preprocess(first, z.enum(["in", "out"]).optional()).catch(undefined),
-  images: z.preprocess(first, z.enum(["with", "without"]).optional()).catch(undefined),
+  status: manyOf(["active", "hidden"] as const),
+  brand: z
+    .unknown()
+    .optional()
+    .transform((raw) => [...new Set(many(raw).map(Number).filter((n) => Number.isInteger(n) && n >= 1))]),
+  stock: manyOf(["in", "out"] as const),
+  images: manyOf(["with", "without"] as const),
   perPage: z
     .preprocess(
       first,
@@ -388,15 +401,25 @@ function productsOrderBy(sort: Sort<(typeof PRODUCT_SORTS)[number]>): Prisma.Pro
   }
 }
 
-/** Extra list columns the admin can switch on (the URL keeps them as `cols=form,gst`). */
-export const PRODUCT_EXTRA_COLUMNS = ["form", "pack", "gst", "hsn", "moq", "system", "brandPrice", "updated"] as const;
-export type ProductExtraColumn = (typeof PRODUCT_EXTRA_COLUMNS)[number];
+/**
+ * The columns of the product table the admin can show or hide (the product
+ * name and the row buttons are always there). The URL keeps the visible ones
+ * as `cols=image,brand,gst`; no `cols` means the defaults.
+ */
+export const PRODUCT_COLUMNS = ["image", "brand", "prices", "stock", "status", "form", "pack", "gst", "hsn", "moq", "system", "brandPrice", "updated"] as const;
+export type ProductColumn = (typeof PRODUCT_COLUMNS)[number];
+export const PRODUCT_COLUMN_DEFAULTS: readonly ProductColumn[] = ["image", "brand", "prices", "stock", "status"];
 
-/** Reads `cols` from the URL (repeated or comma-separated); unknown names are dropped. */
-export function parseProductColumns(raw: unknown): ProductExtraColumn[] {
-  const values = (Array.isArray(raw) ? raw : [raw]).filter((v): v is string => typeof v === "string");
-  const wanted = new Set(values.flatMap((v) => v.split(",")));
-  return PRODUCT_EXTRA_COLUMNS.filter((c) => wanted.has(c));
+/** The columns that make sense for a product line (Build Your Brand has no brand column; only it has a branded price). */
+export const productColumnsFor = (line: ProductLine): ProductColumn[] =>
+  PRODUCT_COLUMNS.filter((c) => (line === "brand" ? c !== "brand" : c !== "brandPrice"));
+
+/** Reads `cols` from the URL; unknown names are dropped, and a missing `cols` gives the defaults. */
+export function parseProductColumns(raw: unknown, line: ProductLine = "top"): ProductColumn[] {
+  const allowed = productColumnsFor(line);
+  if (raw === undefined) return allowed.filter((c) => PRODUCT_COLUMN_DEFAULTS.includes(c));
+  const wanted = new Set(many(raw));
+  return allowed.filter((c) => wanted.has(c));
 }
 
 export type ProductFilters = z.infer<typeof productFiltersSchema>;
@@ -404,20 +427,21 @@ export type ProductFilters = z.infer<typeof productFiltersSchema>;
 export async function listAdminProducts(filters: ProductFilters, line: ProductLine = "top") {
   const where: Prisma.ProductWhereInput = {
     brandEligible: line === "brand",
-    ...(filters.status && { active: filters.status === "active" }),
+    // Picking both values (or none) is the same as no filter.
+    ...(filters.status.length === 1 && { active: filters.status[0] === "active" }),
     ...(filters.q && {
       OR: [{ name: { contains: filters.q } }, { slug: { contains: filters.q } }],
     }),
-    ...(filters.brand && { brandId: filters.brand }),
-    ...(filters.images && { images: { [filters.images === "with" ? "some" : "none"]: { variant: null } } }),
+    ...(filters.brand.length > 0 && { brandId: { in: filters.brand } }),
+    ...(filters.images.length === 1 && { images: { [filters.images[0] === "with" ? "some" : "none"]: { variant: null } } }),
   };
-  if (filters.stock) {
+  if (filters.stock.length === 1) {
     // Stock is worked out per product (batches, holds, expiry), so find the
     // products on sale first and narrow the list to them (or to the rest).
     const all = await db.product.findMany({ where, select: { id: true } });
     const free = await sellableByProduct(all.map((product) => product.id));
     const inStock = all.filter((product) => (free.get(product.id) ?? 0) > 0).map((product) => product.id);
-    where.id = filters.stock === "in" ? { in: inStock } : { notIn: inStock };
+    where.id = filters.stock[0] === "in" ? { in: inStock } : { notIn: inStock };
   }
   const pageSize = filters.perPage;
   const total = await db.product.count({ where });
