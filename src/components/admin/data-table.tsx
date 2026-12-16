@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { TableSorter } from "./table-sorter";
 
 // A table that becomes a list of cards under 820 px, so nothing scrolls
 // sideways on phones. Changing a table's display drops its semantics in some
@@ -16,7 +17,7 @@ export function DataTable({
   children: ReactNode;
 }) {
   return (
-    <div
+    <TableSorter
       className={cn(
         "md:overflow-hidden md:rounded-xl md:border md:border-line md:bg-surface md:shadow-card",
         className,
@@ -26,7 +27,7 @@ export function DataTable({
         <caption className="sr-only">{caption}</caption>
         {children}
       </table>
-    </div>
+    </TableSorter>
   );
 }
 

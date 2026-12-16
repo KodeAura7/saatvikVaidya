@@ -7,6 +7,7 @@ import {
   AdminSearchIconButton,
 } from "@/components/admin/admin-console";
 import { AdminNav } from "@/components/admin/admin-nav";
+import { SidebarToggle } from "@/components/admin/sidebar-toggle";
 import { AdminSignOut } from "@/components/admin/admin-sign-out";
 import { Badge } from "@/components/ui/badge";
 import { admin as copy } from "@/content/admin";
@@ -44,7 +45,7 @@ export default async function AdminLayout({
 
   return (
     <AdminConsole adminRole={user.adminRole ?? null}>
-      <div data-admin-area className="flex min-h-full flex-1 flex-col bg-surface-alt">
+      <div data-admin-area className="group/admin flex min-h-full flex-1 flex-col bg-surface-alt">
         <a
           href="#admin-main"
           className="sr-only z-500 rounded-md bg-brand px-4 py-3 font-bold text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
@@ -53,6 +54,8 @@ export default async function AdminLayout({
         </a>
         <header className="sticky top-0 z-100 border-b border-line bg-surface">
           <div className="flex h-16 items-center justify-between gap-3 px-3 sm:px-5">
+            <div className="flex min-w-0 items-center gap-1">
+            <SidebarToggle />
             <Link
               href="/admin"
               className="flex min-h-11 min-w-0 items-center gap-2.5 rounded-md"
@@ -68,6 +71,7 @@ export default async function AdminLayout({
               </span>
               <Badge variant="orange">{copy.brandTag}</Badge>
             </Link>
+            </div>
             <div className="flex shrink-0 items-center gap-2">
               <span className="hidden text-small text-muted md:inline">
                 {user.name}
@@ -88,7 +92,7 @@ export default async function AdminLayout({
           </div>
         </header>
         <div className="flex flex-1">
-          <aside className="hidden w-60 shrink-0 border-r border-line bg-surface p-3 lg:block">
+          <aside className="hidden w-60 shrink-0 border-r border-line bg-surface p-3 lg:block lg:group-data-[sidebar=collapsed]/admin:hidden">
             <div className="sticky top-19 max-h-[calc(100dvh-5.5rem)] overflow-y-auto">
               <div className="mb-3">
                 <AdminSearchButton />
