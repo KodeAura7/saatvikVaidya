@@ -58,6 +58,13 @@ export const productImport = {
     empty: "No rows left. Go back and choose a file again.",
     cell: (field: string, row: number) => `${field}, row ${row}`,
     choose: "Choose…",
+    rechecking: "Checking your changes…",
+    addArea: "Add a care area…",
+    removeArea: (name: string) => `Remove ${name}`,
+    kinds: { brand: "brand", form: "form", area: "care area" },
+    unknown: (name: string, kind: string) =>
+      `“${name}” is not in the system as a ${kind}. Create it as new, or pick another one from the list.`,
+    create: (name: string) => `Create “${name}”`,
   },
 
   done: {
@@ -112,9 +119,9 @@ export const productImport = {
     tooMany: "The file has more than 500 rows.",
     empty: "The file has no rows below the headings.",
     encoding: "The file must be plain text (CSV, UTF-8).",
-    brand: "No brand with this name. Add the brand first.",
-    form: "No form with this name.",
-    areas: "A care area name is not in the catalogue.",
+    brand: "This brand is not in the system.",
+    form: "This form is not in the system.",
+    areas: "A care area name is not in the system.",
     system: "Use Ayurveda or Unani.",
     medicineType: "Use Ayurvedic or Patent.",
     duplicateSlug: "Another row has the same web address.",

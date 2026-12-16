@@ -11,6 +11,8 @@ import {
 } from "@/lib/product-import";
 import { parseCsv } from "@/server/brand/import";
 import { db } from "@/server/db";
+import { slugify } from "@/lib/catalogue";
+import { createdFields, logAdminAction } from "./audit";
 import { createProduct, parseProductForm } from "./catalogue";
 
 // The admin's product CSV import. Reading the file only splits it into
@@ -217,4 +219,72 @@ export async function applyImportRows(
     created += 1;
   }
   return { ok: true, created };
+}
+
+export type LookupKind = "brand" | "form" | "area";
+
+/**
+ * Adds a brand, form or care area that a file named but the catalogue does
+ * not have yet (the admin chose "create"). Returns the stored name; if one
+ * with the same name already exists it is reused. A new brand starts with
+ * plain defaults the admin can polish later in Brands.
+ */
+export async function createImportLookup(
+  kind: LookupKind,
+  rawName: string,
+  actorId: string,
+): Promise<{ ok: true; id: number; name: string } | { ok: false }> {
+  const name = rawName.trim().replace(/\s+/g, " ").slice(0, 80);
+  if (name === "") return { ok: false };
+  const baseKey = slugify(name).slice(0, 56) || kind;
+  const pickKey = async () => {
+    for (let n = 0; n < 20; n += 1) {
+      const key = n === 0 ? baseKey : `${baseKey}-${n + 1}`;
+      const taken =
+        kind === "brand"
+          ? await db.brand.findUnique({ where: { key }, select: { id: true } })
+          : await db.category.findUnique({ where: { key }, select: { id: true } });
+      if (!taken) return key;
+    }
+    return `${baseKey}-${Date.now()}`;
+  };
+  if (kind === "brand") {
+    const existing = await db.brand.findFirst({ select: { id: true, name: true }, where: { name } });
+    if (existing) return { ok: true, ...existing };
+  } else {
+    const existing = await db.category.findFirst({
+      select: { id: true, name: true },
+      where: { name, kind: kind === "form" ? "FORM" : "PRACTICE_AREA" },
+    });
+    if (existing) return { ok: true, ...existing };
+  }
+  const key = await pickKey();
+  return db.$transaction(async (tx) => {
+    const created =
+      kind === "brand"
+        ? await tx.brand.create({
+            data: {
+              key,
+              name,
+              monogram: name.replace(/[^A-Za-z0-9]/g, "").slice(0, 2).toUpperCase() || "B",
+              tone: "GREEN",
+              eyebrow: "",
+              description: "",
+              linkLabel: `View ${name} products`,
+            },
+            select: { id: true, name: true },
+          })
+        : await tx.category.create({
+            data: { key, name, kind: kind === "form" ? "FORM" : "PRACTICE_AREA" },
+            select: { id: true, name: true },
+          });
+    await logAdminAction(tx, {
+      actorId,
+      action: `${kind === "brand" ? "brand" : "category"}.create`,
+      resource: kind === "brand" ? "Brand" : "Category",
+      resourceId: created.id,
+      changes: createdFields({ name, source: "product import" }),
+    });
+    return { ok: true as const, ...created };
+  });
 }
