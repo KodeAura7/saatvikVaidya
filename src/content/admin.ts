@@ -836,6 +836,18 @@ export const admin = {
     stockShop: (n: string) => `Shop: ${n} on sale`,
     stockLaunch: (n: string) => `Build Your Brand: can make ${n}`,
     stockLaunchUnlimited: "Build Your Brand: no stock limit set",
+    moreColumns: "More columns",
+    extraColumns: {
+      form: "Form",
+      pack: "Pack size",
+      gst: "GST",
+      hsn: "HSN",
+      moq: "Min. order",
+      system: "Type",
+      brandPrice: "Branded price",
+      updated: "Updated",
+    },
+    systems: { AYURVEDA: "Ayurveda", UNANI: "Unani", PATENT: "Patent", AYURVEDIC: "Ayurvedic" } as Record<string, string>,
     columns: {
       image: "Image",
       name: "Product",

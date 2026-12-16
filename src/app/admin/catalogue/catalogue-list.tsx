@@ -34,11 +34,13 @@ import { productImport } from "@/content/product-import";
 import { listHref, sortParam } from "@/lib/admin-sort";
 import { productHref, productImageSrc } from "@/lib/catalogue";
 import { cn } from "@/lib/cn";
-import { formatNumber, formatPaise } from "@/lib/format";
+import { formatDate, formatNumber, formatPaise } from "@/lib/format";
 import {
   ADMIN_PRODUCTS_PAGE_SIZE,
   ADMIN_PRODUCTS_PAGE_SIZES,
+  PRODUCT_EXTRA_COLUMNS,
   PRODUCT_SORT_DEFAULT,
+  parseProductColumns,
   listAdminProducts,
   readProductFormOptions,
   productFiltersSchema,
@@ -63,6 +65,9 @@ export async function CatalogueList({
   const lineText = text.lines[line];
   const params = await searchParams;
   const filters = productFiltersSchema.parse(params);
+  const cols = parseProductColumns(params.cols);
+  const showCol = (c: (typeof PRODUCT_EXTRA_COLUMNS)[number]) => cols.includes(c);
+  const extraHeads = PRODUCT_EXTRA_COLUMNS.filter(showCol);
   const { products, total, page, pageCount } = await listAdminProducts(
     filters,
     line,
@@ -80,6 +85,7 @@ export async function CatalogueList({
     perPage:
       filters.perPage === ADMIN_PRODUCTS_PAGE_SIZE ? undefined : String(filters.perPage),
     sort: sortParam(filters.sort, PRODUCT_SORT_DEFAULT),
+    cols: cols.length ? cols.join(",") : undefined,
   };
   const sortHref = (sort: typeof filters.sort) =>
     listHref(basePath, {
@@ -284,6 +290,26 @@ export async function CatalogueList({
             </Link>
           )}
         </div>
+        <details className="relative sm:col-span-2 lg:col-span-4">
+          <summary className="cursor-pointer text-sm font-bold text-brand">
+            {text.moreColumns}
+            {cols.length > 0 && ` (${cols.length})`}
+          </summary>
+          <div className="mt-2 flex flex-wrap gap-x-5 gap-y-2">
+            {PRODUCT_EXTRA_COLUMNS.filter((c) => c !== "brandPrice" || line === "brand").map((c) => (
+              <label key={c} className="flex cursor-pointer items-center gap-2 text-sm text-ink">
+                <input
+                  type="checkbox"
+                  name="cols"
+                  value={c}
+                  defaultChecked={showCol(c)}
+                  className="size-4 accent-brand"
+                />
+                {text.extraColumns[c]}
+              </label>
+            ))}
+          </div>
+        </details>
         <AutoSubmit />
       </form>
 
@@ -313,13 +339,16 @@ export async function CatalogueList({
             </SortTh>
             <Th>{text.columns.stock}</Th>
             <Th>{text.columns.status}</Th>
+            {extraHeads.map((c) => (
+              <Th key={c}>{text.extraColumns[c]}</Th>
+            ))}
             <Th>
               <span className="sr-only">{text.columns.actions}</span>
             </Th>
           </THead>
           <TBody>
             {products.length === 0 && (
-              <EmptyRow colSpan={line === "brand" ? 7 : 8}>
+              <EmptyRow colSpan={(line === "brand" ? 7 : 8) + extraHeads.length}>
                 {filtered ? copy.common.noResults : text.empty}
               </EmptyRow>
             )}
@@ -399,6 +428,19 @@ export async function CatalogueList({
                 <Td label={text.columns.status}>
                   <ActiveBadge active={product.active} />
                 </Td>
+                {extraHeads.map((c) => (
+                  <Td key={c} label={text.extraColumns[c]} className="whitespace-nowrap">
+                    {c === "form" && product.form.name}
+                    {c === "pack" && product.packSize}
+                    {c === "gst" && `${product.gstRate}%`}
+                    {c === "hsn" && product.hsnCode}
+                    {c === "moq" && formatNumber(product.brandEligible ? (product.brandMinQty ?? product.moq) : product.moq)}
+                    {c === "system" && (text.systems[product.brandEligible ? product.medicineType : product.system] ?? "")}
+                    {c === "brandPrice" &&
+                      (product.brandUnitPricePaise != null ? formatPaise(product.brandUnitPricePaise) : "–")}
+                    {c === "updated" && formatDate(product.updatedAt)}
+                  </Td>
+                ))}
                 <Td>
                   <div className="flex gap-1.5 max-md:mt-2 max-md:flex-wrap max-md:*:flex-1 md:flex-nowrap md:justify-end">
                     <Link

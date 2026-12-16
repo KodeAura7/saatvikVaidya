@@ -376,6 +376,17 @@ function productsOrderBy(sort: Sort<(typeof PRODUCT_SORTS)[number]>): Prisma.Pro
   }
 }
 
+/** Extra list columns the admin can switch on (the URL keeps them as `cols=form,gst`). */
+export const PRODUCT_EXTRA_COLUMNS = ["form", "pack", "gst", "hsn", "moq", "system", "brandPrice", "updated"] as const;
+export type ProductExtraColumn = (typeof PRODUCT_EXTRA_COLUMNS)[number];
+
+/** Reads `cols` from the URL (repeated or comma-separated); unknown names are dropped. */
+export function parseProductColumns(raw: unknown): ProductExtraColumn[] {
+  const values = (Array.isArray(raw) ? raw : [raw]).filter((v): v is string => typeof v === "string");
+  const wanted = new Set(values.flatMap((v) => v.split(",")));
+  return PRODUCT_EXTRA_COLUMNS.filter((c) => wanted.has(c));
+}
+
 export type ProductFilters = z.infer<typeof productFiltersSchema>;
 
 export async function listAdminProducts(filters: ProductFilters, line: ProductLine = "top") {
@@ -415,6 +426,16 @@ export async function listAdminProducts(filters: ProductFilters, line: ProductLi
       featured: true,
       isSample: true,
       brandEligible: true,
+      packSize: true,
+      gstRate: true,
+      hsnCode: true,
+      moq: true,
+      system: true,
+      medicineType: true,
+      brandMinQty: true,
+      brandUnitPricePaise: true,
+      updatedAt: true,
+      form: { select: { name: true } },
       brand: { select: { name: true } },
       _count: { select: { images: true } },
       variants: {
