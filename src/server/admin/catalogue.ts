@@ -414,9 +414,9 @@ function productsOrderBy(sort: Sort<(typeof PRODUCT_SORTS)[number]>): Prisma.Pro
  * name and the row buttons are always there). The URL keeps the visible ones
  * as `cols=image,brand,gst`; no `cols` means the defaults.
  */
-export const PRODUCT_COLUMNS = ["image", "name", "brand", "prices", "stock", "status", "form", "pack", "gst", "hsn", "moq", "system", "brandPrice", "updated"] as const;
+export const PRODUCT_COLUMNS = ["image", "name", "brand", "prices", "stock", "status", "form", "pack", "gst", "hsn", "moq", "system", "areas", "brandPrice", "updated"] as const;
 export type ProductColumn = (typeof PRODUCT_COLUMNS)[number];
-export const PRODUCT_COLUMN_DEFAULTS: readonly ProductColumn[] = ["image", "name", "brand", "prices", "stock", "status"];
+export const PRODUCT_COLUMN_DEFAULTS: readonly ProductColumn[] = ["image", "name", "brand", "prices", "stock", "status", "form", "system", "areas"];
 
 /** The columns that make sense for a product line (Build Your Brand has no brand column; only it has a branded price). */
 export const productColumnsFor = (line: ProductLine): ProductColumn[] =>
@@ -498,7 +498,9 @@ export async function listAdminProducts(filters: ProductFilters, line: ProductLi
       brandMinQty: true,
       brandUnitPricePaise: true,
       updatedAt: true,
+      formId: true,
       form: { select: { name: true } },
+      practiceAreas: { select: { id: true } },
       brand: { select: { name: true } },
       _count: { select: { images: true } },
       variants: {
@@ -519,8 +521,9 @@ export async function listAdminProducts(filters: ProductFilters, line: ProductLi
   const sellable = await sellableByProduct(ids);
   const makeable = await makeableByProduct(products.filter((product) => product.brandEligible).map((product) => product.id));
   return {
-    products: products.map(({ variants, _count, ...product }) => ({
+    products: products.map(({ variants, _count, practiceAreas, ...product }) => ({
       ...product,
+      areaIds: practiceAreas.map((area) => area.id),
       imageCount: _count.images,
       // Label variants a photo can be tagged with (Build Your Brand products only).
       variants: product.brandEligible ? toBrandVariants(variants, brandCopy.customise.themes) : [],

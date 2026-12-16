@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { guardNavigation } from "@/lib/unsaved-guard";
 
 /** Wait this long after the last key before searching. */
 const TYPING_DELAY_MS = 350;
@@ -39,7 +40,7 @@ export function AutoSubmit() {
       // Nothing changed (an arrow key, Tab...): don't reload the list.
       if (query === window.location.search.slice(1)) return;
       const base = form.getAttribute("action") || pathname;
-      router.replace(query ? `${base}?${query}` : base, { scroll: false });
+      guardNavigation(() => router.replace(query ? `${base}?${query}` : base, { scroll: false }));
     };
 
     const onType = (event: Event) => {

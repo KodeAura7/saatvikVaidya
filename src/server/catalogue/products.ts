@@ -9,7 +9,8 @@ import {
   productSlugPattern,
   type CatalogueSort,
 } from "@/lib/catalogue";
-import { brandCareAreas, brandFormGroups, packLabel } from "@/lib/brand";
+import { brandCareAreas, packLabel } from "@/lib/brand";
+import { buildRail, railFormKeys, readRailForms } from "@/server/catalogue/form-rail";
 import { db } from "@/server/db";
 import { sellableByProduct, sellableOf, sweepLapsedHolds } from "@/server/inventory/availability";
 import { listedSizeWhere, sizeOptionsFor, type SizeOption } from "./sizes";
@@ -289,10 +290,8 @@ export async function listCatalogue(
       practiceAreas: { where: { active: true }, select: { key: true } },
     },
   });
-  const formGroups = brandFormGroups.flatMap((group) => {
-    const count = scoped.filter((row) => (group.forms as readonly string[]).includes(row.form.key)).length;
-    return count > 0 ? [{ key: group.key, name: group.label, count }] : [];
-  });
+  const railForms = await readRailForms("topBrands");
+  const formGroups = buildRail(railForms, scoped.map((row) => ({ formKey: row.form.key })));
   const areaKeys = new Set(scoped.flatMap((row) => row.practiceAreas.map((area) => area.key)));
   const careAreas = brandCareAreas
     .filter((area) => areaKeys.has(area.key))
@@ -307,11 +306,11 @@ export async function listCatalogue(
     .map(([pack]) => pack);
   const facets: CatalogueFacets = { ...base, formGroups, careAreas, packs };
 
-  // `form` is a rail group key or (older links) one form category key.
-  const group = brandFormGroups.find((g) => g.key === input.form);
+  // `form` is a rail row key (a group, or a form the admin added) or (older links) one form category key.
+  const railKeys = railFormKeys(formGroups, railForms, input.form);
   const filters: CatalogueFilters = {
     ...input,
-    form: group ? group.key : known(facets.forms, input.form),
+    form: railKeys ? input.form : known(facets.forms, input.form),
     area: known(facets.areas, input.area),
     brand: known(facets.brands, input.brand),
     pack: input.pack && packs.includes(input.pack) ? input.pack : undefined,
@@ -323,8 +322,8 @@ export async function listCatalogue(
   const where: Prisma.ProductWhereInput = {
     active: true,
     ...(filters.form &&
-      (group
-        ? { form: { is: { key: { in: [...group.forms] } } } }
+      (railKeys
+        ? { form: { is: { key: { in: railKeys } } } }
         : { form: { is: { key: filters.form } } })),
     ...(filters.brand && { brand: { is: { key: filters.brand } } }),
     ...(filters.system && { system: filters.system }),

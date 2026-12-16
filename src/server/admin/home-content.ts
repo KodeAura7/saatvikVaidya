@@ -102,6 +102,8 @@ export const homeInputSchemas = {
     kind: z.enum(["FORM", "PRACTICE_AREA"], { error: check }),
     name: requiredText(80, check),
     glyph: optionalText(8, check),
+    showInTopBrands: checkbox,
+    showInBuildBrand: checkbox,
     ...placement,
   }),
   feedback: z.object({

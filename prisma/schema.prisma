@@ -688,6 +688,10 @@ model Category {
   name         String       @db.VarChar(80)
   /// Short Devanagari mark shown on the tile, e.g. "चू".
   glyph        String?      @db.VarChar(8)
+  /// Lists this form in the category rail of the Top Brands catalogue (FORM only).
+  showInTopBrands  Boolean @default(true)
+  /// Lists this form in the category rail of Build Your Brand (FORM only).
+  showInBuildBrand Boolean @default(true)
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
   /// Products of this form (kind FORM only).
