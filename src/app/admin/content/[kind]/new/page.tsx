@@ -17,7 +17,8 @@ export default async function NewHomeContentPage({ params }: PageProps<"/admin/c
   const initial: Record<string, string | number | boolean> = { key: "" };
   for (const field of spec.fields) {
     if (field.name === "sortOrder") initial[field.name] = 100;
-    else if (field.type === "checkbox") initial[field.name] = false;
+    // A new category is listed on both pages until the admin unticks one.
+    else if (field.type === "checkbox") initial[field.name] = field.name === "showInTopBrands" || field.name === "showInBuildBrand";
     else if (field.type === "select") initial[field.name] = field.options?.[0]?.value ?? "";
     else initial[field.name] = "";
   }

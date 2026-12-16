@@ -8,7 +8,8 @@ import {
   brandTermsOf,
   type BrandTerms,
 } from "@/lib/brand";
-import { brandCareAreas, brandFormGroups, packLabel } from "@/lib/brand";
+import { brandCareAreas, packLabel } from "@/lib/brand";
+import { buildRail, railFormKeys, readRailForms } from "@/server/catalogue/form-rail";
 import { packMrpProblem, toBrandVariants, type BrandVariant } from "@/lib/brand-theme";
 import type { LabelProblem, LabelValues } from "@/lib/label";
 import { CATALOGUE_PAGE_SIZE, medicineTypes, productImageSrc, productSystems } from "@/lib/catalogue";
@@ -246,10 +247,9 @@ export async function listBrandProducts(
       (!filters.system || row.system === filters.system),
   );
   // v10 groups the forms broadly; each group counts the section's products.
-  const forms = brandFormGroups.flatMap((group) => {
-    const count = inSection.filter((row) => (group.forms as readonly string[]).includes(row.form.key)).length;
-    return count > 0 ? [{ key: group.key, name: group.label, count }] : [];
-  });
+  // Forms the admin lists for this page but the groups don't cover get a row too.
+  const railForms = await readRailForms("buildBrand");
+  const forms = buildRail(railForms, inSection.map((row) => ({ formKey: row.form.key })));
   const areaKeys = new Set(all.flatMap((row) => row.practiceAreas.map((area) => area.key)));
   const areas = brandCareAreas.filter((area) => areaKeys.has(area.key)).map(({ key, label }) => ({ key, name: label }));
   const makers = [
@@ -295,7 +295,7 @@ export async function listBrandProducts(
   const where: Prisma.ProductWhereInput = {
     ...brandProductWhere,
     ...(used.form && {
-      form: { is: { key: { in: [...(brandFormGroups.find((g) => g.key === used.form)?.forms ?? [])] } } },
+      form: { is: { key: { in: railFormKeys(forms, railForms, used.form) ?? [] } } },
     }),
     ...(used.area && { practiceAreas: { some: { key: used.area } } }),
     ...(used.maker && { brand: { is: { key: used.maker } } }),

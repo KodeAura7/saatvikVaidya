@@ -331,6 +331,18 @@ export const homeKinds: Record<HomeKindKey, HomeKindSpec> = {
       },
       { name: "name", label: "Name", type: "text", max: 80 },
       { name: "glyph", label: "Devanagari mark", type: "text", max: 8, optional: true, help: 'A short mark shown on the tile, such as "चू".' },
+      {
+        name: "showInTopBrands",
+        label: "Show on Top Brands",
+        type: "checkbox",
+        help: "Product forms only: lists this category in the Categories list of the Top Brands page.",
+      },
+      {
+        name: "showInBuildBrand",
+        label: "Show on Build Your Brand",
+        type: "checkbox",
+        help: "Product forms only: lists this category in the Categories list of the Build Your Brand page.",
+      },
       ...placement,
     ],
   },
