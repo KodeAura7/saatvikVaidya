@@ -3,7 +3,7 @@ import { z } from "zod";
 import { admin as copy } from "@/content/admin";
 import type { Prisma } from "@/generated/prisma/client";
 import { MAX_BRAND_MIN_QTY, MAX_BRAND_UNIT_PRICE_PAISE, defaultBrandMaxMrpPaise } from "@/lib/brand";
-import { slugify } from "@/lib/catalogue";
+import { MAX_NEW_SIZES, slugify } from "@/lib/catalogue";
 import { rupeesToPaise } from "@/lib/format";
 import { db } from "@/server/db";
 import { ensureProductItem } from "@/server/inventory/engine";
@@ -22,7 +22,14 @@ const errors = copy.catalogue.sizes.errors;
 const MAX_PAISE = 100_000_000;
 
 /** The `?notice=` the size actions redirect back with. */
-export const sizeNotices = ["size-added", "size-linked", "size-unlinked", "size-main", "size-stale"] as const;
+export const sizeNotices = [
+  "size-added",
+  "size-linked",
+  "size-unlinked",
+  "size-main",
+  "size-stale",
+  "size-partial",
+] as const;
 export type SizeNotice = (typeof sizeNotices)[number];
 
 export type AdminSize = {
@@ -170,6 +177,49 @@ export function parseAddSizeForm(
 
 const samePack = (a: string, b: string) =>
   a.replace(/\s+/g, "").toLowerCase() === b.replace(/\s+/g, "").toLowerCase();
+
+const newSizeFields = ["packSize", "mrp", "professional", "brandPrice", "brandMinQty"] as const;
+
+/**
+ * The "Other sizes" rows of the "Add a product" form (`sizes.<n>.<field>`).
+ * Empty rows are skipped; each other row is checked like "Add a size", and
+ * no two packs (with the main pack) may be the same. Errors come back under
+ * the row's field names.
+ */
+export function parseNewProductSizes(
+  values: Record<string, string>,
+  mainPackSize: string,
+  brandEligible: boolean,
+): ParseResult<AddSizeInput[]> {
+  const indexes = new Set<number>();
+  for (const key of Object.keys(values)) {
+    const match = /^sizes\.(\d{1,2})\.(\w+)$/.exec(key);
+    if (match && Number(match[1]) < MAX_NEW_SIZES) indexes.add(Number(match[1]));
+  }
+  const sizes: AddSizeInput[] = [];
+  const fieldErrors: Record<string, string> = {};
+  const packs = [mainPackSize];
+  for (const index of [...indexes].sort((a, b) => a - b)) {
+    const row: Record<string, string> = {};
+    for (const field of newSizeFields) row[field] = (values[`sizes.${index}.${field}`] ?? "").trim();
+    if (Object.values(row).every((value) => value === "")) continue;
+    const parsed = parseAddSizeForm(row, brandEligible);
+    if (!parsed.ok) {
+      for (const [field, message] of Object.entries(parsed.fieldErrors)) {
+        fieldErrors[`sizes.${index}.${field}`] = message;
+      }
+      continue;
+    }
+    if (packs.some((pack) => samePack(pack, parsed.data.packSize))) {
+      fieldErrors[`sizes.${index}.packSize`] = errors.packTaken;
+      continue;
+    }
+    packs.push(parsed.data.packSize);
+    sizes.push(parsed.data);
+  }
+  if (Object.keys(fieldErrors).length > 0) return { ok: false, fieldErrors };
+  return { ok: true, data: sizes };
+}
 
 async function freeSlug(tx: Prisma.TransactionClient, base: string): Promise<string> {
   const root = (base || "product").slice(0, 110).replace(/-+$/, "");

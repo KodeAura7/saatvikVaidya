@@ -15,14 +15,15 @@ const text = copy.catalogue.sizes;
 
 type Action = (state: FormState, formData: FormData) => Promise<FormState>;
 
-
 const noticeTexts: Record<SizeNotice, string> = {
   "size-added": text.notices.added,
   "size-linked": text.notices.linked,
   "size-unlinked": text.notices.unlinked,
   "size-main": text.notices.main,
   "size-stale": text.errors.stale,
+  "size-partial": text.errors.partial,
 };
+const errorNotices: SizeNotice[] = ["size-stale", "size-partial"];
 
 /**
  * The Sizes panel on a product's edit page: the packs of this medicine (each
@@ -68,7 +69,7 @@ export function ProductSizes({
         </Link>
       </p>
       {noticeText && (
-        <FormAlert tone={notice === "size-stale" ? "error" : "success"} className="mt-4">
+        <FormAlert tone={notice && errorNotices.includes(notice) ? "error" : "success"} className="mt-4">
           {noticeText}
         </FormAlert>
       )}

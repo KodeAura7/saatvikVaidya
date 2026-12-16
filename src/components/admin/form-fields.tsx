@@ -2,6 +2,7 @@
 
 import type { ComponentProps, ReactNode } from "react";
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import { FormAlert } from "@/components/site/auth/form-alert";
 import { Button, buttonClasses } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -178,16 +179,49 @@ export function CheckboxField({
   );
 }
 
-/** A titled group of fields in a card. */
+/**
+ * A titled group of fields in a card. With `foldable`, the card folds away
+ * behind its title (for optional groups); folded fields are still sent.
+ */
 export function FormSection({
   title,
   children,
   className,
+  foldable,
 }: {
   title: ReactNode;
   children: ReactNode;
   className?: string;
+  foldable?: { open: boolean; hint?: ReactNode };
 }) {
+  if (foldable) {
+    return (
+      <details
+        open={foldable.open}
+        className={cn(
+          "group rounded-xl border border-line bg-surface shadow-card",
+          className,
+        )}
+      >
+        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 p-5 sm:p-6 [&::-webkit-details-marker]:hidden">
+          <span className="flex flex-wrap items-baseline gap-x-2 text-h3 text-ink">
+            {title}
+            {foldable.hint && (
+              <span className="text-small font-semibold text-muted">{foldable.hint}</span>
+            )}
+          </span>
+          <ChevronDown
+            aria-hidden
+            className="size-5 shrink-0 text-muted transition-transform group-open:rotate-180"
+          />
+        </summary>
+        <fieldset className="px-5 pb-5 sm:px-6 sm:pb-6">
+          <legend className="sr-only">{title}</legend>
+          <div className="grid gap-5 sm:grid-cols-2">{children}</div>
+        </fieldset>
+      </details>
+    );
+  }
   return (
     <fieldset
       className={cn(

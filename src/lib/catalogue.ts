@@ -41,6 +41,9 @@ export function slugify(text: string): string {
 }
 
 /** The most bulk tiers one product may have. */
+/** The most extra sizes the "Add a product" form takes at once. */
+export const MAX_NEW_SIZES = 8;
+
 export const MAX_BULK_TIERS = 5;
 
 /** The most images one product may have. */
