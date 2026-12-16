@@ -1,6 +1,6 @@
 import { stockCreate } from "../setup/stock-create";
 import { randomInt } from "node:crypto";
-import { test, expect, type Locator } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import { admin } from "../../src/content/admin";
 import { E2E_CONTENT_PREFIX, e2eDb, signInAs } from "./auth-helpers";
 import { png } from "./brand-helpers";
