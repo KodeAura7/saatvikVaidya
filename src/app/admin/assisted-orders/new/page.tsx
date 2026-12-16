@@ -1,10 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { buttonClasses } from "@/components/ui/button";
 import { ChevronLeft, Search } from "lucide-react";
 import { AssistedOrderBuilder } from "@/components/admin/assisted-order-builder";
 import { CustomerSummary } from "@/components/admin/assisted-order-bits";
 import { AdminPageHeader } from "@/components/admin/page-header";
-import { Button, buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { inputClasses } from "@/components/ui/field";
 import { assistedOrders as copy } from "@/content/assisted-orders";
@@ -15,6 +15,7 @@ import {
   readCustomer,
 } from "@/server/assisted-orders/assisted-orders";
 import { requireAdmin } from "@/server/auth/session";
+import { SubmitButton } from "@/components/admin/submit-button";
 
 export const metadata: Metadata = { title: copy.admin.create.metaTitle };
 
@@ -88,9 +89,9 @@ export default async function NewAssistedOrderPage({ searchParams }: PageProps<"
                   />
                 </span>
               </div>
-              <Button type="submit" variant="secondary">
+              <SubmitButton type="submit" variant="secondary">
                 {text.search}
-              </Button>
+              </SubmitButton>
             </form>
 
             {q.length > 0 && q.length < 3 && <p className="mt-4 text-sm text-muted">{text.typeMore}</p>}

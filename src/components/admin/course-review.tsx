@@ -8,6 +8,7 @@ import { courses as coursesCopy } from "@/content/courses";
 import type { CourseStatusKey } from "@/lib/courses";
 import { idleForm, type FormState } from "@/server/admin/form";
 import { TextAreaField, useFormValues } from "./form-fields";
+import { SubmitButton } from "@/components/admin/submit-button";
 
 const text = coursesCopy.review;
 const statusLabel = coursesCopy.doctor.status;
@@ -65,7 +66,7 @@ export function CourseReview({
           <Button type="submit" name="decision" value="approve" loading={pending} className="max-sm:w-full">
             {text.approve}
           </Button>
-          <Button
+          <SubmitButton
             type="submit"
             name="decision"
             value="reject"
@@ -74,7 +75,7 @@ export function CourseReview({
             className="max-sm:w-full"
           >
             {text.reject}
-          </Button>
+          </SubmitButton>
         </div>
       </form>
     </section>

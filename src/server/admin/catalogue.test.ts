@@ -575,9 +575,14 @@ describe("product list filters and columns", () => {
     expect(f.stock).toEqual(["in"]);
     expect(f.images).toEqual([]);
     expect(productFiltersSchema.parse({}).status).toEqual([]);
-    expect(parseProductColumns(undefined)).toEqual(["image", "brand", "prices", "stock", "status"]);
-    expect(parseProductColumns("gst,nope,image", "top")).toEqual(["image", "gst"]);
-    expect(parseProductColumns("brand,brandPrice", "brand")).toEqual(["brandPrice"]);
-    expect(parseProductColumns("none")).toEqual([]);
+    const g = productFiltersSchema.parse({ form: "2,4", area: ["7"], minPrice: "100", maxPrice: "abc" });
+    expect(g.form).toEqual([2, 4]);
+    expect(g.area).toEqual([7]);
+    expect([g.minPrice, g.maxPrice]).toEqual([100, undefined]);
+    expect(parseProductColumns(undefined)).toEqual(["image", "name", "brand", "prices", "stock", "status"]);
+    expect(parseProductColumns("gst,nope,image", "top")).toEqual(["name", "gst", "image"]);
+    expect(parseProductColumns("brand,brandPrice", "brand")).toEqual(["name", "brandPrice"])
+    expect(parseProductColumns("image,gst,name,brand")).toEqual(["image", "gst", "name", "brand"]);
+    expect(parseProductColumns("none")).toEqual(["name"]);
   });
 });

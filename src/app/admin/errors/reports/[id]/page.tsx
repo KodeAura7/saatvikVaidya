@@ -7,7 +7,7 @@ import { ErrorStatusBadge } from "@/components/admin/error-status-badge";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { FormAlert } from "@/components/site/auth/form-alert";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button";
 import { inputClasses } from "@/components/ui/field";
 import { bugReportsAdmin as text } from "@/content/bug-reports";
 import { errorLog, errorScreen } from "@/content/errors";
@@ -19,6 +19,7 @@ import { adminNoteMax, getReport } from "@/server/admin/bug-reports";
 import { errorStatuses } from "@/server/admin/errors";
 import { requireAdmin } from "@/server/auth/session";
 import { linkErrorAction, unlinkErrorAction, updateReportAction } from "../actions";
+import { SubmitButton } from "@/components/admin/submit-button";
 
 export const metadata: Metadata = { title: text.detail.metaTitle };
 
@@ -185,9 +186,9 @@ export default async function AdminBugReportPage({ params, searchParams }: PageP
               {d.noteHelp(adminNoteMax)}
             </p>
           </div>
-          <Button type="submit" className="sm:self-start">
+          <SubmitButton type="submit" className="sm:self-start">
             {d.save}
-          </Button>
+          </SubmitButton>
         </form>
       </section>
 
@@ -245,7 +246,7 @@ export default async function AdminBugReportPage({ params, searchParams }: PageP
                 <form action={unlinkErrorAction}>
                   <input type="hidden" name="id" value={report.id} />
                   <input type="hidden" name="groupId" value={group.id} />
-                  <Button
+                  <SubmitButton
                     type="submit"
                     variant="secondary"
                     size="sm"
@@ -254,7 +255,7 @@ export default async function AdminBugReportPage({ params, searchParams }: PageP
                   >
                     <Unlink aria-hidden className="size-4" />
                     {d.unlink}
-                  </Button>
+                  </SubmitButton>
                 </form>
               </li>
             ))}
@@ -279,9 +280,9 @@ export default async function AdminBugReportPage({ params, searchParams }: PageP
               {d.linkHelp}
             </p>
           </div>
-          <Button type="submit" variant="secondary" className="sm:mb-7">
+          <SubmitButton type="submit" variant="secondary" className="sm:mb-7">
             {d.link}
-          </Button>
+          </SubmitButton>
         </form>
       </section>
 

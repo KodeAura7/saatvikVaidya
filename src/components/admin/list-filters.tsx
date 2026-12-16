@@ -1,9 +1,9 @@
 "use client";
 
-import { useState, useTransition, type ReactNode } from "react";
+import { useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import * as Menu from "@radix-ui/react-dropdown-menu";
-import { Check, ChevronDown, Columns3 } from "lucide-react";
+import { ArrowDown, ArrowUp, Check, ChevronDown, Columns3 } from "lucide-react";
 import { cn } from "@/lib/cn";
 
 export type FilterOption = { value: string; label: string };
@@ -12,10 +12,12 @@ export type FilterOption = { value: string; label: string };
 function useUrlParam() {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const setParam = (name: string, value: string | undefined) => {
+  const setParams = (values: Record<string, string | undefined>) => {
     const next = new URLSearchParams(window.location.search);
-    if (value) next.set(name, value);
-    else next.delete(name);
+    for (const [name, value] of Object.entries(values)) {
+      if (value) next.set(name, value);
+      else next.delete(name);
+    }
     next.delete("page");
     const query = next.toString();
     startTransition(() => {
@@ -24,7 +26,9 @@ function useUrlParam() {
       });
     });
   };
-  return { setParam, pending };
+  const setParam = (name: string, value: string | undefined) =>
+    setParams({ [name]: value });
+  return { setParam, setParams, pending };
 }
 
 const triggerBase =
@@ -137,14 +141,18 @@ export function MultiFilter({
 }
 
 /**
- * The "Columns" button above a table: a window of tick boxes, one per column.
- * Ticking one shows or hides it straight away. `locked` columns stay on.
- * The choice lives in the address as `cols=a,b` (or `cols=none`).
+ * The "Columns" button above a table: a window with one row per column.
+ * Ticking a row shows or hides it straight away, and the arrows move a shown
+ * column up or down (the table follows that order). `locked` columns stay on.
+ * The choice lives in the address as `cols=a,b` (shown columns, in order, or
+ * `cols=none`).
  */
 export function ColumnsMenu({
   label,
   title,
   resetLabel,
+  moveUp,
+  moveDown,
   options,
   selected,
   defaults,
@@ -153,21 +161,42 @@ export function ColumnsMenu({
   label: string;
   title: string;
   resetLabel: string;
+  /** Button names with a `{label}` slot for the column name. */
+  moveUp: string;
+  moveDown: string;
+  /** Every column that can be shown, with its label. */
   options: readonly FilterOption[];
+  /** The shown columns, in order. */
   selected: readonly string[];
   defaults: readonly string[];
   locked?: readonly string[];
 }) {
   const { setParam, pending } = useUrlParam();
-  const [picked, setPicked] = useState<string[]>([...selected]);
+  const [shown, setShown] = useState<string[]>([...selected]);
+  const labelOf = (value: string) =>
+    options.find((o) => o.value === value)?.label ?? value;
   const save = (next: string[]) => {
-    const ordered = options.map((o) => o.value).filter((v) => next.includes(v));
-    setPicked(ordered);
-    const isDefault =
-      ordered.length === defaults.length &&
-      defaults.every((d) => ordered.includes(d));
-    setParam("cols", isDefault ? undefined : ordered.join(",") || "none");
+    setShown(next);
+    setParam(
+      "cols",
+      next.join(",") === defaults.join(",")
+        ? undefined
+        : next.join(",") || "none",
+    );
   };
+  const move = (value: string, by: -1 | 1) => {
+    const i = shown.indexOf(value);
+    const j = i + by;
+    if (i < 0 || j < 0 || j >= shown.length) return;
+    const next = [...shown];
+    [next[i], next[j]] = [next[j], next[i]];
+    save(next);
+  };
+  // Shown columns first, in their order; the hidden ones follow.
+  const rows = [
+    ...shown,
+    ...options.map((o) => o.value).filter((v) => !shown.includes(v)),
+  ];
   return (
     <Menu.Root modal={false}>
       <Menu.Trigger
@@ -182,27 +211,54 @@ export function ColumnsMenu({
         <ChevronDown aria-hidden className="size-4" />
       </Menu.Trigger>
       <Menu.Portal>
-        <Menu.Content align="end" sideOffset={6} className={contentClass}>
+        <Menu.Content
+          align="end"
+          sideOffset={6}
+          className={cn(contentClass, "min-w-64")}
+        >
           <Menu.Label className="px-2.5 py-1.5 text-xs font-extrabold tracking-wide text-muted uppercase">
             {title}
           </Menu.Label>
-          {options.map((option) => {
-            const isLocked = locked.includes(option.value);
+          {rows.map((value) => {
+            const isShown = shown.includes(value);
+            const isLocked = locked.includes(value);
+            const index = shown.indexOf(value);
             return (
-              <CheckItem
-                key={option.value}
-                checked={isLocked || picked.includes(option.value)}
-                disabled={isLocked}
-                onChange={(on) =>
-                  save(
-                    on
-                      ? [...picked, option.value]
-                      : picked.filter((v) => v !== option.value),
-                  )
-                }
-              >
-                {option.label}
-              </CheckItem>
+              <div key={value} className="flex items-center gap-1">
+                <div className="min-w-0 flex-1">
+                  <CheckItem
+                    checked={isShown}
+                    disabled={isLocked}
+                    onChange={(on) =>
+                      save(
+                        on
+                          ? [...shown, value]
+                          : shown.filter((v) => v !== value),
+                      )
+                    }
+                  >
+                    {labelOf(value)}
+                  </CheckItem>
+                </div>
+                {isShown && (
+                  <>
+                    <ArrowButton
+                      label={moveUp.replace("{label}", labelOf(value))}
+                      disabled={index === 0}
+                      onMove={() => move(value, -1)}
+                    >
+                      <ArrowUp aria-hidden className="size-4" />
+                    </ArrowButton>
+                    <ArrowButton
+                      label={moveDown.replace("{label}", labelOf(value))}
+                      disabled={index === shown.length - 1}
+                      onMove={() => move(value, 1)}
+                    >
+                      <ArrowDown aria-hidden className="size-4" />
+                    </ArrowButton>
+                  </>
+                )}
+              </div>
             );
           })}
           <Menu.Separator className="my-1.5 h-px bg-line" />
@@ -218,6 +274,33 @@ export function ColumnsMenu({
         </Menu.Content>
       </Menu.Portal>
     </Menu.Root>
+  );
+}
+
+function ArrowButton({
+  label,
+  disabled,
+  onMove,
+  children,
+}: {
+  label: string;
+  disabled: boolean;
+  onMove: () => void;
+  children: ReactNode;
+}) {
+  return (
+    <Menu.Item
+      aria-label={label}
+      title={label}
+      disabled={disabled}
+      onSelect={(event) => {
+        event.preventDefault();
+        onMove();
+      }}
+      className="grid size-9 shrink-0 cursor-pointer place-items-center rounded-md text-muted outline-none data-[disabled]:cursor-not-allowed data-[disabled]:opacity-30 data-[highlighted]:bg-brand-soft data-[highlighted]:text-brand"
+    >
+      {children}
+    </Menu.Item>
   );
 }
 
@@ -262,5 +345,79 @@ export function UrlSelect({
         ))}
       </select>
     </label>
+  );
+}
+
+/** A price range (whole rupees): two number boxes that update the list after a short pause. */
+export function PriceRange({
+  label,
+  minLabel,
+  maxLabel,
+  min,
+  max,
+}: {
+  label: string;
+  minLabel: string;
+  maxLabel: string;
+  min?: number;
+  max?: number;
+}) {
+  const { setParams, pending } = useUrlParam();
+  const [low, setLow] = useState(min === undefined ? "" : String(min));
+  const [high, setHigh] = useState(max === undefined ? "" : String(max));
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const clean = (v: string) =>
+    /^\d{1,8}$/.test(v) ? String(Number(v)) : undefined;
+  const apply = (nextLow: string, nextHigh: string) => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(
+      () => setParams({ minPrice: clean(nextLow), maxPrice: clean(nextHigh) }),
+      600,
+    );
+  };
+  const box = "h-10 w-24 rounded-md border bg-surface px-2.5 text-sm text-ink";
+  const active = low !== "" || high !== "";
+  return (
+    <fieldset
+      data-pending={pending || undefined}
+      className={cn(
+        "flex items-center gap-2 rounded-md border px-3 py-0",
+        active ? "border-brand bg-brand-soft" : "border-line bg-surface",
+      )}
+    >
+      <legend className="sr-only">{label}</legend>
+      <span aria-hidden className="text-sm font-bold text-muted">
+        {label}:
+      </span>
+      <input
+        type="number"
+        inputMode="numeric"
+        min={0}
+        aria-label={minLabel}
+        placeholder={minLabel}
+        value={low}
+        onChange={(event) => {
+          setLow(event.target.value);
+          apply(event.target.value, high);
+        }}
+        className={cn(box, "border-line")}
+      />
+      <span aria-hidden className="text-muted">
+        –
+      </span>
+      <input
+        type="number"
+        inputMode="numeric"
+        min={0}
+        aria-label={maxLabel}
+        placeholder={maxLabel}
+        value={high}
+        onChange={(event) => {
+          setHigh(event.target.value);
+          apply(low, event.target.value);
+        }}
+        className={cn(box, "border-line")}
+      />
+    </fieldset>
   );
 }

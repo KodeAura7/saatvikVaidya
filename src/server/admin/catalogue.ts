@@ -366,15 +366,23 @@ export const PRODUCT_SORT_DEFAULT: Sort<(typeof PRODUCT_SORTS)[number]> = { key:
 /** The two product lines: shop (top brands) and Build Your Brand. */
 export type ProductLine = "top" | "brand";
 
+const ids = z
+  .unknown()
+  .optional()
+  .transform((raw) => [...new Set(many(raw).map(Number).filter((n) => Number.isInteger(n) && n >= 1))]);
+const rupees = z.preprocess(first, z.coerce.number().int().min(0).max(10_000_000).optional()).catch(undefined);
+
 export const productFiltersSchema = z.object({
   q: z.preprocess(first, z.string().trim().max(100).optional()).catch(undefined),
   status: manyOf(["active", "hidden"] as const),
-  brand: z
-    .unknown()
-    .optional()
-    .transform((raw) => [...new Set(many(raw).map(Number).filter((n) => Number.isInteger(n) && n >= 1))]),
+  brand: ids,
   stock: manyOf(["in", "out"] as const),
   images: manyOf(["with", "without"] as const),
+  form: ids,
+  area: ids,
+  /** Price range on the MRP, in whole rupees. */
+  minPrice: rupees,
+  maxPrice: rupees,
   perPage: z
     .preprocess(
       first,
@@ -406,20 +414,30 @@ function productsOrderBy(sort: Sort<(typeof PRODUCT_SORTS)[number]>): Prisma.Pro
  * name and the row buttons are always there). The URL keeps the visible ones
  * as `cols=image,brand,gst`; no `cols` means the defaults.
  */
-export const PRODUCT_COLUMNS = ["image", "brand", "prices", "stock", "status", "form", "pack", "gst", "hsn", "moq", "system", "brandPrice", "updated"] as const;
+export const PRODUCT_COLUMNS = ["image", "name", "brand", "prices", "stock", "status", "form", "pack", "gst", "hsn", "moq", "system", "brandPrice", "updated"] as const;
 export type ProductColumn = (typeof PRODUCT_COLUMNS)[number];
-export const PRODUCT_COLUMN_DEFAULTS: readonly ProductColumn[] = ["image", "brand", "prices", "stock", "status"];
+export const PRODUCT_COLUMN_DEFAULTS: readonly ProductColumn[] = ["image", "name", "brand", "prices", "stock", "status"];
 
 /** The columns that make sense for a product line (Build Your Brand has no brand column; only it has a branded price). */
 export const productColumnsFor = (line: ProductLine): ProductColumn[] =>
   PRODUCT_COLUMNS.filter((c) => (line === "brand" ? c !== "brand" : c !== "brandPrice"));
 
-/** Reads `cols` from the URL; unknown names are dropped, and a missing `cols` gives the defaults. */
+/** The default columns, in order, for a product line. */
+export const defaultProductColumns = (line: ProductLine): ProductColumn[] =>
+  PRODUCT_COLUMN_DEFAULTS.filter((c) => productColumnsFor(line).includes(c));
+
+/**
+ * Reads `cols` from the URL: the visible columns, in the order to show them.
+ * Unknown or repeated names are dropped, the product name is always there
+ * (added after the image if it was left out), and a missing `cols` gives the
+ * defaults.
+ */
 export function parseProductColumns(raw: unknown, line: ProductLine = "top"): ProductColumn[] {
+  if (raw === undefined) return defaultProductColumns(line);
   const allowed = productColumnsFor(line);
-  if (raw === undefined) return allowed.filter((c) => PRODUCT_COLUMN_DEFAULTS.includes(c));
-  const wanted = new Set(many(raw));
-  return allowed.filter((c) => wanted.has(c));
+  const list = [...new Set(many(raw))].filter((c): c is ProductColumn => (allowed as readonly string[]).includes(c));
+  if (!list.includes("name")) list.splice(list[0] === "image" ? 1 : 0, 0, "name");
+  return list;
 }
 
 export type ProductFilters = z.infer<typeof productFiltersSchema>;
@@ -433,6 +451,14 @@ export async function listAdminProducts(filters: ProductFilters, line: ProductLi
       OR: [{ name: { contains: filters.q } }, { slug: { contains: filters.q } }],
     }),
     ...(filters.brand.length > 0 && { brandId: { in: filters.brand } }),
+    ...(filters.form.length > 0 && { formId: { in: filters.form } }),
+    ...(filters.area.length > 0 && { practiceAreas: { some: { id: { in: filters.area } } } }),
+    ...((filters.minPrice !== undefined || filters.maxPrice !== undefined) && {
+      mrpPaise: {
+        ...(filters.minPrice !== undefined && { gte: filters.minPrice * 100 }),
+        ...(filters.maxPrice !== undefined && { lte: filters.maxPrice * 100 }),
+      },
+    }),
     ...(filters.images.length === 1 && { images: { [filters.images[0] === "with" ? "some" : "none"]: { variant: null } } }),
   };
   if (filters.stock.length === 1) {

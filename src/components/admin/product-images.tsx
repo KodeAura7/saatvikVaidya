@@ -18,6 +18,7 @@ import { formatFileSize } from "@/lib/verification";
 import { idleForm, type FormState } from "@/server/admin/form";
 import { ConfirmDelete } from "./confirm-delete";
 import { ProductVariants } from "./product-variants";
+import { SubmitButton } from "@/components/admin/submit-button";
 
 const text = copy.catalogue.images;
 const maxSize = formatFileSize(productImageUpload.maxBytes);
@@ -122,7 +123,7 @@ export function ProductImages({
                   <form action={moveAction}>
                     <input type="hidden" name="id" value={image.id} />
                     <input type="hidden" name="direction" value="up" />
-                    <Button
+                    <SubmitButton
                       type="submit"
                       variant="secondary"
                       size="sm"
@@ -134,7 +135,7 @@ export function ProductImages({
                   <form action={moveAction}>
                     <input type="hidden" name="id" value={image.id} />
                     <input type="hidden" name="direction" value="down" />
-                    <Button
+                    <SubmitButton
                       type="submit"
                       variant="secondary"
                       size="sm"

@@ -57,6 +57,27 @@ test("catalogue filters are dropdowns with several values, shown as chips", asyn
   await expect(chips).toHaveCount(0);
 });
 
+test("catalogue filters by form, practice area and price range", async ({ page, baseURL }) => {
+  await signInAs(page, baseURL!, { role: "admin", adminRole: "catalogue" });
+  await page.goto("/admin/catalogue");
+  const c = admin.catalogue;
+  await page.getByRole("button", { name: c.formFilter }).click();
+  await page.getByRole("menuitemcheckbox").first().click();
+  await expect(page).toHaveURL(/form=\d+/);
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: c.areaFilter }).click();
+  await expect(page.getByRole("menuitemcheckbox").first()).toBeVisible();
+  await page.keyboard.press("Escape");
+  await page.getByLabel(c.priceMin).fill("100");
+  await page.getByLabel(c.priceMax).fill("5000");
+  await expect(page).toHaveURL(/minPrice=100/);
+  await expect(page).toHaveURL(/maxPrice=5000/);
+  const chips = page.getByRole("group", { name: c.activeFilters });
+  await expect(chips.getByRole("link", { name: c.removeFilter(`${c.priceFilter}: ${c.priceChip(100, 5000)}`) })).toBeVisible();
+  await chips.getByRole("link", { name: c.clearAllFilters }).click();
+  await expect(page.getByLabel(c.priceMin)).toHaveValue("");
+});
+
 test("catalogue columns can be switched on and off from the Columns menu", async ({ page, baseURL }) => {
   await signInAs(page, baseURL!, { role: "admin", adminRole: "catalogue" });
   await page.goto("/admin/catalogue");
@@ -68,6 +89,13 @@ test("catalogue columns can be switched on and off from the Columns menu", async
   await expect(header(c.columnLabels.gst)).toBeVisible();
   await page.getByRole("menuitemcheckbox", { name: c.columnLabels.stock }).click();
   await expect(header(c.columnLabels.stock)).toHaveCount(0);
+  await expect(page).toHaveURL(/cols=/);
+  // The arrows move a column: Brand goes one place to the left of Product's neighbour.
+  const order = async () => (await page.getByRole("columnheader").allInnerTexts()).map((t) => t.trim().toLowerCase());
+  const before = await order();
+  const brandAt = before.indexOf(c.columnLabels.brand.toLowerCase());
+  await page.getByRole("menuitem", { name: c.moveUp.replace("{label}", c.columnLabels.brand) }).click();
+  await expect.poll(async () => (await order()).indexOf(c.columnLabels.brand.toLowerCase())).toBe(brandAt - 1);
   await expect(page).toHaveURL(/cols=/);
   await page.getByRole("menuitem", { name: c.columnsReset }).click();
   await expect(header(c.columnLabels.stock)).toBeVisible();

@@ -33,6 +33,7 @@ import { SortTh } from "@/components/admin/sort-header";
 import {
   ColumnsMenu,
   MultiFilter,
+  PriceRange,
   UrlSelect,
 } from "@/components/admin/list-filters";
 import { ProductPhotoUpload } from "@/components/admin/product-photo-upload";
@@ -50,9 +51,9 @@ import { formatDate, formatNumber, formatPaise } from "@/lib/format";
 import {
   ADMIN_PRODUCTS_PAGE_SIZE,
   ADMIN_PRODUCTS_PAGE_SIZES,
-  PRODUCT_COLUMN_DEFAULTS,
   PRODUCT_SORT_DEFAULT,
   parseProductColumns,
+  defaultProductColumns,
   productColumnsFor,
   listAdminProducts,
   readProductFormOptions,
@@ -80,22 +81,22 @@ export async function CatalogueList({
   const params = await searchParams;
   const filters = productFiltersSchema.parse(params);
   const cols = parseProductColumns(params.cols, line);
-  const show = (c: ProductColumn) => cols.includes(c);
-  const extraCols = cols.filter((c) => !PRODUCT_COLUMN_DEFAULTS.includes(c));
   const { products, total, page, pageCount } = await listAdminProducts(
     filters,
     line,
   );
-  const { brands, forms } = await readProductFormOptions();
-  const colsDefault =
-    cols.length === parseProductColumns(undefined, line).length &&
-    cols.every((c) => PRODUCT_COLUMN_DEFAULTS.includes(c));
+  const { brands, forms, areas } = await readProductFormOptions();
+  const colsDefault = cols.join(",") === defaultProductColumns(line).join(",");
   const filtered = Boolean(
     filters.q ||
     filters.status.length ||
     filters.brand.length ||
     filters.stock.length ||
-    filters.images.length,
+    filters.images.length ||
+    filters.form.length ||
+    filters.area.length ||
+    filters.minPrice !== undefined ||
+    filters.maxPrice !== undefined,
   );
   const listParams = {
     q: filters.q,
@@ -103,6 +104,12 @@ export async function CatalogueList({
     brand: filters.brand.join(",") || undefined,
     stock: filters.stock.join(",") || undefined,
     images: filters.images.join(",") || undefined,
+    form: filters.form.join(",") || undefined,
+    area: filters.area.join(",") || undefined,
+    minPrice:
+      filters.minPrice === undefined ? undefined : String(filters.minPrice),
+    maxPrice:
+      filters.maxPrice === undefined ? undefined : String(filters.maxPrice),
     perPage:
       filters.perPage === ADMIN_PRODUCTS_PAGE_SIZE
         ? undefined
@@ -117,6 +124,14 @@ export async function CatalogueList({
   const brandOptions = brands.map((b) => ({
     value: String(b.id),
     label: b.name,
+  }));
+  const formOptions = forms.map((f) => ({
+    value: String(f.id),
+    label: f.name,
+  }));
+  const areaOptions = areas.map((a) => ({
+    value: String(a.id),
+    label: a.name,
   }));
   const stockOptions = [
     { value: "in", label: text.stockOptions.in },
@@ -151,6 +166,18 @@ export async function CatalogueList({
       picked: filters.stock.map(String),
     },
     {
+      name: "form",
+      label: text.formFilter,
+      options: formOptions,
+      picked: filters.form.map(String),
+    },
+    {
+      name: "area",
+      label: text.areaFilter,
+      options: areaOptions,
+      picked: filters.area.map(String),
+    },
+    {
       name: "images",
       label: text.imagesFilter,
       options: imageOptions,
@@ -164,6 +191,19 @@ export async function CatalogueList({
             key: "q",
             label: `${text.searchLabel}: ${filters.q}`,
             href: listHref(basePath, { ...listParams, q: undefined }),
+          },
+        ]
+      : []),
+    ...(filters.minPrice !== undefined || filters.maxPrice !== undefined
+      ? [
+          {
+            key: "price",
+            label: `${text.priceFilter}: ${text.priceChip(filters.minPrice, filters.maxPrice)}`,
+            href: listHref(basePath, {
+              ...listParams,
+              minPrice: undefined,
+              maxPrice: undefined,
+            }),
           },
         ]
       : []),
@@ -188,6 +228,154 @@ export async function CatalogueList({
       ...listParams,
       sort: sortParam(sort, PRODUCT_SORT_DEFAULT),
     });
+
+  const headCell = (c: ProductColumn) => {
+    switch (c) {
+      case "image":
+        return (
+          <Th key={c} className="w-16">
+            {text.columns.image}
+          </Th>
+        );
+      case "name":
+        return (
+          <SortTh key={c} column="name" sort={filters.sort} href={sortHref}>
+            {text.columns.name}
+          </SortTh>
+        );
+      case "brand":
+        return (
+          <SortTh key={c} column="brand" sort={filters.sort} href={sortHref}>
+            {text.columns.brand}
+          </SortTh>
+        );
+      case "prices":
+        return (
+          <SortTh key={c} column="price" sort={filters.sort} href={sortHref}>
+            {text.columns.prices}
+          </SortTh>
+        );
+      default:
+        return <Th key={c}>{text.columnLabels[c]}</Th>;
+    }
+  };
+
+  const bodyCell = (c: ProductColumn, product: (typeof products)[number]) => {
+    switch (c) {
+      case "image":
+        return (
+          <Td key={c} label={text.columns.image}>
+            <Link
+              href={`/admin/catalogue/${product.id}/edit`}
+              aria-label={`${copy.common.edit} ${product.name}`}
+              className="inline-block rounded-md"
+            >
+              {product.images[0] ? (
+                // eslint-disable-next-line @next/next/no-img-element -- our own image route
+                <img
+                  src={productImageSrc(product.images[0].id)}
+                  alt=""
+                  className="size-8 rounded-md border border-line bg-surface-alt object-contain"
+                />
+              ) : (
+                <span
+                  aria-hidden
+                  className="block size-8 rounded-md bg-brand-soft"
+                />
+              )}
+            </Link>
+          </Td>
+        );
+      case "name":
+        return (
+          <Td key={c}>
+            <span className="flex flex-wrap items-center gap-2">
+              <Link
+                href={`/admin/catalogue/${product.id}/edit`}
+                className="font-bold text-ink hover:text-brand hover:underline"
+              >
+                {product.name}
+              </Link>
+              {product.featured && (
+                <Badge variant="gold">{text.featured}</Badge>
+              )}
+              {product.comingSoon && (
+                <Badge variant="soon">{text.comingSoonBadge}</Badge>
+              )}
+              {product.isSample && <Badge variant="soon">{text.sample}</Badge>}
+              {product.brandEligible && (
+                <Badge variant="orange">{brandCopy.catalogue.listBadge}</Badge>
+              )}
+            </span>
+            <code className="block text-small text-muted">{product.slug}</code>
+          </Td>
+        );
+      case "brand":
+        return (
+          <Td key={c} label={text.columns.brand}>
+            {product.brand?.name ?? text.noBrand}
+          </Td>
+        );
+      case "prices":
+        return (
+          <Td key={c} label={text.columns.prices} className="whitespace-nowrap">
+            {product.mrpPaise > 0
+              ? `${formatPaise(product.mrpPaise)} / ${formatPaise(product.professionalPricePaise)}`
+              : text.pricesTba}
+          </Td>
+        );
+      case "stock":
+        return (
+          <Td key={c} label={text.columns.stock}>
+            <span className="block">
+              {text.stockShop(formatNumber(product.shopStock))}
+            </span>
+            {product.launchMakeable !== undefined && (
+              <span className="block text-small text-muted">
+                {product.launchMakeable === null
+                  ? text.stockLaunchUnlimited
+                  : text.stockLaunch(formatNumber(product.launchMakeable))}
+              </span>
+            )}
+          </Td>
+        );
+      case "status":
+        return (
+          <Td key={c} label={text.columns.status}>
+            <ActiveBadge active={product.active} />
+          </Td>
+        );
+      default:
+        return (
+          <Td
+            key={c}
+            label={text.columnLabels[c]}
+            className="whitespace-nowrap"
+          >
+            {c === "form" && product.form.name}
+            {c === "pack" && product.packSize}
+            {c === "gst" && `${product.gstRate}%`}
+            {c === "hsn" && product.hsnCode}
+            {c === "moq" &&
+              formatNumber(
+                product.brandEligible
+                  ? (product.brandMinQty ?? product.moq)
+                  : product.moq,
+              )}
+            {c === "system" &&
+              (text.systems[
+                product.brandEligible ? product.medicineType : product.system
+              ] ??
+                "")}
+            {c === "brandPrice" &&
+              (product.brandUnitPricePaise != null
+                ? formatPaise(product.brandUnitPricePaise)
+                : "–")}
+            {c === "updated" && formatDate(product.updatedAt)}
+          </Td>
+        );
+    }
+  };
 
   return (
     <>
@@ -329,6 +517,28 @@ export async function CatalogueList({
             selected={filters.images}
             allLabel={copy.common.all}
           />
+          <MultiFilter
+            name="form"
+            label={text.formFilter}
+            options={formOptions}
+            selected={filters.form.map(String)}
+            allLabel={copy.common.all}
+          />
+          <MultiFilter
+            name="area"
+            label={text.areaFilter}
+            options={areaOptions}
+            selected={filters.area.map(String)}
+            allLabel={copy.common.all}
+          />
+          <PriceRange
+            key={`${filters.minPrice}-${filters.maxPrice}`}
+            label={text.priceFilter}
+            minLabel={text.priceMin}
+            maxLabel={text.priceMax}
+            min={filters.minPrice}
+            max={filters.maxPrice}
+          />
           <UrlSelect
             name="perPage"
             label={text.perPageLabel}
@@ -396,12 +606,15 @@ export async function CatalogueList({
           label={text.columnsButton}
           title={text.columnsTitle}
           resetLabel={text.columnsReset}
+          moveUp={text.moveUp}
+          moveDown={text.moveDown}
           options={productColumnsFor(line).map((c) => ({
             value: c,
             label: text.columnLabels[c],
           }))}
           selected={cols}
-          defaults={parseProductColumns(undefined, line)}
+          defaults={defaultProductColumns(line)}
+          locked={["name"]}
         />
       </div>
       <BulkProvider pageIds={products.map((product) => product.id)}>
@@ -415,32 +628,14 @@ export async function CatalogueList({
             <Th className="w-12">
               <SelectAllCheck />
             </Th>
-            {show("image") && <Th className="w-16">{text.columns.image}</Th>}
-            <SortTh column="name" sort={filters.sort} href={sortHref}>
-              {text.columns.name}
-            </SortTh>
-            {show("brand") && (
-              <SortTh column="brand" sort={filters.sort} href={sortHref}>
-                {text.columns.brand}
-              </SortTh>
-            )}
-            {show("prices") && (
-              <SortTh column="price" sort={filters.sort} href={sortHref}>
-                {text.columns.prices}
-              </SortTh>
-            )}
-            {show("stock") && <Th>{text.columns.stock}</Th>}
-            {show("status") && <Th>{text.columns.status}</Th>}
-            {extraCols.map((c) => (
-              <Th key={c}>{text.columnLabels[c]}</Th>
-            ))}
+            {cols.map(headCell)}
             <Th>
               <span className="sr-only">{text.columns.actions}</span>
             </Th>
           </THead>
           <TBody>
             {products.length === 0 && (
-              <EmptyRow colSpan={3 + cols.length}>
+              <EmptyRow colSpan={2 + cols.length}>
                 {filtered ? copy.common.noResults : text.empty}
               </EmptyRow>
             )}
@@ -449,119 +644,7 @@ export async function CatalogueList({
                 <Td>
                   <RowCheck id={product.id} name={product.name} />
                 </Td>
-                {show("image") && (
-                  <Td label={text.columns.image}>
-                    <Link
-                      href={`/admin/catalogue/${product.id}/edit`}
-                      aria-label={`${copy.common.edit} ${product.name}`}
-                      className="inline-block rounded-md"
-                    >
-                      {product.images[0] ? (
-                        // eslint-disable-next-line @next/next/no-img-element -- our own image route
-                        <img
-                          src={productImageSrc(product.images[0].id)}
-                          alt=""
-                          className="size-8 rounded-md border border-line bg-surface-alt object-contain"
-                        />
-                      ) : (
-                        <span
-                          aria-hidden
-                          className="block size-8 rounded-md bg-brand-soft"
-                        />
-                      )}
-                    </Link>
-                  </Td>
-                )}
-                <Td>
-                  <span className="flex flex-wrap items-center gap-2">
-                    <Link
-                      href={`/admin/catalogue/${product.id}/edit`}
-                      className="font-bold text-ink hover:text-brand hover:underline"
-                    >
-                      {product.name}
-                    </Link>
-                    {product.featured && (
-                      <Badge variant="gold">{text.featured}</Badge>
-                    )}
-                    {product.comingSoon && (
-                      <Badge variant="soon">{text.comingSoonBadge}</Badge>
-                    )}
-                    {product.isSample && (
-                      <Badge variant="soon">{text.sample}</Badge>
-                    )}
-                    {product.brandEligible && (
-                      <Badge variant="orange">
-                        {brandCopy.catalogue.listBadge}
-                      </Badge>
-                    )}
-                  </span>
-                  <code className="block text-small text-muted">
-                    {product.slug}
-                  </code>
-                </Td>
-                {show("brand") && (
-                  <Td label={text.columns.brand}>
-                    {product.brand?.name ?? text.noBrand}
-                  </Td>
-                )}
-                {show("prices") && (
-                  <Td label={text.columns.prices} className="whitespace-nowrap">
-                    {product.mrpPaise > 0
-                      ? `${formatPaise(product.mrpPaise)} / ${formatPaise(product.professionalPricePaise)}`
-                      : text.pricesTba}
-                  </Td>
-                )}
-                {show("stock") && (
-                  <Td label={text.columns.stock}>
-                    <span className="block">
-                      {text.stockShop(formatNumber(product.shopStock))}
-                    </span>
-                    {product.launchMakeable !== undefined && (
-                      <span className="block text-small text-muted">
-                        {product.launchMakeable === null
-                          ? text.stockLaunchUnlimited
-                          : text.stockLaunch(
-                              formatNumber(product.launchMakeable),
-                            )}
-                      </span>
-                    )}
-                  </Td>
-                )}
-                {show("status") && (
-                  <Td label={text.columns.status}>
-                    <ActiveBadge active={product.active} />
-                  </Td>
-                )}
-                {extraCols.map((c) => (
-                  <Td
-                    key={c}
-                    label={text.columnLabels[c]}
-                    className="whitespace-nowrap"
-                  >
-                    {c === "form" && product.form.name}
-                    {c === "pack" && product.packSize}
-                    {c === "gst" && `${product.gstRate}%`}
-                    {c === "hsn" && product.hsnCode}
-                    {c === "moq" &&
-                      formatNumber(
-                        product.brandEligible
-                          ? (product.brandMinQty ?? product.moq)
-                          : product.moq,
-                      )}
-                    {c === "system" &&
-                      (text.systems[
-                        product.brandEligible
-                          ? product.medicineType
-                          : product.system
-                      ] ??
-                        "")}
-                    {c === "brandPrice" &&
-                      (product.brandUnitPricePaise != null
-                        ? formatPaise(product.brandUnitPricePaise)
-                        : "–")}
-                    {c === "updated" && formatDate(product.updatedAt)}
-                  </Td>
-                ))}
+                {cols.map((c) => bodyCell(c, product))}
                 <Td>
                   <div className="flex gap-1.5 max-md:mt-2 max-md:flex-wrap max-md:*:flex-1 md:flex-nowrap md:justify-end">
                     <Link
