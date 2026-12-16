@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { ArrowDown, ArrowUp, Check, ChevronDown, Columns3 } from "lucide-react";
 import { cn } from "@/lib/cn";
+import { guardNavigation } from "@/lib/unsaved-guard";
 
 export type FilterOption = { value: string; label: string };
 
@@ -20,11 +21,12 @@ function useUrlParam() {
     }
     next.delete("page");
     const query = next.toString();
-    startTransition(() => {
-      router.replace(`${window.location.pathname}${query ? `?${query}` : ""}`, {
-        scroll: false,
-      });
-    });
+    const target = `${window.location.pathname}${query ? `?${query}` : ""}`;
+    guardNavigation(() =>
+      startTransition(() => {
+        router.replace(target, { scroll: false });
+      }),
+    );
   };
   const setParam = (name: string, value: string | undefined) =>
     setParams({ [name]: value });

@@ -579,7 +579,7 @@ describe("product list filters and columns", () => {
     expect(g.form).toEqual([2, 4]);
     expect(g.area).toEqual([7]);
     expect([g.minPrice, g.maxPrice]).toEqual([100, undefined]);
-    expect(parseProductColumns(undefined)).toEqual(["image", "name", "brand", "prices", "stock", "status"]);
+    expect(parseProductColumns(undefined)).toEqual(["image", "name", "brand", "prices", "stock", "status", "form", "system", "areas"]);
     expect(parseProductColumns("gst,nope,image", "top")).toEqual(["name", "gst", "image"]);
     expect(parseProductColumns("brand,brandPrice", "brand")).toEqual(["name", "brandPrice"])
     expect(parseProductColumns("image,gst,name,brand")).toEqual(["image", "gst", "name", "brand"]);

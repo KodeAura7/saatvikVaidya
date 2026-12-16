@@ -37,6 +37,11 @@ import {
   PriceRange,
   UrlSelect,
 } from "@/components/admin/list-filters";
+import {
+  InlineAreas,
+  InlineEditProvider,
+  InlineSelect,
+} from "@/components/admin/product-inline-edit";
 import { ProductPhotoUpload } from "@/components/admin/product-photo-upload";
 import { ProductPreview } from "@/components/admin/product-preview";
 import { Badge } from "@/components/ui/badge";
@@ -44,9 +49,15 @@ import { buttonClasses } from "@/components/ui/button";
 import { inputClasses } from "@/components/ui/field";
 import { admin as copy } from "@/content/admin";
 import { brand as brandCopy } from "@/content/brand";
+import { productInline as productInlineCopy } from "@/content/product-inline";
 import { productImport } from "@/content/product-import";
 import { listHref, sortParam, sortValue } from "@/lib/admin-sort";
-import { productHref, productImageSrc } from "@/lib/catalogue";
+import {
+  medicineTypes,
+  productHref,
+  productImageSrc,
+  productSystems,
+} from "@/lib/catalogue";
 import { cn } from "@/lib/cn";
 import { formatDate, formatNumber, formatPaise } from "@/lib/format";
 import {
@@ -133,6 +144,13 @@ export async function CatalogueList({
   const areaOptions = areas.map((a) => ({
     value: String(a.id),
     label: a.name,
+  }));
+  // Choices for the editable cells: Top brands has Ayurveda / Unani, Build Your Brand Ayurvedic / Patent.
+  const categoryOptions = (
+    line === "brand" ? medicineTypes : productSystems
+  ).map((value) => ({
+    value,
+    label: text.systems[value] ?? value,
   }));
   const stockOptions = [
     { value: "in", label: text.stockOptions.in },
@@ -346,6 +364,46 @@ export async function CatalogueList({
             <ActiveBadge active={product.active} />
           </Td>
         );
+      case "form":
+        return (
+          <Td key={c} label={text.columnLabels[c]}>
+            <InlineSelect
+              productId={product.id}
+              name={product.name}
+              field="formId"
+              fieldLabel={text.columnLabels.form}
+              original={String(product.formId)}
+              options={formOptions}
+            />
+          </Td>
+        );
+      case "system":
+        return (
+          <Td key={c} label={text.columnLabels[c]}>
+            <InlineSelect
+              productId={product.id}
+              name={product.name}
+              field="category"
+              fieldLabel={text.columnLabels.system}
+              original={
+                product.brandEligible ? product.medicineType : product.system
+              }
+              options={categoryOptions}
+            />
+          </Td>
+        );
+      case "areas":
+        return (
+          <Td key={c} label={text.columnLabels[c]}>
+            <InlineAreas
+              productId={product.id}
+              name={product.name}
+              fieldLabel={productInlineCopy.areasLabel}
+              original={product.areaIds}
+              options={areaOptions}
+            />
+          </Td>
+        );
       default:
         return (
           <Td
@@ -353,7 +411,6 @@ export async function CatalogueList({
             label={text.columnLabels[c]}
             className="whitespace-nowrap"
           >
-            {c === "form" && product.form.name}
             {c === "pack" && product.packSize}
             {c === "gst" && `${product.gstRate}%`}
             {c === "hsn" && product.hsnCode}
@@ -363,11 +420,6 @@ export async function CatalogueList({
                   ? (product.brandMinQty ?? product.moq)
                   : product.moq,
               )}
-            {c === "system" &&
-              (text.systems[
-                product.brandEligible ? product.medicineType : product.system
-              ] ??
-                "")}
             {c === "brandPrice" &&
               (product.brandUnitPricePaise != null
                 ? formatPaise(product.brandUnitPricePaise)
@@ -399,6 +451,7 @@ export async function CatalogueList({
             </Link>
             {/* A file download, not a page: a plain link, no prefetch. */}
             <a
+              data-keep-edits
               href={`/admin/catalogue/export?line=${line}`}
               className={buttonClasses({
                 variant: "secondary",
@@ -410,6 +463,7 @@ export async function CatalogueList({
               {productImport.exportLink}
             </a>
             <a
+              data-keep-edits
               href={`/admin/catalogue/export-images?line=${line}`}
               className={buttonClasses({
                 variant: "secondary",
@@ -625,65 +679,67 @@ export async function CatalogueList({
           brands={brands.map(({ id, name }) => ({ id, name }))}
           forms={forms.map(({ id, name }) => ({ id, name }))}
         />
-        <DataTable caption={lineText.title} className="mt-2">
-          <THead>
-            <Th className="w-12">
-              <SelectAllCheck />
-            </Th>
-            {cols.map(headCell)}
-            <Th>
-              <span className="sr-only">{text.columns.actions}</span>
-            </Th>
-          </THead>
-          <TBody>
-            {products.length === 0 && (
-              <EmptyRow colSpan={2 + cols.length}>
-                {filtered ? copy.common.noResults : text.empty}
-              </EmptyRow>
-            )}
-            {products.map((product) => (
-              <Tr key={product.id}>
-                <Td>
-                  <RowCheck id={product.id} name={product.name} />
-                </Td>
-                {cols.map((c) => bodyCell(c, product))}
-                <Td>
-                  <div className="flex gap-1.5 max-md:mt-2 max-md:flex-wrap max-md:*:flex-1 md:flex-nowrap md:justify-end">
-                    <Link
-                      href={`/admin/catalogue/${product.id}/edit`}
-                      aria-label={`${copy.common.edit} ${product.name}`}
-                      title={copy.common.edit}
-                      className={buttonClasses({
-                        variant: "secondary",
-                        size: "sm",
-                        className: "md:min-h-8 md:gap-0 md:px-2",
-                      })}
-                    >
-                      <Pencil aria-hidden className="size-4" />
-                      <span className="md:sr-only">{copy.common.edit}</span>
-                    </Link>
-                    <ProductPhotoUpload
-                      productId={product.id}
-                      name={product.name}
-                      imageCount={product.imageCount}
-                      variants={product.variants}
-                    />
-                    <ProductPreview
-                      name={product.name}
-                      href={product.active ? productHref(product.slug) : null}
-                    />
-                    <ConfirmDelete
-                      action={deleteProductAction}
-                      id={product.id}
-                      name={product.name}
-                      compact
-                    />
-                  </div>
-                </Td>
-              </Tr>
-            ))}
-          </TBody>
-        </DataTable>
+        <InlineEditProvider line={line}>
+          <DataTable caption={lineText.title} className="mt-2">
+            <THead>
+              <Th className="w-12">
+                <SelectAllCheck />
+              </Th>
+              {cols.map(headCell)}
+              <Th>
+                <span className="sr-only">{text.columns.actions}</span>
+              </Th>
+            </THead>
+            <TBody>
+              {products.length === 0 && (
+                <EmptyRow colSpan={2 + cols.length}>
+                  {filtered ? copy.common.noResults : text.empty}
+                </EmptyRow>
+              )}
+              {products.map((product) => (
+                <Tr key={product.id}>
+                  <Td>
+                    <RowCheck id={product.id} name={product.name} />
+                  </Td>
+                  {cols.map((c) => bodyCell(c, product))}
+                  <Td>
+                    <div className="flex gap-1.5 max-md:mt-2 max-md:flex-wrap max-md:*:flex-1 md:flex-nowrap md:justify-end">
+                      <Link
+                        href={`/admin/catalogue/${product.id}/edit`}
+                        aria-label={`${copy.common.edit} ${product.name}`}
+                        title={copy.common.edit}
+                        className={buttonClasses({
+                          variant: "secondary",
+                          size: "sm",
+                          className: "md:min-h-8 md:gap-0 md:px-2",
+                        })}
+                      >
+                        <Pencil aria-hidden className="size-4" />
+                        <span className="md:sr-only">{copy.common.edit}</span>
+                      </Link>
+                      <ProductPhotoUpload
+                        productId={product.id}
+                        name={product.name}
+                        imageCount={product.imageCount}
+                        variants={product.variants}
+                      />
+                      <ProductPreview
+                        name={product.name}
+                        href={product.active ? productHref(product.slug) : null}
+                      />
+                      <ConfirmDelete
+                        action={deleteProductAction}
+                        id={product.id}
+                        name={product.name}
+                        compact
+                      />
+                    </div>
+                  </Td>
+                </Tr>
+              ))}
+            </TBody>
+          </DataTable>
+        </InlineEditProvider>
       </BulkProvider>
       <Pagination
         basePath={basePath}

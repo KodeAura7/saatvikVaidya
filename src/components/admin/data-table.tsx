@@ -23,7 +23,7 @@ export function DataTable({
     <TableSorter
       disabled={!sortable}
       className={cn(
-        "md:overflow-hidden md:rounded-lg md:border md:border-line md:bg-surface md:shadow-card",
+        "relative md:overflow-x-auto md:rounded-lg md:border md:border-line md:bg-surface md:shadow-card",
         className,
       )}
     >
