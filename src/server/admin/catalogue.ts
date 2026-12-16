@@ -366,15 +366,23 @@ export const PRODUCT_SORT_DEFAULT: Sort<(typeof PRODUCT_SORTS)[number]> = { key:
 /** The two product lines: shop (top brands) and Build Your Brand. */
 export type ProductLine = "top" | "brand";
 
+const ids = z
+  .unknown()
+  .optional()
+  .transform((raw) => [...new Set(many(raw).map(Number).filter((n) => Number.isInteger(n) && n >= 1))]);
+const rupees = z.preprocess(first, z.coerce.number().int().min(0).max(10_000_000).optional()).catch(undefined);
+
 export const productFiltersSchema = z.object({
   q: z.preprocess(first, z.string().trim().max(100).optional()).catch(undefined),
   status: manyOf(["active", "hidden"] as const),
-  brand: z
-    .unknown()
-    .optional()
-    .transform((raw) => [...new Set(many(raw).map(Number).filter((n) => Number.isInteger(n) && n >= 1))]),
+  brand: ids,
   stock: manyOf(["in", "out"] as const),
   images: manyOf(["with", "without"] as const),
+  form: ids,
+  area: ids,
+  /** Price range on the MRP, in whole rupees. */
+  minPrice: rupees,
+  maxPrice: rupees,
   perPage: z
     .preprocess(
       first,
@@ -443,6 +451,14 @@ export async function listAdminProducts(filters: ProductFilters, line: ProductLi
       OR: [{ name: { contains: filters.q } }, { slug: { contains: filters.q } }],
     }),
     ...(filters.brand.length > 0 && { brandId: { in: filters.brand } }),
+    ...(filters.form.length > 0 && { formId: { in: filters.form } }),
+    ...(filters.area.length > 0 && { practiceAreas: { some: { id: { in: filters.area } } } }),
+    ...((filters.minPrice !== undefined || filters.maxPrice !== undefined) && {
+      mrpPaise: {
+        ...(filters.minPrice !== undefined && { gte: filters.minPrice * 100 }),
+        ...(filters.maxPrice !== undefined && { lte: filters.maxPrice * 100 }),
+      },
+    }),
     ...(filters.images.length === 1 && { images: { [filters.images[0] === "with" ? "some" : "none"]: { variant: null } } }),
   };
   if (filters.stock.length === 1) {

@@ -808,6 +808,13 @@ export const admin = {
     },
     brandFilter: "Brand",
     stockFilter: "Stock",
+    formFilter: "Form",
+    areaFilter: "Practice area",
+    priceFilter: "MRP",
+    priceMin: "Min ₹",
+    priceMax: "Max ₹",
+    priceChip: (min?: number, max?: number) =>
+      min !== undefined && max !== undefined ? `₹${min} to ₹${max}` : min !== undefined ? `₹${min} and above` : `up to ₹${max}`,
     stockOptions: { in: "In stock", out: "Out of stock" },
     imagesFilter: "Images",
     imagesOptions: { with: "Has images", without: "No images" },

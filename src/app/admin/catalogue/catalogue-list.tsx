@@ -33,6 +33,7 @@ import { SortTh } from "@/components/admin/sort-header";
 import {
   ColumnsMenu,
   MultiFilter,
+  PriceRange,
   UrlSelect,
 } from "@/components/admin/list-filters";
 import { ProductPhotoUpload } from "@/components/admin/product-photo-upload";
@@ -84,14 +85,18 @@ export async function CatalogueList({
     filters,
     line,
   );
-  const { brands, forms } = await readProductFormOptions();
+  const { brands, forms, areas } = await readProductFormOptions();
   const colsDefault = cols.join(",") === defaultProductColumns(line).join(",");
   const filtered = Boolean(
     filters.q ||
     filters.status.length ||
     filters.brand.length ||
     filters.stock.length ||
-    filters.images.length,
+    filters.images.length ||
+    filters.form.length ||
+    filters.area.length ||
+    filters.minPrice !== undefined ||
+    filters.maxPrice !== undefined,
   );
   const listParams = {
     q: filters.q,
@@ -99,6 +104,12 @@ export async function CatalogueList({
     brand: filters.brand.join(",") || undefined,
     stock: filters.stock.join(",") || undefined,
     images: filters.images.join(",") || undefined,
+    form: filters.form.join(",") || undefined,
+    area: filters.area.join(",") || undefined,
+    minPrice:
+      filters.minPrice === undefined ? undefined : String(filters.minPrice),
+    maxPrice:
+      filters.maxPrice === undefined ? undefined : String(filters.maxPrice),
     perPage:
       filters.perPage === ADMIN_PRODUCTS_PAGE_SIZE
         ? undefined
@@ -113,6 +124,14 @@ export async function CatalogueList({
   const brandOptions = brands.map((b) => ({
     value: String(b.id),
     label: b.name,
+  }));
+  const formOptions = forms.map((f) => ({
+    value: String(f.id),
+    label: f.name,
+  }));
+  const areaOptions = areas.map((a) => ({
+    value: String(a.id),
+    label: a.name,
   }));
   const stockOptions = [
     { value: "in", label: text.stockOptions.in },
@@ -147,6 +166,18 @@ export async function CatalogueList({
       picked: filters.stock.map(String),
     },
     {
+      name: "form",
+      label: text.formFilter,
+      options: formOptions,
+      picked: filters.form.map(String),
+    },
+    {
+      name: "area",
+      label: text.areaFilter,
+      options: areaOptions,
+      picked: filters.area.map(String),
+    },
+    {
       name: "images",
       label: text.imagesFilter,
       options: imageOptions,
@@ -160,6 +191,19 @@ export async function CatalogueList({
             key: "q",
             label: `${text.searchLabel}: ${filters.q}`,
             href: listHref(basePath, { ...listParams, q: undefined }),
+          },
+        ]
+      : []),
+    ...(filters.minPrice !== undefined || filters.maxPrice !== undefined
+      ? [
+          {
+            key: "price",
+            label: `${text.priceFilter}: ${text.priceChip(filters.minPrice, filters.maxPrice)}`,
+            href: listHref(basePath, {
+              ...listParams,
+              minPrice: undefined,
+              maxPrice: undefined,
+            }),
           },
         ]
       : []),
@@ -472,6 +516,28 @@ export async function CatalogueList({
             options={imageOptions}
             selected={filters.images}
             allLabel={copy.common.all}
+          />
+          <MultiFilter
+            name="form"
+            label={text.formFilter}
+            options={formOptions}
+            selected={filters.form.map(String)}
+            allLabel={copy.common.all}
+          />
+          <MultiFilter
+            name="area"
+            label={text.areaFilter}
+            options={areaOptions}
+            selected={filters.area.map(String)}
+            allLabel={copy.common.all}
+          />
+          <PriceRange
+            key={`${filters.minPrice}-${filters.maxPrice}`}
+            label={text.priceFilter}
+            minLabel={text.priceMin}
+            maxLabel={text.priceMax}
+            min={filters.minPrice}
+            max={filters.maxPrice}
           />
           <UrlSelect
             name="perPage"

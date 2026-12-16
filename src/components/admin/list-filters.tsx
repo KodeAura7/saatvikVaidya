@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition, type ReactNode } from "react";
+import { useRef, useState, useTransition, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { ArrowDown, ArrowUp, Check, ChevronDown, Columns3 } from "lucide-react";
@@ -12,10 +12,12 @@ export type FilterOption = { value: string; label: string };
 function useUrlParam() {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
-  const setParam = (name: string, value: string | undefined) => {
+  const setParams = (values: Record<string, string | undefined>) => {
     const next = new URLSearchParams(window.location.search);
-    if (value) next.set(name, value);
-    else next.delete(name);
+    for (const [name, value] of Object.entries(values)) {
+      if (value) next.set(name, value);
+      else next.delete(name);
+    }
     next.delete("page");
     const query = next.toString();
     startTransition(() => {
@@ -24,7 +26,9 @@ function useUrlParam() {
       });
     });
   };
-  return { setParam, pending };
+  const setParam = (name: string, value: string | undefined) =>
+    setParams({ [name]: value });
+  return { setParam, setParams, pending };
 }
 
 const triggerBase =
@@ -341,5 +345,79 @@ export function UrlSelect({
         ))}
       </select>
     </label>
+  );
+}
+
+/** A price range (whole rupees): two number boxes that update the list after a short pause. */
+export function PriceRange({
+  label,
+  minLabel,
+  maxLabel,
+  min,
+  max,
+}: {
+  label: string;
+  minLabel: string;
+  maxLabel: string;
+  min?: number;
+  max?: number;
+}) {
+  const { setParams, pending } = useUrlParam();
+  const [low, setLow] = useState(min === undefined ? "" : String(min));
+  const [high, setHigh] = useState(max === undefined ? "" : String(max));
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const clean = (v: string) =>
+    /^\d{1,8}$/.test(v) ? String(Number(v)) : undefined;
+  const apply = (nextLow: string, nextHigh: string) => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(
+      () => setParams({ minPrice: clean(nextLow), maxPrice: clean(nextHigh) }),
+      600,
+    );
+  };
+  const box = "h-10 w-24 rounded-md border bg-surface px-2.5 text-sm text-ink";
+  const active = low !== "" || high !== "";
+  return (
+    <fieldset
+      data-pending={pending || undefined}
+      className={cn(
+        "flex items-center gap-2 rounded-md border px-3 py-0",
+        active ? "border-brand bg-brand-soft" : "border-line bg-surface",
+      )}
+    >
+      <legend className="sr-only">{label}</legend>
+      <span aria-hidden className="text-sm font-bold text-muted">
+        {label}:
+      </span>
+      <input
+        type="number"
+        inputMode="numeric"
+        min={0}
+        aria-label={minLabel}
+        placeholder={minLabel}
+        value={low}
+        onChange={(event) => {
+          setLow(event.target.value);
+          apply(event.target.value, high);
+        }}
+        className={cn(box, "border-line")}
+      />
+      <span aria-hidden className="text-muted">
+        –
+      </span>
+      <input
+        type="number"
+        inputMode="numeric"
+        min={0}
+        aria-label={maxLabel}
+        placeholder={maxLabel}
+        value={high}
+        onChange={(event) => {
+          setHigh(event.target.value);
+          apply(low, event.target.value);
+        }}
+        className={cn(box, "border-line")}
+      />
+    </fieldset>
   );
 }
