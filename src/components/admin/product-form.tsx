@@ -58,6 +58,9 @@ const choices = (placeholder: string, items: Option[]) => [
   })),
 ];
 
+/** The product form's id: the edit page's Save button (in the tab bar) submits it. */
+export const PRODUCT_FORM_ID = "product-form";
+
 export function ProductForm({
   action,
   initial,
@@ -104,6 +107,7 @@ export function ProductForm({
 
   return (
     <form
+      id={PRODUCT_FORM_ID}
       action={formAction}
       onChange={onChange}
       noValidate
@@ -477,11 +481,14 @@ export function ProductForm({
         </div>
       </FormSection>
 
-      <FormActions
-        submitLabel={mode === "new" ? text.add : copy.common.save}
-        cancelHref="/admin/catalogue"
-        pending={pending}
-      />
+      {/* On the edit page Save and Cancel sit in the tab bar (see EditTabs). */}
+      {mode === "new" && (
+        <FormActions
+          submitLabel={text.add}
+          cancelHref="/admin/catalogue"
+          pending={pending}
+        />
+      )}
     </form>
   );
 }
