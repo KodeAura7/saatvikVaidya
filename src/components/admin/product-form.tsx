@@ -50,9 +50,14 @@ export type ProductFormProps = {
 };
 
 /** A choice list; hidden brands and forms are marked so they're not picked by mistake. */
-const choices = (placeholder: string, items: Option[]) => [
+const choices = (placeholder: string, items: Option[], sorted = false) => [
   { value: "", label: placeholder },
-  ...items.map((item) => ({
+  ...(sorted
+    ? [...items].sort((a, b) =>
+        a.name.localeCompare(b.name, undefined, { sensitivity: "base" }),
+      )
+    : items
+  ).map((item) => ({
     value: String(item.id),
     label: item.active ? item.name : `${item.name} (${copy.common.hidden})`,
   })),
@@ -145,7 +150,7 @@ export function ProductForm({
           name="formId"
           label={form.productForm}
           values={values}
-          options={choices(form.chooseForm, options.forms)}
+          options={choices(form.chooseForm, options.forms, true)}
           required
         />
         <TextField
