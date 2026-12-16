@@ -416,6 +416,11 @@ export async function listAdminProducts(filters: ProductFilters, line: ProductLi
       isSample: true,
       brandEligible: true,
       brand: { select: { name: true } },
+      _count: { select: { images: true } },
+      variants: {
+        orderBy: [{ sortOrder: "asc" }, { key: "asc" }],
+        select: { key: true, name: true, style: true },
+      },
       images: {
         where: { variant: null },
         orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
@@ -430,8 +435,11 @@ export async function listAdminProducts(filters: ProductFilters, line: ProductLi
   const sellable = await sellableByProduct(ids);
   const makeable = await makeableByProduct(products.filter((product) => product.brandEligible).map((product) => product.id));
   return {
-    products: products.map((product) => ({
+    products: products.map(({ variants, _count, ...product }) => ({
       ...product,
+      imageCount: _count.images,
+      // Label variants a photo can be tagged with (Build Your Brand products only).
+      variants: product.brandEligible ? toBrandVariants(variants, brandCopy.customise.themes) : [],
       shopStock: sellable.get(product.id) ?? 0,
       launchMakeable: product.brandEligible ? (makeable.get(product.id) ?? null) : undefined,
     })),
