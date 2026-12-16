@@ -42,7 +42,7 @@ export function AutoSubmit() {
       router.replace(query ? `${base}?${query}` : base, { scroll: false });
     };
 
-    const onKeyUp = (event: Event) => {
+    const onType = (event: Event) => {
       const target = event.target;
       if (!(target instanceof HTMLInputElement) || (target.type !== "search" && target.type !== "text")) return;
       clearTimeout(timer);
@@ -53,12 +53,13 @@ export function AutoSubmit() {
     const onSubmit = () => clearTimeout(timer);
 
     form.addEventListener("change", onChange);
-    form.addEventListener("keyup", onKeyUp);
+    // "input" fires for typing, paste, and phone keyboards (which often skip key events).
+    form.addEventListener("input", onType);
     form.addEventListener("submit", onSubmit);
     return () => {
       clearTimeout(timer);
       form.removeEventListener("change", onChange);
-      form.removeEventListener("keyup", onKeyUp);
+      form.removeEventListener("input", onType);
       form.removeEventListener("submit", onSubmit);
     };
   }, [router, pathname]);

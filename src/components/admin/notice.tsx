@@ -1,4 +1,4 @@
-import { FormAlert } from "@/components/site/auth/form-alert";
+import { NoticeToast } from "@/components/admin/notice-toast";
 import { admin as copy } from "@/content/admin";
 
 export const noticeKeys = ["created", "saved", "deleted"] as const;
@@ -10,12 +10,8 @@ export function parseNotice(value: unknown): NoticeKey | null {
   return noticeKeys.find((key) => key === text) ?? null;
 }
 
-/** "Created." / "Changes saved." / "Deleted." after a redirect. */
+/** "Created." / "Changes saved." / "Deleted." after a redirect, as a toast. */
 export function Notice({ notice }: { notice: NoticeKey | null }) {
   if (!notice) return null;
-  return (
-    <FormAlert tone="success" className="mt-6">
-      {copy.common.notices[notice]}
-    </FormAlert>
-  );
+  return <NoticeToast message={copy.common.notices[notice]} />;
 }

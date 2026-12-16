@@ -36,3 +36,32 @@ test("typing in the catalogue search filters the list without pressing a button"
   // The cursor stayed in the box while the list updated.
   await expect(box).toBeFocused();
 });
+
+test("catalogue filters live in a window", async ({ page, baseURL }) => {
+  await signInAs(page, baseURL!, { role: "admin", adminRole: "catalogue" });
+  await page.goto("/admin/catalogue");
+  // Only the search box and a Filters button are on the page.
+  await expect(page.getByLabel(admin.catalogue.statusFilter)).toHaveCount(0);
+  await page.getByRole("button", { name: admin.common.filters }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel(admin.catalogue.statusFilter).selectOption("hidden");
+  await dialog.getByLabel(admin.catalogue.perPageLabel).selectOption("50");
+  await dialog.getByRole("button", { name: admin.common.filter }).click();
+  await expect(page).toHaveURL(/status=hidden/);
+  await expect(page).toHaveURL(/perPage=50/);
+  await expect(dialog).toBeHidden();
+  // The button counts the filters set.
+  await expect(page.getByRole("button", { name: new RegExp(`${admin.common.filters}\\s*1`) })).toBeVisible();
+});
+
+test("the homepage category list has the same search bar", async ({ page, baseURL }) => {
+  const adminSite = await import("../../src/content/admin-site");
+  await signInAs(page, baseURL!, { role: "admin", adminRole: "content" });
+  await page.goto("/admin/content/categories");
+  const rows = page.locator("#admin-main tbody tr");
+  const before = await rows.count();
+  await page.getByRole("searchbox", { name: adminSite.adminHome.search.label }).fill("zzzz-no-such-category");
+  await expect(page).toHaveURL(/q=zzzz/);
+  await expect(page.getByText(admin.common.noResults)).toBeVisible();
+  expect(before).toBeGreaterThan(0);
+});

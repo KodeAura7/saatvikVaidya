@@ -141,6 +141,7 @@ export const adminHome = {
   newTitle: (label: string) => `New ${label}`,
   editTitle: (name: string) => `Edit ${name}`,
   columns: { title: "Title", key: "Key", status: "Status", sortOrder: "Order", actions: "Actions" },
+  search: { label: "Search this list", placeholder: "Title or key" },
   empty: "Nothing here yet.",
   jsonHelp: "JSON. Keep the same structure as the existing items.",
   jsonError: "This isn't valid for this slide type. Check the JSON.",

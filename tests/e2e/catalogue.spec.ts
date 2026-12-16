@@ -438,7 +438,7 @@ test.describe("admin catalogue", () => {
       /\/admin\/catalogue\/\d+\/edit\?notice=created/,
     );
     await expect(
-      main(page).getByText(admin.common.notices.created),
+      page.getByText(admin.common.notices.created).first(),
     ).toBeVisible();
     // The second pack was saved as a size of this product.
     await page.getByRole("tab", { name: text.tabs.sizes }).click();
@@ -557,9 +557,7 @@ test.describe("admin catalogue", () => {
       .getByRole("button", { name: admin.common.confirmDelete.confirm })
       .click();
     await expect(page).toHaveURL("/admin/catalogue?notice=deleted");
-    await expect(main(page).getByRole("status")).toContainText(
-      admin.common.notices.deleted,
-    );
+    await expect(page.getByRole("status").filter({ hasText: admin.common.notices.deleted }).first()).toBeVisible();
     expect((await request.get(`/products/${product.slug}`)).status()).toBe(404);
     expect(
       await e2eDb().product.findUnique({ where: { id: product.id } }),

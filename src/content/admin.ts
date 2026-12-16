@@ -102,6 +102,8 @@ export const admin = {
     search: "Search",
     filter: "Apply filters",
     clearFilters: "Clear",
+    filters: "Filters",
+    resetFilters: "Reset filters",
     all: "All",
     yes: "Yes",
     no: "No",
