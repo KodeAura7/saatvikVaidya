@@ -44,7 +44,8 @@ export function ContentProtection() {
       }
     };
     const onKeyDown = (event: KeyboardEvent) => {
-      const key = event.key.toLowerCase();
+      // Browser autofill fires key events with no `key` at all, so guard it.
+      const key = event.key?.toLowerCase() ?? "";
       const meta = event.ctrlKey || event.metaKey;
       if (event.key === "PrintScreen") cover();
       if (meta && ["s", "p", "u"].includes(key) && !editable(event.target)) {
