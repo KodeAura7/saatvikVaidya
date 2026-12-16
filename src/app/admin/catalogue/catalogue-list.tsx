@@ -109,6 +109,13 @@ export async function CatalogueList({
               <Download aria-hidden className="size-4.5" />
               {productImport.exportLink}
             </a>
+            <a
+              href={`/admin/catalogue/export-images?line=${line}`}
+              className={buttonClasses({ variant: "secondary" })}
+            >
+              <Download aria-hidden className="size-4.5" />
+              {text.exportPhotos}
+            </a>
             <Link
               href="/admin/catalogue/brand-import"
               className={buttonClasses({ variant: "secondary" })}

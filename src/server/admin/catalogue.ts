@@ -474,6 +474,7 @@ export async function listPhotoUploadProducts(): Promise<PhotoProduct[]> {
     select: {
       id: true,
       name: true,
+      slug: true,
       packSize: true,
       active: true,
       brandEligible: true,
@@ -488,6 +489,7 @@ export async function listPhotoUploadProducts(): Promise<PhotoProduct[]> {
   return products.map((product) => ({
     id: product.id,
     name: product.name,
+    slug: product.slug,
     brand: product.brand?.name ?? null,
     packSize: product.packSize,
     active: product.active,

@@ -8,6 +8,7 @@ import { MAX_PRODUCT_IMAGES } from "@/lib/catalogue";
 export type PhotoProduct = {
   id: number;
   name: string;
+  slug: string;
   brand: string | null;
   packSize: string;
   active: boolean;

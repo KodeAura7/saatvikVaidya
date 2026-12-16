@@ -52,6 +52,7 @@ export type AdminAction =
   | "export.orders"
   | "export.users"
   | "export.products"
+  | "export.product-images"
   | "coins.adjust"
   | "coins.rules.update"
   | "ebook.create"

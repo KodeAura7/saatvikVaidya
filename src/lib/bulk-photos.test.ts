@@ -11,6 +11,7 @@ import { MAX_PRODUCT_IMAGES } from "./catalogue";
 const product = (id: number, name: string, extra: Partial<PhotoProduct> = {}): PhotoProduct => ({
   id,
   name,
+  slug: name.toLowerCase().replace(/\s+/g, "-"),
   brand: "Saatvik",
   packSize: "60 g",
   active: true,

@@ -16,6 +16,7 @@ import {
   searchPhotoProducts,
   type PhotoProduct,
 } from "@/lib/bulk-photos";
+import { matchProductByFileName } from "@/lib/photo-names";
 import { MAX_PRODUCT_IMAGES, productImageUpload } from "@/lib/catalogue";
 import { cn } from "@/lib/cn";
 import { formatFileSize } from "@/lib/verification";
@@ -142,11 +143,20 @@ export function BulkPhotoUpload({
       const reuse = last && !last.file && last.status !== "done" ? last : null;
       const base = reuse ? current.slice(0, -1) : current;
       let variant = reuse ? reuse.variant : nextVariant(productId, last?.variant ?? "");
+      // The file name picks the product ("Triphala Churna.jpg"): the export's
+      // naming. If any file in the batch matches, the ones that don't are left
+      // without a product to choose by hand; otherwise the old behaviour holds
+      // (every file goes to the last chosen medicine).
+      const matches = list.map((file) => matchProductByFileName(file.name, products));
+      const anyMatch = matches.some(Boolean);
       const added = list.map((file, index) => {
-        if (index > 0) variant = nextVariant(productId, variant);
+        const matched = matches[index];
+        const rowProduct = anyMatch ? (matched?.id ?? null) : productId;
+        if (!anyMatch && index > 0) variant = nextVariant(productId, variant);
         const row: Row = {
-          ...(index === 0 && reuse ? reuse : blankRow(newId(), productId)),
-          variant,
+          ...(index === 0 && reuse ? reuse : blankRow(newId(), rowProduct)),
+          productId: rowProduct,
+          variant: anyMatch ? "" : variant,
           file,
           preview: previewOf(file),
           status: "ready",
