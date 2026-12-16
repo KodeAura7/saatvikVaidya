@@ -67,6 +67,8 @@ export const quiz = {
       metaTitle: "Scratch & Win",
       roomLead: "One card per day. The question comes from a quiz you have finished.",
       hint: "Scratch across the patches, or use Reveal clue.",
+      practiceDone: "That was a practice go. Coins are won on your daily card once you are signed in and have finished a quiz.",
+      practiceAgain: "Try again",
       reveal: "Reveal clue",
       yourClue: "YOUR CLUE",
       tries: (left: number, coins: number) =>

@@ -24,25 +24,6 @@ export const seal = (
   </svg>
 );
 
-/** A look at today's scratch card or wheel for people who cannot play yet (signed out, or no quiz finished). */
-export function DailyPreview({ kind }: { kind: DailyKind }) {
-  if (kind === "spin") {
-    return (
-      <span className="lg-wheel-box lg-wheel-big" data-testid="spin-preview" aria-hidden="true">
-        <span className="lg-wheel-point" />
-        <span className="lg-wheel" />
-        <span className="lg-wheel-hub">✦</span>
-      </span>
-    );
-  }
-  return (
-    <div className="lg-scratch-art lg-scratch-real" data-testid="scratch-preview" aria-hidden="true">
-      {seal}
-      <span className="lg-foil lg-foil-preview">SCRATCH HERE</span>
-    </div>
-  );
-}
-
 type Playing = Extract<ScratchView, { state: "playing" }>;
 
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -274,6 +255,33 @@ export function DailyGame({ kind, view }: { kind: DailyKind; view: Playing }) {
       <p role="status" className="lg-small" data-testid="scratch-message">
         {pending ? text.sending : message}
       </p>
+    </div>
+  );
+}
+
+/** A practice go on the real card or wheel for people who cannot play for coins yet (signed out, or no quiz finished). */
+export function DailyPreview({ kind }: { kind: DailyKind }) {
+  const [round, setRound] = useState(0);
+  const [done, setDone] = useState(false);
+  const finish = useCallback(() => setDone(true), []);
+  return (
+    <div className="lg-preview" data-testid={kind === "spin" ? "spin-preview" : "scratch-preview"}>
+      {kind === "spin" ? <SpinWheel key={round} slot={2} onDone={finish} /> : <ScratchFoil key={round} onDone={finish} />}
+      {done && (
+        <p role="status" className="lg-small">
+          {text.practiceDone}{" "}
+          <button
+            type="button"
+            className="lg-btn light"
+            onClick={() => {
+              setDone(false);
+              setRound((n) => n + 1);
+            }}
+          >
+            {text.practiceAgain}
+          </button>
+        </p>
+      )}
     </div>
   );
 }
