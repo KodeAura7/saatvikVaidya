@@ -24,6 +24,25 @@ export const seal = (
   </svg>
 );
 
+/** A look at today's scratch card or wheel for people who cannot play yet (signed out, or no quiz finished). */
+export function DailyPreview({ kind }: { kind: DailyKind }) {
+  if (kind === "spin") {
+    return (
+      <span className="lg-wheel-box lg-wheel-big" data-testid="spin-preview" aria-hidden="true">
+        <span className="lg-wheel-point" />
+        <span className="lg-wheel" />
+        <span className="lg-wheel-hub">✦</span>
+      </span>
+    );
+  }
+  return (
+    <div className="lg-scratch-art lg-scratch-real" data-testid="scratch-preview" aria-hidden="true">
+      {seal}
+      <span className="lg-foil lg-foil-preview">SCRATCH HERE</span>
+    </div>
+  );
+}
+
 type Playing = Extract<ScratchView, { state: "playing" }>;
 
 const reducedMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;

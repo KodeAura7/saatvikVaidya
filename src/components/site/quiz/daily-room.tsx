@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { DailyGame, seal } from "@/components/site/quiz/daily-game";
+import { DailyGame, DailyPreview, seal } from "@/components/site/quiz/daily-game";
 import { quiz as copy } from "@/content/quiz";
 import { signInPath } from "@/lib/auth-routes";
 import type { DailyKind } from "@/lib/scratch";
@@ -34,7 +34,7 @@ export async function DailyRoom({ kind }: { kind: DailyKind }) {
         <div className="lg-bonus-body">
           {view.state === "signed_out" && (
             <div className="lg-playmat">
-              <span className="lg-bonus-art">{seal}</span>
+              <DailyPreview kind={kind} />
               <h2>{signIn}</h2>
               <p>{text.signInNote}</p>
               <Link href={signInPath(`/quiz/${kind}`)} className="lg-btn primary">
@@ -44,7 +44,7 @@ export async function DailyRoom({ kind }: { kind: DailyKind }) {
           )}
           {view.state === "locked" && (
             <div className="lg-playmat">
-              <span className="lg-bonus-art">{seal}</span>
+              <DailyPreview kind={kind} />
               <h2>{text.locked}</h2>
               <p>{text.lockedNote}</p>
               <Link href="/quiz#quizzes" className="lg-btn primary">
