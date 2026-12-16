@@ -26,7 +26,7 @@ import {
   homeKindByPath,
   homeKinds,
 } from "@/content/admin-site";
-import { listHomeRows } from "@/server/admin/home-content";
+import { categoryItemCounts, listHomeRows } from "@/server/admin/home-content";
 import { requireAdmin } from "@/server/auth/session";
 import { deleteHomeAction } from "../home-actions";
 
@@ -46,9 +46,11 @@ export default async function HomeContentListPage({
   const kind = homeKindByPath[(await params).kind];
   if (!kind) notFound();
   const spec = homeKinds[kind];
-  const [allRows, query] = await Promise.all([
+  const isCategory = kind === "category";
+  const [allRows, query, itemCounts] = await Promise.all([
     listHomeRows(kind),
     searchParams,
+    isCategory ? categoryItemCounts() : Promise.resolve(null),
   ]);
   const first = (value: unknown) => (Array.isArray(value) ? value[0] : value);
   const q =
@@ -143,6 +145,7 @@ export default async function HomeContentListPage({
         <THead>
           <Th>{copy.columns.title}</Th>
           <Th>{copy.columns.key}</Th>
+          {isCategory && <Th>{copy.columns.items}</Th>}
           <Th>{copy.columns.status}</Th>
           <Th>{copy.columns.sortOrder}</Th>
           <Th>
@@ -151,7 +154,7 @@ export default async function HomeContentListPage({
         </THead>
         <TBody>
           {rows.length === 0 && (
-            <EmptyRow colSpan={5}>
+            <EmptyRow colSpan={isCategory ? 6 : 5}>
               {q || status ? adminCopy.common.noResults : copy.empty}
             </EmptyRow>
           )}
@@ -168,6 +171,18 @@ export default async function HomeContentListPage({
                     {String(row.key)}
                   </code>
                 </Td>
+                {itemCounts && (
+                  <Td label={copy.columns.items}>
+                    <Link
+                      href={`/admin/catalogue?${row.kind === "FORM" ? "form" : "area"}=${id}`}
+                      aria-label={copy.viewItems(itemCounts.get(id) ?? 0, name)}
+                      title={copy.viewItems(itemCounts.get(id) ?? 0, name)}
+                      className="font-bold text-primary underline-offset-2 hover:underline"
+                    >
+                      {itemCounts.get(id) ?? 0}
+                    </Link>
+                  </Td>
+                )}
                 <Td label={copy.columns.status}>
                   <ActiveBadge active={row.active === true} />
                 </Td>

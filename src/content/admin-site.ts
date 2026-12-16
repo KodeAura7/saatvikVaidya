@@ -132,7 +132,7 @@ export const adminSettings = {
 };
 
 export const adminHome = {
-  nav: { sections: "Sections", hero: "Hero slides", offers: "Offers", stats: "Trust stats", quickActions: "Quick actions", categories: "Categories", feedback: "Feedback", why: "Why Saatvik", quizCategories: "Quiz categories", threadCategories: "Dr. Talk categories", resources: "Learning resources", courseFeedback: "Course feedback" },
+  nav: { sections: "Sections", hero: "Hero slides", offers: "Offers", stats: "Trust stats", quickActions: "Quick actions", categories: "Categories", feedback: "Feedback", why: "Why Saatvik", quizCategories: "Quiz categories", threadCategories: "Dr. Talk categories", resources: "Learning resources", courseFeedback: "Course feedback", talkReports: "Dr. Talk reports" },
   notFound: "That item could not be found.",
   keyTaken: "That key is already used. Choose another.",
   keyInvalid: "Use lowercase letters, numbers and dashes only.",
@@ -140,7 +140,8 @@ export const adminHome = {
   add: (label: string) => `Add ${label}`,
   newTitle: (label: string) => `New ${label}`,
   editTitle: (name: string) => `Edit ${name}`,
-  columns: { title: "Title", key: "Key", status: "Status", sortOrder: "Order", actions: "Actions" },
+  columns: { title: "Title", key: "Key", status: "Status", sortOrder: "Order", actions: "Actions", items: "Items" },
+  viewItems: (count: number, name: string) => `View the ${count} ${count === 1 ? "item" : "items"} in ${name}`,
   search: { label: "Search this list", placeholder: "Title or key" },
   empty: "Nothing here yet.",
   jsonHelp: "JSON. Keep the same structure as the existing items.",
