@@ -441,7 +441,9 @@ test.describe("admin catalogue", () => {
       main(page).getByText(admin.common.notices.created),
     ).toBeVisible();
     // The second pack was saved as a size of this product.
+    await page.getByRole("tab", { name: text.tabs.sizes }).click();
     await expect(main(page).getByTestId("size-row")).toHaveCount(2);
+    await page.getByRole("tab", { name: text.tabs.images }).click();
 
     // Add a photo.
     const images = main(page).getByRole("region", { name: text.images.title });
@@ -462,6 +464,7 @@ test.describe("admin catalogue", () => {
 
     // Add two page sections, then swap them; a blank heading is refused.
     const sectionText = text.productSections;
+    await page.getByRole("tab", { name: text.tabs.sections }).click();
     const sections = main(page).getByRole("form", { name: sectionText.title });
     await expect(sections.getByText(sectionText.empty)).toBeVisible();
     await sections.getByRole("button", { name: sectionText.add }).click();
@@ -519,6 +522,7 @@ test.describe("admin catalogue", () => {
 
     // Hide it: gone from the site, and its photo with it.
     await page.goBack();
+    await page.getByRole("tab", { name: text.tabs.details }).click();
     await main(page).getByLabel(form.active).uncheck();
     await main(page).getByRole("button", { name: admin.common.save }).click();
     await expect(page).toHaveURL("/admin/catalogue?notice=saved");

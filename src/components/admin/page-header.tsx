@@ -36,7 +36,7 @@ export function AdminPageHeader({
           <p className="mt-1 max-w-2xl text-[13px] text-muted">{description}</p>
         )}
       </div>
-      {action && <div className="shrink-0 max-sm:*:w-full">{action}</div>}
+      {action && <div className="max-w-full shrink-0 max-sm:*:w-full">{action}</div>}
     </div>
   );
 }

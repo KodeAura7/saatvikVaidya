@@ -21,16 +21,22 @@ function compare(a: string, b: string): number {
   if (na !== null && nb !== null) return na - nb;
   const da = Date.parse(a);
   const db = Date.parse(b);
-  if (/\d{4}|\d{1,2}[\s/-]\w{3}/.test(a) && !Number.isNaN(da) && !Number.isNaN(db))
+  if (
+    /\d{4}|\d{1,2}[\s/-]\w{3}/.test(a) &&
+    !Number.isNaN(da) &&
+    !Number.isNaN(db)
+  )
     return da - db;
   return a.localeCompare(b, undefined, { numeric: true, sensitivity: "base" });
 }
 
 export function TableSorter({
   className,
+  disabled = false,
   children,
 }: {
   className?: string;
+  disabled?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -38,7 +44,7 @@ export function TableSorter({
   useEffect(() => {
     const root = ref.current;
     const table = root?.querySelector("table");
-    if (!root || !table) return;
+    if (disabled || !root || !table) return;
     const heads = Array.from(
       table.querySelectorAll<HTMLTableCellElement>("thead th"),
     ).filter((th) => cellText(th) !== "" && !th.querySelector("a, input"));
@@ -46,9 +52,8 @@ export function TableSorter({
     const sortBy = (th: HTMLTableCellElement) => {
       const tbody = table.querySelector("tbody");
       if (!tbody) return;
-      const index = (th.parentElement
-        ? Array.from(th.parentElement.children)
-        : []
+      const index = (
+        th.parentElement ? Array.from(th.parentElement.children) : []
       ).indexOf(th);
       const dir = th.getAttribute("aria-sort") === "ascending" ? -1 : 1;
       table
@@ -81,13 +86,14 @@ export function TableSorter({
       };
     });
     return () => cleanups.forEach((fn) => fn());
-  }, []);
+  }, [disabled]);
 
   return (
     <div
       ref={ref}
       className={cn(
-        "[&_thead_th]:cursor-pointer [&_thead_th]:select-none [&_thead_th:hover]:text-brand [&_thead_th[aria-sort=ascending]]:after:content-['_▲'] [&_thead_th[aria-sort=descending]]:after:content-['_▼'] [&_thead_th[aria-sort]]:text-brand",
+        !disabled &&
+          "[&_thead_th]:cursor-pointer [&_thead_th]:select-none [&_thead_th:hover]:text-brand [&_thead_th[aria-sort=ascending]]:after:content-['_▲'] [&_thead_th[aria-sort=descending]]:after:content-['_▼'] [&_thead_th[aria-sort]]:text-brand",
         className,
       )}
     >

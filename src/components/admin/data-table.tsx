@@ -10,14 +10,18 @@ import { TableSorter } from "./table-sorter";
 export function DataTable({
   caption,
   className,
+  sortable = true,
   children,
 }: {
   caption: string;
   className?: string;
+  /** Click a heading to sort the rows on screen; off for tables of live form fields. */
+  sortable?: boolean;
   children: ReactNode;
 }) {
   return (
     <TableSorter
+      disabled={!sortable}
       className={cn(
         "md:overflow-hidden md:rounded-lg md:border md:border-line md:bg-surface md:shadow-card",
         className,
@@ -55,10 +59,7 @@ export function Th({ className, ...props }: ComponentProps<"th">) {
 
 export function TBody({ children }: { children: ReactNode }) {
   return (
-    <tbody
-      role="rowgroup"
-      className="max-md:flex max-md:flex-col max-md:gap-3"
-    >
+    <tbody role="rowgroup" className="max-md:flex max-md:flex-col max-md:gap-3">
       {children}
     </tbody>
   );

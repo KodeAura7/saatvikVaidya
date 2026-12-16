@@ -6,9 +6,15 @@ import { ImagePlus, Plus, Trash2, Upload } from "lucide-react";
 import { FormAlert } from "@/components/site/auth/form-alert";
 import { Badge, type BadgeVariant } from "@/components/ui/badge";
 import { Button, buttonClasses } from "@/components/ui/button";
-import { ChoiceChips } from "@/components/ui/choice-chips";
-import { Field, inputClasses, useFieldIds } from "@/components/ui/field";
-import { Input } from "@/components/ui/input";
+import {
+  DataTable,
+  TBody,
+  THead,
+  Td,
+  Th,
+  Tr,
+} from "@/components/admin/data-table";
+import { inputClasses, useFieldIds } from "@/components/ui/field";
 import { admin as copy } from "@/content/admin";
 import {
   defaultPhotoAlt,
@@ -25,8 +31,9 @@ const text = copy.catalogue.bulkPhotos;
 const imageErrors = copy.catalogue.images.errors;
 const maxSize = formatFileSize(productImageUpload.maxBytes);
 
-/** The chip value for a general photo (variant keys never look like this). */
-const GENERAL = "__general";
+/** Rows shown at first, and added by "Add 10 rows". */
+const START_ROWS = 10;
+const MORE_ROWS = 10;
 
 type RowField = "product" | "variant" | "file" | "alt";
 type RowStatus = "ready" | "uploading" | "done" | "error";
@@ -65,16 +72,32 @@ export function BulkPhotoUpload({
   products: PhotoProduct[];
   initialProductId?: number;
 }) {
-  const nextId = useRef(0);
+  const nextId = useRef(START_ROWS);
   const newId = () => `row-${++nextId.current}`;
   const [products, setProducts] = useState(initialProducts);
-  const byId = useMemo(() => new Map(products.map((p) => [p.id, p])), [products]);
+  const byId = useMemo(
+    () => new Map(products.map((p) => [p.id, p])),
+    [products],
+  );
   const start =
-    initialProductId !== undefined && byId.has(initialProductId) ? initialProductId : null;
-  const [rows, setRows] = useState<Row[]>(() => [blankRow("row-0", start)]);
+    initialProductId !== undefined && byId.has(initialProductId)
+      ? initialProductId
+      : null;
+  const [rows, setRows] = useState<Row[]>(() => [
+    blankRow("row-0", start),
+    ...Array.from({ length: START_ROWS - 1 }, (_, i) =>
+      blankRow(`row-${i + 1}`, null),
+    ),
+  ]);
   const [busy, setBusy] = useState(false);
-  const [progress, setProgress] = useState<{ done: number; total: number } | null>(null);
-  const [summary, setSummary] = useState<{ done: number; failed: number } | null>(null);
+  const [progress, setProgress] = useState<{
+    done: number;
+    total: number;
+  } | null>(null);
+  const [summary, setSummary] = useState<{
+    done: number;
+    failed: number;
+  } | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const many = useRef<HTMLInputElement>(null);
 
@@ -106,7 +129,13 @@ export function BulkPhotoUpload({
               ...row,
               ...change,
               // An edit clears the row's last error.
-              ...(change.status ? {} : { status: "ready" as const, message: undefined, field: undefined }),
+              ...(change.status
+                ? {}
+                : {
+                    status: "ready" as const,
+                    message: undefined,
+                    field: undefined,
+                  }),
             }
           : row,
       ),
@@ -117,7 +146,8 @@ export function BulkPhotoUpload({
 
   /** The variant after `key` in the product's list (for the next row). */
   function nextVariant(productId: number | null, key: string) {
-    const variants = productId === null ? [] : (byId.get(productId)?.variants ?? []);
+    const variants =
+      productId === null ? [] : (byId.get(productId)?.variants ?? []);
     if (!key || variants.length === 0) return "";
     const index = variants.findIndex((variant) => variant.key === key);
     return variants[(index + 1) % variants.length]?.key ?? "";
@@ -128,7 +158,18 @@ export function BulkPhotoUpload({
     const productId = last?.productId ?? null;
     setRows((current) => [
       ...current,
-      { ...blankRow(newId(), productId), variant: nextVariant(productId, last?.variant ?? "") },
+      {
+        ...blankRow(newId(), productId),
+        variant: nextVariant(productId, last?.variant ?? ""),
+      },
+    ]);
+    setSummary(null);
+  }
+
+  function addRows(count: number) {
+    setRows((current) => [
+      ...current,
+      ...Array.from({ length: count }, () => blankRow(newId(), null)),
     ]);
     setSummary(null);
   }
@@ -142,12 +183,16 @@ export function BulkPhotoUpload({
       // Fill an empty last row first, then add one row per file.
       const reuse = last && !last.file && last.status !== "done" ? last : null;
       const base = reuse ? current.slice(0, -1) : current;
-      let variant = reuse ? reuse.variant : nextVariant(productId, last?.variant ?? "");
+      let variant = reuse
+        ? reuse.variant
+        : nextVariant(productId, last?.variant ?? "");
       // The file name picks the product ("Triphala Churna.jpg"): the export's
       // naming. If any file in the batch matches, the ones that don't are left
       // without a product to choose by hand; otherwise the old behaviour holds
       // (every file goes to the last chosen medicine).
-      const matches = list.map((file) => matchProductByFileName(file.name, products));
+      const matches = list.map((file) =>
+        matchProductByFileName(file.name, products),
+      );
       const anyMatch = matches.some(Boolean);
       const added = list.map((file, index) => {
         const matched = matches[index];
@@ -182,10 +227,14 @@ export function BulkPhotoUpload({
   }
 
   function clearDone() {
-    rows.filter((row) => row.status === "done").forEach((row) => dropPreview(row.preview));
+    rows
+      .filter((row) => row.status === "done")
+      .forEach((row) => dropPreview(row.preview));
     setRows((current) => {
       const left = current.filter((row) => row.status !== "done");
-      return left.length > 0 ? left : [blankRow(newId(), current.at(-1)?.productId ?? null)];
+      return left.length > 0
+        ? left
+        : [blankRow(newId(), current.at(-1)?.productId ?? null)];
     });
     setSummary(null);
   }
@@ -195,20 +244,27 @@ export function BulkPhotoUpload({
     if (row.productId === null || !byId.has(row.productId)) {
       return { field: "product", message: text.errors.product };
     }
-    if (!row.file || row.file.size === 0) return { field: "file", message: text.errors.file };
+    if (!row.file || row.file.size === 0)
+      return { field: "file", message: text.errors.file };
     if (row.file.size > productImageUpload.maxBytes) {
       return { field: "file", message: imageErrors.tooLarge(maxSize) };
     }
     if (row.file.type && !(row.file.type in productImageUpload.types)) {
       return { field: "file", message: imageErrors.fileType };
     }
-    if (over.has(row.id)) return { field: "product", message: text.errors.full(MAX_PRODUCT_IMAGES) };
+    if (over.has(row.id))
+      return {
+        field: "product",
+        message: text.errors.full(MAX_PRODUCT_IMAGES),
+      };
     return null;
   }
 
   async function uploadAll() {
     // A row with nothing chosen at all is ignored (unless it's the only one).
-    const queue = pending.filter((row) => row.productId !== null || row.file !== null);
+    const queue = pending.filter(
+      (row) => row.productId !== null || row.file !== null,
+    );
     if (queue.length === 0) {
       setFormError(text.errors.nothing);
       return;
@@ -232,24 +288,37 @@ export function BulkPhotoUpload({
     setProgress({ done: 0, total: queue.length });
     for (const row of queue) {
       const product = byId.get(row.productId!)!;
-      const variantName = product.variants.find((v) => v.key === row.variant)?.name ?? null;
+      const variantName =
+        product.variants.find((v) => v.key === row.variant)?.name ?? null;
       update(row.id, { status: "uploading" });
       const form = new FormData();
       form.set("file", row.file!);
-      form.set("alt", row.alt.trim() || defaultPhotoAlt(product.name, variantName));
+      form.set(
+        "alt",
+        row.alt.trim() || defaultPhotoAlt(product.name, variantName),
+      );
       form.set("variant", row.variant);
       let result: Partial<Row>;
       try {
-        const response = await fetch(`/api/admin/products/${product.id}/images`, {
-          method: "POST",
-          body: form,
-        });
-        const reply = (await response.json()) as { ok: boolean; message?: string; error?: string };
+        const response = await fetch(
+          `/api/admin/products/${product.id}/images`,
+          {
+            method: "POST",
+            body: form,
+          },
+        );
+        const reply = (await response.json()) as {
+          ok: boolean;
+          message?: string;
+          error?: string;
+        };
         if (reply.ok) {
           result = { status: "done" };
           done += 1;
           setProducts((current) =>
-            current.map((p) => (p.id === product.id ? { ...p, imageCount: p.imageCount + 1 } : p)),
+            current.map((p) =>
+              p.id === product.id ? { ...p, imageCount: p.imageCount + 1 } : p,
+            ),
           );
         } else {
           failed += 1;
@@ -268,7 +337,11 @@ export function BulkPhotoUpload({
         }
       } catch {
         failed += 1;
-        result = { status: "error", message: imageErrors.failed, field: "file" };
+        result = {
+          status: "error",
+          message: imageErrors.failed,
+          field: "file",
+        };
       }
       update(row.id, result);
       setProgress({ done: done + failed, total: queue.length });
@@ -278,7 +351,9 @@ export function BulkPhotoUpload({
     setSummary({ done, failed });
   }
 
-  const ready = pending.filter((row) => row.productId !== null && row.file !== null).length;
+  const ready = pending.filter(
+    (row) => row.productId !== null && row.file !== null,
+  ).length;
   const hasDone = rows.some((row) => row.status === "done");
 
   return (
@@ -288,30 +363,51 @@ export function BulkPhotoUpload({
     >
       {formError && <FormAlert className="mb-4">{formError}</FormAlert>}
       {summary && (
-        <FormAlert tone={summary.failed > 0 ? "error" : "success"} className="mb-4">
+        <FormAlert
+          tone={summary.failed > 0 ? "error" : "success"}
+          className="mb-4"
+        >
           {text.summary(summary.done, summary.failed)}
         </FormAlert>
       )}
 
-      <ol className="flex flex-col gap-4">
-        {rows.map((row, index) => (
-          <PhotoRow
-            key={row.id}
-            row={row}
-            position={index + 1}
-            products={products}
-            product={row.productId === null ? undefined : byId.get(row.productId)}
-            disabled={busy || row.status === "done"}
-            busy={busy}
-            onChange={(change) => update(row.id, change)}
-            onFile={(file) => {
-              dropPreview(row.preview);
-              update(row.id, { file, preview: file ? previewOf(file) : null });
-            }}
-            onRemove={() => removeRow(row.id)}
-          />
-        ))}
-      </ol>
+      <DataTable caption={text.rowsLabel} className="md:overflow-visible" sortable={false}>
+        <THead>
+          <Th className="w-10">#</Th>
+          <Th className="w-56">{text.columns.image}</Th>
+          <Th>{text.columns.medicine}</Th>
+          <Th className="w-44">{text.columns.variant}</Th>
+          <Th>{text.columns.alt}</Th>
+          <Th className="w-28">{text.columns.status}</Th>
+          <Th className="w-10">
+            <span className="sr-only">{text.columns.remove}</span>
+          </Th>
+        </THead>
+        <TBody>
+          {rows.map((row, index) => (
+            <PhotoRow
+              key={row.id}
+              row={row}
+              position={index + 1}
+              products={products}
+              product={
+                row.productId === null ? undefined : byId.get(row.productId)
+              }
+              disabled={busy || row.status === "done"}
+              busy={busy}
+              onChange={(change) => update(row.id, change)}
+              onFile={(file) => {
+                dropPreview(row.preview);
+                update(row.id, {
+                  file,
+                  preview: file ? previewOf(file) : null,
+                });
+              }}
+              onRemove={() => removeRow(row.id)}
+            />
+          ))}
+        </TBody>
+      </DataTable>
 
       <div className="mt-5 flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:flex-wrap sm:items-center">
         <Button
@@ -322,6 +418,15 @@ export function BulkPhotoUpload({
           icon={<Plus aria-hidden className="size-4" />}
         >
           {text.addRow}
+        </Button>
+        <Button
+          type="button"
+          variant="secondary"
+          onClick={() => addRows(MORE_ROWS)}
+          disabled={busy}
+          icon={<Plus aria-hidden className="size-4" />}
+        >
+          {text.addRows(MORE_ROWS)}
         </Button>
         <label
           className={cn(
@@ -367,7 +472,15 @@ export function BulkPhotoUpload({
 }
 
 function blankRow(id: string, productId: number | null): Row {
-  return { id, productId, variant: "", file: null, preview: null, alt: "", status: "ready" };
+  return {
+    id,
+    productId,
+    variant: "",
+    file: null,
+    preview: null,
+    alt: "",
+    status: "ready",
+  };
 }
 
 function PhotoRow({
@@ -394,47 +507,70 @@ function PhotoRow({
   const error = (field: RowField) =>
     row.status === "error" && row.field === field ? row.message : undefined;
   const fileIds = useFieldIds(undefined, { error: error("file") });
-  const variantHelp = !product
-    ? text.variantPick
-    : product.variants.length === 0
-      ? text.variantNone
-      : undefined;
+  const noVariants = !product || product.variants.length === 0;
+  const fieldError = (message?: string) =>
+    message ? (
+      <p className="mt-1 text-xs font-medium text-danger">{message}</p>
+    ) : null;
 
   return (
-    <li
+    <Tr
       aria-label={text.row(position)}
       className={cn(
-        "rounded-lg border p-3 sm:p-4",
-        row.status === "error" ? "border-danger" : "border-line",
+        "md:align-top",
+        row.status === "error" && "bg-danger-soft/40",
         row.status === "done" && "bg-surface-alt",
       )}
     >
-      <div className="mb-3 flex items-center gap-2">
-        <p className="text-sm font-extrabold text-ink">{text.row(position)}</p>
-        <Badge variant={statusBadge[row.status]}>{text.status[row.status]}</Badge>
-        {row.status === "done" && product && (
-          <Link
-            href={`/admin/catalogue/${product.id}/edit#images`}
-            className="text-small font-bold text-brand hover:underline"
-          >
-            {text.openProduct}
-          </Link>
-        )}
-        <Button
-          type="button"
-          variant="link"
-          size="sm"
-          onClick={onRemove}
-          disabled={busy}
-          aria-label={text.remove(position)}
-          className="ml-auto text-danger"
-          icon={<Trash2 aria-hidden className="size-4" />}
-        />
-      </div>
-      {row.status === "error" && row.message && !row.field && (
-        <FormAlert className="mb-3">{row.message}</FormAlert>
-      )}
-      <div className="grid gap-4 md:grid-cols-2">
+      <Td label="#" className="text-muted md:align-middle">
+        {position}
+      </Td>
+      <Td label={text.columns.image}>
+        <label
+          className={cn(
+            "flex cursor-pointer items-center gap-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand",
+            disabled && "pointer-events-none opacity-60",
+          )}
+        >
+          {row.preview ? (
+            // eslint-disable-next-line @next/next/no-img-element -- a local preview (blob: URL)
+            <img
+              src={row.preview}
+              alt=""
+              className="size-9 shrink-0 rounded-md border border-line bg-surface-alt object-contain"
+            />
+          ) : (
+            <span className="grid size-9 shrink-0 place-items-center rounded-md border border-dashed border-line-strong bg-surface-alt text-muted">
+              <ImagePlus aria-hidden className="size-4" />
+            </span>
+          )}
+          <span className="min-w-0">
+            <span className="block text-xs font-bold text-brand">
+              {row.file ? text.columns.change : text.columns.choose}
+            </span>
+            {row.file && (
+              <span
+                className="block max-w-40 truncate text-xs text-muted"
+                title={row.file.name}
+              >
+                {row.file.name} · {formatFileSize(row.file.size)}
+              </span>
+            )}
+          </span>
+          <input
+            id={fileIds.inputId}
+            type="file"
+            accept={productImageUpload.accept}
+            disabled={disabled}
+            aria-label={text.file(position)}
+            aria-invalid={error("file") ? true : undefined}
+            onChange={(event) => onFile(event.target.files?.[0] ?? null)}
+            className="sr-only"
+          />
+        </label>
+        {fieldError(error("file"))}
+      </Td>
+      <Td label={text.columns.medicine}>
         <ProductPicker
           label={text.product(position)}
           products={products}
@@ -444,76 +580,80 @@ function PhotoRow({
           onSelect={(picked) =>
             onChange({
               productId: picked.id,
-              variant: picked.variants.some((v) => v.key === row.variant) ? row.variant : "",
+              variant: picked.variants.some((v) => v.key === row.variant)
+                ? row.variant
+                : "",
             })
           }
         />
-        <Field ids={fileIds} label={text.file(position)} error={error("file")}>
-          <div className="flex items-center gap-3">
-            {row.preview ? (
-              // eslint-disable-next-line @next/next/no-img-element -- a local preview (blob: URL)
-              <img
-                src={row.preview}
-                alt=""
-                className="size-12 shrink-0 rounded-md border border-line bg-surface-alt object-contain"
-              />
-            ) : (
-              <span className="grid size-12 shrink-0 place-items-center rounded-md border border-dashed border-line-strong bg-surface-alt text-muted">
-                <ImagePlus aria-hidden className="size-5" />
-              </span>
-            )}
-            <input
-              id={fileIds.inputId}
-              type="file"
-              accept={productImageUpload.accept}
-              disabled={disabled}
-              onChange={(event) => onFile(event.target.files?.[0] ?? null)}
-              aria-invalid={error("file") ? true : undefined}
-              aria-describedby={fileIds.describedBy}
-              className={cn(
-                inputClasses,
-                "cursor-pointer py-2.5 text-small file:mr-3 file:rounded-sm file:border-0 file:bg-brand-soft file:px-3 file:py-1 file:font-bold file:text-brand",
-                // A file added with "Add several images" isn't in this input.
-                row.file && "text-transparent",
-              )}
-            />
-          </div>
-          {row.file && (
-            <p className="mt-1.5 truncate text-small text-muted" title={row.file.name}>
-              {row.file.name} · {formatFileSize(row.file.size)}
-            </p>
-          )}
-        </Field>
-        <div className="md:col-span-2">
-          <ChoiceChips
-            label={text.variant(position)}
-            options={[
-              { value: GENERAL, label: text.variantGeneral },
-              ...(product?.variants ?? []).map((variant) => ({
-                value: variant.key,
-                label: variant.name,
-              })),
-            ]}
-            value={row.variant || GENERAL}
-            onValueChange={(value) => onChange({ variant: value === GENERAL ? "" : value })}
-            disabled={disabled || !product || product.variants.length === 0}
-            error={error("variant")}
-          />
-          {variantHelp && <p className="mt-1.5 text-small text-muted">{variantHelp}</p>}
-        </div>
-        <Input
-          label={text.alt(position)}
-          optional
+      </Td>
+      <Td label={text.columns.variant}>
+        <select
+          aria-label={text.variant(position)}
+          value={row.variant}
+          disabled={disabled || noVariants}
+          onChange={(event) => onChange({ variant: event.target.value })}
+          title={
+            !product
+              ? text.variantPick
+              : product.variants.length === 0
+                ? text.variantNone
+                : undefined
+          }
+          className={cn(inputClasses, "h-9 cursor-pointer text-[13px]")}
+        >
+          <option value="">{text.variantGeneral}</option>
+          {(product?.variants ?? []).map((variant) => (
+            <option key={variant.key} value={variant.key}>
+              {variant.name}
+            </option>
+          ))}
+        </select>
+        {fieldError(error("variant"))}
+      </Td>
+      <Td label={text.columns.alt}>
+        <input
+          aria-label={text.alt(position)}
           value={row.alt}
           maxLength={200}
           placeholder={text.altPlaceholder}
           disabled={disabled}
-          error={error("alt")}
           onChange={(event) => onChange({ alt: event.target.value })}
-          wrapperClassName="md:col-span-2"
+          className={cn(inputClasses, "h-9 text-[13px]")}
         />
-      </div>
-    </li>
+        {fieldError(error("alt"))}
+      </Td>
+      <Td label={text.columns.status}>
+        <Badge variant={statusBadge[row.status]}>
+          {text.status[row.status]}
+        </Badge>
+        {row.status === "done" && product && (
+          <Link
+            href={`/admin/catalogue/${product.id}/edit#images`}
+            className="mt-1 block text-xs font-bold text-brand hover:underline"
+          >
+            {text.openProduct}
+          </Link>
+        )}
+        {row.status === "error" && row.message && !row.field && (
+          <span className="mt-1 block text-xs font-medium text-danger">
+            {row.message}
+          </span>
+        )}
+      </Td>
+      <Td>
+        <Button
+          type="button"
+          variant="link"
+          size="sm"
+          onClick={onRemove}
+          disabled={busy}
+          aria-label={text.remove(position)}
+          className="text-danger md:min-h-8"
+          icon={<Trash2 aria-hidden className="size-4" />}
+        />
+      </Td>
+    </Tr>
   );
 }
 
@@ -533,10 +673,7 @@ function ProductPicker({
   error?: string;
   onSelect: (product: PhotoProduct) => void;
 }) {
-  const ids = useFieldIds(undefined, {
-    error,
-    help: selected ? describe(selected) : undefined,
-  });
+  const ids = useFieldIds(undefined, { error });
   const listId = useId();
   const [query, setQuery] = useState<string | null>(null);
   const [open, setOpen] = useState(false);
@@ -582,7 +719,10 @@ function ProductPicker({
   const showList = open && !disabled;
 
   return (
-    <Field ids={ids} label={label} error={error} help={selected ? describe(selected) : undefined}>
+    <div>
+      <label htmlFor={ids.inputId} className="sr-only">
+        {label}
+      </label>
       <div className="relative">
         <input
           id={ids.inputId}
@@ -590,7 +730,9 @@ function ProductPicker({
           aria-expanded={showList}
           aria-controls={listId}
           aria-autocomplete="list"
-          aria-activedescendant={showList && results.length > 0 ? optionId(active) : undefined}
+          aria-activedescendant={
+            showList && results.length > 0 ? optionId(active) : undefined
+          }
           aria-invalid={error ? true : undefined}
           aria-describedby={ids.describedBy}
           autoComplete="off"
@@ -613,7 +755,8 @@ function ProductPicker({
             setQuery(null);
           }}
           onKeyDown={onKeyDown}
-          className={inputClasses}
+          title={selected ? describe(selected) : undefined}
+          className={cn(inputClasses, "h-9 text-[13px]")}
         />
         <ul
           ref={listRef}
@@ -644,14 +787,23 @@ function ProductPicker({
                   index === active ? "bg-brand-soft" : "hover:bg-surface-alt",
                 )}
               >
-                <span className="block text-sm font-bold text-ink">{product.name}</span>
-                <span className="block text-small text-muted">{describe(product)}</span>
+                <span className="block text-sm font-bold text-ink">
+                  {product.name}
+                </span>
+                <span className="block text-small text-muted">
+                  {describe(product)}
+                </span>
               </li>
             ))
           )}
         </ul>
       </div>
-    </Field>
+      {error && (
+        <p id={ids.errorId} className="mt-1 text-xs font-medium text-danger">
+          {error}
+        </p>
+      )}
+    </div>
   );
 }
 

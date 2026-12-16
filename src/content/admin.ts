@@ -1071,6 +1071,17 @@ export const admin = {
       altPlaceholder: "Leave empty to use the medicine and variant name",
       remove: (n: number) => `Remove photo ${n}`,
       addRow: "Add photo",
+      addRows: (n: number) => `Add ${n} rows`,
+      columns: {
+        image: "Image",
+        medicine: "Medicine",
+        variant: "Variant",
+        alt: "Description",
+        status: "Status",
+        remove: "Remove",
+        choose: "Choose file",
+        change: "Change",
+      },
       addMany: "Add several images",
       addManyHelp:
         "Pick many files at once. A file named after its medicine (as in Export photos, e.g. “Triphala Churna.jpg”) picks that medicine by itself; files that match none are left for you to choose. If none match, each becomes a row for the last chosen medicine.",
