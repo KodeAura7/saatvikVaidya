@@ -72,18 +72,6 @@ const MAX_PAISE = 100_000_000;
 
 // ─── Form input ─────────────────────────────────────────────────────────────
 
-/** A rupee amount from a form as paise, more than zero. */
-function rupees(message: string) {
-  return z.string({ error: message }).transform((text, ctx) => {
-    const paise = rupeesToPaise(text);
-    if (paise === null || paise <= 0 || paise > MAX_PAISE) {
-      ctx.addIssue({ code: "custom", message });
-      return z.NEVER;
-    }
-    return paise;
-  });
-}
-
 function wholeNumber(min: number, max: number, message: string) {
   return z.preprocess(
     (value) => (typeof value === "string" ? value.trim() : value),
@@ -120,8 +108,9 @@ const productFormSchema = z
     description: requiredText(5000, errors.description),
     ingredients: optionalText(5000, errors.longText),
     dosage: optionalText(5000, errors.longText),
-    mrp: rupees(errors.mrp),
-    professionalPrice: rupees(errors.professionalPrice),
+    // Required unless the product is "Coming soon" (checked in the transform).
+    mrp: z.string({ error: errors.mrp }).trim(),
+    professionalPrice: z.string({ error: errors.professionalPrice }).trim(),
     gstRate: z.coerce
       .number({ error: errors.gstRate })
       .refine((rate) => (gstRates as readonly number[]).includes(rate), errors.gstRate),
@@ -135,6 +124,7 @@ const productFormSchema = z
     active: checkbox,
     featured: checkbox,
     isSample: checkbox,
+    comingSoon: checkbox,
     sortOrder: sortOrder("Check this field."),
     brandEligible: checkbox,
     brandMinQty: z.preprocess(blankToNull, z.string().trim().nullable()),
@@ -154,11 +144,32 @@ const productFormSchema = z
     const slug = data.slug ?? slugify(data.name);
     if (!slug) ctx.addIssue({ code: "custom", path: ["slug"], message: errors.slug });
 
-    if (data.professionalPrice > data.mrp) {
+    // Prices: needed, unless the product is Coming soon, where blank means
+    // "not announced yet" and is stored as 0. A price that is typed is checked.
+    const price = (text: string, message: string, path: string) => {
+      if (text === "" && data.comingSoon) return 0;
+      const paise = rupeesToPaise(text);
+      if (paise === null || paise <= 0 || paise > MAX_PAISE) {
+        ctx.addIssue({ code: "custom", path: [path], message });
+        return 0;
+      }
+      return paise;
+    };
+    const mrp = price(data.mrp, errors.mrp, "mrp");
+    const professionalPrice = price(data.professionalPrice, errors.professionalPrice, "professionalPrice");
+    if (mrp > 0 && professionalPrice > mrp) {
       ctx.addIssue({
         code: "custom",
         path: ["professionalPrice"],
         message: errors.professionalPrice,
+      });
+    }
+    if (data.comingSoon && (mrp === 0) !== (professionalPrice === 0)) {
+      // Both or neither: one price without the other makes no sense.
+      ctx.addIssue({
+        code: "custom",
+        path: [mrp === 0 ? "mrp" : "professionalPrice"],
+        message: mrp === 0 ? errors.mrp : errors.professionalPrice,
       });
     }
 
@@ -186,7 +197,7 @@ const productFormSchema = z
         return;
       }
       const pricePaise = rupeesToPaise(row.price);
-      const ceiling = previous?.pricePaise ?? data.professionalPrice;
+      const ceiling = previous?.pricePaise ?? (professionalPrice > 0 ? professionalPrice : Number.POSITIVE_INFINITY);
       if (pricePaise === null || pricePaise <= 0 || pricePaise >= ceiling) {
         ctx.addIssue({ code: "custom", path: path("price"), message: errors.tierPrice });
         return;
@@ -285,14 +296,15 @@ const productFormSchema = z
       description: data.description,
       ingredients: data.ingredients,
       dosage: data.dosage,
-      mrpPaise: data.mrp,
-      professionalPricePaise: data.professionalPrice,
+      mrpPaise: mrp,
+      professionalPricePaise: professionalPrice,
       gstRate: data.gstRate,
       hsnCode: data.hsnCode,
       moq: data.moq,
       active: data.active,
       featured: data.featured,
       isSample: data.isSample,
+      comingSoon: data.comingSoon,
       sortOrder: data.sortOrder,
       brandEligible: data.brandEligible,
       brandMinQty: Number.isNaN(brandMinQty) ? null : brandMinQty,
@@ -376,6 +388,17 @@ function productsOrderBy(sort: Sort<(typeof PRODUCT_SORTS)[number]>): Prisma.Pro
   }
 }
 
+/** Extra list columns the admin can switch on (the URL keeps them as `cols=form,gst`). */
+export const PRODUCT_EXTRA_COLUMNS = ["form", "pack", "gst", "hsn", "moq", "system", "brandPrice", "updated"] as const;
+export type ProductExtraColumn = (typeof PRODUCT_EXTRA_COLUMNS)[number];
+
+/** Reads `cols` from the URL (repeated or comma-separated); unknown names are dropped. */
+export function parseProductColumns(raw: unknown): ProductExtraColumn[] {
+  const values = (Array.isArray(raw) ? raw : [raw]).filter((v): v is string => typeof v === "string");
+  const wanted = new Set(values.flatMap((v) => v.split(",")));
+  return PRODUCT_EXTRA_COLUMNS.filter((c) => wanted.has(c));
+}
+
 export type ProductFilters = z.infer<typeof productFiltersSchema>;
 
 export async function listAdminProducts(filters: ProductFilters, line: ProductLine = "top") {
@@ -413,8 +436,19 @@ export async function listAdminProducts(filters: ProductFilters, line: ProductLi
       professionalPricePaise: true,
       active: true,
       featured: true,
+      comingSoon: true,
       isSample: true,
       brandEligible: true,
+      packSize: true,
+      gstRate: true,
+      hsnCode: true,
+      moq: true,
+      system: true,
+      medicineType: true,
+      brandMinQty: true,
+      brandUnitPricePaise: true,
+      updatedAt: true,
+      form: { select: { name: true } },
       brand: { select: { name: true } },
       _count: { select: { images: true } },
       variants: {
@@ -547,14 +581,15 @@ export function productFormValues(
     description: product.description,
     ingredients: product.ingredients,
     dosage: product.dosage,
-    mrp: paiseToRupeeInput(product.mrpPaise),
-    professionalPrice: paiseToRupeeInput(product.professionalPricePaise),
+    mrp: product.mrpPaise > 0 ? paiseToRupeeInput(product.mrpPaise) : "",
+    professionalPrice: product.professionalPricePaise > 0 ? paiseToRupeeInput(product.professionalPricePaise) : "",
     gstRate: product.gstRate,
     hsnCode: product.hsnCode,
     moq: product.moq,
     active: product.active,
     featured: product.featured,
     isSample: product.isSample,
+    comingSoon: product.comingSoon,
     sortOrder: product.sortOrder,
     brandEligible: product.brandEligible,
     brandMinQty: product.brandMinQty,

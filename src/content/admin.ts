@@ -102,6 +102,8 @@ export const admin = {
     search: "Search",
     filter: "Apply filters",
     clearFilters: "Clear",
+    filters: "Filters",
+    resetFilters: "Reset filters",
     all: "All",
     yes: "Yes",
     no: "No",
@@ -787,6 +789,8 @@ export const admin = {
     searchPlaceholder: "Name or slug",
     statusFilter: "Status",
     exportPhotos: "Export photos (ZIP)",
+    comingSoonBadge: "Coming soon",
+    pricesTba: "To be announced",
     photoUpload: {
       button: "Add photo",
       title: (name: string) => `Add a photo: ${name}`,
@@ -836,6 +840,18 @@ export const admin = {
     stockShop: (n: string) => `Shop: ${n} on sale`,
     stockLaunch: (n: string) => `Build Your Brand: can make ${n}`,
     stockLaunchUnlimited: "Build Your Brand: no stock limit set",
+    moreColumns: "More columns",
+    extraColumns: {
+      form: "Form",
+      pack: "Pack size",
+      gst: "GST",
+      hsn: "HSN",
+      moq: "Min. order",
+      system: "Type",
+      brandPrice: "Branded price",
+      updated: "Updated",
+    },
+    systems: { AYURVEDA: "Ayurveda", UNANI: "Unani", PATENT: "Patent", AYURVEDIC: "Ayurvedic" } as Record<string, string>,
     columns: {
       image: "Image",
       name: "Product",
@@ -934,6 +950,9 @@ export const admin = {
       active: "Show on the site",
       featured: "Featured (listed first)",
       isSample: "Sample product (labelled “Sample” on the site)",
+      comingSoon: "Coming soon",
+      comingSoonHelp:
+        "Shows the product on the site with a “Coming soon” tag, no price and no Add to cart, until you switch this off. MRP and professional price may stay empty until announced.",
     },
     /** One medicine in several packs (1 kg, 500 gm): the Sizes panel. */
     sizes: {

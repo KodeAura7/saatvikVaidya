@@ -211,9 +211,7 @@ test.describe("as an admin", () => {
     await main(page).getByRole("button", { name: copy.userForm.submitNew }).click();
 
     await expect(heading(page)).toHaveText(name);
-    await expect(main(page).getByRole("status")).toContainText(
-      copy.common.notices.created,
-    );
+    await expect(page.getByRole("status").filter({ hasText: copy.common.notices.created }).first()).toBeVisible();
     // A new professional starts as pending.
     await expect(
       main(page).getByText(copy.users.status.pending, { exact: true }),
@@ -223,9 +221,7 @@ test.describe("as an admin", () => {
     await main(page).getByLabel(copy.userForm.name).fill(`${name} Edited`);
     await main(page).getByRole("button", { name: copy.userForm.submitEdit }).click();
     await expect(heading(page)).toHaveText(`${name} Edited`);
-    await expect(main(page).getByRole("status")).toContainText(
-      copy.common.notices.saved,
-    );
+    await expect(page.getByRole("status").filter({ hasText: copy.common.notices.saved }).first()).toBeVisible();
     // The edit is in the user's history.
     await expect(
       main(page).getByText(copy.activity.actions["user.update"]),
@@ -348,7 +344,7 @@ test.describe("as an admin", () => {
     await form.getByLabel(copy.common.linkHref).fill("/coins");
     await form.getByRole("button", { name: copy.reels.add }).click();
     await expect(heading(page)).toHaveText(copy.reels.title);
-    await expect(main(page).getByRole("status")).toContainText(copy.common.notices.created);
+    await expect(page.getByRole("status").filter({ hasText: copy.common.notices.created }).first()).toBeVisible();
     const row = main(page).getByRole("row").filter({ hasText: title });
     await expect(row).toContainText(copy.common.hidden);
 
@@ -358,7 +354,7 @@ test.describe("as an admin", () => {
     ).toHaveValue(key);
     await main(page).getByLabel(copy.reels.form.title).fill(`${title} v2`);
     await main(page).getByRole("button", { name: copy.common.save }).click();
-    await expect(main(page).getByRole("status")).toContainText(copy.common.notices.saved);
+    await expect(page.getByRole("status").filter({ hasText: copy.common.notices.saved }).first()).toBeVisible();
 
     const edited = main(page).getByRole("row").filter({ hasText: `${title} v2` });
     await edited.getByRole("button", { name: `${copy.common.delete} ${title} v2` }).click();
@@ -366,7 +362,7 @@ test.describe("as an admin", () => {
       .getByRole("dialog", { name: copy.common.confirmDelete.title(`${title} v2`) })
       .getByRole("button", { name: copy.common.confirmDelete.confirm })
       .click();
-    await expect(main(page).getByRole("status")).toContainText(copy.common.notices.deleted);
+    await expect(page.getByRole("status").filter({ hasText: copy.common.notices.deleted }).first()).toBeVisible();
     await expect(main(page).getByRole("row").filter({ hasText: title })).toHaveCount(0);
   });
 
@@ -384,7 +380,7 @@ test.describe("as an admin", () => {
     await form.getByLabel(copy.brands.form.description).fill("Made by a test.");
     await form.getByLabel(copy.common.linkLabel).fill("View products");
     await form.getByRole("button", { name: copy.brands.add }).click();
-    await expect(main(page).getByRole("status")).toContainText(copy.common.notices.created);
+    await expect(page.getByRole("status").filter({ hasText: copy.common.notices.created }).first()).toBeVisible();
 
     const row = main(page).getByRole("row").filter({ hasText: name });
     await row.getByRole("link", { name: `${copy.common.edit} ${name}` }).click();

@@ -81,8 +81,13 @@ export function ProductForm({
   const [brandEligible, setBrandEligible] = useState(() =>
     values.checked("brandEligible"),
   );
+  // Prices may stay empty while the product is "Coming soon".
+  const [comingSoon, setComingSoon] = useState(() => values.checked("comingSoon"));
   const onChange = (event: FormEvent<HTMLFormElement>) => {
     const target = event.target;
+    if (target instanceof HTMLInputElement && target.name === "comingSoon") {
+      setComingSoon(target.checked);
+    }
     if (target instanceof HTMLInputElement && target.name === "brandEligible") {
       setBrandEligible(target.checked);
     }
@@ -252,6 +257,10 @@ export function ProductForm({
       </FormSection>
 
       <FormSection title={form.sections.pricing}>
+        <div className="flex flex-col gap-1 sm:col-span-2">
+          <CheckboxField name="comingSoon" label={form.comingSoon} values={values} />
+          <p className="text-small text-muted">{form.comingSoonHelp}</p>
+        </div>
         <TextField
           name="mrp"
           label={form.mrp}
@@ -259,7 +268,8 @@ export function ProductForm({
           values={values}
           inputMode="decimal"
           maxLength={14}
-          required
+          required={!comingSoon}
+          optional={comingSoon}
         />
         <TextField
           name="professionalPrice"
@@ -268,7 +278,8 @@ export function ProductForm({
           values={values}
           inputMode="decimal"
           maxLength={14}
-          required
+          required={!comingSoon}
+          optional={comingSoon}
         />
         <SelectField
           name="gstRate"

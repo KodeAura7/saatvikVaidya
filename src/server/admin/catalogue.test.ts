@@ -127,6 +127,20 @@ describe("parseProductForm", () => {
     });
   });
 
+  it("lets a Coming soon product have no prices, and still checks the ones typed", () => {
+    expect(parsed(form({ comingSoon: "on", mrp: "", professionalPrice: "" }))).toMatchObject({
+      comingSoon: true,
+      mrpPaise: 0,
+      professionalPricePaise: 0,
+    });
+    // Without Coming soon the prices are still required.
+    expect(errorsOf(form({ mrp: "", professionalPrice: "" }))).toHaveProperty("mrp");
+    // Typed prices are validated; one without the other is refused.
+    expect(errorsOf(form({ comingSoon: "on", mrp: "100", professionalPrice: "200" }))).toHaveProperty("professionalPrice");
+    expect(errorsOf(form({ comingSoon: "on", mrp: "", professionalPrice: "50" }))).toHaveProperty("mrp");
+    expect(parsed(form({ comingSoon: "on", mrp: "2000", professionalPrice: "1500" }))).toMatchObject({ mrpPaise: 200_000 });
+  });
+
   it("keeps the professional price at or below MRP", () => {
     expect(errorsOf(form({ professionalPrice: "1300" }))).toHaveProperty("professionalPrice");
     expect(errorsOf(form({ mrp: "0" }))).toHaveProperty("mrp");

@@ -1052,6 +1052,8 @@ model Product {
   moq                    Int                 @default(3)
   active                 Boolean             @default(true)
   featured               Boolean             @default(false)
+  /// Announced but not on sale yet: shown on the site as "Coming soon", with no price and no way to buy. Its prices may be 0 (not announced).
+  comingSoon             Boolean             @default(false)
   sortOrder              Int                 @default(0)
   /// Seeded example, not a real product: the site labels it "Sample".
   isSample               Boolean             @default(false)

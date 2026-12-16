@@ -39,8 +39,17 @@ export function V10Card({ product }: { product: ProductCardData }) {
         <h3>{product.name}</h3>
         <p>{packs > 1 ? copy.v3.packSizes(packs) : product.packSize}</p>
         <div className="svs-cardprice">
-          <small>{packs > 1 ? copy.v3.mrpFor(product.packSize) : copy.card.mrp}</small>
-          <strong>{formatPaise(product.price.mrpPaise)}</strong>
+          {product.comingSoon ? (
+            <>
+              <small>{copy.v3.comingSoon}</small>
+              <strong style={{ fontSize: ".85em" }}>{copy.v3.priceTba}</strong>
+            </>
+          ) : (
+            <>
+              <small>{packs > 1 ? copy.v3.mrpFor(product.packSize) : copy.card.mrp}</small>
+              <strong>{formatPaise(product.price.mrpPaise)}</strong>
+            </>
+          )}
         </div>
       </div>
       <Link

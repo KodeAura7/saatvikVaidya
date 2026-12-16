@@ -45,6 +45,17 @@ export function PriceBox({ product }: { product: ProductPage }) {
     }
   })();
 
+  if (product.comingSoon) {
+    return (
+      <section aria-label={text.price.label}>
+        <div className="svs-baseprice">
+          <span>{copy.v3.comingSoon}</span>
+          <b style={{ fontSize: ".8em" }}>{copy.v3.priceTba}</b>
+        </div>
+      </section>
+    );
+  }
+
   const below = price.unitPaise < price.mrpPaise;
   return (
     <section aria-label={text.price.label}>
