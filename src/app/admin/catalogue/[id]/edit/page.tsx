@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink } from "lucide-react";
 import { ActivityList } from "@/components/admin/activity-list";
+import { EditTabs, type EditTab } from "@/components/admin/edit-tabs";
 import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { Notice, parseNotice } from "@/components/admin/notice";
 import { AdminPageHeader } from "@/components/admin/page-header";
@@ -51,12 +52,120 @@ export default async function EditProductPage({
   if (!product) notFound();
   const [options, activity, query, sizes] = await Promise.all([
     readProductFormOptions(),
-    readActivity({ resource: "Product", resourceId: String(product.id), take: 8 }),
+    readActivity({
+      resource: "Product",
+      resourceId: String(product.id),
+      take: 8,
+    }),
     searchParams,
     readAdminSizes(product.id),
   ]);
   const deleteBlock = parseDeleteBlock(query.blocked);
   const sizeNotice = sizeNotices.find((key) => key === query.notice) ?? null;
+
+  const tabs: EditTab[] = [
+    {
+      id: "images",
+      label: copy.catalogue.tabs.images,
+      content: (
+        <>
+          <ProductImages
+            productId={product.id}
+            images={product.images.map((image) => ({
+              id: image.id,
+              src: productImageSrc(image.id),
+              alt: image.alt,
+              variant: image.variant,
+            }))}
+            variants={
+              product.brandEligible ||
+              product.images.some((image) => image.variant !== null)
+            }
+            variantList={toBrandVariants(
+              product.variants,
+              brandCopy.customise.themes,
+            )}
+            variantsAction={saveVariantsAction.bind(null, product.id)}
+            moveAction={moveProductImageAction}
+            deleteAction={deleteProductImageAction}
+            altAction={updateProductImageAction}
+          />
+        </>
+      ),
+    },
+    {
+      id: "details",
+      label: copy.catalogue.tabs.details,
+      content: (
+        <>
+          <ProductForm
+            // A fresh form after each save, so it starts from the saved values.
+            key={product.updatedAt.toISOString()}
+            mode="edit"
+            action={updateProductAction.bind(null, product.id)}
+            initial={productFormValues(product)}
+            options={options}
+          />
+        </>
+      ),
+    },
+    ...(sizes
+      ? [
+          {
+            id: "sizes",
+            label: copy.catalogue.tabs.sizes,
+            content: (
+              <>
+                {sizes && (
+                  <ProductSizes
+                    // Fresh forms after a size is added or linked elsewhere.
+                    key={sizes.sizes.map((size) => size.id).join("-")}
+                    productId={product.id}
+                    data={sizes}
+                    notice={sizeNotice}
+                    addAction={addSizeAction.bind(null, product.id)}
+                    linkAction={linkSizeAction.bind(null, product.id)}
+                    changeAction={changeSizeAction.bind(null, product.id)}
+                  />
+                )}
+              </>
+            ),
+          },
+        ]
+      : []),
+    {
+      id: "sections",
+      label: copy.catalogue.tabs.sections,
+      content: (
+        <>
+          <ProductSections
+            sections={product.sections}
+            action={saveSectionsAction.bind(null, product.id)}
+          />
+        </>
+      ),
+    },
+    {
+      id: "activity",
+      label: copy.catalogue.tabs.activity,
+      content: (
+        <>
+          <section
+            aria-labelledby="product-activity"
+            className="mt-8 rounded-xl border border-line bg-surface p-5 shadow-card sm:p-6"
+          >
+            <h2 id="product-activity" className="text-h3 text-ink">
+              {copy.catalogue.activityTitle}
+            </h2>
+            <ActivityList
+              items={activity}
+              empty={copy.catalogue.activityEmpty}
+            />
+          </section>
+        </>
+      ),
+    },
+  ];
 
   return (
     <>
@@ -68,13 +177,20 @@ export default async function EditProductPage({
             {product.active && (
               <Link
                 href={productHref(product.slug)}
+                target="_blank"
+                rel="noopener noreferrer"
                 className={buttonClasses({ variant: "secondary" })}
               >
                 {copy.catalogue.view}
                 <ExternalLink aria-hidden className="size-4" />
               </Link>
             )}
-            <ConfirmDelete action={deleteProductAction} id={product.id} name={product.name} size="md" />
+            <ConfirmDelete
+              action={deleteProductAction}
+              id={product.id}
+              name={product.name}
+              size="md"
+            />
           </div>
         }
       />
@@ -84,57 +200,7 @@ export default async function EditProductPage({
           {copy.catalogue.deleteBlocked[deleteBlock]}
         </FormAlert>
       )}
-      <ProductImages
-        productId={product.id}
-        images={product.images.map((image) => ({
-          id: image.id,
-          src: productImageSrc(image.id),
-          alt: image.alt,
-          variant: image.variant,
-        }))}
-        variants={
-          product.brandEligible ||
-          product.images.some((image) => image.variant !== null)
-        }
-        variantList={toBrandVariants(product.variants, brandCopy.customise.themes)}
-        variantsAction={saveVariantsAction.bind(null, product.id)}
-        moveAction={moveProductImageAction}
-        deleteAction={deleteProductImageAction}
-        altAction={updateProductImageAction}
-      />
-      <ProductForm
-        // A fresh form after each save, so it starts from the saved values.
-        key={product.updatedAt.toISOString()}
-        mode="edit"
-        action={updateProductAction.bind(null, product.id)}
-        initial={productFormValues(product)}
-        options={options}
-      />
-      {sizes && (
-        <ProductSizes
-          // Fresh forms after a size is added or linked elsewhere.
-          key={sizes.sizes.map((size) => size.id).join("-")}
-          productId={product.id}
-          data={sizes}
-          notice={sizeNotice}
-          addAction={addSizeAction.bind(null, product.id)}
-          linkAction={linkSizeAction.bind(null, product.id)}
-          changeAction={changeSizeAction.bind(null, product.id)}
-        />
-      )}
-      <ProductSections
-        sections={product.sections}
-        action={saveSectionsAction.bind(null, product.id)}
-      />
-      <section
-        aria-labelledby="product-activity"
-        className="mt-8 rounded-xl border border-line bg-surface p-5 shadow-card sm:p-6"
-      >
-        <h2 id="product-activity" className="text-h3 text-ink">
-          {copy.catalogue.activityTitle}
-        </h2>
-        <ActivityList items={activity} empty={copy.catalogue.activityEmpty} />
-      </section>
+      <EditTabs tabs={tabs} />
     </>
   );
 }

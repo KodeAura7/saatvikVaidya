@@ -13,7 +13,7 @@ export const metadata: Metadata = { title: copy.metaTitle };
 export default async function ProductImportPage({ searchParams }: PageProps<"/admin/catalogue/import">) {
   await requireAdmin("catalogue", "/admin/catalogue/import");
   const { line } = await searchParams;
-  const { brands, forms } = await readProductFormOptions();
+  const { brands, forms, areas } = await readProductFormOptions();
   return (
     <>
       <Link
@@ -28,6 +28,7 @@ export default async function ProductImportPage({ searchParams }: PageProps<"/ad
         initialLine={line === "brand" ? "brand" : "top"}
         brands={brands.map(({ id, name }) => ({ id, name }))}
         forms={forms.map(({ id, name }) => ({ id, name }))}
+        areas={areas.map(({ id, name }) => ({ id, name }))}
       />
     </>
   );

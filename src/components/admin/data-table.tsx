@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "@/lib/cn";
+import { TableSorter } from "./table-sorter";
 
 // A table that becomes a list of cards under 820 px, so nothing scrolls
 // sideways on phones. Changing a table's display drops its semantics in some
@@ -9,24 +10,28 @@ import { cn } from "@/lib/cn";
 export function DataTable({
   caption,
   className,
+  sortable = true,
   children,
 }: {
   caption: string;
   className?: string;
+  /** Click a heading to sort the rows on screen; off for tables of live form fields. */
+  sortable?: boolean;
   children: ReactNode;
 }) {
   return (
-    <div
+    <TableSorter
+      disabled={!sortable}
       className={cn(
-        "md:overflow-hidden md:rounded-xl md:border md:border-line md:bg-surface md:shadow-card",
+        "md:overflow-hidden md:rounded-lg md:border md:border-line md:bg-surface md:shadow-card",
         className,
       )}
     >
-      <table role="table" className="w-full text-sm max-md:block">
+      <table role="table" className="w-full text-[13px] max-md:block">
         <caption className="sr-only">{caption}</caption>
         {children}
       </table>
-    </div>
+    </TableSorter>
   );
 }
 
@@ -44,7 +49,7 @@ export function Th({ className, ...props }: ComponentProps<"th">) {
       role="columnheader"
       scope="col"
       className={cn(
-        "px-4 py-3 text-xs font-extrabold tracking-wide text-muted uppercase",
+        "px-3 py-2 text-[11px] font-extrabold tracking-wide text-muted uppercase",
         className,
       )}
       {...props}
@@ -54,10 +59,7 @@ export function Th({ className, ...props }: ComponentProps<"th">) {
 
 export function TBody({ children }: { children: ReactNode }) {
   return (
-    <tbody
-      role="rowgroup"
-      className="max-md:flex max-md:flex-col max-md:gap-3"
-    >
+    <tbody role="rowgroup" className="max-md:flex max-md:flex-col max-md:gap-3">
       {children}
     </tbody>
   );
@@ -87,7 +89,7 @@ export function Td({ label, className, ...props }: TdProps) {
       role="cell"
       data-label={label}
       className={cn(
-        "align-middle md:px-4 md:py-3",
+        "align-middle md:px-3 md:py-1.5",
         label &&
           "max-md:flex max-md:items-baseline max-md:gap-3 max-md:before:w-28 max-md:before:shrink-0 max-md:before:text-small max-md:before:font-bold max-md:before:text-muted max-md:before:content-[attr(data-label)]",
         className,

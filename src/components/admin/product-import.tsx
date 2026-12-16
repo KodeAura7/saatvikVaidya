@@ -1,11 +1,12 @@
 "use client";
 
 import Link from "next/link";
-import { useRef, useState, useTransition } from "react";
-import { Check, Trash2, Upload } from "lucide-react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { Check, Trash2, Upload, X } from "lucide-react";
 import {
   applyImportAction,
   checkImportAction,
+  createLookupAction,
   readImportFileAction,
 } from "@/app/admin/catalogue/import/actions";
 import { FormAlert } from "@/components/site/auth/form-alert";
@@ -24,6 +25,7 @@ import {
 import type { RowCheck } from "@/server/admin/product-import";
 
 type Option = { id: number; name: string };
+type LookupKind = "brand" | "form" | "area";
 type Step = "upload" | "map" | "review" | "done";
 type Row = { id: number; values: ImportRowValues };
 
@@ -62,20 +64,29 @@ const WIDE: ImportField[] = ["name", "description", "ingredients", "dosage", "ar
  */
 export function ProductImport({
   initialLine,
-  brands,
-  forms,
+  brands: initialBrands,
+  forms: initialForms,
+  areas: initialAreas,
 }: {
   initialLine: ProductImportLine;
   brands: Option[];
   forms: Option[];
+  areas: Option[];
 }) {
+  const [brands, setBrands] = useState(initialBrands);
+  const [forms, setForms] = useState(initialForms);
+  const [areas, setAreas] = useState(initialAreas);
   const [step, setStep] = useState<Step>("upload");
   const [line, setLine] = useState<ProductImportLine>(initialLine);
   const [headers, setHeaders] = useState<string[]>([]);
   const [fileRows, setFileRows] = useState<string[][]>([]);
   const [mapping, setMapping] = useState<Record<ImportField, number> | null>(null);
   const [rows, setRows] = useState<Row[]>([]);
-  const [checks, setChecks] = useState<RowCheck[] | null>(null);
+  // Results by row, kept while the admin edits so fixing one cell doesn't
+  // wipe the other rows' messages; `stale` means an edit is waiting to be re-checked.
+  const [checkMap, setCheckMap] = useState<Map<number, RowCheck> | null>(null);
+  const [stale, setStale] = useState(false);
+  const checkSeq = useRef(0);
   const [message, setMessage] = useState<{ tone: "error" | "success"; text: string } | null>(null);
   const [created, setCreated] = useState(0);
   const [pending, startTransition] = useTransition();
@@ -90,7 +101,8 @@ export function ProductImport({
     setFileRows([]);
     setMapping(null);
     setRows([]);
-    setChecks(null);
+    setCheckMap(null);
+    setStale(false);
     setMessage(null);
   }
 
@@ -130,34 +142,90 @@ export function ProductImport({
       return { id: nextId.current++, values };
     });
     setRows(built);
-    setChecks(null);
+    setCheckMap(null);
+    setStale(false);
     setMessage(null);
     setStep("review");
   }
 
   function edit(id: number, field: ImportField, value: string) {
     setRows((current) => current.map((row) => (row.id === id ? { ...row, values: { ...row.values, [field]: value } } : row)));
-    setChecks(null);
+    if (checkMap) {
+      // Drop only this cell's message now; the rest stay until the re-check.
+      setCheckMap((current) => {
+        const previous = current?.get(id);
+        if (!current || !previous) return current;
+        const rest = { ...previous.errors };
+        delete rest[field];
+        return new Map(current).set(id, { ok: false, errors: rest });
+      });
+      setStale(true);
+    }
   }
 
   function remove(ids: Set<number>) {
     setRows((current) => current.filter((row) => !ids.has(row.id)));
-    setChecks(null);
+    if (checkMap) setStale(true);
   }
 
-  function check() {
+  function runCheck() {
+    const sent = rows;
+    const seq = ++checkSeq.current;
     setMessage(null);
     startTransition(async () => {
-      const result = await checkImportAction(rows.map((r) => r.values), line);
-      if (!result.ok) setMessage({ tone: "error", text: result.error });
-      else setChecks(result.checks);
+      const result = await checkImportAction(sent.map((r) => r.values), line);
+      if (seq !== checkSeq.current) return; // a newer check is on its way
+      if (!result.ok) {
+        setMessage({ tone: "error", text: result.error });
+        return;
+      }
+      setBrands(result.options.brands);
+      setForms(result.options.forms);
+      setAreas(result.options.areas);
+      setCheckMap(new Map(sent.map((row, i) => [row.id, result.checks[i]!])));
+      setStale(false);
     });
+  }
+
+  // After the first check, edits are re-checked on their own shortly after typing stops.
+  useEffect(() => {
+    if (!stale || rows.length === 0) return;
+    const timer = setTimeout(runCheck, 600);
+    return () => clearTimeout(timer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runCheck reads the latest rows and line
+  }, [stale, rows, line]);
+
+  /** Adds a brand, form or care area the file named, then re-checks. */
+  async function createLookup(kind: LookupKind, name: string) {
+    const result = await createLookupAction(kind, name);
+    if (!result.ok) {
+      setMessage({ tone: "error", text: result.error });
+      return;
+    }
+    const add = (list: Option[]) => (list.some((o) => o.id === result.id) ? list : [...list, { id: result.id, name: result.name }]);
+    if (kind === "brand") setBrands(add);
+    if (kind === "form") setForms(add);
+    if (kind === "area") setAreas(add);
+    // Rows that used a differently spelled name now use the stored one.
+    const field: ImportField = kind === "brand" ? "brand" : kind === "form" ? "form" : "areas";
+    setRows((current) =>
+      current.map((row) => {
+        const value = row.values[field];
+        if (value === undefined) return row;
+        const swap = (part: string) => (nameKey(part) === nameKey(name) ? result.name : part);
+        const next = field === "areas" ? value.split(/[,;|]/).map((part) => swap(part.trim())).filter(Boolean).join(", ") : swap(value);
+        return { ...row, values: { ...row.values, [field]: next } };
+      }),
+    );
+    setStale(true);
+    if (!checkMap) setCheckMap(new Map());
   }
 
   function importAll() {
     setMessage(null);
+    const sent = rows;
     startTransition(async () => {
-      const result = await applyImportAction(rows.map((r) => r.values), line);
+      const result = await applyImportAction(sent.map((r) => r.values), line);
       if (result.ok) {
         setCreated(result.created);
         setStep("done");
@@ -167,14 +235,17 @@ export function ProductImport({
       if (result.checks) {
         const done = result.created ?? 0;
         // Rows already added are taken out of the table.
-        setRows((current) => current.slice(done));
-        setChecks(result.checks.slice(done));
+        setRows(sent.slice(done));
+        setCheckMap(new Map(sent.map((row, i) => [row.id, result.checks![i]!] as const).slice(done)));
+        setStale(false);
       }
     });
   }
 
+  const checks = checkMap && rows.every((row) => checkMap.has(row.id)) ? rows.map((row) => checkMap.get(row.id)!) : null;
   const bad = checks ? checks.filter((c) => !c.ok).length : 0;
   const good = checks ? checks.length - bad : 0;
+  const current = checks !== null && !stale;
   const stepIndex = ["upload", "map", "review", "done"].indexOf(step);
 
   return (
@@ -318,10 +389,10 @@ export function ProductImport({
             <Button type="button" variant="secondary" onClick={() => setStep("map")}>
               {copy.review.back}
             </Button>
-            <Button type="button" variant="secondary" loading={pending} onClick={check} disabled={rows.length === 0}>
+            <Button type="button" variant="secondary" loading={pending} onClick={runCheck} disabled={rows.length === 0}>
               {pending ? copy.review.checking : copy.review.check}
             </Button>
-            {checks && bad > 0 && (
+            {checks && bad > 0 && !stale && (
               <Button
                 type="button"
                 variant="secondary"
@@ -333,14 +404,14 @@ export function ProductImport({
             <Button
               type="button"
               loading={pending}
-              disabled={!checks || bad > 0 || rows.length === 0}
+              disabled={!current || bad > 0 || rows.length === 0 || pending}
               onClick={importAll}
             >
               {copy.review.import(rows.length)}
             </Button>
           </div>
           <p role="status" className="text-small font-bold text-ink">
-            {checks ? copy.review.summary(good, bad) : rows.length ? copy.review.notChecked : ""}
+            {checks ? (stale ? copy.review.rechecking : copy.review.summary(good, bad)) : rows.length ? copy.review.notChecked : ""}
           </p>
 
           {rows.length === 0 ? (
@@ -376,7 +447,7 @@ export function ProductImport({
                 </thead>
                 <tbody role="rowgroup" className="max-md:flex max-md:flex-col max-md:gap-3">
                   {rows.map((row, rowIndex) => {
-                    const rowCheck = checks?.[rowIndex];
+                    const rowCheck = checkMap?.get(row.id);
                     return (
                       <tr
                         key={row.id}
@@ -416,7 +487,9 @@ export function ProductImport({
                               value={row.values[field] ?? ""}
                               error={rowCheck?.errors[field]}
                               label={copy.review.cell(copy.fields[field], rowIndex + 1)}
-                              options={field === "brand" ? brands : field === "form" ? forms : undefined}
+                              options={field === "brand" ? brands : field === "form" ? forms : field === "areas" ? areas : undefined}
+                              kind={field === "brand" ? "brand" : field === "form" ? "form" : field === "areas" ? "area" : undefined}
+                              onCreate={createLookup}
                               onChange={(value) => edit(row.id, field, value)}
                             />
                           </td>
@@ -436,7 +509,7 @@ export function ProductImport({
               </table>
             </div>
           )}
-          {!checks && rows.length > 0 && <p className="text-small text-muted">{copy.review.unchecked}</p>}
+          {!checkMap && rows.length > 0 && <p className="text-small text-muted">{copy.review.unchecked}</p>}
         </section>
       )}
 
@@ -467,6 +540,8 @@ function Cell({
   error,
   label,
   options,
+  kind,
+  onCreate,
   onChange,
 }: {
   field: ImportField;
@@ -474,6 +549,8 @@ function Cell({
   error?: string;
   label: string;
   options?: Option[];
+  kind?: LookupKind;
+  onCreate: (kind: LookupKind, name: string) => Promise<void>;
   onChange: (value: string) => void;
 }) {
   const common = {
@@ -484,7 +561,10 @@ function Cell({
   };
   const fixed = SELECTS[field];
   let control;
-  if (options) {
+  if (options && kind === "area") {
+    return <AreaCell value={value} error={error} label={label} options={options} onCreate={onCreate} onChange={onChange} />;
+  }
+  if (options && kind) {
     const known = options.some((option) => option.name === value);
     control = (
       <select {...common} value={value} onChange={(e) => onChange(e.target.value)}>
@@ -538,6 +618,118 @@ function Cell({
           {error}
         </p>
       )}
+      {error && kind && value.trim() !== "" && !options?.some((o) => nameKey(o.name) === nameKey(value)) && (
+        <UnknownPrompt kind={kind} name={value.trim()} onCreate={onCreate} />
+      )}
     </>
+  );
+}
+
+/** "X is not in the system": create it, or pick another from the list. */
+function UnknownPrompt({
+  kind,
+  name,
+  onCreate,
+}: {
+  kind: LookupKind;
+  name: string;
+  onCreate: (kind: LookupKind, name: string) => Promise<void>;
+}) {
+  const [busy, setBusy] = useState(false);
+  return (
+    <div className="mt-1 flex flex-col gap-1.5 rounded-md bg-surface-alt p-2 text-small text-ink">
+      <p>{copy.review.unknown(name, copy.review.kinds[kind])}</p>
+      <Button
+        type="button"
+        variant="secondary"
+        loading={busy}
+        onClick={async () => {
+          setBusy(true);
+          await onCreate(kind, name);
+          setBusy(false);
+        }}
+        className="w-fit"
+      >
+        {copy.review.create(name)}
+      </Button>
+    </div>
+  );
+}
+
+/** Care areas: several per product, shown as chips with a dropdown to add more. */
+function AreaCell({
+  value,
+  error,
+  label,
+  options,
+  onCreate,
+  onChange,
+}: {
+  value: string;
+  error?: string;
+  label: string;
+  options: Option[];
+  onCreate: (kind: LookupKind, name: string) => Promise<void>;
+  onChange: (value: string) => void;
+}) {
+  const parts = value.split(/[,;|]/).map((part) => part.trim()).filter(Boolean);
+  const known = new Set(options.map((o) => nameKey(o.name)));
+  const chosen = new Set(parts.map(nameKey));
+  const join = (list: string[]) => list.join(", ");
+  return (
+    <div className="flex flex-col gap-1.5">
+      {parts.length > 0 && (
+        <ul className="flex flex-wrap gap-1.5">
+          {parts.map((part, i) => {
+            const unknown = !known.has(nameKey(part));
+            return (
+              <li
+                key={`${part}-${i}`}
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-full border py-1 pr-1 pl-3 text-small font-bold",
+                  unknown ? "border-danger bg-surface text-danger" : "border-line bg-surface-alt text-ink",
+                )}
+              >
+                {part}
+                <button
+                  type="button"
+                  aria-label={copy.review.removeArea(part)}
+                  onClick={() => onChange(join(parts.filter((_, j) => j !== i)))}
+                  className="inline-flex size-7 items-center justify-center rounded-full hover:bg-surface"
+                >
+                  <X aria-hidden className="size-3.5" />
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      <select
+        aria-label={label}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `err-${label}` : undefined}
+        value=""
+        onChange={(e) => e.target.value && onChange(join([...parts, e.target.value]))}
+        className={cn(inputClasses, "h-11 text-sm", error && "border-danger")}
+      >
+        <option value="">{copy.review.addArea}</option>
+        {options
+          .filter((o) => !chosen.has(nameKey(o.name)))
+          .map((o) => (
+            <option key={o.id} value={o.name}>
+              {o.name}
+            </option>
+          ))}
+      </select>
+      {error && (
+        <p id={`err-${label}`} className="text-small font-bold text-danger">
+          {error}
+        </p>
+      )}
+      {error &&
+        parts
+          .filter((part) => !known.has(nameKey(part)))
+          .map((part) => <UnknownPrompt key={part} kind="area" name={part} onCreate={onCreate} />)}
+    </div>
   );
 }

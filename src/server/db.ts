@@ -30,7 +30,9 @@ function connectionString(url: string): string {
 // take the connection collation, so LIKE works on MariaDB and MySQL 8 alike.
 function createClient(): PrismaClient {
   const adapter = new PrismaMariaDb(connectionString(serverEnv().DATABASE_URL), { useTextProtocol: true });
-  return new PrismaClient({ adapter });
+  // Prisma's 5 s default for interactive transactions is too tight on the shared
+  // Hostinger database (an admin catalogue save hit "expired transaction" at 7.6 s).
+  return new PrismaClient({ adapter, transactionOptions: { maxWait: 10_000, timeout: 20_000 } });
 }
 
 export const db = globalForDb.db ?? createClient();

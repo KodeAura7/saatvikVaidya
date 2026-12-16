@@ -60,6 +60,7 @@ test("an admin adds a size and buyers pick it on the shop and Build Your Brand p
   await signInAs(page, baseURL!, { role: "admin", adminRole: "catalogue" });
 
   await page.goto(`/admin/catalogue/${product.id}/edit`);
+  await page.getByRole("tab", { name: admin.catalogue.tabs.sizes }).click();
   const panel = page.locator("#admin-main").getByRole("region", { name: text.title });
   await expect(panel.getByText(text.single)).toBeVisible();
   const add = panel.getByRole("form", { name: text.addTitle });

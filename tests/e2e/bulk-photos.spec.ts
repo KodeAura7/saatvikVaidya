@@ -1,6 +1,6 @@
 import { stockCreate } from "../setup/stock-create";
 import { randomInt } from "node:crypto";
-import { test, expect, type Locator } from "@playwright/test";
+import { test, expect } from "@playwright/test";
 import { admin } from "../../src/content/admin";
 import { E2E_CONTENT_PREFIX, e2eDb, signInAs } from "./auth-helpers";
 import { png } from "./brand-helpers";
@@ -40,10 +40,6 @@ async function makeProduct(token: string, name: string, brandEligible: boolean) 
   });
 }
 
-/** A row's variant chip. */
-const chip = (row: Locator, n: number, name: string) =>
-  row.getByRole("radiogroup", { name: text.variant(n) }).getByRole("radio", { name, exact: true });
-
 const file = (name: string) => ({ name, mimeType: "image/png", buffer: png });
 
 test("an admin uploads many variant photos for several medicines at once", async ({
@@ -61,48 +57,57 @@ test("an admin uploads many variant photos for several medicines at once", async
   await page.getByRole("link", { name: admin.catalogue.images.bulkLink }).click();
   await expect(page).toHaveURL(new RegExp(`/admin/catalogue/photos\\?product=${jar.id}$`));
   const section = page.locator("#admin-main").getByRole("region", { name: text.rowsLabel });
-  const row = (n: number) => section.getByRole("listitem", { name: text.row(n), exact: true });
-  await expect(row(1).getByRole("combobox", { name: text.product(1) })).toHaveValue(jar.name);
+  const row = (n: number) => section.getByRole("row", { name: text.row(n), exact: true });
+  const rows = section.getByRole("row", { name: /^Photo \d+$/ });
+  const variant = (n: number) => row(n).getByRole("combobox", { name: text.variant(n), exact: true });
+  const medicine = (n: number) => row(n).getByRole("combobox", { name: text.product(n), exact: true });
+  await expect(medicine(1)).toHaveValue(jar.name);
+
+  // The table starts with 10 rows; "Add 10 rows" adds 10 more.
+  await expect(rows).toHaveCount(10);
+  await section.getByRole("button", { name: text.addRows(10) }).click();
+  await expect(rows).toHaveCount(20);
+  await page.goto("/admin/catalogue/photos");
+  await expect(rows).toHaveCount(10);
 
   // Search picks the medicine; the variant list is that product's.
-  await page.goto("/admin/catalogue/photos");
-  await expect(row(1).getByRole("radiogroup", { name: text.variant(1) }).getByRole("radio")).toHaveCount(1);
-  await expect(row(1).getByText(text.variantPick)).toBeVisible();
-  const picker = row(1).getByRole("combobox", { name: text.product(1) });
+  await expect(variant(1).getByRole("option")).toHaveCount(1);
+  const picker = medicine(1);
   await picker.fill(`bulk jar ${token}`);
   const results = section.getByRole("listbox", { name: text.product(1) });
   await expect(results.getByRole("option")).toHaveCount(1);
   await results.getByRole("option", { name: jar.name }).click();
   await expect(picker).toHaveValue(jar.name);
-  await chip(row(1), 1, "Saffron Glow").click();
-  await expect(chip(row(1), 1, "Saffron Glow")).toBeChecked();
-  await expect(chip(row(1), 1, text.variantGeneral)).not.toBeChecked();
+  await variant(1).selectOption({ label: "Saffron Glow" });
   await row(1).getByLabel(text.file(1), { exact: true }).setInputFiles(file("saffron.png"));
   await expect(row(1).getByText("saffron.png")).toBeVisible();
 
-  // A new row keeps the medicine and moves on to the next variant.
-  await section.getByRole("button", { name: text.addRow }).click();
-  await expect(row(2).getByRole("combobox", { name: text.product(2) })).toHaveValue(jar.name);
-  await expect(chip(row(2), 2, "Royal Maroon")).toBeChecked();
+  // Row 2: the same medicine, another variant.
+  await medicine(2).fill(`bulk jar ${token}`);
+  await section.getByRole("listbox", { name: text.product(2) }).getByRole("option", { name: jar.name }).click();
+  await variant(2).selectOption({ label: "Royal Maroon" });
   await row(2).getByLabel(text.file(2), { exact: true }).setInputFiles(file("maroon.png"));
 
-  // Several images at once: one row each.
-  await section.getByLabel(text.addMany).setInputFiles([file("white.png"), file("other.png")]);
-  await expect(section.getByRole("listitem")).toHaveCount(4);
-  await expect(chip(row(3), 3, "Minimal White")).toBeChecked();
+  // Several images at once go to the empty rows at the end; pick their medicine by hand.
+  await section.getByLabel(text.addMany).setInputFiles([file("white.png")]);
+  await expect(rows).toHaveCount(10);
+  await expect(row(10).getByText("white.png")).toBeVisible();
+  await medicine(10).fill(`bulk jar ${token}`);
+  await section.getByRole("listbox", { name: text.product(10) }).getByRole("option", { name: jar.name }).click();
+  await variant(10).selectOption({ label: "Minimal White" });
 
   // Row 4 is for the other medicine (keyboard): no variants, so general.
-  const picker4 = row(4).getByRole("combobox", { name: text.product(4) });
+  const picker4 = medicine(4);
   await picker4.fill(`bulk plain ${token}`);
   await picker4.press("Enter");
   await expect(picker4).toHaveValue(plain.name);
-  await expect(chip(row(4), 4, text.variantGeneral)).toBeChecked();
-  await expect(row(4).getByRole("radiogroup", { name: text.variant(4) }).getByRole("radio")).toHaveCount(1);
-  await expect(row(4).getByText(text.variantNone)).toBeVisible();
+  await expect(variant(4)).toBeDisabled();
   await row(4).getByLabel(text.alt(4)).fill("Front of the plain pack");
+  await row(4).getByLabel(text.file(4), { exact: true }).setInputFiles(file("other.png"));
 
   // A row with a medicine but no image stops the upload.
-  await section.getByRole("button", { name: text.addRow }).click();
+  await medicine(5).fill(`bulk plain ${token}`);
+  await medicine(5).press("Enter");
   await section.getByRole("button", { name: text.upload(4) }).click();
   await expect(row(5).getByText(text.errors.file)).toBeVisible();
   expect(await e2eDb().productImage.count({ where: { productId: jar.id } })).toBe(0);
@@ -128,8 +133,8 @@ test("an admin uploads many variant photos for several medicines at once", async
     { productId: plain.id, variant: null, alt: "Front of the plain pack" },
   ]);
 
-  // Uploaded rows can be cleared, leaving a fresh row.
+  // Uploaded rows can be cleared.
   await section.getByRole("button", { name: text.clearDone }).click();
-  await expect(section.getByRole("listitem")).toHaveCount(1);
+  await expect(section.getByText(text.status.done, { exact: true })).toHaveCount(0);
   expect(errors).toEqual([]);
 });

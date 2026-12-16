@@ -23,6 +23,7 @@ import { AutoSubmit } from "@/components/admin/auto-submit";
 import { Pagination } from "@/components/admin/pagination";
 import { SortTh } from "@/components/admin/sort-header";
 import { SortSelect } from "@/components/admin/sort-select";
+import { ProductPreview } from "@/components/admin/product-preview";
 import { Badge } from "@/components/ui/badge";
 import { Button, buttonClasses } from "@/components/ui/button";
 import { inputClasses } from "@/components/ui/field";
@@ -30,10 +31,12 @@ import { admin as copy } from "@/content/admin";
 import { brand as brandCopy } from "@/content/brand";
 import { productImport } from "@/content/product-import";
 import { listHref, sortParam } from "@/lib/admin-sort";
-import { productImageSrc } from "@/lib/catalogue";
+import { productHref, productImageSrc } from "@/lib/catalogue";
 import { cn } from "@/lib/cn";
 import { formatNumber, formatPaise } from "@/lib/format";
 import {
+  ADMIN_PRODUCTS_PAGE_SIZE,
+  ADMIN_PRODUCTS_PAGE_SIZES,
   PRODUCT_SORT_DEFAULT,
   listAdminProducts,
   readProductFormOptions,
@@ -64,10 +67,17 @@ export async function CatalogueList({
     line,
   );
   const { brands, forms } = await readProductFormOptions();
-  const filtered = Boolean(filters.q || filters.status);
+  const filtered = Boolean(
+    filters.q || filters.status || filters.brand || filters.stock || filters.images,
+  );
   const listParams = {
     q: filters.q,
     status: filters.status,
+    brand: filters.brand ? String(filters.brand) : undefined,
+    stock: filters.stock,
+    images: filters.images,
+    perPage:
+      filters.perPage === ADMIN_PRODUCTS_PAGE_SIZE ? undefined : String(filters.perPage),
     sort: sortParam(filters.sort, PRODUCT_SORT_DEFAULT),
   };
   const sortHref = (sort: typeof filters.sort) =>
@@ -86,7 +96,7 @@ export async function CatalogueList({
           <div className="flex flex-wrap gap-2 max-sm:flex-col">
             <Link
               href={`/admin/catalogue/import?line=${line}`}
-              className={buttonClasses({ variant: "secondary" })}
+              className={buttonClasses({ variant: "secondary", size: "sm", className: "md:min-h-9" })}
             >
               <Upload aria-hidden className="size-4.5" />
               {productImport.importLink}
@@ -94,26 +104,33 @@ export async function CatalogueList({
             {/* A file download, not a page: a plain link, no prefetch. */}
             <a
               href={`/admin/catalogue/export?line=${line}`}
-              className={buttonClasses({ variant: "secondary" })}
+              className={buttonClasses({ variant: "secondary", size: "sm", className: "md:min-h-9" })}
             >
               <Download aria-hidden className="size-4.5" />
               {productImport.exportLink}
             </a>
+            <a
+              href={`/admin/catalogue/export-images?line=${line}`}
+              className={buttonClasses({ variant: "secondary", size: "sm", className: "md:min-h-9" })}
+            >
+              <Download aria-hidden className="size-4.5" />
+              {text.exportPhotos}
+            </a>
             <Link
               href="/admin/catalogue/brand-import"
-              className={buttonClasses({ variant: "secondary" })}
+              className={buttonClasses({ variant: "secondary", size: "sm", className: "md:min-h-9" })}
             >
               <Upload aria-hidden className="size-4.5" />
               {brandCopy.catalogue.importLink}
             </Link>
             <Link
               href="/admin/catalogue/photos"
-              className={buttonClasses({ variant: "secondary" })}
+              className={buttonClasses({ variant: "secondary", size: "sm", className: "md:min-h-9" })}
             >
               <ImagePlus aria-hidden className="size-4.5" />
               {text.bulkPhotos.link}
             </Link>
-            <Link href="/admin/catalogue/new" className={buttonClasses()}>
+            <Link href="/admin/catalogue/new" className={buttonClasses({ size: "sm", className: "md:min-h-9" })}>
               <Plus aria-hidden className="size-4.5" />
               {text.add}
             </Link>
@@ -126,12 +143,12 @@ export async function CatalogueList({
         method="get"
         role="search"
         aria-label={text.searchLabel}
-        className="mt-6 grid gap-3 rounded-xl border border-line bg-surface p-4 shadow-card sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1.2fr_auto]"
+        className="mt-4 grid gap-2 rounded-lg border border-line bg-surface p-3 shadow-card sm:grid-cols-2 lg:grid-cols-4"
       >
         <div className="flex flex-col">
           <label
             htmlFor="filter-q"
-            className="mb-1.5 text-xs font-extrabold text-ink"
+            className="mb-1 text-xs font-extrabold text-ink"
           >
             {text.searchLabel}
           </label>
@@ -147,14 +164,14 @@ export async function CatalogueList({
               defaultValue={filters.q ?? ""}
               placeholder={text.searchPlaceholder}
               maxLength={100}
-              className={cn(inputClasses, "pl-10")}
+              className={cn(inputClasses, "h-10 pl-10 text-sm")}
             />
           </span>
         </div>
         <div className="flex flex-col">
           <label
             htmlFor="filter-status"
-            className="mb-1.5 text-xs font-extrabold text-ink"
+            className="mb-1 text-xs font-extrabold text-ink"
           >
             {text.statusFilter}
           </label>
@@ -162,11 +179,90 @@ export async function CatalogueList({
             id="filter-status"
             name="status"
             defaultValue={filters.status ?? ""}
-            className={cn(inputClasses, "cursor-pointer")}
+            className={cn(inputClasses, "h-10 cursor-pointer text-sm")}
           >
             <option value="">{copy.common.all}</option>
             <option value="active">{text.statuses.active}</option>
             <option value="hidden">{text.statuses.hidden}</option>
+          </select>
+        </div>
+        {line !== "brand" && (
+          <div className="flex flex-col">
+            <label
+              htmlFor="filter-brand"
+              className="mb-1 text-xs font-extrabold text-ink"
+            >
+              {text.brandFilter}
+            </label>
+            <select
+              id="filter-brand"
+              name="brand"
+              defaultValue={filters.brand ?? ""}
+              className={cn(inputClasses, "h-10 cursor-pointer text-sm")}
+            >
+              <option value="">{copy.common.all}</option>
+              {brands.map((b) => (
+                <option key={b.id} value={b.id}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
+        <div className="flex flex-col">
+          <label
+            htmlFor="filter-stock"
+            className="mb-1 text-xs font-extrabold text-ink"
+          >
+            {text.stockFilter}
+          </label>
+          <select
+            id="filter-stock"
+            name="stock"
+            defaultValue={filters.stock ?? ""}
+            className={cn(inputClasses, "h-10 cursor-pointer text-sm")}
+          >
+            <option value="">{copy.common.all}</option>
+            <option value="in">{text.stockOptions.in}</option>
+            <option value="out">{text.stockOptions.out}</option>
+          </select>
+        </div>
+        <div className="flex flex-col">
+          <label
+            htmlFor="filter-images"
+            className="mb-1 text-xs font-extrabold text-ink"
+          >
+            {text.imagesFilter}
+          </label>
+          <select
+            id="filter-images"
+            name="images"
+            defaultValue={filters.images ?? ""}
+            className={cn(inputClasses, "h-10 cursor-pointer text-sm")}
+          >
+            <option value="">{copy.common.all}</option>
+            <option value="with">{text.imagesOptions.with}</option>
+            <option value="without">{text.imagesOptions.without}</option>
+          </select>
+        </div>
+        <div className="flex flex-col">
+          <label
+            htmlFor="filter-per-page"
+            className="mb-1 text-xs font-extrabold text-ink"
+          >
+            {text.perPageLabel}
+          </label>
+          <select
+            id="filter-per-page"
+            name="perPage"
+            defaultValue={filters.perPage}
+            className={cn(inputClasses, "h-10 cursor-pointer text-sm")}
+          >
+            {ADMIN_PRODUCTS_PAGE_SIZES.map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
           </select>
         </div>
         <SortSelect id="filter-sort" sort={filters.sort} options={text.sorts} />
@@ -180,7 +276,7 @@ export async function CatalogueList({
           </Button>
           {filtered && (
             <Link
-              href={listHref(basePath, { sort: listParams.sort })}
+              href={listHref(basePath, { sort: listParams.sort, perPage: listParams.perPage })}
               className={buttonClasses({ variant: "link" })}
             >
               {copy.common.clearFilters}
@@ -190,14 +286,14 @@ export async function CatalogueList({
         <AutoSubmit />
       </form>
 
-      <p className="mt-4 text-small text-muted">{text.count(total)}</p>
+      <p className="mt-3 text-[13px] text-muted">{text.count(total)}</p>
       <BulkProvider pageIds={products.map((product) => product.id)}>
         <BulkBar
           line={line}
           brands={brands.map(({ id, name }) => ({ id, name }))}
           forms={forms.map(({ id, name }) => ({ id, name }))}
         />
-        <DataTable caption={lineText.title} className="mt-3">
+        <DataTable caption={lineText.title} className="mt-2">
           <THead>
             <Th className="w-12">
               <SelectAllCheck />
@@ -232,23 +328,34 @@ export async function CatalogueList({
                   <RowCheck id={product.id} name={product.name} />
                 </Td>
                 <Td label={text.columns.image}>
+                  <Link
+                    href={`/admin/catalogue/${product.id}/edit`}
+                    aria-label={`${copy.common.edit} ${product.name}`}
+                    className="inline-block rounded-md"
+                  >
                   {product.images[0] ? (
                     // eslint-disable-next-line @next/next/no-img-element -- our own image route
                     <img
                       src={productImageSrc(product.images[0].id)}
                       alt=""
-                      className="size-10 rounded-md border border-line bg-surface-alt object-contain"
+                      className="size-8 rounded-md border border-line bg-surface-alt object-contain"
                     />
                   ) : (
                     <span
                       aria-hidden
-                      className="block size-10 rounded-md bg-brand-soft"
+                      className="block size-8 rounded-md bg-brand-soft"
                     />
                   )}
+                  </Link>
                 </Td>
                 <Td>
                   <span className="flex flex-wrap items-center gap-2">
-                    <span className="font-bold text-ink">{product.name}</span>
+                    <Link
+                      href={`/admin/catalogue/${product.id}/edit`}
+                      className="font-bold text-ink hover:text-brand hover:underline"
+                    >
+                      {product.name}
+                    </Link>
                     {product.featured && (
                       <Badge variant="gold">{text.featured}</Badge>
                     )}
@@ -292,22 +399,29 @@ export async function CatalogueList({
                   <ActiveBadge active={product.active} />
                 </Td>
                 <Td>
-                  <div className="flex flex-wrap gap-2 max-md:mt-2 max-md:*:flex-1 md:justify-end">
+                  <div className="flex flex-nowrap gap-1.5 max-md:mt-2 max-md:*:flex-1 md:justify-end">
                     <Link
                       href={`/admin/catalogue/${product.id}/edit`}
                       aria-label={`${copy.common.edit} ${product.name}`}
+                      title={copy.common.edit}
                       className={buttonClasses({
                         variant: "secondary",
                         size: "sm",
+                        className: "md:min-h-8 md:gap-0 md:px-2",
                       })}
                     >
                       <Pencil aria-hidden className="size-4" />
-                      {copy.common.edit}
+                      <span className="md:sr-only">{copy.common.edit}</span>
                     </Link>
+                    <ProductPreview
+                      name={product.name}
+                      href={product.active ? productHref(product.slug) : null}
+                    />
                     <ConfirmDelete
                       action={deleteProductAction}
                       id={product.id}
                       name={product.name}
+                      compact
                     />
                   </div>
                 </Td>
