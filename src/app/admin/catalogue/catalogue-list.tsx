@@ -290,7 +290,7 @@ export async function CatalogueList({
             </Link>
           )}
         </div>
-        <details className="relative sm:col-span-2 lg:col-span-4">
+        <details open={cols.length > 0} className="relative sm:col-span-2 lg:col-span-4">
           <summary className="cursor-pointer text-sm font-bold text-brand">
             {text.moreColumns}
             {cols.length > 0 && ` (${cols.length})`}
