@@ -103,6 +103,7 @@ export const admin = {
     filter: "Apply filters",
     clearFilters: "Clear",
     filters: "Filters",
+    refresh: "Refresh",
     resetFilters: "Reset filters",
     all: "All",
     yes: "Yes",

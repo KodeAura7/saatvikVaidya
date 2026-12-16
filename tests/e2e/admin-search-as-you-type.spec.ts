@@ -113,3 +113,13 @@ test("the homepage category list has the same search bar", async ({ page, baseUR
   await expect(page.getByText(admin.common.noResults)).toBeVisible();
   expect(before).toBeGreaterThan(0);
 });
+
+test("Refresh reloads the catalogue list and keeps the filters", async ({ page, baseURL }) => {
+  await signInAs(page, baseURL!, { role: "admin", adminRole: "catalogue" });
+  await page.goto("/admin/catalogue?q=e2e&perPage=50");
+  await page.getByRole("button", { name: admin.common.refresh }).click();
+  await expect(page.getByRole("button", { name: admin.common.refresh })).toBeEnabled();
+  await expect(page).toHaveURL(/q=e2e/);
+  await expect(page).toHaveURL(/perPage=50/);
+  await expect(page.getByRole("searchbox", { name: admin.catalogue.searchLabel })).toHaveValue("e2e");
+});

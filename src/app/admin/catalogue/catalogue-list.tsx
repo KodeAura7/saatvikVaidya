@@ -28,6 +28,7 @@ import {
   SelectAllCheck,
 } from "@/components/admin/product-bulk";
 import { AutoSubmit } from "@/components/admin/auto-submit";
+import { RefreshButton } from "@/components/admin/refresh-button";
 import { Pagination } from "@/components/admin/pagination";
 import { SortTh } from "@/components/admin/sort-header";
 import {
@@ -566,6 +567,7 @@ export async function CatalogueList({
                   ]
             }
           />
+          <RefreshButton />
         </div>
         {chips.length > 0 && (
           <div
