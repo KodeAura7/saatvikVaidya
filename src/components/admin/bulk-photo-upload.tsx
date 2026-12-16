@@ -90,6 +90,7 @@ export function BulkPhotoUpload({
     ),
   ]);
   const [busy, setBusy] = useState(false);
+  const [dragging, setDragging] = useState(false);
   const [progress, setProgress] = useState<{
     done: number;
     total: number;
@@ -174,9 +175,12 @@ export function BulkPhotoUpload({
     setSummary(null);
   }
 
-  function addFiles(files: FileList | null) {
+  function addFiles(files: FileList | File[] | null) {
     if (!files || files.length === 0) return;
-    const list = [...files];
+    const list = [...files].filter(
+      (file) => !file.type || file.type in productImageUpload.types,
+    );
+    if (list.length === 0) return;
     setRows((current) => {
       const last = current.at(-1);
       const productId = last?.productId ?? null;
@@ -359,8 +363,29 @@ export function BulkPhotoUpload({
   return (
     <section
       aria-label={text.rowsLabel}
-      className="mt-6 rounded-xl border border-line bg-surface p-4 shadow-card sm:p-6"
+      onDragOver={(event) => {
+        if (busy || !event.dataTransfer.types.includes("Files")) return;
+        event.preventDefault();
+        setDragging(true);
+      }}
+      onDragLeave={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+          setDragging(false);
+      }}
+      onDrop={(event) => {
+        if (busy || !event.dataTransfer.types.includes("Files")) return;
+        event.preventDefault();
+        setDragging(false);
+        addFiles([...event.dataTransfer.files]);
+      }}
+      className={cn(
+        "mt-6 rounded-xl border bg-surface p-4 shadow-card sm:p-6",
+        dragging
+          ? "border-brand bg-brand-soft/40 outline-2 outline-brand outline-dashed"
+          : "border-line",
+      )}
     >
+      <p className="mb-3 text-small text-muted">{text.dropHelp}</p>
       {formError && <FormAlert className="mb-4">{formError}</FormAlert>}
       {summary && (
         <FormAlert
@@ -371,7 +396,11 @@ export function BulkPhotoUpload({
         </FormAlert>
       )}
 
-      <DataTable caption={text.rowsLabel} className="md:overflow-visible" sortable={false}>
+      <DataTable
+        caption={text.rowsLabel}
+        className="md:overflow-visible"
+        sortable={false}
+      >
         <THead>
           <Th className="w-10">#</Th>
           <Th className="w-56">{text.columns.image}</Th>
@@ -527,6 +556,18 @@ function PhotoRow({
       </Td>
       <Td label={text.columns.image}>
         <label
+          onDragOver={(event) => {
+            if (!disabled && event.dataTransfer.types.includes("Files"))
+              event.preventDefault();
+          }}
+          onDrop={(event) => {
+            const dropped = event.dataTransfer.files[0];
+            if (disabled || !dropped) return;
+            // One file on a row replaces that row's image (and doesn't bubble to the whole-table drop).
+            event.preventDefault();
+            event.stopPropagation();
+            onFile(dropped);
+          }}
           className={cn(
             "flex cursor-pointer items-center gap-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand",
             disabled && "pointer-events-none opacity-60",

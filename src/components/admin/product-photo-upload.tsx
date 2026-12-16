@@ -109,9 +109,20 @@ export function ProductPhotoUpload({
           {error && <FormAlert>{error}</FormAlert>}
           <div>
             <label htmlFor={`photo-file-${productId}`} className="mb-1.5 block text-xs font-extrabold text-ink">
-              {text.file}
+              {text.file} <span className="font-medium text-muted">({text.dropHint})</span>
             </label>
-            <div className="flex items-center gap-3">
+            <div
+              onDragOver={(event) => {
+                if (event.dataTransfer.types.includes("Files")) event.preventDefault();
+              }}
+              onDrop={(event) => {
+                const dropped = event.dataTransfer.files[0];
+                if (!dropped) return;
+                event.preventDefault();
+                setFile(dropped);
+              }}
+              className="flex items-center gap-3 rounded-lg border border-dashed border-line-strong p-2"
+            >
               {preview ? (
                 // eslint-disable-next-line @next/next/no-img-element -- a local preview (blob: URL)
                 <img src={preview} alt="" className="size-14 shrink-0 rounded-md border border-line bg-surface-alt object-contain" />

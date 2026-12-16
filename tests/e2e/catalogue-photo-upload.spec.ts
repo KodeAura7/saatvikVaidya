@@ -37,7 +37,7 @@ test("an admin adds a photo to a product from the catalogue list", async ({ page
   // Nothing chosen: asked to pick an image first.
   await dialog.getByRole("button", { name: text.submit }).click();
   await expect(dialog.getByText(text.pick)).toBeVisible();
-  await dialog.getByLabel(text.file, { exact: true }).setInputFiles({ name: "pack.png", mimeType: "image/png", buffer: png });
+  await dialog.getByLabel(text.file).setInputFiles({ name: "pack.png", mimeType: "image/png", buffer: png });
   await dialog.getByLabel(text.alt).fill("Front of the row photo pack");
   await dialog.getByRole("button", { name: text.submit }).click();
   await expect(dialog).toBeHidden();

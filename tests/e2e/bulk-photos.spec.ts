@@ -1,6 +1,6 @@
 import { stockCreate } from "../setup/stock-create";
 import { randomInt } from "node:crypto";
-import { test, expect } from "@playwright/test";
+import { test, expect, type Locator } from "@playwright/test";
 import { admin } from "../../src/content/admin";
 import { E2E_CONTENT_PREFIX, e2eDb, signInAs } from "./auth-helpers";
 import { png } from "./brand-helpers";
@@ -137,4 +137,30 @@ test("an admin uploads many variant photos for several medicines at once", async
   await section.getByRole("button", { name: text.clearDone }).click();
   await expect(section.getByText(text.status.done, { exact: true })).toHaveCount(0);
   expect(errors).toEqual([]);
+});
+
+test("images can be dragged and dropped onto the bulk upload table", async ({ page, baseURL }) => {
+  await signInAs(page, baseURL!, { role: "admin", adminRole: "catalogue" });
+  await page.goto("/admin/catalogue/photos");
+  const section = page.locator("#admin-main").getByRole("region", { name: text.rowsLabel });
+  const row = (n: number) => section.getByRole("row", { name: text.row(n), exact: true });
+  const drop = async (target: Locator, names: string[]) => {
+    const transfer = await page.evaluateHandle(
+      async ({ names, bytes }) => {
+        const data = new DataTransfer();
+        for (const name of names) data.items.add(new File([new Uint8Array(bytes)], name, { type: "image/png" }));
+        return data;
+      },
+      { names, bytes: [...png] },
+    );
+    await target.dispatchEvent("dragover", { dataTransfer: transfer });
+    await target.dispatchEvent("drop", { dataTransfer: transfer });
+  };
+  // Dropped on a row's image: fills that row.
+  await drop(row(3).locator("label").first(), ["one.png"]);
+  await expect(row(3).getByText("one.png")).toBeVisible();
+  // Dropped on the table: one new row per file (the empty last row is used first).
+  await drop(section.locator("table"), ["two.png", "three.png"]);
+  await expect(section.getByText("two.png")).toBeVisible();
+  await expect(section.getByText("three.png")).toBeVisible();
 });
