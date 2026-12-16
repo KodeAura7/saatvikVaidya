@@ -88,9 +88,10 @@ describe("listCatalogue", () => {
   it("filters by rail form group and pack chip, and counts the groups", async () => {
     const all = await listCatalogue(filters(), guestViewer);
     expect(all.facets.formGroups.reduce((n, g) => n + g.count, 0)).toBe(all.total);
-    const tabs = await listCatalogue(filters({ form: "tabs" }), guestViewer);
-    expect(tabs.filters.form).toBe("tabs");
-    expect(tabs.total).toBe(all.facets.formGroups.find((g) => g.key === "tabs")?.count);
+    const first = all.facets.formGroups[0];
+    const byForm = await listCatalogue(filters({ form: first.key }), guestViewer);
+    expect(byForm.filters.form).toBe(first.key);
+    expect(byForm.total).toBe(first.count);
     const pack = all.facets.packs[0];
     const byPack = await listCatalogue(filters({ pack }), guestViewer);
     expect(byPack.total).toBeGreaterThan(0);

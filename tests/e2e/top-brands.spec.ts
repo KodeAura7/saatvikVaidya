@@ -58,13 +58,14 @@ test.describe("Top Brands page", () => {
     if (viewportWidth >= 821) expect(stripBox!.x).toBeGreaterThan(railBox!.x + railBox!.width - 1);
 
     // A form group narrows the list; the "All" link resets it.
-    await rail.getByRole("link", { name: /Tablets & capsules/ }).click();
-    await expect(page).toHaveURL(/form=tabs/);
-    await expect(rail.getByRole("link", { name: /Tablets & capsules/ })).toHaveAttribute("aria-current", "true");
+    const firstRow = rail.locator("a[href*='form=']").first();
+    await firstRow.click();
+    await expect(page).toHaveURL(/form=/);
+    await expect(rail.locator("a[aria-current='true']").first()).toBeVisible();
 
     // A care area keeps the form group.
     await page.getByLabel(copy.filters.area).selectOption({ index: 1 });
-    await expect(page).toHaveURL(/form=tabs/);
+    await expect(page).toHaveURL(/form=/);
     await expect(page).toHaveURL(/area=/);
   });
 

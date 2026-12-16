@@ -1,11 +1,7 @@
-import { brandFormGroups } from "@/lib/brand";
 import { db } from "@/server/db";
 
 // The "Categories" rail of the Top Brands catalogue and of Build Your Brand.
-// The v10 groups (Tablets & capsules, Liquids...) are kept, but only count
-// the product forms the admin has switched on for the page. Any other active
-// product form the admin has created gets a row of its own, so a new
-// category shows up without a code change.
+// Built only from the categories the admin has switched on for the page.
 
 export type RailPage = "topBrands" | "buildBrand";
 
@@ -25,30 +21,16 @@ export async function readRailForms(page: RailPage): Promise<FormCategory[]> {
   });
 }
 
-const grouped = new Set<string>(brandFormGroups.flatMap((group) => group.forms));
-
-/** Rail rows with counts: the v10 groups first, then the forms that belong to no group. */
+/** One rail row per category the admin lists on the page, in admin order, skipping empty ones. */
 export function buildRail(forms: FormCategory[], rows: { formKey: string }[]): RailGroup[] {
-  const listed = new Set(forms.map((form) => form.key));
-  const countOf = (keys: ReadonlySet<string>) => rows.filter((row) => keys.has(row.formKey)).length;
-  const groups = brandFormGroups.flatMap((group) => {
-    const count = countOf(new Set(group.forms.filter((key) => listed.has(key))));
-    return count > 0 ? [{ key: group.key, name: group.label, count }] : [];
+  return forms.flatMap((form) => {
+    const count = rows.filter((row) => row.formKey === form.key).length;
+    return count > 0 ? [{ key: form.key, name: form.name, count }] : [];
   });
-  const own = forms
-    .filter((form) => !grouped.has(form.key))
-    .flatMap((form) => {
-      const count = countOf(new Set([form.key]));
-      return count > 0 ? [{ key: form.key, name: form.name, count }] : [];
-    });
-  return [...groups, ...own];
 }
 
-/** The form keys a rail filter stands for (a group, or one form), or undefined if it isn't a rail row. */
-export function railFormKeys(rail: RailGroup[], forms: FormCategory[], filter: string | undefined): string[] | undefined {
+/** The form keys a rail filter stands for, or undefined if it isn't a rail row. */
+export function railFormKeys(rail: RailGroup[], _forms: FormCategory[], filter: string | undefined): string[] | undefined {
   if (!filter || !rail.some((row) => row.key === filter)) return undefined;
-  const group = brandFormGroups.find((g) => g.key === filter);
-  if (!group) return [filter];
-  const listed = new Set(forms.map((form) => form.key));
-  return group.forms.filter((key) => listed.has(key));
+  return [filter];
 }
