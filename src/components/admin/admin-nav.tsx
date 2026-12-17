@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { admin as copy } from "@/content/admin";
 import type { AdminRoleKey } from "@/lib/admin-permissions";
 import { cn } from "@/lib/cn";
@@ -21,10 +21,11 @@ export function AdminNav({
   adminRole: AdminRoleKey | null;
 }) {
   const pathname = usePathname();
+  const search = useSearchParams().toString();
   const groups = linkGroupsFor(adminRole);
 
   const item = (link: AdminLink) => {
-    const current = isCurrentLink(pathname, link.href);
+    const current = isCurrentLink(pathname, link.href, search);
     const Icon = link.icon;
     return (
       <li key={link.href} className="shrink-0">

@@ -58,6 +58,9 @@ describe("admin links", () => {
   });
 
   it("marks the current page, including database tables", () => {
+    expect(isCurrentLink("/admin/catalogue/import", "/admin/catalogue", "line=brand")).toBe(false);
+    expect(isCurrentLink("/admin/catalogue/import", "/admin/catalogue/build-your-brand", "line=brand")).toBe(true);
+    expect(isCurrentLink("/admin/catalogue/import", "/admin/catalogue", "")).toBe(true);
     expect(isCurrentLink("/admin", "/admin")).toBe(true);
     expect(isCurrentLink("/admin/orders", "/admin")).toBe(false);
     expect(isCurrentLink("/admin/orders/1", "/admin/orders")).toBe(true);

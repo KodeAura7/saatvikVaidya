@@ -39,7 +39,6 @@ export const REQUIRED_FIELDS: Record<ProductImportLine, readonly ImportField[]> 
   top: ["name", "brand", "form", "packSize", "mrp", "description"],
   brand: [
     "name",
-    "brand",
     "form",
     "packSize",
     "mrp",
@@ -58,9 +57,11 @@ export const BRAND_ONLY_FIELDS: readonly ImportField[] = [
   "brandMaxMrp",
 ];
 
-/** The fields shown for a line, in table order. */
+/** The fields shown for a line, in table order. Build Your Brand products have no brand. */
 export function fieldsForLine(line: ProductImportLine): ImportField[] {
-  return IMPORT_FIELDS.filter((field) => line === "brand" || !BRAND_ONLY_FIELDS.includes(field));
+  return IMPORT_FIELDS.filter((field) =>
+    line === "brand" ? field !== "brand" : !BRAND_ONLY_FIELDS.includes(field),
+  );
 }
 
 /** Words in a column heading that point to a field (compared without spaces/punctuation). */
