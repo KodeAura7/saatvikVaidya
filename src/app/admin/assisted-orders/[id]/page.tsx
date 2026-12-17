@@ -49,6 +49,8 @@ export default async function AssistedOrderPage({
   const sent = sentKeys.find((key) => key === sentParam) ?? null;
   const { lines, totals, hasIssues } = order.priced;
   const open = order.status === "open";
+  // An expired link is still open in the database, so staff can close it.
+  const cancellable = open || order.status === "expired";
 
   return (
     <>
@@ -211,13 +213,13 @@ export default async function AssistedOrderPage({
             </Card>
           )}
 
-          {open && (
+          {cancellable && (
             <Card as="section" aria-labelledby="assisted-cancel">
               <h2 id="assisted-cancel" className="text-h3 text-ink">
                 {text.cancelTitle}
               </h2>
               <div className="mt-2">
-                <CancelPanel id={order.id} />
+                <CancelPanel id={order.id} line={open ? text.cancelLine : text.cancelExpiredLine} />
               </div>
             </Card>
           )}

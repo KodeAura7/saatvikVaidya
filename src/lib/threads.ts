@@ -12,8 +12,34 @@ export const threadLimits = {
   body: 5000,
   reply: 2000,
   page: 20,
+  /** Top-level replies read at a time on a thread (replies to them come along). */
+  replyPage: 50,
   previewChars: 220,
 } as const;
+
+/**
+ * How many different members must have an open report on a talk or a reply
+ * before it is hidden at once, until a moderator has looked at it.
+ */
+export const autoHideReportThreshold = 3;
+
+/** A place in a newest-first list: the feed ("load more") or a reply list. */
+export type ListCursor = { createdAt: Date; id: number };
+
+/** The text form of a cursor, safe to put in an address: "1766000000000_42". */
+export function encodeCursor(cursor: ListCursor): string {
+  return `${cursor.createdAt.getTime()}_${cursor.id}`;
+}
+
+/** The cursor in `text`, or null if it isn't one (a bad address just starts over). */
+export function parseCursor(text: unknown): ListCursor | null {
+  if (typeof text !== "string") return null;
+  const match = /^(\d{1,15})_(\d{1,10})$/.exec(text);
+  if (!match) return null;
+  const createdAt = new Date(Number(match[1]));
+  const id = Number(match[2]);
+  return Number.isNaN(createdAt.getTime()) || id < 1 ? null : { createdAt, id };
+}
 
 /** A poll has 2 to 6 choices of up to 120 characters; the thread title is the question. */
 export const pollLimits = { min: 2, max: 6, option: 120 } as const;

@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { threads as copy } from "@/content/threads";
 import { pollLimits, threadImageUpload } from "@/lib/threads";
@@ -30,7 +30,7 @@ export async function POST(request: Request) {
   if (!isSameOrigin(request)) return fail(403, copy.errors.forbidden);
   const session = await getSession();
   if (!session) return fail(401, copy.errors.forbidden);
-  if (!(await hitRateLimit(rateLimitRules.threadWritePerUser, session.user.id)).allowed) {
+  if (!(await hitRateLimit(rateLimitRules.threadCreatePerUser, session.user.id)).allowed) {
     return fail(429, copy.errors.rateLimited);
   }
   const body = await readBodyWithLimit(request, MAX_BYTES);
@@ -61,7 +61,10 @@ export async function POST(request: Request) {
   const files = form.getAll("images").filter((file): file is File => file instanceof File && file.size > 0);
   const images = await Promise.all(files.map(async (file) => new Uint8Array(await file.arrayBuffer())));
 
-  const result = await createThread(session.user.id, { ...values, pollOptions }, images);
+  // Followers are told after the response has gone, so the post doesn't wait for them.
+  const result = await createThread(session.user.id, { ...values, pollOptions }, images, {
+    runAfter: (task) => after(task),
+  });
   if (!result.ok) {
     if (result.error === "forbidden") return fail(403, copy.errors.forbidden);
     return fail(400, copy.errors.generic, result.fieldErrors);

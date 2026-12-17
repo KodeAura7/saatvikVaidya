@@ -5,6 +5,7 @@ import { MoreHorizontal } from "lucide-react";
 import {
   deleteThreadAction,
   hideThreadAction,
+  reportReplyAction,
   reportThreadAction,
 } from "@/app/(site)/doctor-talk/actions";
 import { Modal, ModalContent, ModalTrigger } from "@/components/ui/modal";
@@ -111,6 +112,62 @@ export function PostMenu({
             <p>{copy.menu.deleteNote}</p>
             <button type="submit" className="ds-primary">
               {copy.menu.deleteConfirm}
+            </button>
+          </form>
+        )}
+      </ModalContent>
+    </Modal>
+  );
+}
+
+/**
+ * The small "Report" button under a reply: opens a window to choose a reason
+ * and send it to the moderators. Any signed-in member may report.
+ */
+export function ReportReplyButton({
+  replyId,
+  authorName,
+}: {
+  replyId: number;
+  authorName: string;
+}) {
+  const [open, setOpen] = useState(false);
+  const [state, action, pending] = useActionState(reportReplyAction, idleForm);
+  return (
+    <Modal open={open} onOpenChange={setOpen}>
+      <ModalTrigger asChild>
+        <button
+          type="button"
+          aria-label={copy.replyReport.openFor(authorName)}
+          className="inline-flex min-h-11 cursor-pointer items-center rounded-md px-1 text-xs font-extrabold text-muted hover:text-brand"
+        >
+          {copy.replyReport.open}
+        </button>
+      </ModalTrigger>
+      <ModalContent title={copy.replyReport.title}>
+        {state.status === "success" ? (
+          <p role="status">{state.message}</p>
+        ) : (
+          <form action={action} className="grid gap-3">
+            <input type="hidden" name="replyId" value={replyId} />
+            <label className="grid gap-1 text-small font-bold">
+              {copy.replyReport.reason}
+              <select
+                name="reason"
+                className="min-h-11 rounded-md border border-line bg-surface px-3"
+              >
+                {reportReasons.map((reason) => (
+                  <option key={reason}>{reason}</option>
+                ))}
+              </select>
+            </label>
+            {state.status === "error" && (
+              <p role="alert" className="text-small text-danger">
+                {state.message}
+              </p>
+            )}
+            <button type="submit" disabled={pending} className="ds-primary">
+              {copy.replyReport.send}
             </button>
           </form>
         )}

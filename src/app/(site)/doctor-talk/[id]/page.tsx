@@ -41,7 +41,7 @@ export default async function ThreadPage({
   const found = await readThread(session.user.id, id);
   if (!found) notFound();
   const writer = await canWrite(session.user.id);
-  const { thread, replies } = found;
+  const { thread, replies, nextCursor } = found;
 
   return (
     <div className="dt-desk ds-desk dt-embed ds-thread-page">
@@ -61,7 +61,7 @@ export default async function ThreadPage({
         <h2 id="replies-title">
           {threads.reply.listLabel} · {threads.reply.count(thread.replyCount)}
         </h2>
-        <ReplyList replies={replies} writer={writer} threadId={thread.id} />
+        <ReplyList replies={replies} writer={writer} threadId={thread.id} nextCursor={nextCursor} />
         <div className="ds-reply-form">{writer ? <ReplyForm threadId={thread.id} /> : <ReadOnlyNotice />}</div>
       </section>
     </div>

@@ -1,9 +1,12 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useRef, useState, type FocusEvent, type FormEvent } from "react";
 import { adminHome as copy, type HomeField, type HomeKindKey, homeKinds } from "@/content/admin-site";
 import { admin as adminCopy } from "@/content/admin";
 import { idleForm, type FormState } from "@/server/admin/form";
+import { Input } from "@/components/ui/input";
+import { checkHomeKeyAction } from "@/app/admin/content/home-actions";
+import { IconField } from "./icon-field";
 import { KeyField } from "./content-fields";
 import {
   CheckboxField,
@@ -18,6 +21,56 @@ import {
 } from "./form-fields";
 
 type Values = ReturnType<typeof useFormValues>;
+
+/** "Tablet & Capsule" becomes "tablet-capsule": lowercase letters, numbers and dashes. */
+export function slugifyKey(name: string): string {
+  return name
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 64)
+    .replace(/-+$/, "");
+}
+
+/** Key input that follows the name until it is edited, and checks the key against other items on blur. */
+function useAutoKey(kind: HomeKindKey, values: Values, enabled: boolean) {
+  const initialKey = values.text("key");
+  const [key, setKey] = useState(initialKey);
+  const [clash, setClash] = useState<string | undefined>();
+  const edited = useRef(initialKey !== "");
+  const latest = useRef(initialKey);
+
+  const check = async (value: string) => {
+    if (!value || !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(value)) return;
+    try {
+      const { owner } = await checkHomeKeyAction(kind, value);
+      if (latest.current !== value) return; // the key changed while checking
+      setClash(owner ? copy.keyTakenBy(homeKinds[kind].label === "category" ? "Category" : "item", owner) : undefined);
+    } catch {
+      // The server re-checks on save, so a failed live check is not shown.
+    }
+  };
+  const change = (value: string) => {
+    latest.current = value;
+    setKey(value);
+    setClash(undefined);
+  };
+  const onInput = (event: FormEvent<HTMLFormElement>) => {
+    if (!enabled) return;
+    const target = event.target as unknown as HTMLInputElement;
+    if (target.name === "name" && !edited.current) change(slugifyKey(target.value));
+    else if (target.name === "key") {
+      edited.current = target.value !== "";
+      change(target.value);
+    }
+  };
+  const onBlur = (event: FocusEvent<HTMLFormElement>) => {
+    if (!enabled) return;
+    const name = (event.target as unknown as HTMLInputElement).name;
+    if (name === "name" || name === "key") void check(latest.current);
+  };
+  return { key, clash, onInput, onBlur, setKey: change };
+}
 
 function Field({ field, values }: { field: HomeField; values: Values }) {
   const common = {
@@ -45,6 +98,8 @@ function Field({ field, values }: { field: HomeField; values: Values }) {
           optional={field.optional}
         />
       );
+    case "icon":
+      return <IconField {...common} />;
     case "number":
       return <TextField {...common} type="number" inputMode="numeric" />;
     default:
@@ -67,11 +122,36 @@ export function HomeContentForm({
   const [state, formAction, pending] = useActionState(action, idleForm);
   const values = useFormValues(initial, state);
   const spec = homeKinds[kind];
+  const auto = useAutoKey(kind, values, mode === "new" && spec.fields.some((field) => field.name === "name"));
   return (
-    <form action={formAction} noValidate className="mt-6 flex max-w-4xl flex-col gap-5">
+    <form
+      action={formAction}
+      noValidate
+      onInput={auto.onInput}
+      onBlur={auto.onBlur}
+      className="mt-6 flex max-w-4xl flex-col gap-5"
+    >
       <FormError state={state} />
       <FormSection title={mode === "new" ? copy.newTitle(spec.label) : copy.editTitle(spec.label)}>
-        <KeyField mode={mode} values={values} />
+        {mode === "new" && spec.fields.some((field) => field.name === "name") ? (
+          <Input
+            name="key"
+            label={adminCopy.common.key}
+            help={adminCopy.common.keyHelp}
+            value={auto.key}
+            onChange={(event) => auto.setKey(event.target.value)}
+            error={auto.clash ?? values.error("key")}
+            maxLength={64}
+            autoCapitalize="none"
+            autoComplete="off"
+            spellCheck={false}
+            required
+            wrapperClassName="sm:col-span-2"
+            className="font-mono"
+          />
+        ) : (
+          <KeyField mode={mode} values={values} />
+        )}
         {spec.fields.map((field) => (
           <Field key={field.name} field={field} values={values} />
         ))}

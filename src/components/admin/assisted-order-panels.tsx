@@ -262,12 +262,12 @@ export function PhonePanel({
 }
 
 /** Withdraw the prepared order. */
-export function CancelPanel({ id }: { id: string }) {
+export function CancelPanel({ id, line }: { id: string; line: string }) {
   const [state, action, pending] = useActionState(cancelAssistedAction, idleForm);
   return (
     <form action={action} className="flex flex-col gap-3">
       <input type="hidden" name="id" value={id} />
-      <p className="text-sm text-muted">{text.cancelLine}</p>
+      <p className="text-sm text-muted">{line}</p>
       <Button
         type="submit"
         variant="secondary"

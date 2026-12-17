@@ -7998,3 +7998,16 @@ database or routes.
 - Items column and its link to the catalogue are kept; `categoryItemCounts` is gone (the list counts itself). Other homepage kinds keep the old simple list. Copy: `adminCategories` in `src/content/admin-site.ts`.
 - Tests: `category-list.test.ts` (6), the two categories cases in `tests/e2e/admin-search-as-you-type.spec.ts` updated and passing on phone and desktop.
 - Gaps / later: no inline editing in the table (edit page only); screens not yet checked by eye at 375 and 1280 px; the full `pnpm test:e2e` run still shows the older catalogue / brand / shell-search / traffic failures.
+
+## Dr. Talk: reporting, moderation, notifications, feed speed
+
+- **Report replies**: a Report option on every reply (`ThreadReplyReport`, one per reply per member). Reports on threads and replies now carry a status (open / actioned / dismissed).
+- **Admin report queue**: `/admin/content/talk-reports` (content area) lists open reports for threads and replies; hide, restore, delete or dismiss, each written to the admin log. Logic in `src/server/threads/moderation.ts`.
+- **Auto-hide**: a thread or reply with 3 distinct open reports is hidden until an admin reviews it (`auto-hide.ts`); restoring dismisses its reports so it doesn't re-hide at once.
+- **Reply notifications**: the thread's author is told of replies to their thread, and a reply's author of replies to theirs (never yourself; one unread notice per thread per person is updated, not stacked) (`reply-notify.ts`).
+- **Feed speed**: migration `20261216174416_talk_reports_search_indexes` adds indexes (hidden, pinnedAt, createdAt), (authorId, createdAt), report status indexes and a FULLTEXT index on title + body. Search uses it for words of 3+ letters; shorter words match inside the title. Words split at punctuation like MySQL does (so "pre-op" finds "pre-op").
+- **Load more**: the feed pages by cursor (pinned talks on page one only); a thread shows its first replies and a "more replies" control instead of up to 500 at once.
+- **Fan-out**: followers are notified in batches of 500 after the response is sent (`after()`); a failed batch is logged to the admin error log and the rest continue.
+- **Limits and SSRF**: new rate rules in `policy.ts` cover every thread write path and link previews (the limiter was already database-backed); `isPrivateAddress` now also covers IPv4-in-IPv6 forms.
+- Checks: typecheck, lint, build pass; `pnpm test` 1265 of 1267 (the two failures are the unrelated Backup page's area checks in `admin-access.test.ts`); thread, follows, links/pins and filters e2e specs pass on phone and desktop (follows was flaky once under load, passes alone). Full `pnpm test:e2e` and 375/1280 px visual checks of the new screens were not done.
+- Gaps / later: DNS-rebinding between the address check and the fetch is not fully closed; no per-user mute for Dr. Talk notifications; no "suspend from posting" flag; no medical-advice disclaimer.

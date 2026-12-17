@@ -69,8 +69,23 @@ export const rateLimitRules = {
   brandLogoUploadPerUser: { name: "brand-logo-upload:user", windowSeconds: 60 * 60, max: 20 },
   /** Label proof uploads by one admin: 60 per hour (P2.2). */
   brandProofUploadPerAdmin: { name: "brand-proof-upload:user", windowSeconds: 60 * 60, max: 60 },
-  /** Dr. Talk threads, replies and likes by one account: 60 per hour. */
+  /** Other Dr. Talk writes (pins, hiding, deleting) by one account: 60 per hour. */
   threadWritePerUser: { name: "thread-write:user", windowSeconds: 60 * 60, max: 60 },
+  /** New Dr. Talk threads (with their image uploads) by one account: 20 per hour. */
+  threadCreatePerUser: { name: "thread-create:user", windowSeconds: 60 * 60, max: 20 },
+  /** Dr. Talk replies by one account: 40 per hour. */
+  threadReplyPerUser: { name: "thread-reply:user", windowSeconds: 60 * 60, max: 40 },
+  /** Reports of threads or replies by one account: 20 per hour. */
+  threadReportPerUser: { name: "thread-report:user", windowSeconds: 60 * 60, max: 20 },
+  /** Likes, saves and poll votes by one account: 120 per hour. */
+  threadReactPerUser: { name: "thread-react:user", windowSeconds: 60 * 60, max: 120 },
+  /** Follows and unfollows by one account (each new follow notifies a doctor): 30 per hour. */
+  threadFollowPerUser: { name: "thread-follow:user", windowSeconds: 60 * 60, max: 30 },
+  /**
+   * Link-preview fetches (the server visits a member's link) by one account:
+   * 10 per hour. Past it a link is still posted, just without a preview.
+   */
+  linkPreviewPerUser: { name: "link-preview:user", windowSeconds: 60 * 60, max: 10 },
   /** Ebook downloads by one account: 20 per hour. */
   ebookDownloadPerUser: { name: "ebook-download:user", windowSeconds: 60 * 60, max: 20 },
   /** Browser error reports from one IP: 30 per 10 minutes (Phase 4). */

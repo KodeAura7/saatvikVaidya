@@ -66,84 +66,87 @@ enum VerificationStatus {
 }
 
 model User {
-  id                      String                 @id @db.VarChar(64)
-  name                    String                 @db.VarChar(191)
+  id                         String                 @id @db.VarChar(64)
+  name                       String                 @db.VarChar(191)
   /// Better Auth requires an email. Accounts created by phone OTP get a
   /// placeholder on the reserved ".invalid" domain (see
   /// src/server/auth/placeholder-email.ts), which is never shown or mailed.
-  email                   String                 @unique @db.VarChar(191)
-  emailVerified           Boolean                @default(false)
-  image                   String?                @db.Text
+  email                      String                 @unique @db.VarChar(191)
+  emailVerified              Boolean                @default(false)
+  image                      String?                @db.Text
   /// E.164, Indian mobiles only: "+91XXXXXXXXXX".
-  phoneNumber             String?                @unique @db.VarChar(20)
-  phoneNumberVerified     Boolean                @default(false)
+  phoneNumber                String?                @unique @db.VarChar(20)
+  phoneNumberVerified        Boolean                @default(false)
   /// A phone number given for verification by types that need one (see
   /// src/lib/verification.ts) when the account has no sign-in mobile. Only
   /// for our team to call; it never signs anyone in.
-  contactPhone            String?                @db.VarChar(20)
-  userTypeId              Int
-  userType                UserType               @relation(fields: [userTypeId], references: [id], onDelete: Restrict)
-  role                    UserRole               @default(user)
+  contactPhone               String?                @db.VarChar(20)
+  userTypeId                 Int
+  userType                   UserType               @relation(fields: [userTypeId], references: [id], onDelete: Restrict)
+  role                       UserRole               @default(user)
   /// Which admin area this admin may use (null for non-admins).
-  adminRole               AdminRole?
+  adminRole                  AdminRole?
   /// Better Auth two-factor plugin: true once the authenticator app is set up.
   /// Admin pages refuse a signed-in admin until it is.
-  twoFactorEnabled        Boolean                @default(false)
-  verificationStatus      VerificationStatus     @default(none)
+  twoFactorEnabled           Boolean                @default(false)
+  verificationStatus         VerificationStatus     @default(none)
   /// When the professional last completed their set of required documents
   /// (see src/lib/verification.ts). Null until every required document is
   /// uploaded; shown as "submitted" on /account and in admin approvals.
-  verificationSubmittedAt DateTime?
-  marketingOptIn          Boolean                @default(false)
+  verificationSubmittedAt    DateTime?
+  marketingOptIn             Boolean                @default(false)
   /// Order and delivery updates by SMS and by email (P1.10). Marketing is
   /// marketingOptIn above.
-  notifyOrderSms          Boolean                @default(true)
-  notifyOrderEmail        Boolean                @default(true)
+  notifyOrderSms             Boolean                @default(true)
+  notifyOrderEmail           Boolean                @default(true)
   /// When the user accepted the terms at sign-up (set by the server).
-  termsAcceptedAt         DateTime
-  createdAt               DateTime               @default(now())
-  updatedAt               DateTime               @updatedAt
-  sessions                Session[]
-  accounts                Account[]
-  adminLogs               AdminLog[]
-  stockMovements          StockMovement[]
-  errorOccurrences        ErrorOccurrence[]
-  bugReports              BugReport[]
-  documents               ProfessionalDocument[]
+  termsAcceptedAt            DateTime
+  createdAt                  DateTime               @default(now())
+  updatedAt                  DateTime               @updatedAt
+  sessions                   Session[]
+  accounts                   Account[]
+  adminLogs                  AdminLog[]
+  stockMovements             StockMovement[]
+  errorOccurrences           ErrorOccurrence[]
+  bugReports                 BugReport[]
+  documents                  ProfessionalDocument[]
   /// Decisions about this user's verification.
-  verificationComments    VerificationComment[]  @relation("VerificationSubject")
+  verificationComments       VerificationComment[]  @relation("VerificationSubject")
   /// Decisions this admin made about other users' verification.
-  verificationDecisions   VerificationComment[]  @relation("VerificationAuthor")
-  cart                    Cart?
-  addresses               Address[]
-  orders                  Order[]
-  coinEntries             CoinLedger[]
-  quizAttempts            QuizAttempt[]
-  scratchPlays            ScratchPlay[]
-  settingsChanged         Setting[]              @relation("SettingUpdatedBy")
-  settingHistory          SettingHistory[]       @relation("SettingHistoryChangedBy")
-  twoFactors              TwoFactor[]
-  adminInvitesSent        AdminInvite[]          @relation("AdminInviteSender")
-  brandDraft              BrandDraft?
-  brandProfiles           BrandProfile[]
-  brandCartItems          BrandCartItem[]
-  notifications           Notification[]
-  threads                 Thread[]
-  threadReplies           ThreadReply[]
-  threadLikes             ThreadLike[]
-  threadSaves             ThreadSave[]
-  threadHides             ThreadHide[]
-  threadReports           ThreadReport[]
-  threadPollVotes         ThreadPollVote[]
+  verificationDecisions      VerificationComment[]  @relation("VerificationAuthor")
+  cart                       Cart?
+  addresses                  Address[]
+  orders                     Order[]
+  coinEntries                CoinLedger[]
+  quizAttempts               QuizAttempt[]
+  scratchPlays               ScratchPlay[]
+  settingsChanged            Setting[]              @relation("SettingUpdatedBy")
+  settingHistory             SettingHistory[]       @relation("SettingHistoryChangedBy")
+  twoFactors                 TwoFactor[]
+  adminInvitesSent           AdminInvite[]          @relation("AdminInviteSender")
+  brandDraft                 BrandDraft?
+  brandProfiles              BrandProfile[]
+  brandCartItems             BrandCartItem[]
+  notifications              Notification[]
+  threads                    Thread[]
+  threadReplies              ThreadReply[]
+  threadLikes                ThreadLike[]
+  threadSaves                ThreadSave[]
+  threadHides                ThreadHide[]
+  threadReports              ThreadReport[]         @relation("ThreadReportReporter")
+  threadReportsResolved      ThreadReport[]         @relation("ThreadReportResolver")
+  threadReplyReports         ThreadReplyReport[]    @relation("ThreadReplyReportReporter")
+  threadReplyReportsResolved ThreadReplyReport[]    @relation("ThreadReplyReportResolver")
+  threadPollVotes            ThreadPollVote[]
   /// Dr. Talk follows: the doctors this user follows, and who follows them.
-  following               UserFollow[]           @relation("FollowFollower")
-  followers               UserFollow[]           @relation("FollowFollowing")
-  coursesAuthored         CourseTeaser[]         @relation("CourseAuthor")
-  courseFeedback          CourseFeedback[]
+  following                  UserFollow[]           @relation("FollowFollower")
+  followers                  UserFollow[]           @relation("FollowFollowing")
+  coursesAuthored            CourseTeaser[]         @relation("CourseAuthor")
+  courseFeedback             CourseFeedback[]
   /// Orders our staff prepared for this customer.
-  assistedOrders          AssistedOrder[]        @relation("AssistedOrderCustomer")
+  assistedOrders             AssistedOrder[]        @relation("AssistedOrderCustomer")
   /// Orders this staff member prepared for customers.
-  assistedOrdersCreated   AssistedOrder[]        @relation("AssistedOrderStaff")
+  assistedOrdersCreated      AssistedOrder[]        @relation("AssistedOrderStaff")
 
   @@index([userTypeId])
 }
@@ -688,10 +691,12 @@ model Category {
   name         String       @db.VarChar(80)
   /// Short Devanagari mark shown on the tile, e.g. "चू".
   glyph        String?      @db.VarChar(8)
+  /// Rail icon: a built-in icon key (see src/lib/category-icons.tsx) or an uploaded image as a data URL.
+  icon         String?      @db.MediumText
   /// Lists this form in the category rail of the Top Brands catalogue (FORM only).
-  showInTopBrands  Boolean @default(true)
+  showInTopBrands  Boolean   @default(true)
   /// Lists this form in the category rail of Build Your Brand (FORM only).
-  showInBuildBrand Boolean @default(true)
+  showInBuildBrand Boolean   @default(true)
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
   /// Products of this form (kind FORM only).
@@ -725,66 +730,66 @@ model Brand {
 }
 
 model CourseTeaser {
-  id              Int          @id @default(autoincrement())
-  key             String       @unique @db.VarChar(64)
-  sortOrder       Int          @default(0)
-  active          Boolean      @default(true)
-  tag             String       @db.VarChar(60)
-  title           String       @db.VarChar(160)
-  body            String       @db.VarChar(300)
-  metaLabel       String       @db.VarChar(40)
-  metaValue       String       @db.VarChar(80)
+  id              Int              @id @default(autoincrement())
+  key             String           @unique @db.VarChar(64)
+  sortOrder       Int              @default(0)
+  active          Boolean          @default(true)
+  tag             String           @db.VarChar(60)
+  title           String           @db.VarChar(160)
+  body            String           @db.VarChar(300)
+  metaLabel       String           @db.VarChar(40)
+  metaValue       String           @db.VarChar(80)
   /// For the admin list and the future course page (Phase 3).
-  instructor      String?      @db.VarChar(80)
+  instructor      String?          @db.VarChar(80)
   /// Display text, e.g. "3 days" or "6 hours".
-  duration        String?      @db.VarChar(40)
+  duration        String?          @db.VarChar(40)
   /// YouTube video or embed URL (courses are YouTube-based).
-  videoUrl        String?      @db.VarChar(300)
-  linkLabel       String       @db.VarChar(80)
-  linkHref        String?      @db.VarChar(200)
+  videoUrl        String?          @db.VarChar(300)
+  linkLabel       String           @db.VarChar(80)
+  linkHref        String?          @db.VarChar(200)
   /// Online sales (B1). Null: not sold online (the card offers a call).
   /// Otherwise the price including GST; buyers enrol through the cart.
   pricePaise      Int?
   /// GST percentage included in the price.
-  gstRate         Int          @default(18)
+  gstRate         Int              @default(18)
   /// The longer description on the course page.
-  details         String?      @db.Text
+  details         String?          @db.Text
   /// Topic tile on /courses (a key from src/lib/courses.ts); null: only under "All".
-  category        String?      @db.VarChar(40)
+  category        String?          @db.VarChar(40)
   /// What certificate the learner gets, shown on the course page.
-  certification   String?      @db.VarChar(300)
+  certification   String?          @db.VarChar(300)
   /// Course page sections (blank: the default text from the "courses.sections" setting).
   /// "Who it is for".
-  audience        String?      @db.VarChar(500)
+  audience        String?          @db.VarChar(500)
   /// "What you will explore", one point per line.
-  explore         String?      @db.Text
+  explore         String?          @db.Text
   /// "What you take away".
-  takeaway        String?      @db.VarChar(500)
+  takeaway        String?          @db.VarChar(500)
   /// "Programme status".
-  programmeStatus String?      @db.VarChar(500)
+  programmeStatus String?          @db.VarChar(500)
   /// Short line above the video.
-  overviewNote    String?      @db.VarChar(300)
+  overviewNote    String?          @db.VarChar(300)
   /// "Course documents": a short line, the button's text and its link.
-  documentsNote   String?      @db.VarChar(300)
-  documentLabel   String?      @db.VarChar(60)
-  documentUrl     String?      @db.VarChar(300)
+  documentsNote   String?          @db.VarChar(300)
+  documentLabel   String?          @db.VarChar(60)
+  documentUrl     String?          @db.VarChar(300)
   /// Learners enrolled before the site (or shown as an example); real paid
   /// enrolments are added to it on the course page.
-  enrolledBase    Int          @default(0)
+  enrolledBase    Int              @default(0)
   /// Shown only to enrolled buyers, the author and staff: joining link,
   /// schedule, materials.
-  accessDetails   String?      @db.Text
+  accessDetails   String?          @db.Text
   /// The doctor who made it in their course area (B2); null for staff-made
   /// courses, or once the doctor's account is deleted.
-  authorId        String?      @db.VarChar(64)
-  author          User?        @relation("CourseAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  authorId        String?          @db.VarChar(64)
+  author          User?            @relation("CourseAuthor", fields: [authorId], references: [id], onDelete: SetNull)
   /// Doctors' courses wait for staff review; only published ones are listed.
-  status          CourseStatus @default(published)
+  status          CourseStatus     @default(published)
   /// Staff's reason when they send a course back.
-  reviewNote      String?      @db.VarChar(500)
+  reviewNote      String?          @db.VarChar(500)
   submittedAt     DateTime?
-  createdAt       DateTime     @default(now())
-  updatedAt       DateTime     @updatedAt
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
   cartItems       CartItem[]
   orderItems      OrderItem[]
   feedback        CourseFeedback[]
@@ -2084,24 +2089,28 @@ model Thread {
   profilePinnedAt DateTime?
 
   @@index([hidden, createdAt])
+  @@index([hidden, pinnedAt, createdAt])
+  @@index([authorId, createdAt])
   @@index([categoryId, createdAt])
+  @@fulltext([title, body])
 }
 
 model ThreadReply {
-  id        Int      @id @default(autoincrement())
+  id        Int                 @id @default(autoincrement())
   threadId  Int
-  thread    Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
-  authorId  String   @db.VarChar(64)
-  author    User     @relation(fields: [authorId], references: [id], onDelete: Cascade)
-  body      String   @db.VarChar(2000)
+  thread    Thread              @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  authorId  String              @db.VarChar(64)
+  author    User                @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  body      String              @db.VarChar(2000)
   /// A reply to another reply (like Facebook or Instagram comments). Only one
   /// level deep: replying to a nested reply points at its top-level reply.
   /// A plain column, not a foreign key: a cascade from ThreadReply to itself
   /// pushes deleting a user past MySQL's limit of 30 cascaded tables. If the
   /// parent is deleted, readThread shows these replies at the top level.
   parentId  Int?
-  hidden    Boolean  @default(false)
-  createdAt DateTime @default(now())
+  hidden    Boolean             @default(false)
+  createdAt DateTime            @default(now())
+  reports   ThreadReplyReport[]
 
   @@index([threadId, createdAt])
   @@index([parentId, createdAt])
@@ -2293,15 +2302,48 @@ model ThreadHide {
 }
 
 /// A member reported a talk to the moderators. One report per member per talk.
+enum ThreadReportStatus {
+  open
+  actioned
+  dismissed
+}
+
+/// A member's report of a talk. One per member per talk; moderators work the
+/// open ones in Admin > Dr. Talk reports.
 model ThreadReport {
-  id         Int      @id @default(autoincrement())
-  threadId   Int
-  thread     Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
-  reporterId String   @db.VarChar(64)
-  reporter   User     @relation(fields: [reporterId], references: [id], onDelete: Cascade)
-  reason     String   @db.VarChar(64)
-  createdAt  DateTime @default(now())
+  id           Int                @id @default(autoincrement())
+  threadId     Int
+  thread       Thread             @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  reporterId   String             @db.VarChar(64)
+  reporter     User               @relation("ThreadReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  reason       String             @db.VarChar(64)
+  status       ThreadReportStatus @default(open)
+  createdAt    DateTime           @default(now())
+  resolvedAt   DateTime?
+  resolvedById String?            @db.VarChar(64)
+  resolvedBy   User?              @relation("ThreadReportResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
 
   @@unique([threadId, reporterId])
   @@index([createdAt])
+  @@index([status, createdAt])
+  @@index([threadId, status])
+}
+
+/// A member's report of one reply. Same rules as ThreadReport.
+model ThreadReplyReport {
+  id           Int                @id @default(autoincrement())
+  replyId      Int
+  reply        ThreadReply        @relation(fields: [replyId], references: [id], onDelete: Cascade)
+  reporterId   String             @db.VarChar(64)
+  reporter     User               @relation("ThreadReplyReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  reason       String             @db.VarChar(64)
+  status       ThreadReportStatus @default(open)
+  createdAt    DateTime           @default(now())
+  resolvedAt   DateTime?
+  resolvedById String?            @db.VarChar(64)
+  resolvedBy   User?              @relation("ThreadReplyReportResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@unique([replyId, reporterId])
+  @@index([status, createdAt])
+  @@index([replyId, status])
 }

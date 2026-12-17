@@ -1,0 +1,259 @@
+PROMPT: EXPORT "BUILD YOUR BRAND" CATALOGUE FOR SAATVIK VAIDYA ADMIN IMPORT
+=============================================================================
+(Copy everything below this line into ChatGPT.)
+
+
+You are exporting the "Build Your Brand" catalogue from this site (about 222
+packs; collections: Classical . Ayurveda, Patent . Ayurveda, Patent . Unani)
+into CSV files for the Saatvik Vaidya admin import.
+
+GENERAL RULES
+- Use ONLY data shown on this site. Never invent prices, ingredients, claims
+  or photos.
+- Do not skip any pack. Keep the site's own order.
+- Read every value exactly as shown. Do not reword names.
+- For each pack the site shows: Pack ID, Collection, Name (English and
+  Hindi), Pack (size, and its Hindi unit), Form, Care labels, Rate (base
+  net, in PAISE) and Minimum quantity. Also capture any description,
+  ingredients, MRP, GST, HSN, dosage and photo the site shows.
+- Output format: CSV, UTF-8, comma-separated, heading row first, one row per
+  pack. Put any cell that contains a comma, a quote or a line break inside
+  double quotes, and double any quote inside it. Use plain "&", never
+  "&amp;". Use a plain text code block for each file.
+- Send 40 rows at a time ("Part 1 of N"), repeat the heading row in every
+  part, and wait for me to reply "next". Put the REPORT after the last part.
+
+
+=============================================================================
+FILE 1: products.csv   (this goes into the admin import)
+=============================================================================
+
+Heading row, exactly, in this order:
+
+name,brand,form,areas,packSize,mrp,professionalPrice,gstRate,hsnCode,moq,
+description,ingredients,dosage,system,medicineType,slug,active,featured,
+brandMinQty,brandUnitPrice,brandUnitLabel,brandMaxMrp
+
+(The heading row must be ONE line in the file, with no line break.)
+
+Column rules:
+
+name
+  The English name as shown on the site.
+
+brand
+  "Sabka Vaidya" for every pack, unless the site names a different brand
+  on that pack (for example Pranacharya or Flowgra). Then use that name.
+
+form
+  Convert the site's form group to ONE of OUR forms (see FORM MAPPING).
+
+areas
+  Convert the site's care labels to OUR names (see AREAS MAPPING). Several
+  areas go in one quoted cell, separated by commas. Empty if the site
+  shows no care label.
+
+packSize
+  The English pack text as shown: "400 g", "60 capsules", "100 mL".
+
+mrp
+  The MRP in rupees if the site shows one for that pack. If it shows none,
+  copy the brandUnitPrice value here and list the pack under GUESSED.
+  Digits and optional decimal point only. No rupee sign, no commas.
+
+professionalPrice
+  Rupees, only if the site shows it. Otherwise empty.
+
+gstRate
+  A number only (5, 12), only if shown. Otherwise empty.
+
+hsnCode
+  Digits only, only if shown. Otherwise empty.
+
+moq
+  Whole number, only if shown. Otherwise empty.
+
+description
+  The site's description if it shows one. If the site shows none, write
+  exactly:  <name>, <form>, <packSize>.
+  and list the pack under GENERATED. No health or cure claims.
+
+ingredients
+  As listed on the site, separated by semicolons. Empty if not shown.
+
+dosage
+  As listed on the site. Empty if not shown.
+
+system
+  AYURVEDA for "Ayurveda" collections. UNANI for "Unani" collections.
+
+medicineType
+  PATENT for "Patent" collections. AYURVEDIC for "Classical" collections.
+
+slug
+  Lowercase English name plus pack, words joined with hyphens, no spaces,
+  no symbols, unique. Example: dimaghi-chatni-400-g
+
+active
+  yes
+
+featured
+  no  (write yes only if the site marks the pack as featured or
+  bestseller).
+
+brandMinQty
+  The site's Minimum quantity, as a whole number. REQUIRED.
+
+brandUnitPrice
+  The site's Rate divided by 100, in rupees. Example: 22500 becomes 225.
+  Digits and optional decimal point only. REQUIRED.
+
+brandUnitLabel
+  What one unit is called, one lowercase word, chosen from the form:
+    bottle  = liquids, tablets, capsules
+    jar     = powders, pastes, avaleha, teas
+    tube    = creams, ointments, face packs
+    box     = kits, combos, more forms
+    pouch   = sachets, refills
+  REQUIRED.
+
+brandMaxMrp
+  Rupees, only if the site shows the highest MRP a buyer may print.
+  Otherwise empty.
+
+
+FORM MAPPING (site form group -> our form, decide by the product name)
+-----------------------------------------------------------------------
+Tablets & capsules
+    -> "Capsules" if the name or pack says capsule
+    -> "Vati & Gutika" if the name says vati or gutika
+    -> "Guggulu" if the name says guggulu
+    -> otherwise "Single herb tablets"
+Liquids
+    -> "Asava–Arishta" if asava or arishta
+    -> "Kwath" if kwath or kadha
+    -> "Juices & Ark" if juice, swaras or ark
+    -> otherwise "Syrups"
+Oils
+    -> "Taila & Ghrita"
+Pastes & avaleha
+    -> "Avaleha"
+Powders
+    -> "Churna"
+Teas
+    -> "Tea, Shilajit & Prashan"
+Personal care
+    -> "Face packs & ointments"
+More forms
+    -> "Bhasma & Pishti" if bhasma or pishti
+    -> "Gold & Kupipakwa Rasayan" if gold, kupipakwa or rasa
+    -> "Kits & combos" if kit or combo
+    -> otherwise "Tea, Shilajit & Prashan" and list it under GUESSED
+
+The ONLY allowed values for the form column, written exactly like this
+(note the long dash in Asava–Arishta):
+
+    Asava–Arishta
+    Avaleha
+    Bhasma & Pishti
+    Capsules
+    Churna
+    Face packs & ointments
+    Gold & Kupipakwa Rasayan
+    Guggulu
+    Juices & Ark
+    Kits & combos
+    Kwath
+    Single herb tablets
+    Syrups
+    Taila & Ghrita
+    Tea, Shilajit & Prashan
+    Vati & Gutika
+
+
+AREAS MAPPING (site care label -> our name)
+-------------------------------------------
+Digestion & piles    -> Digestive care
+Joint & muscle       -> Joint & muscle care
+Kidney & urinary     -> Kidney care
+Liver health         -> Liver care
+Metabolic & thyroid  -> Diabetes & metabolism
+Respiratory          -> Respiratory care
+Skin & hair          -> Skin care
+Women’s health       -> Women’s health   (curly apostrophe)
+Vein care            -> Heart care       (list under GUESSED)
+
+The ONLY allowed values for areas:
+
+    Brain & mind
+    Diabetes & metabolism
+    Digestive care
+    Heart care
+    Immunity & rasayana
+    Joint & muscle care
+    Kidney care
+    Liver care
+    Respiratory care
+    Sexual wellness
+    Skin care
+    Women’s health
+
+Never invent other area names.
+
+
+=============================================================================
+FILE 2: extras.csv   (kept for reference and for later loading)
+=============================================================================
+
+Heading row, exactly, in this order (one line in the file):
+
+packId,slug,nameHindi,packHindi,collection,formOnSite,careOnSite,
+ratePaise,labelSpec,variants,imageUrls,sizeOfSlug,notes
+
+packId       The site's ID exactly, for example BYB-PAT-AY-002.
+slug         Same slug as in File 1.
+nameHindi    The Hindi name as shown on the site.
+packHindi    The Hindi pack text as shown (for example "400 ग्राम").
+collection   The site's collection text, in English, before conversion.
+formOnSite   The site's own form group, before conversion.
+careOnSite   The site's own care labels, before conversion.
+ratePaise    The site's Rate number, unchanged (for example 22500).
+labelSpec    One of: tube | bottle | jar | pouch
+               tube   = creams, ointments, face packs
+               bottle = liquids, tablets, capsules
+               jar    = powders, pastes, avaleha, teas
+               pouch  = sachets, refills
+variants     Colour or flavour variants shown, separated by semicolons.
+             Empty if none.
+imageUrls    Every photo URL of the pack, main photo first, separated by
+             semicolons. Empty if none.
+sizeOfSlug   If this pack is another size of a product with the same
+             name, the slug of that product's smallest size. Else empty.
+notes        Anything on the site that fits no column (certification,
+             shelf life, batch note). Empty if none.
+
+
+=============================================================================
+REPORT   (send after the last part)
+=============================================================================
+
+1. COUNTS
+   Packs on the site, rows in File 1, rows in File 2. All three must be
+   equal. If not, say which packs are missing.
+
+2. MISSING
+   Every pack with an empty REQUIRED value, and which column:
+   name, brand, form, packSize, mrp, description, brandMinQty,
+   brandUnitPrice, brandUnitLabel.
+
+3. GUESSED and GENERATED
+   Every pack and column where you inferred, defaulted or generated a
+   value (placeholder MRP, generated description, form chosen by
+   guess, Vein care mapping, and so on).
+
+4. DUPLICATES
+   Repeated names, slugs or Pack IDs.
+
+5. CHECK
+   The three smallest and three largest brandUnitPrice values, with pack
+   names, so I can compare them with the site.

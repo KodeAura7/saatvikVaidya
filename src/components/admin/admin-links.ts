@@ -26,6 +26,7 @@ import {
   MessagesSquare,
   MousePointerClick,
   MessageSquareQuote,
+  Flag,
   Package,
   PhoneCall,
   Pill,
@@ -245,6 +246,13 @@ export const adminLinkGroups: AdminLinkGroup[] = [
         label: home.courseFeedback,
         icon: MessageSquareQuote,
         keywords: words.courses,
+      },
+      {
+        href: "/admin/content/talk-reports",
+        area: "content",
+        label: home.talkReports,
+        icon: Flag,
+        keywords: words.threadCategories,
       },
       {
         href: "/admin/content/reels",

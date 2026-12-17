@@ -8,7 +8,11 @@ import {
 } from "@/lib/threads";
 import { threads as copy } from "@/content/threads";
 import { db } from "@/server/db";
-import { createNotifications } from "@/server/notifications/notifications";
+import { logError } from "@/server/errors/record";
+import {
+  createNotifications,
+  createNotificationsOrThrow,
+} from "@/server/notifications/notifications";
 
 // Dr. Talk follows, like Facebook's: any signed-in member can follow a
 // verified doctor, and sees their new threads in the notifications and under
@@ -182,36 +186,73 @@ export async function listPeople(
   }));
 }
 
+/** How many followers are told per database write. */
+export const followerBatchSize = 500;
+
 /**
- * Tells every follower of `authorId` about their new thread. Never throws (see
- * createNotifications), so a failed notification can't undo the post.
+ * Tells every follower of `authorId` about their new thread. Followers are
+ * read in batches (by id, so memory stays small however many there are) and
+ * each batch is saved in one write. A batch that fails is logged to the admin
+ * error log and the next one still goes out. Never throws, so a failed
+ * notification can't undo the post. Returns how many were saved.
  */
 export async function notifyFollowersOfThread(
   authorId: string,
   threadId: number,
   title: string,
+  batchSize: number = followerBatchSize,
 ): Promise<number> {
+  const where = "notifyFollowersOfThread";
+  let author: { name: string } | null;
   try {
-    const author = await db.user.findUnique({
+    author = await db.user.findUnique({
       where: { id: authorId },
       select: { name: true },
     });
-    if (!author) return 0;
-    const followers = await db.userFollow.findMany({
-      where: { followingId: authorId },
-      select: { followerId: true },
-    });
-    return await createNotifications(
-      followers.map(({ followerId }) => ({
-        userId: followerId,
-        kind: "doctor_talk" as const,
-        title: copy.people.notifyPostTitle(author.name),
-        body: title,
-        href: `/doctor-talk/${threadId}`,
-      })),
-    );
   } catch (error) {
-    console.error("notifyFollowersOfThread: not sent.", error);
+    await logError(error, { where, userId: authorId, threadId, step: "author" });
     return 0;
+  }
+  if (!author) return 0;
+
+  let sent = 0;
+  let after: string | null = null;
+  for (let batch = 1; ; batch++) {
+    let followerIds: string[];
+    try {
+      const rows: { followerId: string }[] = await db.userFollow.findMany({
+        where: { followingId: authorId, ...(after && { followerId: { gt: after } }) },
+        orderBy: { followerId: "asc" },
+        take: batchSize,
+        select: { followerId: true },
+      });
+      followerIds = rows.map((row) => row.followerId);
+    } catch (error) {
+      // Can't tell where to go on from, so this is the end of the run.
+      await logError(error, { where, userId: authorId, threadId, batch, step: "followers" });
+      return sent;
+    }
+    if (followerIds.length === 0) return sent;
+    after = followerIds[followerIds.length - 1]!;
+    try {
+      sent += await createNotificationsOrThrow(
+        followerIds.map((userId) => ({
+          userId,
+          kind: "doctor_talk" as const,
+          title: copy.people.notifyPostTitle(author.name),
+          body: title,
+          href: `/doctor-talk/${threadId}`,
+        })),
+      );
+    } catch (error) {
+      await logError(error, {
+        where,
+        userId: authorId,
+        threadId,
+        batch,
+        followers: followerIds.length,
+      });
+    }
+    if (followerIds.length < batchSize) return sent;
   }
 }

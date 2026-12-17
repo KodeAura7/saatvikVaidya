@@ -155,6 +155,68 @@ export const threads = {
     open: (host: string) => `Open link on ${host}`,
     thumbnailAlt: (host: string) => `Preview picture of the link on ${host}`,
   },
+  /** Notifications about replies (title is the line in the bell). */
+  replyNotice: {
+    toThread: (name: string) => `${name} replied to your talk`,
+    toReply: (name: string) => `${name} replied to your comment`,
+  },
+  /** Reporting a reply (the flag under each reply). */
+  replyReport: {
+    open: "Report reply",
+    openFor: (name: string) => `Report ${name}'s reply`,
+    title: "Report this reply",
+    reason: "Reason",
+    send: "Send report",
+    reported: "Thank you. The moderators will look at this reply.",
+  },
+  /** Admin > Dr. Talk reports. */
+  reports: {
+    metaTitle: "Dr. Talk reports",
+    eyebrow: "Content",
+    title: "Dr. Talk reports",
+    description:
+      "Talks and replies that members have reported. Content reported by enough different members is hidden at once, until you have looked at it.",
+    tabs: { open: "Open reports", actioned: "Hidden by moderators" },
+    empty: { open: "No open reports.", actioned: "Nothing hidden by moderators." },
+    columns: {
+      content: "Reported content",
+      reasons: "Reasons",
+      reporters: "Reported by",
+      count: "Reports",
+      actions: "Actions",
+    },
+    kindThread: "Talk",
+    kindReply: "Reply",
+    by: (name: string) => `by ${name}`,
+    inTalk: (title: string) => `in "${title}"`,
+    hiddenBadge: "Hidden",
+    visibleBadge: "Visible",
+    reasonCount: (reason: string, n: number) => (n > 1 ? `${reason} (${n})` : reason),
+    open: "Open talk",
+    hide: "Hide",
+    restore: "Restore",
+    delete: "Delete",
+    dismiss: "Dismiss reports",
+    confirmDelete: "Delete this permanently?",
+    describe: (kind: string, name: string) => `${kind} by ${name}`,
+    notices: {
+      hidden: "Hidden.",
+      restored: "Restored. The reports were dismissed.",
+      deleted: "Deleted.",
+      dismissed: "Reports dismissed.",
+      missing: "That item could not be found.",
+    },
+  },
+  moreReplies: {
+    button: "Load more replies",
+    loading: "Loading…",
+    error: "Could not load more replies. Please try again.",
+  },
+  loadMore: {
+    button: "Load more talks",
+    loading: "Loading…",
+    error: "Could not load more talks. Please try again.",
+  },
   menu: {
     open: "Post options",
     title: "Post options",

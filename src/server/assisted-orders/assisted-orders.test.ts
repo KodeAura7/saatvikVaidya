@@ -246,6 +246,18 @@ describe("placing from the link", () => {
     expect(await resendAssistedOrderLink(id)).toEqual({ ok: false, error: "closed" });
     expect((await listAssistedOrders({ page: 1, status: "cancelled" })).rows.map((row) => row.id)).toEqual([id]);
   });
+
+  it("can be cancelled by staff after its link has expired", async () => {
+    const staff = await makeAdmin(db);
+    const buyer = await customer();
+    const product = await makeProduct(db);
+    const id = await prepared(staff, buyer.userId, [{ productId: product.id, quantity: 1 }]);
+    await db.assistedOrder.update({ where: { id }, data: { expiresAt: new Date(Date.now() - 1000) } });
+
+    expect(await cancelAssistedOrder(staff, id)).toBe(true);
+    expect((await listAssistedOrders({ page: 1, status: "cancelled" })).rows.map((row) => row.id)).toEqual([id]);
+    expect((await listAssistedOrders({ page: 1, status: "expired" })).rows).toEqual([]);
+  });
 });
 
 describe("confirming on a call", () => {

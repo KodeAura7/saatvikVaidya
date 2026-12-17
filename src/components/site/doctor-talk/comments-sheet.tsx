@@ -21,7 +21,12 @@ import { ReplyForm } from "./thread-forms";
 // tap outside or press Esc to close it. Without JavaScript, or with a
 // new-tab click, it is a plain link to the thread page.
 
-type Loaded = { replyCount: number; replies: ReplyView[]; canReply: boolean };
+type Loaded = {
+  replyCount: number;
+  replies: ReplyView[];
+  canReply: boolean;
+  nextCursor: string | null;
+};
 
 /** Drags shorter than this (in px) spring back instead of closing. */
 const CLOSE_DRAG = 110;
@@ -60,6 +65,7 @@ export function CommentsButton({
         replyCount: result.replyCount ?? 0,
         replies: result.replies,
         canReply: Boolean(result.canReply),
+        nextCursor: result.nextCursor ?? null,
       });
       setStatus("ready");
     } catch {
@@ -184,6 +190,7 @@ export function CommentsButton({
                     threadId={threadId}
                     onPosted={load}
                     variant="plain"
+                    nextCursor={data.nextCursor}
                   />
                   <Link
                     href={href}

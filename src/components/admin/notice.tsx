@@ -1,7 +1,7 @@
 import { NoticeToast } from "@/components/admin/notice-toast";
 import { admin as copy } from "@/content/admin";
 
-export const noticeKeys = ["created", "saved", "deleted"] as const;
+export const noticeKeys = ["created", "saved", "deleted", "inUse"] as const;
 export type NoticeKey = (typeof noticeKeys)[number];
 
 /** The `?notice=` a form sets when it redirects back to a list. */
