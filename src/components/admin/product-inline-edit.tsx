@@ -14,18 +14,40 @@ import { useRouter } from "next/navigation";
 import * as Menu from "@radix-ui/react-dropdown-menu";
 import { Check, ChevronDown } from "lucide-react";
 import { inlineUpdateAction } from "@/app/admin/catalogue/inline-actions";
+import { inlineUpdateCategoriesAction } from "@/app/admin/content/category-bulk-actions";
 import { FormAlert } from "@/components/site/auth/form-alert";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalContent } from "@/components/ui/modal";
+import { adminCategories as categoryCopy } from "@/content/admin-site";
 import { productInline as copy } from "@/content/product-inline";
 import { cn } from "@/lib/cn";
 import { registerNavigationGuard } from "@/lib/unsaved-guard";
 
 type Line = "top" | "brand";
-type Draft = { formId?: number; category?: string; areaIds?: number[] };
+type Draft = {
+  formId?: number;
+  category?: string;
+  areaIds?: number[];
+  name?: string;
+  key?: string;
+  active?: boolean;
+  sortOrder?: number;
+  showInTopBrands?: boolean;
+  showInBuildBrand?: boolean;
+};
+type SaveResult = { ok: boolean; message: string; saved: number[] };
+type Strings = {
+  barStatus: (n: number) => string;
+  leaveBody: (n: number) => string;
+  genericError: string;
+};
+const productStrings: Strings = {
+  barStatus: copy.barStatus,
+  leaveBody: copy.leave.body,
+  genericError: copy.errors.generic,
+};
 
 type Edit = {
-  line: Line;
   drafts: Record<number, Draft>;
   /** Records a cell's value; a value equal to the saved one clears the draft. */
   setField: <K extends keyof Draft>(
@@ -86,6 +108,47 @@ export function InlineEditProvider({
   line: Line;
   children: ReactNode;
 }) {
+  return (
+    <InlineEditCore
+      onSave={(rows) => inlineUpdateAction(line, rows)}
+      strings={productStrings}
+    >
+      {children}
+    </InlineEditCore>
+  );
+}
+
+const categoryStrings: Strings = {
+  barStatus: categoryCopy.inline.barStatus,
+  leaveBody: categoryCopy.inline.leaveBody,
+  genericError: copy.errors.generic,
+};
+
+/** The same unsaved-edits bar for the categories table. */
+export function CategoryInlineEditProvider({
+  children,
+}: {
+  children: ReactNode;
+}) {
+  return (
+    <InlineEditCore
+      onSave={inlineUpdateCategoriesAction}
+      strings={categoryStrings}
+    >
+      {children}
+    </InlineEditCore>
+  );
+}
+
+function InlineEditCore({
+  onSave,
+  strings,
+  children,
+}: {
+  onSave: (rows: Array<{ id: number } & Draft>) => Promise<SaveResult>;
+  strings: Strings;
+  children: ReactNode;
+}) {
   const router = useRouter();
   const [drafts, setDrafts] = useState<Record<number, Draft>>({});
   const [error, setError] = useState<string | null>(null);
@@ -126,7 +189,7 @@ export function InlineEditProvider({
     }));
     if (rows.length === 0) return true;
     try {
-      const result = await inlineUpdateAction(line, rows);
+      const result = await onSave(rows);
       startTransition(() => {
         router.refresh();
         setDrafts((current) => {
@@ -139,10 +202,10 @@ export function InlineEditProvider({
       else setError(result.message);
       return result.ok;
     } catch {
-      setError(copy.errors.generic);
+      setError(strings.genericError);
       return false;
     }
-  }, [drafts, line, router]);
+  }, [drafts, onSave, strings, router]);
 
   const cancel = useCallback(() => {
     setDrafts({});
@@ -181,10 +244,7 @@ export function InlineEditProvider({
     };
   }, [dirty, router]);
 
-  const value = useMemo<Edit>(
-    () => ({ line, drafts, setField }),
-    [line, drafts, setField],
-  );
+  const value = useMemo<Edit>(() => ({ drafts, setField }), [drafts, setField]);
   const busy = pending;
 
   return (
@@ -192,13 +252,13 @@ export function InlineEditProvider({
       {(dirty > 0 || error || notice) && (
         <div
           role="region"
-          aria-label={copy.barStatus(dirty)}
+          aria-label={strings.barStatus(dirty)}
           className="sticky top-2 z-30 mt-2 flex flex-wrap items-center gap-3 rounded-lg border border-brand bg-brand-soft px-3 py-2 shadow-raised"
         >
           {dirty > 0 ? (
             <>
               <p className="mr-auto text-sm font-bold text-brand" role="status">
-                {copy.barStatus(dirty)}
+                {strings.barStatus(dirty)}
               </p>
               <Button
                 size="sm"
@@ -232,7 +292,7 @@ export function InlineEditProvider({
       >
         <ModalContent
           title={copy.leave.title}
-          description={copy.leave.body(dirty)}
+          description={strings.leaveBody(dirty)}
         >
           <div className="flex flex-col gap-3">
             <Button
@@ -399,5 +459,123 @@ export function InlineAreas({
         </Menu.Content>
       </Menu.Portal>
     </Menu.Root>
+  );
+}
+
+type CategoryField =
+  | "name"
+  | "key"
+  | "sortOrder"
+  | "active"
+  | "showInTopBrands"
+  | "showInBuildBrand";
+
+/** A text or whole-number box that edits one category's name, key or display order in the table. */
+export function InlineCategoryText({
+  id,
+  rowName,
+  field,
+  fieldLabel,
+  original,
+  maxLength,
+  numeric,
+  mono,
+}: {
+  id: number;
+  rowName: string;
+  field: "name" | "key" | "sortOrder";
+  fieldLabel: string;
+  original: string | number;
+  maxLength?: number;
+  numeric?: boolean;
+  mono?: boolean;
+}) {
+  const { drafts, setField } = useEdit();
+  const draft = drafts[id]?.[field];
+  // What is being typed stays as typed (even half-finished, like "-") until the box loses focus.
+  const [typed, setTyped] = useState<string | null>(null);
+  const current =
+    typed ?? (draft === undefined ? String(original) : String(draft));
+  return (
+    <input
+      type={numeric ? "number" : "text"}
+      inputMode={numeric ? "numeric" : undefined}
+      data-no-spin={numeric ? "" : undefined}
+      step={numeric ? 1 : undefined}
+      maxLength={maxLength}
+      autoCapitalize={field === "key" ? "none" : undefined}
+      autoComplete="off"
+      spellCheck={false}
+      aria-label={`${fieldLabel} for ${rowName}`}
+      value={current}
+      onBlur={() => setTyped(null)}
+      onChange={(event) => {
+        const raw = event.target.value;
+        setTyped(raw);
+        if (field === "sortOrder") {
+          const n = Number(raw);
+          // An empty or half-typed number leaves the last valid value alone.
+          if (raw.trim() === "" || !Number.isInteger(n)) return;
+          setField(id, "sortOrder", n, Number(original));
+        } else if (field === "name") {
+          if (raw.trim() === "") return; // a name can't be blank
+          setField(id, "name", raw.trim(), String(original));
+        } else {
+          const key = raw.trim().toLowerCase();
+          // Only a valid key (lowercase words joined by dashes) becomes a change.
+          if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(key) || key.length > 64) return;
+          setField(id, "key", key, String(original));
+        }
+      }}
+      className={cn(
+        controlClass,
+        "md:w-full md:min-w-40",
+        numeric && "md:w-20 md:min-w-0",
+        mono && "font-mono",
+        draft === undefined ? "border-line" : editedClass,
+      )}
+    />
+  );
+}
+
+/** A select that edits one category's Active/Hidden or Yes/No cell in the table. */
+export function InlineCategoryFlag({
+  id,
+  rowName,
+  field,
+  fieldLabel,
+  original,
+  onLabel,
+  offLabel,
+}: {
+  id: number;
+  rowName: string;
+  field: Extract<
+    CategoryField,
+    "active" | "showInTopBrands" | "showInBuildBrand"
+  >;
+  fieldLabel: string;
+  original: boolean;
+  onLabel: string;
+  offLabel: string;
+}) {
+  const { drafts, setField } = useEdit();
+  const draft = drafts[id]?.[field];
+  const current = draft === undefined ? original : draft;
+  return (
+    <select
+      aria-label={`${fieldLabel} for ${rowName}`}
+      value={current ? "1" : "0"}
+      onChange={(event) =>
+        setField(id, field, event.target.value === "1", original)
+      }
+      className={cn(
+        controlClass,
+        draft === undefined ? "border-line" : editedClass,
+      )}
+    >
+      <option value="1">{onLabel}</option>
+      <option value="0">{offLabel}</option>
+    </select>
   );
 }

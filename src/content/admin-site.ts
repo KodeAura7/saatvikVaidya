@@ -485,6 +485,16 @@ export const adminCategories = {
     { value: "items", label: "Fewest items" },
     { value: "-updated", label: "Recently updated" },
   ],
+  inline: {
+    editLabel: (field: string, name: string) => `${field} for ${name}`,
+    invalid: "Those changes could not be saved. Reload the page and try again.",
+    saved: (n: number) => `${n.toLocaleString("en-IN")} ${n === 1 ? "category" : "categories"} saved.`,
+    partial: (saved: number, failed: number) =>
+      `${saved.toLocaleString("en-IN")} saved. ${failed.toLocaleString("en-IN")} could not be saved (a key may already be in use) and ${failed === 1 ? "is" : "are"} still marked as changed.`,
+    barStatus: (n: number) => `${n.toLocaleString("en-IN")} ${n === 1 ? "category" : "categories"} changed, not saved yet`,
+    leaveBody: (n: number) =>
+      `${n.toLocaleString("en-IN")} ${n === 1 ? "category" : "categories"} in the table changed and not saved. Save them first, or cancel the changes, before you leave this view.`,
+  },
   bulk: {
     selectAll: "Select all categories on this page",
     selectRow: (name: string) => `Select ${name}`,

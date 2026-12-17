@@ -6,6 +6,8 @@ import {
   bulkDeleteCategories,
   bulkSetCategoriesActive,
   categoryBulkIdsSchema,
+  categoryInlineRowsSchema,
+  inlineUpdateCategories,
 } from "@/server/admin/category-list";
 import { requireAdmin } from "@/server/auth/session";
 import { contentTags } from "@/server/content/cache";
@@ -44,4 +46,20 @@ export async function bulkDeleteCategoriesAction(formData: FormData): Promise<Ca
   const result = await bulkDeleteCategories(ids, user.id);
   refresh();
   return { ok: result.deleted > 0, message: copy.bulk.deleted(result.deleted, result.blocked) };
+}
+
+export type CategoryInlineState = { ok: boolean; message: string; saved: number[]; failed: number[] };
+
+/** Saves the edits made in the categories table. */
+export async function inlineUpdateCategoriesAction(rows: unknown): Promise<CategoryInlineState> {
+  const { user } = await requireAdmin("content");
+  const parsed = categoryInlineRowsSchema.safeParse(rows);
+  if (!parsed.success) return { ok: false, message: copy.inline.invalid, saved: [], failed: [] };
+  const result = await inlineUpdateCategories(parsed.data, user.id);
+  if (result.saved.length > 0) refresh();
+  return {
+    ok: result.failed.length === 0,
+    message: result.failed.length === 0 ? copy.inline.saved(result.saved.length) : copy.inline.partial(result.saved.length, result.failed.length),
+    ...result,
+  };
 }

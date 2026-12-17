@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { Plus, Search, X } from "lucide-react";
-import { ActiveBadge } from "@/components/admin/badges";
 import { CategoryBulkBar } from "@/components/admin/category-bulk";
 import {
   DataTable,
@@ -26,6 +25,11 @@ import {
   SelectAllCheck,
 } from "@/components/admin/product-bulk";
 import { RefreshButton } from "@/components/admin/refresh-button";
+import {
+  CategoryInlineEditProvider,
+  InlineCategoryFlag,
+  InlineCategoryText,
+} from "@/components/admin/product-inline-edit";
 import { RowActions } from "@/components/admin/row-actions";
 import { SortTh } from "@/components/admin/sort-header";
 import { buttonClasses } from "@/components/ui/button";
@@ -198,19 +202,33 @@ export async function CategoryList({
     }
   };
 
-  const yesNo = (value: boolean) => (value ? text.yes : text.no);
   const bodyCell = (c: CategoryColumn, row: CategoryRow) => {
     switch (c) {
       case "name":
         return (
-          <Td key={c} className="font-bold break-words text-ink md:max-w-72">
-            {row.name}
+          <Td key={c} label={label(c)} className="md:min-w-48">
+            <InlineCategoryText
+              id={row.id}
+              rowName={row.name}
+              field="name"
+              fieldLabel={label(c)}
+              original={row.name}
+              maxLength={80}
+            />
           </Td>
         );
       case "key":
         return (
           <Td key={c} label={label(c)}>
-            <code className="text-small break-all">{row.key}</code>
+            <InlineCategoryText
+              id={row.id}
+              rowName={row.name}
+              field="key"
+              fieldLabel={label(c)}
+              original={row.key}
+              maxLength={64}
+              mono
+            />
           </Td>
         );
       case "kind":
@@ -226,7 +244,7 @@ export async function CategoryList({
               href={`/admin/catalogue?${row.kind === "FORM" ? "form" : "area"}=${row.id}`}
               aria-label={copy.viewItems(row.items, row.name)}
               title={copy.viewItems(row.items, row.name)}
-              className="font-bold text-primary underline-offset-2 hover:underline"
+              className="text-primary font-bold underline-offset-2 hover:underline"
             >
               {formatNumber(row.items)}
             </Link>
@@ -235,25 +253,64 @@ export async function CategoryList({
       case "topBrands":
         return (
           <Td key={c} label={label(c)}>
-            {row.kind === "FORM" ? yesNo(row.showInTopBrands) : text.notApplicable}
+            {row.kind === "FORM" ? (
+              <InlineCategoryFlag
+                id={row.id}
+                rowName={row.name}
+                field="showInTopBrands"
+                fieldLabel={label(c)}
+                original={row.showInTopBrands}
+                onLabel={text.yes}
+                offLabel={text.no}
+              />
+            ) : (
+              text.notApplicable
+            )}
           </Td>
         );
       case "buildBrand":
         return (
           <Td key={c} label={label(c)}>
-            {row.kind === "FORM" ? yesNo(row.showInBuildBrand) : text.notApplicable}
+            {row.kind === "FORM" ? (
+              <InlineCategoryFlag
+                id={row.id}
+                rowName={row.name}
+                field="showInBuildBrand"
+                fieldLabel={label(c)}
+                original={row.showInBuildBrand}
+                onLabel={text.yes}
+                offLabel={text.no}
+              />
+            ) : (
+              text.notApplicable
+            )}
           </Td>
         );
       case "status":
         return (
           <Td key={c} label={label(c)}>
-            <ActiveBadge active={row.active} />
+            <InlineCategoryFlag
+              id={row.id}
+              rowName={row.name}
+              field="active"
+              fieldLabel={label(c)}
+              original={row.active}
+              onLabel={text.statuses.active}
+              offLabel={text.statuses.hidden}
+            />
           </Td>
         );
       case "order":
         return (
           <Td key={c} label={label(c)}>
-            {row.sortOrder}
+            <InlineCategoryText
+              id={row.id}
+              rowName={row.name}
+              field="sortOrder"
+              fieldLabel={label(c)}
+              original={row.sortOrder}
+              numeric
+            />
           </Td>
         );
       default:
@@ -412,44 +469,46 @@ export async function CategoryList({
       </div>
       <BulkProvider pageIds={categories.map((row) => row.id)}>
         <CategoryBulkBar />
-        <DataTable caption={spec.plural} className="mt-2">
-          <THead>
-            <Th className="w-12">
-              <SelectAllCheck label={text.bulk.selectAll} />
-            </Th>
-            {cols.map(headCell)}
-            <Th>
-              <span className="sr-only">{copy.columns.actions}</span>
-            </Th>
-          </THead>
-          <TBody>
-            {categories.length === 0 && (
-              <EmptyRow colSpan={2 + cols.length}>
-                {filtered ? adminCopy.common.noResults : copy.empty}
-              </EmptyRow>
-            )}
-            {categories.map((row) => (
-              <Tr key={row.id}>
-                <Td>
-                  <RowCheck
-                    id={row.id}
-                    name={row.name}
-                    label={text.bulk.selectRow(row.name)}
-                  />
-                </Td>
-                {cols.map((c) => bodyCell(c, row))}
-                <Td>
-                  <RowActions
-                    editHref={`${basePath}/${row.id}/edit`}
-                    deleteAction={deleteHomeAction.bind(null, "category")}
-                    id={row.id}
-                    name={row.name}
-                  />
-                </Td>
-              </Tr>
-            ))}
-          </TBody>
-        </DataTable>
+        <CategoryInlineEditProvider>
+          <DataTable caption={spec.plural} className="mt-2">
+            <THead>
+              <Th className="w-12">
+                <SelectAllCheck label={text.bulk.selectAll} />
+              </Th>
+              {cols.map(headCell)}
+              <Th>
+                <span className="sr-only">{copy.columns.actions}</span>
+              </Th>
+            </THead>
+            <TBody>
+              {categories.length === 0 && (
+                <EmptyRow colSpan={2 + cols.length}>
+                  {filtered ? adminCopy.common.noResults : copy.empty}
+                </EmptyRow>
+              )}
+              {categories.map((row) => (
+                <Tr key={row.id}>
+                  <Td>
+                    <RowCheck
+                      id={row.id}
+                      name={row.name}
+                      label={text.bulk.selectRow(row.name)}
+                    />
+                  </Td>
+                  {cols.map((c) => bodyCell(c, row))}
+                  <Td>
+                    <RowActions
+                      editHref={`${basePath}/${row.id}/edit`}
+                      deleteAction={deleteHomeAction.bind(null, "category")}
+                      id={row.id}
+                      name={row.name}
+                    />
+                  </Td>
+                </Tr>
+              ))}
+            </TBody>
+          </DataTable>
+        </CategoryInlineEditProvider>
       </BulkProvider>
       <Pagination
         basePath={basePath}

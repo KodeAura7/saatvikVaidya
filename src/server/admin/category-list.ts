@@ -3,6 +3,7 @@ import { z } from "zod";
 import { sortField, sortRows, type Sort } from "@/lib/admin-sort";
 import { db } from "@/server/db";
 import { diffFields, logAdminAction } from "./audit";
+import { contentKey, sortOrder } from "./form";
 import { ADMIN_PRODUCTS_PAGE_SIZE, ADMIN_PRODUCTS_PAGE_SIZES } from "./catalogue";
 
 // The Categories list in /admin/content/categories: search, filters, sorting,
@@ -205,4 +206,58 @@ export async function bulkDeleteCategories(ids: number[], actorId: string): Prom
     }
   }
   return { deleted, blocked };
+}
+
+// ─── In-table editing ───────────────────────────────────────────────────────
+
+const rowId = z.number().int().positive().max(2_147_483_647);
+
+/** The cells the table lets the admin edit in place; each row carries only what changed. */
+export const categoryInlineRowsSchema = z
+  .array(
+    z.object({
+      id: rowId,
+      name: z.string().trim().min(1).max(80).optional(),
+      key: contentKey("Invalid key").optional(),
+      active: z.boolean().optional(),
+      sortOrder: sortOrder("Invalid order").optional(),
+      showInTopBrands: z.boolean().optional(),
+      showInBuildBrand: z.boolean().optional(),
+    }),
+  )
+  .min(1)
+  .max(CATEGORY_BULK_MAX_IDS);
+export type CategoryInlineRow = z.infer<typeof categoryInlineRowsSchema>[number];
+
+/** Saves each row's changed cells (own transaction and audit entry); ids that failed (such as a key already taken) come back in `failed`. */
+export async function inlineUpdateCategories(rows: CategoryInlineRow[], actorId: string): Promise<{ saved: number[]; failed: number[] }> {
+  const saved: number[] = [];
+  const failed: number[] = [];
+  const seen = new Set<number>();
+  for (const { id, ...data } of rows) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    try {
+      const ok = await db.$transaction(async (tx) => {
+        const existing = await tx.category.findUnique({ where: { id } });
+        if (!existing) return false;
+        // The two placement flags only mean something for product forms.
+        if (existing.kind !== "FORM") {
+          delete data.showInTopBrands;
+          delete data.showInBuildBrand;
+        }
+        const before = { name: existing.name, key: existing.key, active: existing.active, sortOrder: existing.sortOrder, showInTopBrands: existing.showInTopBrands, showInBuildBrand: existing.showInBuildBrand };
+        const changes = diffFields(before, { ...before, ...data });
+        if (Object.keys(changes).length === 0) return true;
+        await tx.category.update({ where: { id }, data });
+        await logAdminAction(tx, { actorId, action: "home.update", resource: "Category", resourceId: id, changes });
+        return true;
+      });
+      (ok ? saved : failed).push(id);
+    } catch {
+      // A key another category already uses (the database says no).
+      failed.push(id);
+    }
+  }
+  return { saved, failed };
 }

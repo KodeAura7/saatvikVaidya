@@ -7,6 +7,8 @@ import {
   bulkDeleteCategories,
   bulkSetCategoriesActive,
   categoryFiltersSchema,
+  categoryInlineRowsSchema,
+  inlineUpdateCategories,
   listAdminCategories,
   parseCategoryColumns,
 } from "./category-list";
@@ -98,5 +100,20 @@ describe("categories bulk changes", () => {
     expect(await db.category.findUnique({ where: { id: used.id } })).not.toBeNull();
     expect(await db.category.findUnique({ where: { id: free.id } })).toBeNull();
     expect(await db.adminLog.count({ where: { resource: "Category", action: "home.delete" } })).toBe(1);
+  });
+
+  it("saves in-table edits, audits them and reports a key already in use", async () => {
+    const [a, b, c] = await db.category.findMany({ where: { kind: "FORM" }, take: 3, orderBy: { id: "asc" } });
+    const rows = categoryInlineRowsSchema.parse([
+      { id: a.id, name: "Renamed form", key: "renamed-form", sortOrder: 7, active: false, showInTopBrands: true },
+      { id: b.id, key: c.key },
+    ]);
+    const result = await inlineUpdateCategories(rows, adminId);
+    expect(result).toEqual({ saved: [a.id], failed: [b.id] });
+    const after = await db.category.findUniqueOrThrow({ where: { id: a.id } });
+    expect(after).toMatchObject({ name: "Renamed form", key: "renamed-form", sortOrder: 7, active: false, showInTopBrands: true });
+    expect(await db.adminLog.count({ where: { resource: "Category", resourceId: String(a.id), action: "home.update" } })).toBe(1);
+    expect(categoryInlineRowsSchema.safeParse([{ id: a.id, key: "Bad Key" }]).success).toBe(false);
+    expect(categoryInlineRowsSchema.safeParse([{ id: a.id, name: " " }]).success).toBe(false);
   });
 });
