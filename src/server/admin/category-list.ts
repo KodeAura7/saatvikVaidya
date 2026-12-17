@@ -261,3 +261,30 @@ export async function inlineUpdateCategories(rows: CategoryInlineRow[], actorId:
   }
   return { saved, failed };
 }
+
+// ─── Items attached to one category ─────────────────────────────────────────
+
+export const CATEGORY_ITEMS_SHOWN = 50;
+
+export type CategoryItem = { id: number; name: string; active: boolean; line: "top" | "brand" };
+
+/** The products in a product form, or in a practice area (the first few, plus the full count). Callers check the admin session first. */
+export async function listCategoryItems(id: number): Promise<{ kind: "FORM" | "PRACTICE_AREA"; total: number; items: CategoryItem[] } | null> {
+  const category = await db.category.findUnique({ where: { id }, select: { kind: true } });
+  if (!category) return null;
+  const where = category.kind === "FORM" ? { formId: id } : { practiceAreas: { some: { id } } };
+  const [total, rows] = await Promise.all([
+    db.product.count({ where }),
+    db.product.findMany({
+      where,
+      select: { id: true, name: true, active: true, brandEligible: true },
+      orderBy: { name: "asc" },
+      take: CATEGORY_ITEMS_SHOWN,
+    }),
+  ]);
+  return {
+    kind: category.kind,
+    total,
+    items: rows.map((r) => ({ id: r.id, name: r.name, active: r.active, line: r.brandEligible ? "brand" : "top" })),
+  };
+}

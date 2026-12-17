@@ -87,7 +87,8 @@ export async function deleteHomeAction(kind: string, formData: FormData): Promis
   if (kind === "category") {
     // A product form still in use can't be deleted; say why instead of erroring.
     const result = await bulkDeleteCategories([id.data], user.id);
-    if (result.blocked > 0) redirect(`${listPath(kind)}?notice=inUse`);
+    // Send the admin to the category itself, where the products using it are listed.
+    if (result.blocked > 0) redirect(`${listPath(kind)}/${id.data}/edit?notice=inUse#items`);
     afterChange();
     redirect(`${listPath(kind)}?notice=deleted`);
   }

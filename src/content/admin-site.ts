@@ -485,6 +485,16 @@ export const adminCategories = {
     { value: "items", label: "Fewest items" },
     { value: "-updated", label: "Recently updated" },
   ],
+  items: {
+    title: (name: string) => `Items in ${name}`,
+    countForm: (n: number) => `${n.toLocaleString("en-IN")} ${n === 1 ? "product uses" : "products use"} this product form.`,
+    countArea: (n: number) => `${n.toLocaleString("en-IN")} ${n === 1 ? "product is" : "products are"} in this practice area.`,
+    empty: "No products are attached to this category yet.",
+    lines: { top: "Top Brands", brand: "Build Your Brand" },
+    showing: (shown: number, total: number) => `Showing the first ${shown.toLocaleString("en-IN")} of ${total.toLocaleString("en-IN")}.`,
+    viewAll: "View all in the catalogue",
+    open: (name: string) => `Open ${name}`,
+  },
   inline: {
     editLabel: (field: string, name: string) => `${field} for ${name}`,
     invalid: "Those changes could not be saved. Reload the page and try again.",

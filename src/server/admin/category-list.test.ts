@@ -9,6 +9,7 @@ import {
   categoryFiltersSchema,
   categoryInlineRowsSchema,
   inlineUpdateCategories,
+  listCategoryItems,
   listAdminCategories,
   parseCategoryColumns,
 } from "./category-list";
@@ -115,5 +116,14 @@ describe("categories bulk changes", () => {
     expect(await db.adminLog.count({ where: { resource: "Category", resourceId: String(a.id), action: "home.update" } })).toBe(1);
     expect(categoryInlineRowsSchema.safeParse([{ id: a.id, key: "Bad Key" }]).success).toBe(false);
     expect(categoryInlineRowsSchema.safeParse([{ id: a.id, name: " " }]).success).toBe(false);
+  });
+
+  it("lists the products attached to a category", async () => {
+    const form = await db.category.findFirstOrThrow({ where: { kind: "FORM", formProducts: { some: {} } } });
+    const data = await listCategoryItems(form.id);
+    expect(data?.kind).toBe("FORM");
+    expect(data?.total).toBe(await db.product.count({ where: { formId: form.id } }));
+    expect(data!.items.length).toBeGreaterThan(0);
+    expect(await listCategoryItems(999_999)).toBeNull();
   });
 });
