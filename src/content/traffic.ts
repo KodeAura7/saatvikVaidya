@@ -17,7 +17,7 @@ export const traffic = {
   by: "Show by",
   groupings: { day: "Day", week: "Week", month: "Month" },
   apply: "Show",
-  reset: "Last 30 days",
+  reset: "Reset",
   range: (from: string, to: string) => `From ${from} to ${to}, India time.`,
 
   figures: {
@@ -63,6 +63,47 @@ export const traffic = {
     } as Record<string, string>,
   },
   empty: "No page views in this period yet.",
+  data: {
+    title: "Export and import",
+    exportTitle: "Export CSV",
+    exportNote:
+      "Downloads the day-by-day figures for the period above. Choose which types to include; the file can be loaded back with Import.",
+    legend: "Records to export",
+    all: "Select all",
+    none: "Clear",
+    exportButton: "Download CSV",
+    types: {
+      total: { title: "Daily totals", body: "All page views and visitors for each day." },
+      section: { title: "Modules", body: "Views and visitors for each part of the site." },
+      path: { title: "Pages", body: "Views and visitors for each page." },
+      audience: { title: "Account types", body: "Views by account type and guests." },
+      device: { title: "Devices", body: "Phone, tablet and computer." },
+    } as Record<string, { title: string; body: string }>,
+    importTitle: "Import CSV",
+    importNote:
+      "Loads daily figures from a file exported here. Figures for the same day, type and key are replaced. Days still counted from live page views (the last 90 days) are skipped.",
+    importFile: "CSV file",
+    importPick: "Types to import",
+    confirm: "I understand this replaces existing daily figures.",
+    importButton: "Import CSV",
+    errors: {
+      noFile: "Choose a CSV file.",
+      confirm: "Tick the box to confirm.",
+      noTypes: "Choose at least one type.",
+      encoding: "That doesn't look like a CSV file.",
+      tooLarge: "That file is too large (5 MB at most).",
+      columns: (names: string) => `The first row must have these columns: ${names}.`,
+      empty: "The file has no rows.",
+      tooMany: (max: number) => `Too many rows (${max.toLocaleString("en-IN")} at most).`,
+      failed: "The import failed. Nothing was changed.",
+    },
+    done: (n: number) => `${n.toLocaleString("en-IN")} ${n === 1 ? "row" : "rows"} imported.`,
+    skipped: {
+      kind: (n: number) => `${n} skipped: type not chosen.`,
+      recent: (n: number) => `${n} skipped: recent days are counted from live page views.`,
+      invalid: (n: number) => `${n} skipped: missing or wrong values.`,
+    },
+  },
   privacyNote:
     "How it's counted: the browser reports each page after it has loaded. A visitor is recognised for one day only, from a scrambled code that can't be traced back to a person; no account is linked to a view. Detailed rows are kept 90 days, then only daily totals.",
 

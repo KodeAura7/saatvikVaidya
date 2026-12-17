@@ -21,7 +21,7 @@ const CRC_TABLE = (() => {
   return table;
 })();
 
-function crc32(crc: number, chunk: Uint8Array): number {
+export function crc32(crc: number, chunk: Uint8Array): number {
   let c = ~crc >>> 0;
   for (let i = 0; i < chunk.length; i++) c = CRC_TABLE[(c ^ chunk[i]) & 0xff] ^ (c >>> 8);
   return ~c >>> 0;
@@ -29,7 +29,7 @@ function crc32(crc: number, chunk: Uint8Array): number {
 
 const EXTENSIONS: Record<string, string> = { "image/jpeg": "jpg", "image/png": "png", "image/webp": "webp" };
 
-function dosDateTime(date: Date) {
+export function dosDateTime(date: Date) {
   const time = (date.getHours() << 11) | (date.getMinutes() << 5) | (date.getSeconds() >> 1);
   const day = ((date.getFullYear() - 1980) << 9) | ((date.getMonth() + 1) << 5) | date.getDate();
   return { time, day };

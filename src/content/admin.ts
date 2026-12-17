@@ -1357,7 +1357,7 @@ export const admin = {
     by: "Group sales by",
     groupings: { day: "Day", week: "Week", month: "Month" },
     apply: "Show report",
-    reset: "Last 30 days",
+    reset: "Reset",
     range: (from: string, to: string) => `${from} to ${to}`,
     rangeCapped: (days: number) => `Reports cover up to ${days} days at a time.`,
     sales: {
@@ -1403,9 +1403,22 @@ export const admin = {
     },
     export: {
       title: "Export CSV",
-      note: "Downloads the orders or users for the period above. Every export is recorded in the admin log.",
-      orders: "Download orders CSV",
-      users: "Download users CSV",
+      note: "Choose which records to download for the period above. One type is a CSV file; several are a ZIP with one CSV each. Every export is recorded in the admin log.",
+      legend: "Records to export",
+      all: "Select all",
+      none: "Clear",
+      button: "Download",
+      types: {
+        orders: { title: "Orders", body: "Every order placed in the period." },
+        users: { title: "Users", body: "Everyone who joined in the period." },
+        sales: { title: "Sales by period", body: "Paid orders and sales, grouped as shown above." },
+        status: { title: "Orders by status", body: "How many orders are in each status." },
+        "top-products": { title: "Top products", body: "The best sellers by units." },
+        "new-users": { title: "New users by type", body: "New sign-ups for each account type." },
+        coins: { title: "Saatvik Coins", body: "Issued, redeemed and taken back." },
+      } as Record<string, { title: string; body: string }>,
+      importNote:
+        "Import isn't offered here: orders and accounts are created by the shop and sign-up flows, so a file can't safely add them. Traffic figures can be imported on the Traffic page.",
     },
   },
   coins: {

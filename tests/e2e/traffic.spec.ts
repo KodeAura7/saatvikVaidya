@@ -97,3 +97,63 @@ test("admins see views by module, page, account type and device", async ({ page,
     await db.pageView.deleteMany({ where: { path } });
   }
 });
+
+test("admins export traffic by type, import it back, and reset the period", async ({ page, baseURL }) => {
+  const errors = collectErrors(page);
+  const db = e2eDb();
+  const path = `/products/${E2E_CONTENT_PREFIX}traffic-${randomBytes(4).toString("hex")}`;
+  const day = istDay();
+  await db.pageView.createMany({
+    data: Array.from({ length: 7 }, (_, i) => ({
+      day,
+      path,
+      section: "shop",
+      device: "mobile",
+      visitor: `e2f${String(i).padStart(29, "0")}`,
+    })),
+  });
+  try {
+    await signInAs(page, baseURL!, { role: "admin" });
+    await page.goto("/admin/traffic");
+
+    // Every type is ticked at first; "Clear" unticks them all.
+    const device = page.getByRole("checkbox", { name: new RegExp(copy.data.types.device!.title) }).first();
+    await expect(device).toBeChecked();
+    await page.getByRole("button", { name: copy.data.none }).first().click();
+    await expect(device).not.toBeChecked();
+
+    // The export holds only the chosen types; none chosen is a 404.
+    const chosen = await page.request.get(`/admin/traffic/export?from=${day}&to=${day}&types=path`);
+    expect(chosen.status()).toBe(200);
+    expect(chosen.headers()["content-type"]).toContain("text/csv");
+    const csv = await chosen.text();
+    expect(csv).toContain("Day,Type,Key,Views,Visitors");
+    expect(csv).toContain(`${day},path,${path},7,`);
+    expect(csv).not.toContain(",device,");
+    expect((await page.request.get(`/admin/traffic/export?from=${day}&to=${day}`)).status()).toBe(404);
+
+    // Import: an old day, then the figures show for that day.
+    const file = "Day,Type,Key,Views,Visitors\r\n2020-03-02,total,all,41,9\r\n2020-03-02,device,tablet,5,2\r\n";
+    await page.getByLabel(copy.data.importFile).setInputFiles({
+      name: "traffic.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from(file),
+    });
+    // Only "Daily totals" is loaded; the device row is skipped.
+    await page.getByRole("button", { name: copy.data.none }).last().click();
+    await page.getByRole("checkbox", { name: new RegExp(copy.data.types.total!.title) }).last().check();
+    await page.getByRole("checkbox", { name: copy.data.confirm }).check();
+    await page.getByRole("button", { name: copy.data.importButton }).click();
+    await expect(page.getByRole("status")).toContainText(copy.data.done(1));
+    await page.goto("/admin/traffic?from=2020-03-02&to=2020-03-02");
+    await expect(page.getByRole("table", { name: copy.trend.title })).toContainText("41");
+
+    // Reset goes back to the last 30 days.
+    await page.getByRole("link", { name: copy.reset }).click();
+    await expect(page).toHaveURL(/\/admin\/traffic$/);
+    expect(errors).toEqual([]);
+  } finally {
+    await db.pageView.deleteMany({ where: { path } });
+    await db.pageViewDaily.deleteMany({ where: { day: "2020-03-02" } });
+  }
+});
