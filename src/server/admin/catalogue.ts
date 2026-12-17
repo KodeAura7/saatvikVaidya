@@ -844,8 +844,8 @@ export type DeleteProductResult =
  * Deletes a product for good, with its photos, tiers, carts and its shop
  * stock item. Past orders keep their lines (each holds a copy of the name
  * and price; OrderItem.productId becomes null). Refused while the product
- * is held for an order in progress, is in a staff-prepared order (deleting
- * would drop that line), or has other sizes linked to it. Null when the
+ * is held for an order in progress, is in an open staff-prepared order (deleting
+ * would drop that line; cancelled and placed ones don't block), or has other sizes linked to it. Null when the
  * product no longer exists.
  */
 export async function deleteProduct(id: number, actorId: string): Promise<DeleteProductResult | null> {
@@ -858,12 +858,16 @@ export async function deleteProduct(id: number, actorId: string): Promise<Delete
         slug: true,
         brandEligible: true,
         images: { select: { fileKey: true } },
-        _count: { select: { sizes: true, assistedOrderItems: true } },
+        _count: { select: { sizes: true } },
+        // Only open staff-prepared orders hold a product; cancelled and
+        // placed ones are finished (a placed one became a real order that
+        // keeps its own copy of the lines).
+        assistedOrderItems: { where: { assistedOrder: { status: "open" } }, select: { id: true }, take: 1 },
       },
     });
     if (!product) return null;
     if (product._count.sizes > 0) return { ok: false as const, reason: "sizes" as const };
-    if (product._count.assistedOrderItems > 0) return { ok: false as const, reason: "prepared" as const };
+    if (product.assistedOrderItems.length > 0) return { ok: false as const, reason: "prepared" as const };
     const stock = await tx.stockItem.findUnique({ where: { productId: id }, select: { id: true } });
     if (stock) {
       const held = await tx.stockReservation.count({ where: { itemId: stock.id, status: "active" } });
