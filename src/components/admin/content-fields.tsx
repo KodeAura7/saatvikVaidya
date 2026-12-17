@@ -19,9 +19,12 @@ export const toneOptions: SelectOption[] = (
 export function KeyField({
   mode,
   values,
+  half,
 }: {
   mode: "new" | "edit";
   values: Values;
+  /** Sits beside the name (half width) instead of on its own row. */
+  half?: boolean;
 }) {
   if (mode === "edit") {
     return (
@@ -30,7 +33,7 @@ export function KeyField({
         help={copy.common.keyLocked}
         defaultValue={values.text("key")}
         readOnly
-        wrapperClassName="sm:col-span-2"
+        wrapperClassName={half ? undefined : "sm:col-span-2"}
         className="font-mono"
       />
     );
@@ -46,7 +49,7 @@ export function KeyField({
       autoComplete="off"
       spellCheck={false}
       required
-      className="sm:col-span-2"
+      className={half ? undefined : "sm:col-span-2"}
     />
   );
 }

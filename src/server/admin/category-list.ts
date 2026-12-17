@@ -3,6 +3,7 @@ import { z } from "zod";
 import { sortField, sortRows, type Sort } from "@/lib/admin-sort";
 import { db } from "@/server/db";
 import { diffFields, logAdminAction } from "./audit";
+import { contentKey, sortOrder } from "./form";
 import { ADMIN_PRODUCTS_PAGE_SIZE, ADMIN_PRODUCTS_PAGE_SIZES } from "./catalogue";
 
 // The Categories list in /admin/content/categories: search, filters, sorting,
@@ -205,4 +206,91 @@ export async function bulkDeleteCategories(ids: number[], actorId: string): Prom
     }
   }
   return { deleted, blocked };
+}
+
+// ─── In-table editing ───────────────────────────────────────────────────────
+
+const rowId = z.number().int().positive().max(2_147_483_647);
+
+/** The cells the table lets the admin edit in place; each row carries only what changed. */
+export const categoryInlineRowsSchema = z
+  .array(
+    z.object({
+      id: rowId,
+      name: z.string().trim().min(1).max(80).optional(),
+      key: contentKey("Invalid key").optional(),
+      kind: z.enum(["FORM", "PRACTICE_AREA"]).optional(),
+      active: z.boolean().optional(),
+      sortOrder: sortOrder("Invalid order").optional(),
+      showInTopBrands: z.boolean().optional(),
+      showInBuildBrand: z.boolean().optional(),
+    }),
+  )
+  .min(1)
+  .max(CATEGORY_BULK_MAX_IDS);
+export type CategoryInlineRow = z.infer<typeof categoryInlineRowsSchema>[number];
+
+/** Saves each row's changed cells (own transaction and audit entry); ids that failed (such as a key already taken) come back in `failed`. */
+export async function inlineUpdateCategories(rows: CategoryInlineRow[], actorId: string): Promise<{ saved: number[]; failed: number[] }> {
+  const saved: number[] = [];
+  const failed: number[] = [];
+  const seen = new Set<number>();
+  for (const { id, ...data } of rows) {
+    if (seen.has(id)) continue;
+    seen.add(id);
+    try {
+      const ok = await db.$transaction(async (tx) => {
+        const existing = await tx.category.findUnique({ where: { id }, include: { _count: { select: { formProducts: true } } } });
+        if (!existing) return false;
+        const kind = data.kind ?? existing.kind;
+        // A product form that products use can't become a practice area (they need a form).
+        if (kind !== existing.kind && existing.kind === "FORM" && existing._count.formProducts > 0) return false;
+        if (kind !== "FORM") {
+          // The placement flags only mean something for product forms.
+          data.showInTopBrands = false;
+          data.showInBuildBrand = false;
+        }
+        const before = { kind: existing.kind, name: existing.name, key: existing.key, active: existing.active, sortOrder: existing.sortOrder, showInTopBrands: existing.showInTopBrands, showInBuildBrand: existing.showInBuildBrand };
+        const changes = diffFields(before, { ...before, ...data });
+        if (Object.keys(changes).length === 0) return true;
+        // A practice area turned into a product form no longer tags products.
+        const detach = kind === "FORM" && existing.kind !== "FORM" ? { areaProducts: { set: [] } } : {};
+        await tx.category.update({ where: { id }, data: { ...data, ...detach } });
+        await logAdminAction(tx, { actorId, action: "home.update", resource: "Category", resourceId: id, changes });
+        return true;
+      });
+      (ok ? saved : failed).push(id);
+    } catch {
+      // A key another category already uses (the database says no).
+      failed.push(id);
+    }
+  }
+  return { saved, failed };
+}
+
+// ─── Items attached to one category ─────────────────────────────────────────
+
+export const CATEGORY_ITEMS_SHOWN = 50;
+
+export type CategoryItem = { id: number; name: string; active: boolean; line: "top" | "brand" };
+
+/** The products in a product form, or in a practice area (the first few, plus the full count). Callers check the admin session first. */
+export async function listCategoryItems(id: number): Promise<{ kind: "FORM" | "PRACTICE_AREA"; total: number; items: CategoryItem[] } | null> {
+  const category = await db.category.findUnique({ where: { id }, select: { kind: true } });
+  if (!category) return null;
+  const where = category.kind === "FORM" ? { formId: id } : { practiceAreas: { some: { id } } };
+  const [total, rows] = await Promise.all([
+    db.product.count({ where }),
+    db.product.findMany({
+      where,
+      select: { id: true, name: true, active: true, brandEligible: true },
+      orderBy: { name: "asc" },
+      take: CATEGORY_ITEMS_SHOWN,
+    }),
+  ]);
+  return {
+    kind: category.kind,
+    total,
+    items: rows.map((r) => ({ id: r.id, name: r.name, active: r.active, line: r.brandEligible ? "brand" : "top" })),
+  };
 }

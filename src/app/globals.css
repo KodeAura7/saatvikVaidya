@@ -756,3 +756,17 @@ a.ds-primary {
   width: 100%;
   margin: 0;
 }
+
+/* The display-order input is typed, not nudged: no up/down spinner buttons. */
+input[name="sortOrder"],
+input[data-no-spin] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+input[name="sortOrder"]::-webkit-inner-spin-button,
+input[name="sortOrder"]::-webkit-outer-spin-button,
+input[data-no-spin]::-webkit-inner-spin-button,
+input[data-no-spin]::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}

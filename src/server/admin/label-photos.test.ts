@@ -132,6 +132,14 @@ describe("loadLabelPhotos", () => {
     expect(await loadLabelPhotos(adminId, { sets, folder })).toEqual({ ok: true, products: 0, photos: 0 });
   });
 
+  it("does not fail on a product whose name differs from the list only by case or trailing space", async () => {
+    await product("test label vati ");
+    // Before: the database matched the name but the set lookup was exact, so the page crashed.
+    expect(await labelPhotoStatus({ sets, folder })).toMatchObject({ products: 1 });
+    expect(await loadLabelPhotos(adminId, { sets, folder })).toEqual({ ok: true, products: 1, photos: 2 });
+    expect(await labelPhotoStatus({ sets, folder })).toMatchObject({ products: 0 });
+  });
+
   it("changes nothing when a photo file is missing", async () => {
     const { id } = await product("Test Label Arishta");
     const broken: PhotoSet[] = [

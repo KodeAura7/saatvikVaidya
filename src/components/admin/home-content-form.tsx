@@ -122,7 +122,9 @@ export function HomeContentForm({
   const [state, formAction, pending] = useActionState(action, idleForm);
   const values = useFormValues(initial, state);
   const spec = homeKinds[kind];
-  const auto = useAutoKey(kind, values, mode === "new" && spec.fields.some((field) => field.name === "name"));
+  const nameField = spec.fields.find((field) => field.name === "name");
+  const hasName = nameField !== undefined;
+  const auto = useAutoKey(kind, values, mode === "new" && hasName);
   return (
     <form
       action={formAction}
@@ -133,7 +135,8 @@ export function HomeContentForm({
     >
       <FormError state={state} />
       <FormSection title={mode === "new" ? copy.newTitle(spec.label) : copy.editTitle(spec.label)}>
-        {mode === "new" && spec.fields.some((field) => field.name === "name") ? (
+        {hasName && nameField ? <Field field={nameField} values={values} /> : null}
+        {mode === "new" && hasName ? (
           <Input
             name="key"
             label={adminCopy.common.key}
@@ -146,15 +149,16 @@ export function HomeContentForm({
             autoComplete="off"
             spellCheck={false}
             required
-            wrapperClassName="sm:col-span-2"
             className="font-mono"
           />
         ) : (
-          <KeyField mode={mode} values={values} />
+          <KeyField mode={mode} values={values} half={hasName} />
         )}
-        {spec.fields.map((field) => (
-          <Field key={field.name} field={field} values={values} />
-        ))}
+        {spec.fields
+          .filter((field) => !(hasName && field.name === "name"))
+          .map((field) => (
+            <Field key={field.name} field={field} values={values} />
+          ))}
       </FormSection>
       <FormActions
         submitLabel={mode === "new" ? adminCopy.common.create : adminCopy.common.save}

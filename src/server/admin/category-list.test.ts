@@ -7,6 +7,9 @@ import {
   bulkDeleteCategories,
   bulkSetCategoriesActive,
   categoryFiltersSchema,
+  categoryInlineRowsSchema,
+  inlineUpdateCategories,
+  listCategoryItems,
   listAdminCategories,
   parseCategoryColumns,
 } from "./category-list";
@@ -98,5 +101,38 @@ describe("categories bulk changes", () => {
     expect(await db.category.findUnique({ where: { id: used.id } })).not.toBeNull();
     expect(await db.category.findUnique({ where: { id: free.id } })).toBeNull();
     expect(await db.adminLog.count({ where: { resource: "Category", action: "home.delete" } })).toBe(1);
+  });
+
+  it("saves in-table edits, audits them and reports a key already in use", async () => {
+    const [a, b, c] = await db.category.findMany({ where: { kind: "FORM" }, take: 3, orderBy: { id: "asc" } });
+    const rows = categoryInlineRowsSchema.parse([
+      { id: a.id, name: "Renamed form", key: "renamed-form", sortOrder: 7, active: false, showInTopBrands: true },
+      { id: b.id, key: c.key },
+    ]);
+    const result = await inlineUpdateCategories(rows, adminId);
+    expect(result).toEqual({ saved: [a.id], failed: [b.id] });
+    const after = await db.category.findUniqueOrThrow({ where: { id: a.id } });
+    expect(after).toMatchObject({ name: "Renamed form", key: "renamed-form", sortOrder: 7, active: false, showInTopBrands: true });
+    expect(await db.adminLog.count({ where: { resource: "Category", resourceId: String(a.id), action: "home.update" } })).toBe(1);
+    expect(categoryInlineRowsSchema.safeParse([{ id: a.id, key: "Bad Key" }]).success).toBe(false);
+    expect(categoryInlineRowsSchema.safeParse([{ id: a.id, name: " " }]).success).toBe(false);
+  });
+
+  it("changes a category's type, but not a product form that has products", async () => {
+    const used = await db.category.findFirstOrThrow({ where: { kind: "FORM", formProducts: { some: {} } } });
+    const area = await db.category.create({ data: { key: "kind-area", kind: "PRACTICE_AREA", name: "Kind area", showInTopBrands: true } });
+    const result = await inlineUpdateCategories(categoryInlineRowsSchema.parse([{ id: used.id, kind: "PRACTICE_AREA" }, { id: area.id, kind: "FORM" }]), adminId);
+    expect(result).toEqual({ saved: [area.id], failed: [used.id] });
+    expect((await db.category.findUniqueOrThrow({ where: { id: area.id } })).kind).toBe("FORM");
+    expect((await db.category.findUniqueOrThrow({ where: { id: used.id } })).kind).toBe("FORM");
+  });
+
+  it("lists the products attached to a category", async () => {
+    const form = await db.category.findFirstOrThrow({ where: { kind: "FORM", formProducts: { some: {} } } });
+    const data = await listCategoryItems(form.id);
+    expect(data?.kind).toBe("FORM");
+    expect(data?.total).toBe(await db.product.count({ where: { formId: form.id } }));
+    expect(data!.items.length).toBeGreaterThan(0);
+    expect(await listCategoryItems(999_999)).toBeNull();
   });
 });

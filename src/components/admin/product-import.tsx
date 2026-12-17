@@ -285,7 +285,11 @@ export function ProductImport({
                   name="line"
                   value={key}
                   checked={line === key}
-                  onChange={() => setLine(key)}
+                  onChange={() => {
+                    setLine(key);
+                    // Keep the address (and so the side menu highlight) in step with the choice.
+                    window.history.replaceState(null, "", `?line=${key}`);
+                  }}
                   className="size-5 accent-brand"
                 />
                 {copy.upload.lines[key]}

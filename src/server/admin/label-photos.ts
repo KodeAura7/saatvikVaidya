@@ -54,6 +54,17 @@ async function readPhotos(
   return { ok: true, files };
 }
 
+/**
+ * The set that lists this product name. The database compares names without
+ * regard to case or trailing spaces (so a product typed "triphala churna " is
+ * found by "Triphala Churna"); so does this, instead of failing on a name that
+ * only differs that way.
+ */
+function setOf(sets: readonly PhotoSet[], name: string): PhotoSet | undefined {
+  const key = name.trim().toLowerCase();
+  return sets.find((set) => set.products.some((product) => product.trim().toLowerCase() === key));
+}
+
 /** Products with no photos and no variants of their own, with their set. */
 async function readyProducts(sets: readonly PhotoSet[]): Promise<Ready[]> {
   const names = sets.flatMap((set) => set.products);
@@ -62,7 +73,10 @@ async function readyProducts(sets: readonly PhotoSet[]): Promise<Ready[]> {
     orderBy: { id: "asc" },
     select: { id: true, name: true },
   });
-  return rows.map((row) => ({ ...row, set: sets.find((set) => set.products.includes(row.name))! }));
+  return rows.flatMap((row) => {
+    const set = setOf(sets, row.name);
+    return set ? [{ ...row, set }] : [];
+  });
 }
 
 /**
@@ -209,7 +223,8 @@ async function outdatedProducts(sets: readonly PhotoSet[], folder: string): Prom
   };
   const outdated: Outdated[] = [];
   for (const row of rows) {
-    const set = sets.find((candidate) => candidate.products.includes(row.name))!;
+    const set = setOf(sets, row.name);
+    if (!set) continue;
     const expected = [
       { variant: null, alt: photoAlt(row.name, set.photos[0].name), file: set.photos[0].file },
       ...set.photos.map((photo) => ({

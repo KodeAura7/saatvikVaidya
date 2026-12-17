@@ -141,6 +141,11 @@ describe("parseProductForm", () => {
     expect(parsed(form({ comingSoon: "on", mrp: "2000", professionalPrice: "1500" }))).toMatchObject({ mrpPaise: 200_000 });
   });
 
+  it("needs a brand for Top Brands products but not for Build Your Brand ones", () => {
+    expect(errorsOf(form({ brandId: "" }))).toHaveProperty("brandId");
+    expect(errorsOf(form({ brandId: "", brandEligible: "on" }))).not.toHaveProperty("brandId");
+  });
+
   it("keeps the professional price at or below MRP", () => {
     expect(errorsOf(form({ professionalPrice: "1300" }))).toHaveProperty("professionalPrice");
     expect(errorsOf(form({ mrp: "0" }))).toHaveProperty("mrp");
