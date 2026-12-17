@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useContext, useMemo, useState, useTransition, type ReactNode } from "react";
-import { Pencil, Trash2 } from "lucide-react";
+import { ExternalLink, Pencil, Trash2 } from "lucide-react";
 import { bulkDeleteAction, bulkUpdateAction, type BulkState } from "@/app/admin/catalogue/bulk-actions";
 import { dangerButtonClasses } from "@/components/admin/confirm-delete";
 import { FormAlert } from "@/components/site/auth/form-alert";
@@ -96,6 +96,11 @@ export function SelectAllCheck({ phone = false, label = copy.selectAll }: { phon
   );
 }
 
+/** Opens each product's edit page in its own browser tab (one click, so pop-up blockers allow it). */
+function openInNewTabs(ids: number[]) {
+  for (const id of ids) window.open(`/admin/catalogue/${id}/edit`, "_blank", "noopener");
+}
+
 /** The bar above the list: appears once something is ticked. */
 export function BulkBar({ line, brands, forms }: { line: Line; brands: Option[]; forms: Option[] }) {
   const { selected, clear } = useSelection();
@@ -118,6 +123,14 @@ export function BulkBar({ line, brands, forms }: { line: Line; brands: Option[];
           <p role="status" className="font-bold text-ink sm:mr-auto">
             {copy.selected(count)}
           </p>
+          <Button
+            type="button"
+            variant="secondary"
+            icon={<ExternalLink aria-hidden className="size-4" />}
+            onClick={() => openInNewTabs([...selected])}
+          >
+            {copy.openInTabs}
+          </Button>
           <UpdateDialog line={line} ids={[...selected]} brands={brands} forms={forms} onDone={done} />
           <DeleteDialog line={line} ids={[...selected]} onDone={done} />
           <Button type="button" variant="link" onClick={clear}>

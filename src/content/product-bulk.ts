@@ -10,6 +10,7 @@ export const productBulk = {
   selectRow: (name: string) => `Select ${name}`,
   selected: (n: number) => `${products(n)} selected`,
   clear: "Clear",
+  openInTabs: "Open in new tabs",
   update: "Update selected",
   delete: "Delete selected",
 
