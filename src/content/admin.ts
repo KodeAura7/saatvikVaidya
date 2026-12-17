@@ -791,6 +791,8 @@ export const admin = {
     searchPlaceholder: "Name or slug",
     statusFilter: "Status",
     exportPhotos: "Export photos (ZIP)",
+    exportVariantPhotos: "Export variant photos (ZIP)",
+    importVariantPhotos: "Import variant photos",
     comingSoonBadge: "Coming soon",
     pricesTba: "To be announced",
     photoUpload: {

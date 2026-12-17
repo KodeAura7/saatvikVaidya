@@ -1,5 +1,7 @@
 import "server-only";
-import { photoFileName } from "@/lib/photo-names";
+import { photoFileName, variantPhotoFileName } from "@/lib/photo-names";
+import { brand as brandCopy } from "@/content/brand";
+import { toBrandVariants } from "@/lib/brand-theme";
 import { db } from "@/server/db";
 import { getStorage } from "@/server/storage";
 import { logAdminAction } from "./audit";
@@ -37,17 +39,27 @@ export function dosDateTime(date: Date) {
 
 type Entry = { name: Uint8Array; crc: number; size: number; offset: number };
 
-export async function productImagesZip(line: ProductLine, actorId: string) {
+/**
+ * `mode` "general" (default): each product's general photos, "Name.jpg".
+ * "variants" (Build Your Brand): each variant's photos, "Name_Variant.jpg".
+ */
+export async function productImagesZip(
+  line: ProductLine,
+  actorId: string,
+  mode: "general" | "variants" = "general",
+) {
+  const variantsMode = mode === "variants";
   const products = await db.product.findMany({
     where: { brandEligible: line === "brand" },
     orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
     take: MAX_EXPORT_ROWS,
     select: {
       name: true,
+      variants: { orderBy: { sortOrder: "asc" }, select: { key: true, name: true, style: true } },
       images: {
-        where: { variant: null },
+        where: variantsMode ? { variant: { not: null } } : { variant: null },
         orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
-        select: { fileKey: true, contentType: true },
+        select: { fileKey: true, contentType: true, variant: true },
       },
     },
   });
@@ -55,9 +67,21 @@ export async function productImagesZip(line: ProductLine, actorId: string) {
   const used = new Map<string, number>();
   const files: { name: string; fileKey: string }[] = [];
   for (const product of products) {
+    const names = new Map(
+      toBrandVariants(product.variants ?? [], brandCopy.customise.themes).map((v) => [v.key, v.name]),
+    );
+    const perVariant = new Map<string, number>();
     product.images.forEach((image, index) => {
       const ext = EXTENSIONS[image.contentType] ?? "jpg";
-      let name = photoFileName(product.name, index, ext);
+      let name: string;
+      if (variantsMode) {
+        const key = image.variant ?? "";
+        const nth = perVariant.get(key) ?? 0;
+        perVariant.set(key, nth + 1);
+        name = variantPhotoFileName(product.name, names.get(key) ?? key, nth, ext);
+      } else {
+        name = photoFileName(product.name, index, ext);
+      }
       const seen = used.get(name.toLowerCase()) ?? 0;
       used.set(name.toLowerCase(), seen + 1);
       if (seen > 0) name = name.replace(/(\.\w+)$/, ` (copy ${seen + 1})$1`);
@@ -67,7 +91,7 @@ export async function productImagesZip(line: ProductLine, actorId: string) {
   await db.$transaction((tx) =>
     logAdminAction(tx, {
       actorId,
-      action: "export.product-images",
+      action: variantsMode ? "export.variant-images" : "export.product-images",
       resource: "Product",
       resourceId: line,
       changes: { rows: { from: null, to: files.length } },
@@ -170,6 +194,6 @@ export async function productImagesZip(line: ProductLine, actorId: string) {
   return {
     stream,
     count: files.length,
-    fileName: `product-photos-${line === "brand" ? "build-your-brand" : "top-brands"}-${date}.zip`,
+    fileName: `${variantsMode ? "variant-photos" : "product-photos"}-${line === "brand" ? "build-your-brand" : "top-brands"}-${date}.zip`,
   };
 }

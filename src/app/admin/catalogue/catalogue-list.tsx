@@ -474,6 +474,25 @@ export async function CatalogueList({
               <Download aria-hidden className="size-4.5" />
               {text.exportPhotos}
             </a>
+            {line === "brand" && (
+              <>
+                <a
+                  data-keep-edits
+                  href="/admin/catalogue/export-images?line=brand&variants=1"
+                  className={buttonClasses({ variant: "secondary", size: "sm", className: "md:min-h-9" })}
+                >
+                  <Download aria-hidden className="size-4.5" />
+                  {text.exportVariantPhotos}
+                </a>
+                <Link
+                  href="/admin/catalogue/photos"
+                  className={buttonClasses({ variant: "secondary", size: "sm", className: "md:min-h-9" })}
+                >
+                  <Upload aria-hidden className="size-4.5" />
+                  {text.importVariantPhotos}
+                </Link>
+              </>
+            )}
             <Link
               href="/admin/catalogue/brand-import"
               className={buttonClasses({

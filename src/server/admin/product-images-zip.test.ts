@@ -23,9 +23,19 @@ vi.mock("./audit", () => ({ logAdminAction: vi.fn() }));
 vi.mock("@/server/db", () => ({
   db: {
     product: {
-      findMany: async () => [
-        { name: "Triphala Churna", images: [{ fileKey: "a.jpg", contentType: "image/jpeg" }, { fileKey: "b.png", contentType: "image/png" }] },
-      ],
+      findMany: async (query: { select: { images: { where: { variant: unknown } } } }) => {
+        const args = { variantsMode: typeof query.select.images.where.variant === "object" };
+        return [
+        {
+          name: "Triphala Churna",
+          variants: [{ key: "v1", name: "Blue", style: "blue" }, { key: "v2", name: "Green", style: "green" }],
+          images: [
+            { fileKey: "a.jpg", contentType: "image/jpeg", variant: args.variantsMode ? "v1" : null },
+            { fileKey: "b.png", contentType: "image/png", variant: args.variantsMode ? "v2" : null },
+          ],
+        },
+      ];
+      },
     },
     $transaction: async (fn: (tx: unknown) => unknown) => fn({}),
   },
@@ -46,5 +56,18 @@ describe("productImagesZip", () => {
     execFileSync("unzip", ["-tq", zip]);
     execFileSync("unzip", ["-o", "-q", zip, "-d", dir]);
     expect(readFileSync(join(dir, "Triphala Churna.jpg"), "utf8")).toBe("first image bytes");
+  });
+
+  it("writes variant photos named Product_Variant", async () => {
+    const { productImagesZip } = await import("./product-images-zip");
+    const { stream, count, fileName } = await productImagesZip("brand", "admin-1", "variants");
+    expect(count).toBe(2);
+    expect(fileName).toMatch(/^variant-photos-build-your-brand-/);
+    const dir = mkdtempSync(join(tmpdir(), "zip-"));
+    const zip = join(dir, "v.zip");
+    writeFileSync(zip, new Uint8Array(await new Response(stream).arrayBuffer()));
+    const listing = execFileSync("unzip", ["-l", zip]).toString();
+    expect(listing).toContain("Triphala Churna_Blue.jpg");
+    expect(listing).toContain("Triphala Churna_Green.png");
   });
 });

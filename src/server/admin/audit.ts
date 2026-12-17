@@ -56,6 +56,7 @@ export type AdminAction =
   | "import.traffic"
   | "export.products"
   | "export.product-images"
+  | "export.variant-images"
   | "export.backup"
   | "import.backup"
   | "coins.adjust"
