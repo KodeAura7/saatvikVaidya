@@ -630,9 +630,11 @@ function PhotoRow({
               }
             />
           </div>
-          {product?.brand && (
+          {product && (
             <Badge variant="brand" className="mt-2 shrink-0">
-              {product.brand}
+              {product.brandEligible
+                ? text.brandProduct
+                : text.topBrandProduct(product.brand)}
             </Badge>
           )}
         </div>

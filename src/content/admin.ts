@@ -1117,6 +1117,7 @@ export const admin = {
       productNone: "No medicine matches. Try another word.",
       productHidden: "Hidden",
       brandProduct: "Build Your Brand",
+      topBrandProduct: (brand: string | null) => (brand ? `Top brand · ${brand}` : "Top brand"),
       productPhotos: (count: number, max: number) => `${count} of ${max} photos`,
       productChange: (name: string) => `Change medicine (now ${name})`,
       variant: (n: number) => `Variant for photo ${n}`,
