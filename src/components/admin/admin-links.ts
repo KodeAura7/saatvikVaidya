@@ -12,6 +12,7 @@ import {
   Clapperboard,
   Coins,
   Database,
+  DatabaseBackup,
   GalleryHorizontal,
   GraduationCap,
   ImagePlus,
@@ -25,6 +26,7 @@ import {
   MessagesSquare,
   MousePointerClick,
   MessageSquareQuote,
+  Flag,
   Package,
   PhoneCall,
   Pill,
@@ -42,6 +44,7 @@ import { admin as copy } from "@/content/admin";
 import { assistedOrders as assistedCopy } from "@/content/assisted-orders";
 import { adminSecurity } from "@/content/admin-security";
 import { adminHome } from "@/content/admin-site";
+import { backup as backupCopy } from "@/content/backup";
 import { brand as brandCopy } from "@/content/brand";
 import { errorLog } from "@/content/errors";
 import { inventory as inventoryCopy } from "@/content/inventory";
@@ -245,6 +248,13 @@ export const adminLinkGroups: AdminLinkGroup[] = [
         keywords: words.courses,
       },
       {
+        href: "/admin/content/talk-reports",
+        area: "content",
+        label: home.talkReports,
+        icon: Flag,
+        keywords: words.threadCategories,
+      },
+      {
         href: "/admin/content/reels",
         area: "content",
         label: copy.nav.reels,
@@ -346,6 +356,13 @@ export const adminLinkGroups: AdminLinkGroup[] = [
         label: copy.nav.database,
         icon: Database,
         keywords: words.database,
+      },
+      {
+        href: "/admin/backup",
+        area: "database",
+        label: backupCopy.nav,
+        icon: DatabaseBackup,
+        keywords: backupCopy.keywords,
       },
       {
         href: "/account/two-factor",

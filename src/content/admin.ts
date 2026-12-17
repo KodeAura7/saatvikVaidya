@@ -146,6 +146,7 @@ export const admin = {
       created: "Created.",
       saved: "Changes saved.",
       deleted: "Deleted.",
+      inUse: "Not deleted: products still use this category. Move or delete those products first, or hide the category instead.",
     },
   },
 

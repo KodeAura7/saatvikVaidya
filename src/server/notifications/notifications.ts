@@ -31,19 +31,56 @@ function clip(value: string, max: number): string {
 }
 
 /**
+ * Saves notifications for one or more users, and throws if they can't be
+ * saved. For callers that want to know (a batch job that logs and goes on);
+ * most code should use `createNotifications`.
+ */
+export async function createNotificationsOrThrow(items: readonly NewNotification[]): Promise<number> {
+  const data = items.map((item) => newNotification.parse(item));
+  if (data.length === 0) return 0;
+  const result = await db.notification.createMany({ data });
+  return result.count;
+}
+
+/**
  * Saves notifications for one or more users. Never throws: a notification
  * that can't be saved is logged, so it can't undo the payment, order change
  * or decision it is about.
  */
 export async function createNotifications(items: readonly NewNotification[]): Promise<number> {
   try {
-    const data = items.map((item) => newNotification.parse(item));
-    if (data.length === 0) return 0;
-    const result = await db.notification.createMany({ data });
-    return result.count;
+    return await createNotificationsOrThrow(items);
   } catch (error) {
     console.error("createNotifications: not saved.", error);
     return 0;
+  }
+}
+
+/**
+ * Keeps one unread notification per user and link: if the user already has an
+ * unread one of this kind for `href`, it is updated (new text, moved to the
+ * top) instead of another being stacked. Never throws.
+ */
+export async function upsertUnreadNotification(item: NewNotification): Promise<boolean> {
+  try {
+    const data = newNotification.parse(item);
+    const existing = await db.notification.findFirst({
+      where: { userId: data.userId, kind: data.kind, href: data.href, readAt: null },
+      orderBy: { id: "desc" },
+      select: { id: true },
+    });
+    if (existing) {
+      await db.notification.update({
+        where: { id: existing.id },
+        data: { title: data.title, body: data.body, createdAt: new Date() },
+      });
+    } else {
+      await db.notification.create({ data });
+    }
+    return true;
+  } catch (error) {
+    console.error("upsertUnreadNotification: not saved.", error);
+    return false;
   }
 }
 

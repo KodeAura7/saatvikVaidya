@@ -46,6 +46,7 @@ export function V10FormRail({ facets, filters }: { facets: CatalogueFacets; filt
             label={group.name}
             current={filters.form === group.key}
             tone={group.key}
+            icon={group.icon}
             count={group.count}
           />
         ))}

@@ -92,3 +92,6 @@
   .portal-body :is(.svs-rail,.ac-topics) .sv-side-item[aria-pressed="true"] {border:2px solid Highlight}
 }
 @media print {.academy .ac-shop {display:block}}
+
+.sv-side-icon[data-side-tone="upload"] {--ink:#135b4c;--wash:#fffaf0;--glow:#d9d2bd;overflow:hidden}
+.sv-side-icon .sv-side-img {width:1.4rem;height:1.4rem;object-fit:contain}

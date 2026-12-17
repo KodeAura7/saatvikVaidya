@@ -3,10 +3,12 @@
 import { revalidatePath, updateTag } from "next/cache";
 import { notFound, redirect } from "next/navigation";
 import { adminHome as copy, homeKinds, type HomeKindKey } from "@/content/admin-site";
+import { bulkDeleteCategories } from "@/server/admin/category-list";
 import { fieldErrorsOf, formValues, intId, keyOf, type FormState } from "@/server/admin/form";
 import {
   createHomeRow,
   deleteHomeRow,
+  findKeyOwner,
   homeInputSchemas,
   parseSectionsForm,
   sectionHeadingSchema,
@@ -82,6 +84,13 @@ export async function deleteHomeAction(kind: string, formData: FormData): Promis
   if (!isKind(kind)) notFound();
   const id = intId.safeParse(formData.get("id"));
   if (!id.success) notFound();
+  if (kind === "category") {
+    // A product form still in use can't be deleted; say why instead of erroring.
+    const result = await bulkDeleteCategories([id.data], user.id);
+    if (result.blocked > 0) redirect(`${listPath(kind)}?notice=inUse`);
+    afterChange();
+    redirect(`${listPath(kind)}?notice=deleted`);
+  }
   await deleteHomeRow(kind, id.data, user.id);
   afterChange();
   redirect(`${listPath(kind)}?notice=deleted`);
@@ -113,4 +122,15 @@ export async function updateSectionHeadingAction(
   if (!(await updateSectionHeading(user.id, key, parsed.data))) notFound();
   afterChange();
   redirect("/admin/content/sections?notice=saved");
+}
+
+type KeyCheck = { owner: string | null };
+
+/** Live key check for the new-category form: the name of the item that already uses this key, or null. */
+export async function checkHomeKeyAction(kind: string, rawKey: string): Promise<KeyCheck> {
+  await requireAdmin("content");
+  if (!isKind(kind)) notFound();
+  const key = keyOf(rawKey);
+  if (!key.success) return { owner: null };
+  return { owner: await findKeyOwner(kind, key.data) };
 }

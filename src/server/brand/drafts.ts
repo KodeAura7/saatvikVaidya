@@ -165,7 +165,7 @@ export const brandFiltersSchema = z.object({
   page: z.preprocess(first, z.coerce.number().int().min(1).max(10_000)).catch(1),
 });
 
-export type BrandFilterOption = { key: string; name: string };
+export type BrandFilterOption = { key: string; name: string; icon?: string | null };
 
 export type BrandProductFilters = {
   q?: string;

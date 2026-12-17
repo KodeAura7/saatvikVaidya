@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { DoctorTalkSidebar } from "@/components/site/doctor-talk/sidebar";
 import { ThreadCard } from "@/components/site/doctor-talk/thread-card";
+import { LoadMoreThreads } from "@/components/site/doctor-talk/load-more";
 import { ThreadComposer } from "@/components/site/doctor-talk/thread-forms";
 import { SignedOutBars, TalkFilters } from "@/components/site/doctor-talk/talk-bars";
 import { portalPages } from "@/content/portal-pages";
@@ -14,7 +15,7 @@ import { threadFormats, threadSearchMax, type TalkFeedState } from "@/lib/thread
 import {
   canWrite,
   listThreadCategories,
-  listThreads,
+  listThreadsPage,
   previewThread,
 } from "@/server/threads/threads";
 
@@ -44,6 +45,7 @@ export default async function DoctorTalkPage({
     feed?: string;
     format?: string;
     q?: string;
+    after?: string;
   }>;
 }) {
   const params = await searchParams;
@@ -61,15 +63,21 @@ export default async function DoctorTalkPage({
   };
   const isAdmin = adminAccess(session, "content") === "ok";
   const writer = session ? await canWrite(session.user.id) : false;
-  const items = session
-    ? await listThreads(session.user.id, {
-        categoryKey: state.category,
-        following: state.feed === "following",
-        saved: state.feed === "saved",
-        format: state.format,
-        search: state.search,
-      })
-    : [];
+  // ?after= is the "Load more" link for browsers without JavaScript.
+  const after = typeof params.after === "string" ? params.after : null;
+  const { threads: items, nextCursor } = session
+    ? await listThreadsPage(
+        session.user.id,
+        {
+          categoryKey: state.category,
+          following: state.feed === "following",
+          saved: state.feed === "saved",
+          format: state.format,
+          search: state.search,
+        },
+        after,
+      )
+    : { threads: [], nextCursor: null };
   const narrowed = Boolean(state.category || state.format || state.search);
   const preview = session ? null : await previewThread();
 
@@ -135,6 +143,7 @@ export default async function DoctorTalkPage({
                     />
                   ))
                 )}
+                {nextCursor && <LoadMoreThreads state={state} cursor={nextCursor} />}
               </div>
             </>
           ) : (

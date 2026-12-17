@@ -180,6 +180,7 @@ export const assistedOrders = {
 
       cancelTitle: "Cancel this prepared order",
       cancelLine: "The link stops working and it leaves the customer's account. Nothing has been charged.",
+      cancelExpiredLine: "The link has already expired. Cancel it to close it for good. Nothing has been charged.",
       cancel: "Cancel prepared order",
       cancelled: "Prepared order cancelled.",
       activityTitle: "Activity",

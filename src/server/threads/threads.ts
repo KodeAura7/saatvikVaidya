@@ -2,6 +2,8 @@ import "server-only";
 import { z } from "zod";
 import {
   canWriteThreads,
+  encodeCursor,
+  parseCursor,
   pollLimits,
   linkHost,
   normalizeLink,
@@ -17,11 +19,16 @@ import {
 } from "@/lib/threads";
 import { threads as copy } from "@/content/threads";
 import { logAdminAction } from "@/server/admin/audit";
+import type { Prisma } from "@/generated/prisma/client";
+import { rateLimitRules } from "@/server/auth/policy";
+import { hitRateLimit } from "@/server/auth/rate-limit";
 import { db } from "@/server/db";
 import { deleteFilesQuietly, getStorage, newFileKey } from "@/server/storage";
 import { checkUpload } from "@/server/storage/files";
 import { notifyFollowersOfThread } from "@/server/threads/follows";
 import { fetchLinkPreview } from "@/server/threads/link-preview";
+import { autoHideIfReported } from "@/server/threads/auto-hide";
+import { notifyReply } from "@/server/threads/reply-notify";
 
 // Dr. Talk threads: a feed that signed-in users read and like, and approved
 // doctors write. Every write checks the writer from the database (not the
@@ -195,50 +202,132 @@ function formatWhere(format: ThreadFormat) {
   }
 }
 
+/** Longest list of matches the full-text index hands back for one search. */
+const searchMatchLimit = 2000;
+
 /**
- * The newest threads: of all, in an active category (a key string, as the
- * feed's pills pass it), by one author, or by the doctors the viewer follows.
+ * The database condition for the feed's search words. Words of three letters
+ * or more go through the FULLTEXT index on title and details (each must
+ * match, as a word beginning); shorter words are not indexed by MySQL, so
+ * they match inside the title only. Case is ignored.
  */
-export async function listThreads(
+async function searchWhere(search: string): Promise<Prisma.ThreadWhereInput> {
+  const words = search
+    // Split where MySQL's tokenizer does (any punctuation), so "pre-op" is
+    // two words, as it is in the index.
+    .split(/[^\p{L}\p{N}]+/u)
+    .filter(Boolean);
+  if (words.length === 0) return { title: { contains: search.trim() } };
+  const long = words.filter((word) => [...word].length >= 3);
+  const short = words.filter((word) => [...word].length < 3);
+  const where: Prisma.ThreadWhereInput[] = short.map((word) => ({
+    title: { contains: word },
+  }));
+  if (long.length > 0) {
+    const query = long.map((word) => `+${word}*`).join(" ");
+    const matches = await db.$queryRaw<{ id: number }[]>`
+      SELECT id FROM Thread
+      WHERE MATCH(title, body) AGAINST (${query} IN BOOLEAN MODE)
+      ORDER BY id DESC LIMIT ${searchMatchLimit}`;
+    where.push({ id: { in: matches.map((match) => match.id) } });
+  }
+  return { AND: where };
+}
+
+export type ThreadFeedPage = {
+  threads: ThreadView[];
+  /** Pass to the next call for the following page; null on the last page. */
+  nextCursor: string | null;
+};
+
+/**
+ * One page of the newest threads: of all, in an active category (a key
+ * string, as the feed's pills pass it), by one author, or by the doctors the
+ * viewer follows. Pinned talks come first, on the first page only; later
+ * pages (`cursor`, from the page before) hold the unpinned talks after it.
+ */
+export async function listThreadsPage(
   viewerId: string,
   filter: string | null | ThreadFeedFilter = null,
-): Promise<ThreadView[]> {
+  cursor: string | null = null,
+): Promise<ThreadFeedPage> {
   const { categoryKey, authorId, following, saved, search, format }: ThreadFeedFilter =
     typeof filter === "object" && filter !== null
       ? filter
       : { categoryKey: filter };
-  const rows = await db.thread.findMany({
+  const base: Prisma.ThreadWhereInput = {
+    hidden: false,
+    // A talk the viewer hid from their own feed stays out of the feed (not off profiles).
+    ...(!authorId && { hides: { none: { userId: viewerId } } }),
+    ...(categoryKey && { category: { key: categoryKey, active: true } }),
+    ...(authorId && { authorId }),
+    ...(following && {
+      author: { followers: { some: { followerId: viewerId } } },
+    }),
+    ...(saved && { saves: { some: { userId: viewerId } } }),
+    // MySQL's utf8mb4 collation already ignores case, so "kapha" finds "Kapha".
+    ...(search && (await searchWhere(search))),
+    ...(format && formatWhere(format)),
+  };
+  // Admin pins in Dr. Talk, the author's own pins on a profile, none elsewhere.
+  const pinField = authorId
+    ? "profilePinnedAt"
+    : following || saved
+      ? null
+      : "pinnedAt";
+  const after = parseCursor(cursor);
+  const select = threadSelect(viewerId);
+
+  const pinned =
+    pinField && !after
+      ? await db.thread.findMany({
+          where: { AND: [base, { [pinField]: { not: null } }] },
+          orderBy: [{ [pinField]: "desc" }, { createdAt: "desc" }, { id: "desc" }],
+          take: pinnedLimit,
+          select,
+        })
+      : [];
+  const plain = await db.thread.findMany({
     where: {
-      hidden: false,
-      // A talk the viewer hid from their own feed stays out of the feed (not off profiles).
-      ...(!authorId && { hides: { none: { userId: viewerId } } }),
-      ...(categoryKey && { category: { key: categoryKey, active: true } }),
-      ...(authorId && { authorId }),
-      ...(following && {
-        author: { followers: { some: { followerId: viewerId } } },
-      }),
-      ...(saved && { saves: { some: { userId: viewerId } } }),
-      // MySQL's utf8mb4 collation already ignores case, so "kapha" finds "Kapha".
-      ...(search && {
-        OR: [{ title: { contains: search } }, { body: { contains: search } }],
-      }),
-      ...(format && formatWhere(format)),
+      AND: [
+        base,
+        ...(pinField ? [{ [pinField]: null }] : []),
+        ...(after
+          ? [
+              {
+                OR: [
+                  { createdAt: { lt: after.createdAt } },
+                  { createdAt: after.createdAt, id: { lt: after.id } },
+                ],
+              },
+            ]
+          : []),
+      ],
     },
-    // Pinned talks first (MySQL puts empty dates last when sorting newest
-    // first): the admin's pins in Dr. Talk, the author's own pins on a profile.
-    orderBy: [
-      ...(authorId
-        ? [{ profilePinnedAt: "desc" as const }]
-        : following || saved
-          ? []
-          : [{ pinnedAt: "desc" as const }]),
-      { createdAt: "desc" },
-    ],
-    take: threadLimits.page,
-    select: threadSelect(viewerId),
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: threadLimits.page + 1,
+    select,
   });
-  return rows.map((row) => toThread(row, viewerId));
+  const more = plain.length > threadLimits.page;
+  const page = more ? plain.slice(0, threadLimits.page) : plain;
+  const last = page.at(-1);
+  return {
+    threads: [...pinned, ...page].map((row) => toThread(row, viewerId)),
+    nextCursor:
+      more && last ? encodeCursor({ createdAt: last.createdAt, id: last.id }) : null,
+  };
 }
+
+/** The first page of `listThreadsPage`, without the cursor. */
+export async function listThreads(
+  viewerId: string,
+  filter: string | null | ThreadFeedFilter = null,
+): Promise<ThreadView[]> {
+  return (await listThreadsPage(viewerId, filter)).threads;
+}
+
+/** How many pinned talks the first page of a feed shows at most. */
+const pinnedLimit = 20;
 
 /**
  * What a signed-out visitor may see: the newest thread only, with the body cut
@@ -265,32 +354,79 @@ export async function previewThread(id?: number): Promise<ThreadView | null> {
   };
 }
 
+export type ReplyPage = {
+  replies: ReplyView[];
+  /** Pass to `readReplies` for the next top-level replies; null at the end. */
+  nextCursor: string | null;
+};
+
+/** A thread (not hidden) with its first page of replies, as `viewerId` sees them. */
 export async function readThread(
   viewerId: string,
   id: number,
-): Promise<{ thread: ThreadView; replies: ReplyView[] } | null> {
+): Promise<({ thread: ThreadView } & ReplyPage) | null> {
   const row = await db.thread.findFirst({
     where: { id, hidden: false },
-    select: {
-      ...threadSelect(viewerId),
-      // Hidden replies come too, only so the replies under them stay hidden
-      // (see nestReplies); they are never shown.
-      replies: {
-        orderBy: [{ createdAt: "asc" }, { id: "asc" }],
-        take: 500,
-        select: {
-          id: true,
-          parentId: true,
-          hidden: true,
-          body: true,
-          createdAt: true,
-          author: authorSelect,
-        },
-      },
-    },
+    select: threadSelect(viewerId),
   });
   if (!row) return null;
-  return { thread: toThread(row, viewerId), replies: nestReplies(row.replies) };
+  return { thread: toThread(row, viewerId), ...(await readReplyPage(id, null)) };
+}
+
+/** More replies of a thread, after the page that ended at `cursor`. Null if the thread isn't there. */
+export async function readReplies(
+  id: number,
+  cursor: unknown,
+): Promise<ReplyPage | null> {
+  const thread = await db.thread.findFirst({
+    where: { id, hidden: false },
+    select: { id: true },
+  });
+  if (!thread) return null;
+  return readReplyPage(id, cursor);
+}
+
+const replyCursor = z.coerce.number().int().positive();
+
+/**
+ * A page of top-level replies (`threadLimits.replyPage`, oldest first) with
+ * the replies under them. Top-level means no parent, or a parent that was
+ * deleted. The paging key is the reply id, which grows with time. Hidden
+ * replies are read too, only so the replies under them stay hidden (see
+ * nestReplies); they are never shown.
+ */
+async function readReplyPage(
+  threadId: number,
+  rawCursor: unknown,
+): Promise<ReplyPage> {
+  const after = replyCursor.safeParse(rawCursor ?? undefined);
+  const afterId = after.success ? after.data : 0;
+  const tops = await db.$queryRaw<{ id: number }[]>`
+    SELECT r.id FROM ThreadReply r
+    LEFT JOIN ThreadReply p ON p.id = r.parentId
+    WHERE r.threadId = ${threadId} AND r.id > ${afterId}
+      AND (r.parentId IS NULL OR p.id IS NULL)
+    ORDER BY r.id ASC LIMIT ${threadLimits.replyPage + 1}`;
+  const more = tops.length > threadLimits.replyPage;
+  const topIds = tops.slice(0, threadLimits.replyPage).map((top) => top.id);
+  if (topIds.length === 0) return { replies: [], nextCursor: null };
+  const rows = await db.threadReply.findMany({
+    where: { threadId, OR: [{ id: { in: topIds } }, { parentId: { in: topIds } }] },
+    orderBy: { id: "asc" },
+    take: threadLimits.replyPage * 20,
+    select: {
+      id: true,
+      parentId: true,
+      hidden: true,
+      body: true,
+      createdAt: true,
+      author: authorSelect,
+    },
+  });
+  return {
+    replies: nestReplies(rows),
+    nextCursor: more ? String(topIds.at(-1)) : null,
+  };
 }
 
 type ReplyRow = {
@@ -377,6 +513,15 @@ const newThread = z.object({
     .transform((value) => (value ? value : undefined)),
 });
 
+export type CreateThreadOptions = {
+  /**
+   * Where to run the follower notifications. A request handler passes
+   * Next's `after`, so the post doesn't wait for them; without it they are
+   * sent before `createThread` returns.
+   */
+  runAfter?: (task: () => Promise<unknown>) => void;
+};
+
 /**
  * Starts a thread. `images` are the raw files the doctor attached; each one's
  * real type and size are checked from its bytes before anything is saved.
@@ -385,6 +530,7 @@ export async function createThread(
   userId: string,
   input: unknown,
   images: Uint8Array[] = [],
+  hooks: CreateThreadOptions = {},
 ): Promise<ThreadResult<{ id: number }>> {
   if (!(await canWrite(userId))) return { ok: false, error: "forbidden" };
   const parsed = newThread.safeParse(input);
@@ -450,7 +596,11 @@ export async function createThread(
         fieldErrors: { link: copy.errors.linkAndImages },
       };
     }
-    const preview = await fetchLinkPreview(linkUrl);
+    // The server visits the member's link, so these visits are limited per
+    // member. Over the limit the link is still posted, just without a preview.
+    const preview = (await hitRateLimit(rateLimitRules.linkPreviewPerUser, userId)).allowed
+      ? await fetchLinkPreview(linkUrl)
+      : { title: null, image: null };
     linkTitle = preview.title;
     if (preview.image) {
       files.push({
@@ -488,7 +638,9 @@ export async function createThread(
       select: { id: true },
     });
     // Followers hear about it in their notifications. Never throws.
-    await notifyFollowersOfThread(userId, row.id, thread.title);
+    const tellFollowers = () => notifyFollowersOfThread(userId, row.id, thread.title);
+    if (hooks.runAfter) hooks.runAfter(tellFollowers);
+    else await tellFollowers();
     return { ok: true, id: row.id };
   } catch (error) {
     await deleteFilesQuietly(files.map((file) => file.key));
@@ -541,13 +693,16 @@ export async function addReply(
   });
   if (!thread) return { ok: false, error: "notFound" };
   let parentId: number | null = null;
+  /** Whose reply is being answered, to tell them. */
+  let answeredAuthorId: string | null = null;
   if (parsed.data.parentId) {
     const parent = await db.threadReply.findFirst({
       where: { id: parsed.data.parentId, threadId, hidden: false },
-      select: { id: true, parentId: true },
+      select: { id: true, parentId: true, authorId: true },
     });
     if (!parent) return { ok: false, error: "notFound" };
     parentId = parent.id;
+    answeredAuthorId = parent.authorId;
     // Answering a nested reply files the answer under its top-level reply,
     // unless that one was deleted (then the nested reply shows at the top).
     if (parent.parentId !== null) {
@@ -560,6 +715,13 @@ export async function addReply(
   }
   await db.threadReply.create({
     data: { threadId, parentId, authorId: userId, body: parsed.data.body },
+  });
+  // The talk's author, and whoever was answered, hear about it. Never throws.
+  await notifyReply({
+    threadId,
+    replierId: userId,
+    answeredAuthorId,
+    body: parsed.data.body,
   });
   return { ok: true };
 }
@@ -752,8 +914,17 @@ export async function hideThread(userId: string, threadId: number): Promise<Thre
   return { ok: true };
 }
 
-/** Sends a talk to the moderators. One report per member per talk; reporting again changes the reason. */
-export async function reportThread(userId: string, threadId: number, reason: string): Promise<ThreadResult> {
+/**
+ * Sends a talk to the moderators. One report per member per talk; reporting
+ * again changes the reason. When enough different members have an open report
+ * on it (`autoHideReportThreshold`), the talk is hidden until a moderator
+ * has looked at it.
+ */
+export async function reportThread(
+  userId: string,
+  threadId: number,
+  reason: string,
+): Promise<ThreadResult<{ autoHidden: boolean }>> {
   const parsed = z.enum(reportReasons).safeParse(reason);
   if (!parsed.success) {
     return { ok: false, error: "invalid", fieldErrors: { reason: copy.errors.generic } };
@@ -763,7 +934,31 @@ export async function reportThread(userId: string, threadId: number, reason: str
   await db.threadReport.upsert({
     where: { threadId_reporterId: { threadId, reporterId: userId } },
     create: { threadId, reporterId: userId, reason: parsed.data },
-    update: { reason: parsed.data },
+    // A report a moderator had closed counts again when the member reports again.
+    update: { reason: parsed.data, status: "open", resolvedAt: null, resolvedById: null },
   });
-  return { ok: true };
+  return { ok: true, autoHidden: await autoHideIfReported("thread", threadId) };
+}
+
+/** Sends a reply to the moderators. Same rules as `reportThread`. */
+export async function reportReply(
+  userId: string,
+  replyId: number,
+  reason: string,
+): Promise<ThreadResult<{ autoHidden: boolean }>> {
+  const parsed = z.enum(reportReasons).safeParse(reason);
+  if (!parsed.success) {
+    return { ok: false, error: "invalid", fieldErrors: { reason: copy.errors.generic } };
+  }
+  const reply = await db.threadReply.findFirst({
+    where: { id: replyId, hidden: false, thread: { hidden: false } },
+    select: { id: true },
+  });
+  if (!reply) return { ok: false, error: "notFound" };
+  await db.threadReplyReport.upsert({
+    where: { replyId_reporterId: { replyId, reporterId: userId } },
+    create: { replyId, reporterId: userId, reason: parsed.data },
+    update: { reason: parsed.data, status: "open", resolvedAt: null, resolvedById: null },
+  });
+  return { ok: true, autoHidden: await autoHideIfReported("reply", replyId) };
 }

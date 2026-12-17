@@ -7980,3 +7980,34 @@ database or routes.
 - Code: `src/server/admin/product-inline.ts` (+ test, 6), `src/app/admin/catalogue/inline-actions.ts`, `src/components/admin/product-inline-edit.tsx`, copy in `src/content/product-inline.ts`, `tests/e2e/product-inline-edit.spec.ts` (phone and desktop). `DataTable` now scrolls sideways inside its card on desktop (was clipped) and is `relative`, which fixed a page-level sideways scroll from the hidden "actions" header.
 - Checks: typecheck, lint, build pass; `pnpm test` passes apart from flaky DB clashes when other sessions run at the same time; the inline, admin-search and product-bulk specs pass. `catalogue.spec.ts` public-shop cases still fail as before (stale).
 - Gaps / later: edits are per page (they stay while paging only if saved or discarded first); the typed search text stays in the box if you choose "Keep editing". Other columns (pack size, GST, prices) are still read-only in the table.
+
+## Admin: backup and restore of categories, courses and Dr. Talk posts
+
+- New **Admin > Backup** (`/admin/backup`, super admins only, the "database" area). **Download backup** makes one JSON file of the ticked parts; **Load backup** reads such a file back (pick the file, pick the parts, tick the confirmation).
+- **Categories**: product forms and practice areas, Dr. Talk categories. **Courses**: every course with all its fields, learner feedback (hidden ones too) and the Ebooks & resources links. **Dr. Talk posts**: posts, comments and replies (with nesting), likes, saves, hides, poll choices and votes, photo records, post and comment reports, follows.
+- Loading never deletes. Categories, courses and resources are matched by key; posts, comments and poll choices by id (so replies keep their parents); two-key rows (likes, saves, votes, follows) are added when missing. It runs in one transaction, so a failure changes nothing. Rows that point at a member with no account on the target site are skipped and counted (a course whose author is missing becomes a staff course). The result lists added / updated / skipped per table.
+- Both directions are written to the admin log (`export.backup`, `import.backup`).
+- Code: `src/server/admin/backup.ts`, `src/app/admin/backup/` (page, `export/route.ts`, `actions.ts`), `src/components/admin/backup-import.tsx`, copy in `src/content/backup.ts`. Tests: `backup.test.ts` (5: round trip after wiping, loading twice, missing members, bad files, audit log), `tests/e2e/backup.spec.ts` (phone and desktop).
+- Gaps / later: orders, members and payments are not in the file; photo and course files themselves are not (copy the uploads folder). Course enrolments are orders, so they are not restored. Files are read in memory (25 MB limit).
+- Note: `audit.ts` and `admin-links.ts` also hold another session's uncommitted Dr. Talk reports changes; commit them together. A full `pnpm test:e2e` run showed only the already-listed catalogue / product-sizes / brand / traffic / shell-search failures, plus `talk-links-pins`.
+
+## Admin: Categories table with the catalogue's functions
+
+- `/admin/content/categories` now has its own table (`src/app/admin/content/[kind]/category-list.tsx`): search (name or key), multi-filters for Status, Type and Shown on (Top Brands / Build Your Brand), rows per page, sort select and sortable headers (order, name, key, items, updated), Refresh, removable filter chips, Columns menu (name always shown), paging, and tick boxes with a bulk bar: **Show / Hide / Delete selected**.
+- Logic in `src/server/admin/category-list.ts` (read once, filtered, sorted and paged in memory); bulk actions in `src/app/admin/content/category-bulk-actions.ts`, bar in `src/components/admin/category-bulk.tsx`. Bulk changes are audited per category (`home.update` / `home.delete`). A product form that still has products is kept and counted as blocked. `RowCheck` and `SelectAllCheck` in `product-bulk.tsx` take a label so they can be reused.
+- Items column and its link to the catalogue are kept; `categoryItemCounts` is gone (the list counts itself). Other homepage kinds keep the old simple list. Copy: `adminCategories` in `src/content/admin-site.ts`.
+- Tests: `category-list.test.ts` (6), the two categories cases in `tests/e2e/admin-search-as-you-type.spec.ts` updated and passing on phone and desktop.
+- Gaps / later: no inline editing in the table (edit page only); screens not yet checked by eye at 375 and 1280 px; the full `pnpm test:e2e` run still shows the older catalogue / brand / shell-search / traffic failures.
+
+## Dr. Talk: reporting, moderation, notifications, feed speed
+
+- **Report replies**: a Report option on every reply (`ThreadReplyReport`, one per reply per member). Reports on threads and replies now carry a status (open / actioned / dismissed).
+- **Admin report queue**: `/admin/content/talk-reports` (content area) lists open reports for threads and replies; hide, restore, delete or dismiss, each written to the admin log. Logic in `src/server/threads/moderation.ts`.
+- **Auto-hide**: a thread or reply with 3 distinct open reports is hidden until an admin reviews it (`auto-hide.ts`); restoring dismisses its reports so it doesn't re-hide at once.
+- **Reply notifications**: the thread's author is told of replies to their thread, and a reply's author of replies to theirs (never yourself; one unread notice per thread per person is updated, not stacked) (`reply-notify.ts`).
+- **Feed speed**: migration `20261216174416_talk_reports_search_indexes` adds indexes (hidden, pinnedAt, createdAt), (authorId, createdAt), report status indexes and a FULLTEXT index on title + body. Search uses it for words of 3+ letters; shorter words match inside the title. Words split at punctuation like MySQL does (so "pre-op" finds "pre-op").
+- **Load more**: the feed pages by cursor (pinned talks on page one only); a thread shows its first replies and a "more replies" control instead of up to 500 at once.
+- **Fan-out**: followers are notified in batches of 500 after the response is sent (`after()`); a failed batch is logged to the admin error log and the rest continue.
+- **Limits and SSRF**: new rate rules in `policy.ts` cover every thread write path and link previews (the limiter was already database-backed); `isPrivateAddress` now also covers IPv4-in-IPv6 forms.
+- Checks: typecheck, lint, build pass; `pnpm test` 1265 of 1267 (the two failures are the unrelated Backup page's area checks in `admin-access.test.ts`); thread, follows, links/pins and filters e2e specs pass on phone and desktop (follows was flaky once under load, passes alone). Full `pnpm test:e2e` and 375/1280 px visual checks of the new screens were not done.
+- Gaps / later: DNS-rebinding between the address check and the fetch is not fully closed; no per-user mute for Dr. Talk notifications; no "suspend from posting" flag; no medical-advice disclaimer.

@@ -135,6 +135,7 @@ export const adminHome = {
   nav: { sections: "Sections", hero: "Hero slides", offers: "Offers", stats: "Trust stats", quickActions: "Quick actions", categories: "Categories", feedback: "Feedback", why: "Why Saatvik", quizCategories: "Quiz categories", threadCategories: "Dr. Talk categories", resources: "Learning resources", courseFeedback: "Course feedback", talkReports: "Dr. Talk reports" },
   notFound: "That item could not be found.",
   keyTaken: "That key is already used. Choose another.",
+  keyTakenBy: (what: string, name: string) => `This key is already used by the ${what === "Category" ? "category" : "item"} "${name}". Choose a different key.`,
   keyInvalid: "Use lowercase letters, numbers and dashes only.",
   formError: "Please fix the highlighted fields.",
   add: (label: string) => `Add ${label}`,
@@ -199,7 +200,7 @@ export type HomeKindKey =
   | "thread-category"
   | "resource";
 
-export type HomeFieldType = "text" | "textarea" | "select" | "checkbox" | "number" | "json";
+export type HomeFieldType = "text" | "textarea" | "select" | "checkbox" | "number" | "json" | "icon";
 
 export type HomeField = {
   name: string;
@@ -333,6 +334,14 @@ export const homeKinds: Record<HomeKindKey, HomeKindSpec> = {
       { name: "name", label: "Name", type: "text", max: 80 },
       { name: "glyph", label: "Devanagari mark", type: "text", max: 8, optional: true, help: 'A short mark shown on the tile, such as "चू".' },
       {
+        name: "icon",
+        label: "Icon",
+        type: "icon",
+        optional: true,
+        wide: true,
+        help: "Shown on the category's row in the Categories list. Pick one, or upload your own (PNG, JPG, WebP or SVG, up to 60 KB).",
+      },
+      {
         name: "showInTopBrands",
         label: "Show on Top Brands",
         type: "checkbox",
@@ -433,3 +442,75 @@ export const homeKinds: Record<HomeKindKey, HomeKindSpec> = {
 export const homeKindByPath = Object.fromEntries(
   (Object.entries(homeKinds) as [HomeKindKey, HomeKindSpec][]).map(([kind, spec]) => [spec.path, kind]),
 ) as Record<string, HomeKindKey>;
+
+/** The Categories list (search, filters, columns, sorting, ticking rows). */
+export const adminCategories = {
+  count: (n: number) => `${n.toLocaleString("en-IN")} ${n === 1 ? "category" : "categories"}`,
+  searchLabel: "Search categories",
+  searchPlaceholder: "Name or key",
+  statusFilter: "Status",
+  kindFilter: "Type",
+  shownOnFilter: "Shown on",
+  kinds: { FORM: "Product form", PRACTICE_AREA: "Practice area" },
+  shownOn: { top: "Top Brands", brand: "Build Your Brand" },
+  statuses: { active: "Active", hidden: "Hidden" },
+  perPageLabel: "Rows per page",
+  activeFilters: "Active filters",
+  removeFilter: (label: string) => `Remove filter ${label}`,
+  clearAllFilters: "Clear all",
+  columnsButton: "Columns",
+  columnsTitle: "Show columns",
+  columnsReset: "Reset to default",
+  moveUp: "Move {label} up",
+  moveDown: "Move {label} down",
+  columnLabels: {
+    name: "Name",
+    key: "Key",
+    kind: "Type",
+    items: "Items",
+    topBrands: "Top Brands",
+    buildBrand: "Build Your Brand",
+    status: "Status",
+    order: "Order",
+    updated: "Updated",
+  },
+  yes: "Yes",
+  no: "No",
+  notApplicable: "–",
+  sorts: [
+    { value: "order", label: "Display order" },
+    { value: "name", label: "Name A to Z" },
+    { value: "-name", label: "Name Z to A" },
+    { value: "-items", label: "Most items" },
+    { value: "items", label: "Fewest items" },
+    { value: "-updated", label: "Recently updated" },
+  ],
+  bulk: {
+    selectAll: "Select all categories on this page",
+    selectRow: (name: string) => `Select ${name}`,
+    selected: (n: number) => `${n.toLocaleString("en-IN")} ${n === 1 ? "category" : "categories"} selected`,
+    clear: "Clear",
+    show: "Show selected",
+    hide: "Hide selected",
+    delete: "Delete selected",
+    none: "Tick at least one category.",
+    generic: "That didn't work. Please try again.",
+    shown: (n: number) => (n === 0 ? "They were all shown already." : `${n} ${n === 1 ? "category" : "categories"} shown on the site.`),
+    hidden: (n: number) => (n === 0 ? "They were all hidden already." : `${n} ${n === 1 ? "category" : "categories"} hidden from the site.`),
+    deleted: (deleted: number, blocked: number) =>
+      [
+        deleted > 0 ? `${deleted} ${deleted === 1 ? "category" : "categories"} deleted.` : "",
+        blocked > 0
+          ? `${blocked} ${blocked === 1 ? "was" : "were"} kept because products still use ${blocked === 1 ? "it" : "them"}.`
+          : "",
+      ]
+        .filter(Boolean)
+        .join(" ") || "Nothing was deleted.",
+    deleteDialog: {
+      title: (n: number) => `Delete ${n.toLocaleString("en-IN")} ${n === 1 ? "category" : "categories"}?`,
+      body: "This can't be undone. A product form that still has products is kept.",
+      confirm: "Delete",
+      cancel: "Cancel",
+    },
+  },
+};

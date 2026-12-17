@@ -53,6 +53,8 @@ export type AdminAction =
   | "export.users"
   | "export.products"
   | "export.product-images"
+  | "export.backup"
+  | "import.backup"
   | "coins.adjust"
   | "coins.rules.update"
   | "ebook.create"
@@ -80,7 +82,14 @@ export type AdminAction =
   | "inventory.item.create"
   | "inventory.item.update"
   | "inventory.recipe.update"
-  | "thread.delete";
+  | "thread.delete"
+  | "thread.hide"
+  | "thread.restore"
+  | "thread.report.dismiss"
+  | "reply.hide"
+  | "reply.restore"
+  | "reply.delete"
+  | "reply.report.dismiss";
 
 export type AdminResource =
   | "User"
@@ -112,7 +121,8 @@ export type AdminResource =
   | "ErrorGroup"
   | "BugReport"
   | "StockItem"
-  | "Thread";
+  | "Thread"
+  | "ThreadReply";
 
 /** `{ field: { from, to } }` for the fields that changed. */
 export type FieldChanges = Record<string, { from: unknown; to: unknown }>;

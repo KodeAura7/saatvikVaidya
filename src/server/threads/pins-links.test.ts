@@ -59,6 +59,51 @@ describe("link helpers", () => {
       expect(isPrivateAddress(a)).toBe(true);
     expect(isPrivateAddress("8.8.8.8")).toBe(false);
   });
+  it("sees the IPv4 address inside IPv6 forms", () => {
+    const hidden = [
+      "::ffff:7f00:1", // mapped, hex form of 127.0.0.1
+      "::ffff:7F00:0001",
+      "0:0:0:0:0:ffff:a00:1", // 10.0.0.1
+      "::ffff:c0a8:101", // 192.168.1.1
+      "::ffff:a9fe:a9fe", // 169.254.169.254
+      "::ffff:0:7f00:1", // translated
+      "::7f00:1", // IPv4-compatible
+      "::127.0.0.1",
+      "64:ff9b::7f00:1", // NAT64 around 127.0.0.1
+      "64:ff9b::10.0.0.1",
+      "64:ff9b::a9fe:a9fe",
+      "64:ff9b:1::1", // NAT64 local-use
+      "2002:7f00:1::1", // 6to4 around 127.0.0.1
+      "2002:a00:1::",
+      "2002:c0a8:101::5",
+      "fec0::1", // site-local
+      "fe80::1%eth0",
+      "ff02::1",
+      "::",
+      "2001:0:4136:e378:8000:63bf:3fff:fdd2", // Teredo
+      "2001:db8::1",
+      "not an address",
+    ];
+    for (const a of hidden) expect(isPrivateAddress(a), a).toBe(true);
+    const shown = [
+      "::ffff:808:808", // 8.8.8.8
+      "::ffff:8.8.8.8",
+      "64:ff9b::808:808",
+      "2002:808:808::1",
+      "2606:4700:4700::1111",
+      "2a00:1450:4009:81a::200e",
+      "198.20.0.1",
+    ];
+    for (const a of shown) expect(isPrivateAddress(a), a).toBe(false);
+    expect(isPrivateAddress("198.18.0.1")).toBe(true);
+  });
+  it("refuses a name that resolves to a private address, at connect time", async () => {
+    const { publicOnlyLookup } = await import("./link-preview");
+    const result = await new Promise<{ error: NodeJS.ErrnoException | null; address: unknown }>((resolve) => {
+      publicOnlyLookup("localhost", { all: false }, (error, address) => resolve({ error, address }));
+    });
+    expect(result.error?.code).toBe("EPRIVATE");
+  });
 });
 
 describe("a talk with a link", () => {

@@ -1,4 +1,5 @@
 import "server-only";
+import { isIconValue } from "@/lib/category-icons";
 import { z } from "zod";
 import { adminHome as copy, type HomeKindKey } from "@/content/admin-site";
 import type { Prisma } from "@/generated/prisma/client";
@@ -102,6 +103,10 @@ export const homeInputSchemas = {
     kind: z.enum(["FORM", "PRACTICE_AREA"], { error: check }),
     name: requiredText(80, check),
     glyph: optionalText(8, check),
+    icon: z.preprocess(
+      (value) => (typeof value === "string" && value.trim() === "" ? null : value),
+      z.string({ error: check }).trim().refine(isIconValue, check).nullable(),
+    ),
     showInTopBrands: checkbox,
     showInBuildBrand: checkbox,
     ...placement,
@@ -173,6 +178,7 @@ const kinds: Record<
 type Delegate = {
   findMany(args: { orderBy: { sortOrder: "asc" }[] }): Promise<Record<string, unknown>[]>;
   findUnique(args: { where: { id: number } }): Promise<Record<string, unknown> | null>;
+  findFirst(args: { where: { key: string }; select: { name: true } }): Promise<{ name?: string } | null>;
   create(args: { data: Record<string, unknown> }): Promise<{ id: number }>;
   update(args: { where: { id: number }; data: Record<string, unknown> }): Promise<unknown>;
   delete(args: { where: { id: number } }): Promise<unknown>;
@@ -186,20 +192,19 @@ function isKeyClash(error: unknown): boolean {
   return typeof error === "object" && error !== null && "code" in error && (error as { code: unknown }).code === "P2002";
 }
 
+/** The name of the row that already uses this key, or null when the key is free (kinds with a name). */
+export async function findKeyOwner(kind: HomeKindKey, key: string): Promise<string | null> {
+  const row = await kinds[kind].delegate(db as unknown as Prisma.TransactionClient).findFirst({
+    where: { key },
+    select: { name: true },
+  });
+  return row ? (row.name ?? key) : null;
+}
+
 export async function listHomeRows(kind: HomeKindKey): Promise<Record<string, unknown>[]> {
   return (kinds[kind].delegate(db as unknown as Prisma.TransactionClient)).findMany({
     orderBy: [{ sortOrder: "asc" }],
   });
-}
-
-/** How many products are attached to each category (a form's products, or a practice area's), by category id. */
-export async function categoryItemCounts(): Promise<Map<number, number>> {
-  const rows = await db.category.findMany({
-    select: { id: true, kind: true, _count: { select: { formProducts: true, areaProducts: true } } },
-  });
-  return new Map(
-    rows.map((c) => [c.id, c.kind === "FORM" ? c._count.formProducts : c._count.areaProducts]),
-  );
 }
 
 export async function getHomeRow(kind: HomeKindKey, id: number) {
@@ -239,7 +244,10 @@ export async function createHomeRow(
       return { ok: true as const, id: row.id };
     });
   } catch (error) {
-    if (isKeyClash(error)) return { ok: false, fieldErrors: { key: copy.keyTaken } };
+    if (isKeyClash(error)) {
+      const owner = await findKeyOwner(kind, key).catch(() => null);
+      return { ok: false, fieldErrors: { key: owner ? copy.keyTakenBy(kinds[kind].resource, owner) : copy.keyTaken } };
+    }
     throw error;
   }
 }

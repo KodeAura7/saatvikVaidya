@@ -3,6 +3,8 @@ import type { ReplyView } from "@/lib/threads";
 import { threads as copy } from "@/content/threads";
 import { portalCardClasses } from "../portal/page-hero";
 import { AuthorLine, LinkedText } from "./thread-card";
+import { MoreReplies } from "./more-replies";
+import { ReportReplyButton } from "./post-menu";
 import { ReplyGroup, ReplyToButton } from "./thread-forms";
 
 // A thread's replies with the replies to them indented underneath, one level
@@ -17,6 +19,10 @@ type ListProps = {
   /** Called after a reply to a reply is saved. */
   onPosted?: () => void;
   variant?: "cards" | "plain";
+  /** Where the next page of top-level replies starts; null or absent at the end. */
+  nextCursor?: string | null;
+  /** An empty list shows nothing (a "load more" page), not "No replies yet". */
+  quietWhenEmpty?: boolean;
 };
 
 export function ReplyList({
@@ -25,12 +31,15 @@ export function ReplyList({
   threadId,
   onPosted,
   variant = "cards",
+  nextCursor = null,
+  quietWhenEmpty = false,
 }: ListProps) {
   if (replies.length === 0)
-    return <p className="text-small text-muted">{copy.reply.none}</p>;
+    return quietWhenEmpty ? null : <p className="text-small text-muted">{copy.reply.none}</p>;
   const cards = variant === "cards";
   return (
-    <ul className={cn("grid", cards ? "gap-3" : "gap-5")}>
+    <>
+    <ul className={cn("grid", cards ? "gap-3" : "gap-5", quietWhenEmpty && "mt-3")}>
       {replies.map((reply) => (
         <li key={reply.id} className={cn(cards && `${portalCardClasses} p-4`)}>
           <ReplyItem
@@ -42,6 +51,16 @@ export function ReplyList({
         </li>
       ))}
     </ul>
+    {nextCursor && (
+      <MoreReplies
+        threadId={threadId}
+        cursor={nextCursor}
+        writer={writer}
+        variant={variant}
+        onPosted={onPosted}
+      />
+    )}
+    </>
   );
 }
 
@@ -61,11 +80,10 @@ function ReplyBody({
       <p className="mt-2.5 pl-10.5 text-small whitespace-pre-line text-ink max-sm:pl-0">
         <LinkedText text={reply.body} />
       </p>
-      {writer && (
-        <div className="-mb-2 pl-9.5 max-sm:-ml-1 max-sm:pl-0">
-          <ReplyToButton authorName={reply.author.name} mention={nested} />
-        </div>
-      )}
+      <div className="-mb-2 flex flex-wrap gap-2 pl-9.5 max-sm:-ml-1 max-sm:pl-0">
+        {writer && <ReplyToButton authorName={reply.author.name} mention={nested} />}
+        <ReportReplyButton replyId={reply.id} authorName={reply.author.name} />
+      </div>
     </>
   );
 }
