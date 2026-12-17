@@ -1054,9 +1054,8 @@ export const admin = {
     variants: {
       title: "Variants",
       description: (max: number) =>
-        `Build Your Brand: the label variants buyers pick from, in this order (1 to ${max}). Rename them, add or remove them. A variant without a photo shows the drawn pack in its pack colour. Removing a variant turns its photos into general photos.`,
+        `Build Your Brand: the label variants buyers pick from, in this order (1 to ${max}). Rename them, add or remove them. Removing a variant turns its photos into general photos.`,
       name: (n: number) => `Variant ${n} name`,
-      style: (n: number) => `Variant ${n} pack colour`,
       add: "Add variant",
       remove: (n: number) => `Remove variant ${n}`,
       save: "Save variants",

@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import { inputClasses } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
 import { brandVariantsBulk as copy } from "@/content/brand-variants-bulk";
-import { brand as brandCopy } from "@/content/brand";
 import { brandThemes, MAX_VARIANT_NAME, type BrandThemeKey } from "@/lib/brand-theme";
 import { defaultPhotoAlt } from "@/lib/bulk-photos";
 import { productImageSrc, productImageUpload } from "@/lib/catalogue";
@@ -25,9 +24,8 @@ import { MAX_BULK_SAVE, type VariantProduct } from "@/lib/brand-variants-bulk";
 
 type Row = { key: string; name: string; style: BrandThemeKey; removed: boolean };
 type Rows = Record<number, Row[]>;
-type Mode = "remove" | "rename" | "colour";
+type Mode = "remove" | "rename";
 
-const themeNames = brandCopy.customise.themes;
 const norm = (name: string) => name.trim().toLowerCase();
 const toRows = (product: VariantProduct): Row[] => product.variants.map((variant) => ({ ...variant, removed: false }));
 const same = (a: Row[], b: Row[]) =>
@@ -119,7 +117,7 @@ export function VariantsEditor({ products }: { products: VariantProduct[] }) {
         picked={picked}
         setPicked={setPicked}
         note={massNote}
-        apply={(mode, name, next, colour) => {
+        apply={(mode, name, next) => {
           let done = 0;
           let missing = 0;
           let skipped = 0;
@@ -141,11 +139,10 @@ export function VariantsEditor({ products }: { products: VariantProduct[] }) {
             if (mode === "remove") {
               if (live.length < 2) skipped += 1;
               else apply1({ removed: true });
-            } else if (mode === "rename") {
-              if (live.some((row) => row !== at0 && norm(row.name) === norm(next))) skipped += 1;
-              else apply1({ name: next.trim() });
+            } else if (live.some((row) => row !== at0 && norm(row.name) === norm(next))) {
+              skipped += 1;
             } else {
-              apply1({ style: colour });
+              apply1({ name: next.trim() });
             }
           }
           setRows(nextRows);
@@ -214,7 +211,7 @@ export function VariantsEditor({ products }: { products: VariantProduct[] }) {
                   const photos = product.images.filter((image) => image.variant === row.key);
                   return (
                     <li key={row.key} className={cn("rounded-lg border border-line p-3", row.removed && "bg-surface-alt opacity-80")}>
-                      <div className="grid gap-3 md:grid-cols-[auto_1fr_14rem_auto] md:items-start">
+                      <div className="grid gap-3 md:grid-cols-[auto_1fr_auto] md:items-start">
                         <span
                           aria-hidden
                           className={cn("hidden size-12 shrink-0 rounded-md border border-line md:block", theme.pack)}
@@ -238,22 +235,6 @@ export function VariantsEditor({ products }: { products: VariantProduct[] }) {
                           </label>
                           {errors[index] && <p role="alert" className="text-small text-danger">{errors[index]}</p>}
                         </div>
-                        <label className="block text-xs font-extrabold text-ink md:[&>span]:sr-only">
-                          <span>{copy.group.colourLabel}</span>
-                          <select
-                            value={row.style}
-                            disabled={row.removed || saving}
-                            aria-label={copy.group.variantColour(product.name)}
-                            onChange={(event) => patchRow(product.id, index, { style: event.target.value as BrandThemeKey })}
-                            className={cn(inputClasses, "mt-1 h-11 cursor-pointer text-sm font-normal md:mt-0")}
-                          >
-                            {brandThemes.map((t) => (
-                              <option key={t.key} value={t.key}>
-                                {themeNames[t.key] ?? t.key}
-                              </option>
-                            ))}
-                          </select>
-                        </label>
                         {row.removed ? (
                           <Button type="button" variant="secondary" size="sm" icon={<Undo2 aria-hidden className="size-4" />} onClick={() => patchRow(product.id, index, { removed: false })}>
                             {copy.group.undo}
@@ -328,12 +309,11 @@ function MassPanel({
   picked: Set<number>;
   setPicked: (next: Set<number>) => void;
   note: string;
-  apply: (mode: Mode, name: string, next: string, colour: BrandThemeKey) => void;
+  apply: (mode: Mode, name: string, next: string) => void;
 }) {
   const [mode, setMode] = useState<Mode>("remove");
   const [name, setName] = useState("");
   const [next, setNext] = useState("");
-  const [colour, setColour] = useState<BrandThemeKey>(brandThemes[0].key);
   const [error, setError] = useState("");
   const all = products.length > 0 && products.every((p) => picked.has(p.id));
   const names = useMemo(() => [...new Set(products.flatMap((p) => p.variants.map((v) => v.name)))].sort(), [products]);
@@ -345,7 +325,7 @@ function MassPanel({
       if (next.trim().length > MAX_VARIANT_NAME) return setError(copy.mass.nameTooLong(MAX_VARIANT_NAME));
     }
     setError("");
-    apply(mode, name, next, colour);
+    apply(mode, name, next);
   }
 
   return (
@@ -401,16 +381,6 @@ function MassPanel({
               <label className="text-xs font-extrabold text-ink">
                 {copy.mass.newName}
                 <input value={next} maxLength={MAX_VARIANT_NAME} onChange={(event) => setNext(event.target.value)} onKeyDown={(event) => event.key === "Enter" && (event.preventDefault(), submit())} className={cn(inputClasses, "mt-1 h-11 text-sm font-normal")} />
-              </label>
-            )}
-            {mode === "colour" && (
-              <label className="text-xs font-extrabold text-ink">
-                {copy.mass.colour}
-                <select value={colour} onChange={(event) => setColour(event.target.value as BrandThemeKey)} className={cn(inputClasses, "mt-1 h-11 cursor-pointer text-sm font-normal")}>
-                  {brandThemes.map((t) => (
-                    <option key={t.key} value={t.key}>{themeNames[t.key] ?? t.key}</option>
-                  ))}
-                </select>
               </label>
             )}
             <div className="flex items-end">

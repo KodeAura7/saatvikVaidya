@@ -144,7 +144,6 @@ test("an admin renames, adds and removes a product's variants and buyers see the
   await form.getByRole("button", { name: v.remove(4) }).click();
   await form.getByRole("button", { name: v.add }).click();
   await form.getByLabel(v.name(4)).fill("Lavan Bhaskar");
-  await form.getByLabel(v.style(4)).selectOption({ label: themes["royal-maroon"]! });
   await form.getByRole("button", { name: v.add }).click();
   // An empty name is refused.
   await form.getByRole("button", { name: v.save }).click();
@@ -154,7 +153,6 @@ test("an admin renames, adds and removes a product's variants and buyers see the
   await expect(form.getByRole("status")).toHaveText(admin.common.notices.saved);
   // The editor still shows what was saved.
   await expect(form.getByLabel(v.name(4))).toHaveValue("Lavan Bhaskar");
-  await expect(form.getByLabel(v.style(4))).toHaveValue("royal-maroon");
   await checkPage(page, errors);
 
   // "Shows for" lists the new variants.
