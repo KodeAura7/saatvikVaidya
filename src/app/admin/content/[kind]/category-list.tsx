@@ -28,6 +28,7 @@ import { RefreshButton } from "@/components/admin/refresh-button";
 import {
   CategoryInlineEditProvider,
   InlineCategoryFlag,
+  InlineCategoryKind,
   InlineCategoryText,
 } from "@/components/admin/product-inline-edit";
 import { RowActions } from "@/components/admin/row-actions";
@@ -234,7 +235,16 @@ export async function CategoryList({
       case "kind":
         return (
           <Td key={c} label={label(c)}>
-            {text.kinds[row.kind]}
+            <InlineCategoryKind
+              id={row.id}
+              rowName={row.name}
+              fieldLabel={label(c)}
+              original={row.kind}
+              options={kindOptions.map((o) => ({
+                value: o.value as "FORM" | "PRACTICE_AREA",
+                label: o.label,
+              }))}
+            />
           </Td>
         );
       case "items":

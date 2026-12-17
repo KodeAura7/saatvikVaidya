@@ -118,6 +118,15 @@ describe("categories bulk changes", () => {
     expect(categoryInlineRowsSchema.safeParse([{ id: a.id, name: " " }]).success).toBe(false);
   });
 
+  it("changes a category's type, but not a product form that has products", async () => {
+    const used = await db.category.findFirstOrThrow({ where: { kind: "FORM", formProducts: { some: {} } } });
+    const area = await db.category.create({ data: { key: "kind-area", kind: "PRACTICE_AREA", name: "Kind area", showInTopBrands: true } });
+    const result = await inlineUpdateCategories(categoryInlineRowsSchema.parse([{ id: used.id, kind: "PRACTICE_AREA" }, { id: area.id, kind: "FORM" }]), adminId);
+    expect(result).toEqual({ saved: [area.id], failed: [used.id] });
+    expect((await db.category.findUniqueOrThrow({ where: { id: area.id } })).kind).toBe("FORM");
+    expect((await db.category.findUniqueOrThrow({ where: { id: used.id } })).kind).toBe("FORM");
+  });
+
   it("lists the products attached to a category", async () => {
     const form = await db.category.findFirstOrThrow({ where: { kind: "FORM", formProducts: { some: {} } } });
     const data = await listCategoryItems(form.id);

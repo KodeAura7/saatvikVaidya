@@ -30,6 +30,7 @@ type Draft = {
   areaIds?: number[];
   name?: string;
   key?: string;
+  kind?: "FORM" | "PRACTICE_AREA";
   active?: boolean;
   sortOrder?: number;
   showInTopBrands?: boolean;
@@ -576,6 +577,49 @@ export function InlineCategoryFlag({
     >
       <option value="1">{onLabel}</option>
       <option value="0">{offLabel}</option>
+    </select>
+  );
+}
+
+/** A select that edits one category's type (product form or practice area) in the table. */
+export function InlineCategoryKind({
+  id,
+  rowName,
+  fieldLabel,
+  original,
+  options,
+}: {
+  id: number;
+  rowName: string;
+  fieldLabel: string;
+  original: "FORM" | "PRACTICE_AREA";
+  options: { value: "FORM" | "PRACTICE_AREA"; label: string }[];
+}) {
+  const { drafts, setField } = useEdit();
+  const draft = drafts[id]?.kind;
+  return (
+    <select
+      aria-label={`${fieldLabel} for ${rowName}`}
+      value={draft ?? original}
+      onChange={(event) =>
+        setField(
+          id,
+          "kind",
+          event.target.value as "FORM" | "PRACTICE_AREA",
+          original,
+        )
+      }
+      className={cn(
+        controlClass,
+        "md:w-40",
+        draft === undefined ? "border-line" : editedClass,
+      )}
+    >
+      {options.map((o) => (
+        <option key={o.value} value={o.value}>
+          {o.label}
+        </option>
+      ))}
     </select>
   );
 }

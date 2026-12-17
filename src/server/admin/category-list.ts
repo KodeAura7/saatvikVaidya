@@ -219,6 +219,7 @@ export const categoryInlineRowsSchema = z
       id: rowId,
       name: z.string().trim().min(1).max(80).optional(),
       key: contentKey("Invalid key").optional(),
+      kind: z.enum(["FORM", "PRACTICE_AREA"]).optional(),
       active: z.boolean().optional(),
       sortOrder: sortOrder("Invalid order").optional(),
       showInTopBrands: z.boolean().optional(),
@@ -239,17 +240,22 @@ export async function inlineUpdateCategories(rows: CategoryInlineRow[], actorId:
     seen.add(id);
     try {
       const ok = await db.$transaction(async (tx) => {
-        const existing = await tx.category.findUnique({ where: { id } });
+        const existing = await tx.category.findUnique({ where: { id }, include: { _count: { select: { formProducts: true } } } });
         if (!existing) return false;
-        // The two placement flags only mean something for product forms.
-        if (existing.kind !== "FORM") {
-          delete data.showInTopBrands;
-          delete data.showInBuildBrand;
+        const kind = data.kind ?? existing.kind;
+        // A product form that products use can't become a practice area (they need a form).
+        if (kind !== existing.kind && existing.kind === "FORM" && existing._count.formProducts > 0) return false;
+        if (kind !== "FORM") {
+          // The placement flags only mean something for product forms.
+          data.showInTopBrands = false;
+          data.showInBuildBrand = false;
         }
-        const before = { name: existing.name, key: existing.key, active: existing.active, sortOrder: existing.sortOrder, showInTopBrands: existing.showInTopBrands, showInBuildBrand: existing.showInBuildBrand };
+        const before = { kind: existing.kind, name: existing.name, key: existing.key, active: existing.active, sortOrder: existing.sortOrder, showInTopBrands: existing.showInTopBrands, showInBuildBrand: existing.showInBuildBrand };
         const changes = diffFields(before, { ...before, ...data });
         if (Object.keys(changes).length === 0) return true;
-        await tx.category.update({ where: { id }, data });
+        // A practice area turned into a product form no longer tags products.
+        const detach = kind === "FORM" && existing.kind !== "FORM" ? { areaProducts: { set: [] } } : {};
+        await tx.category.update({ where: { id }, data: { ...data, ...detach } });
         await logAdminAction(tx, { actorId, action: "home.update", resource: "Category", resourceId: id, changes });
         return true;
       });
