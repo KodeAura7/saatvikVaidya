@@ -133,6 +133,8 @@ export const admin = {
     sortColumn: (name: string) => `Sort by ${name.toLowerCase()}`,
     customSort: "Column order",
     page: (current: number, total: number) => `Page ${current} of ${total}`,
+    goToPage: (n: number) => `Go to page ${n}`,
+    pages: "Pages",
     previous: "Previous",
     next: "Next",
     count: (n: number, one: string, many: string) =>
