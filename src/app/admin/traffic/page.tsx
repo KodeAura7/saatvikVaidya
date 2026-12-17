@@ -1,13 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Download } from "lucide-react";
 import { DataTable, EmptyRow, TBody, THead, Td, Th, Tr } from "@/components/admin/data-table";
 import { AdminPageHeader } from "@/components/admin/page-header";
+import { TrafficImport } from "@/components/admin/traffic-import";
+import { TypeChecklist } from "@/components/admin/type-checklist";
 import { Button, buttonClasses } from "@/components/ui/button";
 import { inputClasses } from "@/components/ui/field";
 import { traffic as text } from "@/content/traffic";
 import { cn } from "@/lib/cn";
 import { formatDate, formatNumber } from "@/lib/format";
 import { groupings, reportFiltersSchema, resolveRange, type Grouping } from "@/server/admin/reports";
+import { trafficKinds } from "@/server/analytics/traffic-csv";
 import { readTraffic, type Count } from "@/server/analytics/page-views";
 import { requireAdmin } from "@/server/auth/session";
 
@@ -31,6 +35,7 @@ export default async function AdminTrafficPage({ searchParams }: PageProps<"/adm
   const { total } = report;
   const empty = total.views === 0;
   const peak = Math.max(1, ...report.buckets.map((bucket) => bucket.views));
+  const dataOptions = trafficKinds.map((value) => ({ value, ...text.data.types[value] }));
   const sectionPeak = Math.max(1, ...report.sections.map((row) => row.views));
 
   return (
@@ -206,6 +211,43 @@ export default async function AdminTrafficPage({ searchParams }: PageProps<"/adm
               ))}
           </TBody>
         </DataTable>
+      </section>
+
+      <section aria-labelledby="traffic-data" className="mt-8">
+        <h2 id="traffic-data" className="text-h3 text-ink">
+          {text.data.title}
+        </h2>
+        <div className="mt-3 grid gap-6 lg:grid-cols-2">
+          <div className="rounded-lg border border-line bg-surface p-5 shadow-card">
+            <h3 className="text-lg font-bold text-ink">{text.data.exportTitle}</h3>
+            <p className="mt-1 text-small text-muted">{text.data.exportNote}</p>
+            {/* A plain GET form: the browser downloads the file the route sends. */}
+            <form action="/admin/traffic/export" method="get" className="mt-4 grid gap-3">
+              <input type="hidden" name="from" value={range.from} />
+              <input type="hidden" name="to" value={range.to} />
+              <TypeChecklist
+                name="types"
+                legend={text.data.legend}
+                options={dataOptions}
+                allLabel={text.data.all}
+                noneLabel={text.data.none}
+              />
+              <div>
+                <Button type="submit" variant="secondary">
+                  <Download aria-hidden className="size-4" />
+                  {text.data.exportButton}
+                </Button>
+              </div>
+            </form>
+          </div>
+          <div className="rounded-lg border border-line bg-surface p-5 shadow-card">
+            <h3 className="text-lg font-bold text-ink">{text.data.importTitle}</h3>
+            <p className="mt-1 text-small text-muted">{text.data.importNote}</p>
+            <div className="mt-4">
+              <TrafficImport options={dataOptions} />
+            </div>
+          </div>
+        </div>
       </section>
 
       <p className="mt-8 max-w-3xl text-small text-muted">{text.privacyNote}</p>

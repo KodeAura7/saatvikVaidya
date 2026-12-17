@@ -11,6 +11,7 @@ import {
   Tr,
 } from "@/components/admin/data-table";
 import { AdminPageHeader } from "@/components/admin/page-header";
+import { TypeChecklist } from "@/components/admin/type-checklist";
 import { OrderStatusBadge } from "@/components/site/orders/order-status-badge";
 import { Button, buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -27,6 +28,7 @@ import {
   type Grouping,
   type SalesBucket,
 } from "@/server/admin/reports";
+import { reportExportTypes } from "@/server/admin/report-export";
 import { requireAdmin } from "@/server/auth/session";
 
 export const metadata: Metadata = { title: copy.reports.metaTitle };
@@ -46,7 +48,7 @@ export default async function AdminReportsPage({ searchParams }: PageProps<"/adm
   const range = resolveRange(filters);
   const reports = await readReports(range);
   const { sales } = reports;
-  const exportQuery = new URLSearchParams({ from: range.from, to: range.to }).toString();
+  const exportOptions = reportExportTypes.map((value) => ({ value, ...text.export.types[value] }));
   const peak = Math.max(1, ...sales.buckets.map((bucket) => bucket.paise));
 
   return (
@@ -244,25 +246,26 @@ export default async function AdminReportsPage({ searchParams }: PageProps<"/adm
           {text.export.title}
         </h2>
         <p className="mt-1 max-w-2xl text-small text-muted">{text.export.note}</p>
-        <div className="mt-3 flex flex-wrap gap-3 max-sm:*:w-full">
-          {/* Plain links: the browser downloads the file. */}
-          <a
-            href={`/admin/reports/export/orders?${exportQuery}`}
-            download
-            className={buttonClasses({ variant: "secondary" })}
-          >
-            <Download aria-hidden className="size-4" />
-            {text.export.orders}
-          </a>
-          <a
-            href={`/admin/reports/export/users?${exportQuery}`}
-            download
-            className={buttonClasses({ variant: "secondary" })}
-          >
-            <Download aria-hidden className="size-4" />
-            {text.export.users}
-          </a>
-        </div>
+        {/* A plain GET form: the browser downloads the file the route sends. */}
+        <form action="/admin/reports/export" method="get" className="mt-3 grid max-w-2xl gap-3">
+          <input type="hidden" name="from" value={range.from} />
+          <input type="hidden" name="to" value={range.to} />
+          <input type="hidden" name="by" value={range.by} />
+          <TypeChecklist
+            name="types"
+            legend={text.export.legend}
+            options={exportOptions}
+            allLabel={text.export.all}
+            noneLabel={text.export.none}
+          />
+          <div>
+            <Button type="submit" variant="secondary">
+              <Download aria-hidden className="size-4" />
+              {text.export.button}
+            </Button>
+          </div>
+        </form>
+        <p className="mt-4 max-w-2xl text-small text-muted">{text.export.importNote}</p>
       </section>
     </>
   );

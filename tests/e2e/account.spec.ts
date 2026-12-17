@@ -219,11 +219,24 @@ test("an admin sees the reports and downloads a logged CSV; others can't", async
   expect(logged.map((row) => row.action).sort()).toEqual(["export.orders", "export.users"]);
   expect((await page.request.get("/admin/reports/export/secrets")).status()).toBe(404);
 
+  // Chosen types: one is a CSV, several a ZIP, none a 404; Reset goes back to 30 days.
+  const one = await page.request.get("/admin/reports/export?types=status&from=2026-01-01&to=2026-03-31");
+  expect(one.headers()["content-type"]).toContain("text/csv");
+  expect(await one.text()).toContain("Status,Orders");
+  const many = await page.request.get("/admin/reports/export?types=status&types=coins");
+  expect(many.headers()["content-type"]).toContain("application/zip");
+  expect((await page.request.get("/admin/reports/export")).status()).toBe(404);
+  await page.getByRole("link", { name: admin.reports.reset }).click();
+  await expect(page).toHaveURL(/\/admin\/reports$/);
+  await page.getByRole("button", { name: admin.reports.export.none }).click();
+  await expect(page.getByRole("checkbox", { name: new RegExp(admin.reports.export.types.orders!.title) }).first()).not.toBeChecked();
+
   // A customer gets a 404 for the page and the files, and nothing is logged.
   const customerContext = await browser.newContext({ baseURL: baseURL! });
   const customerPage = await customerContext.newPage();
   const customer = await signInAs(customerPage, baseURL!, { role: "user" });
   expect((await customerPage.request.get("/admin/reports/export/users")).status()).toBe(404);
+  expect((await customerPage.request.get("/admin/reports/export?types=orders")).status()).toBe(404);
   expect((await customerPage.goto("/admin/reports"))?.status()).toBe(404);
   expect(await e2eDb().adminLog.count({ where: { userId: customer.id } })).toBe(0);
   await customerContext.close();

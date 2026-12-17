@@ -39,3 +39,25 @@ export function matchProductByFileName<T extends { name: string; slug?: string }
   }
   return null;
 }
+
+/**
+ * Build Your Brand variant photos are named "PRODUCT_VARIANT" ("Ashwagandha_Blue.webp").
+ * Splits the name at an underscore so the part before it is a product's name
+ * (underscores there read as spaces) and the rest is the variant name. Tries
+ * the last underscore first, so "Triphala_Churna_Blue" is Triphala Churna +
+ * Blue. Only the products passed in are considered (the caller gives Build
+ * Your Brand ones). Null when nothing, or more than one product, matches.
+ */
+export function matchVariantByFileName<T extends { name: string; slug?: string }>(
+  fileName: string,
+  products: readonly T[],
+): { product: T; variantName: string } | null {
+  const noExt = fileName.replace(/\.[A-Za-z0-9]{2,5}$/, "");
+  for (let at = noExt.lastIndexOf("_"); at > 0; at = noExt.lastIndexOf("_", at - 1)) {
+    const variantName = noExt.slice(at + 1).replace(/_/g, " ").replace(/\s+/g, " ").trim();
+    if (!variantName) continue;
+    const product = matchProductByFileName(`${noExt.slice(0, at).replace(/_/g, " ")}.img`, products);
+    if (product) return { product, variantName: variantName.slice(0, 40) };
+  }
+  return null;
+}

@@ -110,7 +110,7 @@ export async function handlePageView(
 // ---------------------------------------------------------------------------
 // Adding up
 
-type Kind = "total" | "section" | "path" | "audience" | "device";
+export type Kind = "total" | "section" | "path" | "audience" | "device";
 
 const columnOf: Record<Exclude<Kind, "total">, string> = {
   section: "section",
@@ -120,7 +120,7 @@ const columnOf: Record<Exclude<Kind, "total">, string> = {
   device: "device",
 };
 
-type DayFigure = { day: string; kind: Kind; key: string; views: number; visitors: number };
+export type DayFigure = { day: string; kind: Kind; key: string; views: number; visitors: number };
 
 /** Day-by-day figures from the raw rows for days in [from, to] (inclusive). */
 async function rawFigures(from: string, to: string): Promise<DayFigure[]> {
@@ -149,7 +149,7 @@ async function rawFigures(from: string, to: string): Promise<DayFigure[]> {
   return figures;
 }
 
-const addDays = (day: string, days: number) =>
+export const addDays = (day: string, days: number) =>
   new Date(Date.parse(`${day}T00:00:00Z`) + days * 24 * 3600_000).toISOString().slice(0, 10);
 
 /** The first day whose raw rows are still kept. */
@@ -219,11 +219,8 @@ function addTo(map: Map<string, Count>, key: string, figure: Count): void {
 const sortByViews = <T extends Count & { key: string }>(rows: T[]) =>
   rows.sort((a, b) => b.views - a.views || b.visitors - a.visitors || a.key.localeCompare(b.key));
 
-/**
- * Page views for a range. Visitors are people per day added up, so someone
- * who comes on three days counts three times (the hash changes daily).
- */
-export async function readTraffic(range: ReportRange, now = new Date()): Promise<TrafficReport> {
+/** Day-by-day figures for a range: raw rows for recent days, daily totals for older ones. */
+export async function trafficFigures(range: ReportRange, now = new Date()): Promise<DayFigure[]> {
   const cutoff = rawCutoffDay(now);
   const figures: DayFigure[] = [];
   if (range.to >= cutoff) {
@@ -236,6 +233,15 @@ export async function readTraffic(range: ReportRange, now = new Date()): Promise
     });
     figures.push(...old.map((row) => ({ ...row, kind: row.kind as Kind })));
   }
+  return figures;
+}
+
+/**
+ * Page views for a range. Visitors are people per day added up, so someone
+ * who comes on three days counts three times (the hash changes daily).
+ */
+export async function readTraffic(range: ReportRange, now = new Date()): Promise<TrafficReport> {
+  const figures = await trafficFigures(range, now);
 
   const byKind: Record<Kind, Map<string, Count>> = {
     total: new Map(),

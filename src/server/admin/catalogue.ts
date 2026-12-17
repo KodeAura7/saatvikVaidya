@@ -939,6 +939,48 @@ async function hasVariant(client: Prisma.TransactionClient, productId: number, k
   return (await productVariants(client, productId)).some((variant) => variant.key === key);
 }
 
+/**
+ * The key of a Build Your Brand product's variant called `name` (ignoring
+ * case), adding it when it's new. The first added variant on a product that
+ * still has the four defaults saves those defaults too, so they stay. Null
+ * when the product isn't a Build Your Brand one or already has the most
+ * variants. Call inside a transaction with the product locked.
+ */
+async function findOrAddVariant(
+  tx: Prisma.TransactionClient,
+  productId: number,
+  name: string,
+  actorId: string,
+): Promise<string | null> {
+  const product = await tx.product.findUnique({ where: { id: productId }, select: { brandEligible: true } });
+  if (!product?.brandEligible || name.length > MAX_VARIANT_NAME) return null;
+  const current = await productVariants(tx, productId);
+  const found = current.find((variant) => variant.name.toLowerCase() === name.toLowerCase());
+  if (found) return found.key;
+  if (current.length >= MAX_BRAND_VARIANTS) return null;
+  const stored = await tx.productVariant.count({ where: { productId } });
+  if (stored === 0) {
+    for (const [index, variant] of current.entries()) {
+      await tx.productVariant.create({
+        data: { productId, key: variant.key, name: variant.name, style: variant.style, sortOrder: (index + 1) * 10 },
+      });
+    }
+  }
+  const key = `v${randomBytes(4).toString("hex")}`;
+  const style = brandThemeKeys[current.length % brandThemeKeys.length];
+  await tx.productVariant.create({
+    data: { productId, key, name, style, sortOrder: (current.length + 1) * 10 },
+  });
+  await logAdminAction(tx, {
+    actorId,
+    action: "product.update",
+    resource: "Product",
+    resourceId: productId,
+    changes: { variants: { from: describeVariants(current), to: `${describeVariants(current)}, ${name} (${style})` } },
+  });
+  return key;
+}
+
 /** Locks the product row so two uploads can't both take the last slot. */
 async function lockProduct(tx: Prisma.TransactionClient, productId: number) {
   const rows = await tx.$queryRaw<{ id: number }[]>`
@@ -956,6 +998,11 @@ export async function addProductImage(options: {
   alt: string;
   /** A variant key for a Build Your Brand variant photo; null or missing: general. */
   variant?: string | null;
+  /**
+   * A Build Your Brand variant by name, any text: the product's variant with
+   * that name (ignoring case) is used, else a new one is added. Wins over `variant`.
+   */
+  variantName?: string | null;
   actorId: string;
 }): Promise<{ ok: true; id: number } | { ok: false; error: ImageUploadError }> {
   const checked = checkUpload(options.bytes, productImageUpload);
@@ -980,7 +1027,13 @@ export async function addProductImage(options: {
       if (images.length >= MAX_PRODUCT_IMAGES) {
         return { ok: false as const, error: "tooMany" as const };
       }
-      if (!(await hasVariant(tx, options.productId, options.variant ?? null))) {
+      let variantKey = options.variant ?? null;
+      const typedName = options.variantName?.replace(/\s+/g, " ").trim();
+      if (typedName) {
+        const resolved = await findOrAddVariant(tx, options.productId, typedName, options.actorId);
+        if (!resolved) return { ok: false as const, error: "variant" as const };
+        variantKey = resolved;
+      } else if (!(await hasVariant(tx, options.productId, variantKey))) {
         return { ok: false as const, error: "variant" as const };
       }
       const last = Math.max(0, ...images.map((image) => image.sortOrder));
@@ -991,7 +1044,7 @@ export async function addProductImage(options: {
           contentType: checked.contentType,
           sizeBytes: options.bytes.byteLength,
           alt: options.alt,
-          variant: options.variant ?? null,
+          variant: variantKey,
           sortOrder: last + 10,
         },
         select: { id: true },
@@ -1004,7 +1057,7 @@ export async function addProductImage(options: {
         changes: createdFields({
           imageId: image.id,
           alt: options.alt,
-          variant: options.variant ?? null,
+          variant: variantKey,
         }),
       });
       return { ok: true as const, id: image.id };
