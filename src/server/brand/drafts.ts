@@ -226,8 +226,10 @@ export async function listBrandProducts(
   filters: BrandProductFilters,
   paging: { pageSize?: number; /** Show every page up to the current one, for a "Show more" button. */ cumulative?: boolean } = {},
 ): Promise<BrandProductListing> {
+  // The counts and filter choices stand for the cards shown: one per product,
+  // so a size that is picked on its main product's page isn't counted again.
   const all = await db.product.findMany({
-    where: brandProductWhere,
+    where: { ...brandProductWhere, ...listedSizeWhere(brandProductWhere) },
     select: {
       brandUnitPricePaise: true,
       packSize: true,

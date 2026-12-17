@@ -178,6 +178,23 @@ describe("eligible products", () => {
     expect(byForm.total).toBe(byForm.totalEligible);
   });
 
+  it("counts a category once per card: another size of a product adds no extra count", async () => {
+    const countOf = async () => {
+      const listing = await listBrandProducts({});
+      const form = await db.category.findFirstOrThrow({ where: { kind: "FORM" } });
+      return listing.forms.find((row) => row.key === form.key)?.count ?? 0;
+    };
+    const before = await countOf();
+    const main = await makeProduct(db, { brand: { minQty: 6, unitPricePaise: 15_000 } });
+    const size = await makeProduct(db, { brand: { minQty: 6, unitPricePaise: 15_000 } });
+    expect(await countOf()).toBe(before + 2);
+    await db.product.update({ where: { id: size.id }, data: { sizeOfId: main.id } });
+    expect(await countOf()).toBe(before + 1);
+    const listing = await listBrandProducts({});
+    expect(listing.products.map((product) => product.id)).toContain(main.id);
+    expect(listing.products.map((product) => product.id)).not.toContain(size.id);
+  });
+
   it("filters by branded price, sorts and pages", async () => {
     const cheap = await makeProduct(db, { brand: { minQty: 6, unitPricePaise: 11_100 } });
     const dear = await makeProduct(db, { brand: { minQty: 6, unitPricePaise: 99_900 } });
