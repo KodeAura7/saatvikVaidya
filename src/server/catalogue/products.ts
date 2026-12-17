@@ -83,7 +83,7 @@ export type ProductCard = {
   sizes: SizeOption[];
 };
 
-export type FacetOption = { key: string; name: string };
+export type FacetOption = { key: string; name: string; icon?: string | null };
 
 export type CatalogueFacets = {
   forms: FacetOption[];

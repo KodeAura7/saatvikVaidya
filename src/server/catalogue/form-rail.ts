@@ -5,8 +5,8 @@ import { db } from "@/server/db";
 
 export type RailPage = "topBrands" | "buildBrand";
 
-export type FormCategory = { key: string; name: string };
-export type RailGroup = { key: string; name: string; count: number };
+export type FormCategory = { key: string; name: string; icon?: string | null };
+export type RailGroup = { key: string; name: string; count: number; icon: string | null };
 
 /** Active product forms the admin lists on this page, in admin order. */
 export async function readRailForms(page: RailPage): Promise<FormCategory[]> {
@@ -17,7 +17,7 @@ export async function readRailForms(page: RailPage): Promise<FormCategory[]> {
       ...(page === "topBrands" ? { showInTopBrands: true } : { showInBuildBrand: true }),
     },
     orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
-    select: { key: true, name: true },
+    select: { key: true, name: true, icon: true },
   });
 }
 
@@ -25,7 +25,7 @@ export async function readRailForms(page: RailPage): Promise<FormCategory[]> {
 export function buildRail(forms: FormCategory[], rows: { formKey: string }[]): RailGroup[] {
   return forms.flatMap((form) => {
     const count = rows.filter((row) => row.formKey === form.key).length;
-    return count > 0 ? [{ key: form.key, name: form.name, count }] : [];
+    return count > 0 ? [{ key: form.key, name: form.name, count, icon: form.icon ?? null }] : [];
   });
 }
 
