@@ -192,16 +192,6 @@ export async function listHomeRows(kind: HomeKindKey): Promise<Record<string, un
   });
 }
 
-/** How many products are attached to each category (a form's products, or a practice area's), by category id. */
-export async function categoryItemCounts(): Promise<Map<number, number>> {
-  const rows = await db.category.findMany({
-    select: { id: true, kind: true, _count: { select: { formProducts: true, areaProducts: true } } },
-  });
-  return new Map(
-    rows.map((c) => [c.id, c.kind === "FORM" ? c._count.formProducts : c._count.areaProducts]),
-  );
-}
-
 export async function getHomeRow(kind: HomeKindKey, id: number) {
   return kinds[kind].delegate(db as unknown as Prisma.TransactionClient).findUnique({ where: { id } });
 }

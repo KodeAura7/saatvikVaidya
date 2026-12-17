@@ -108,7 +108,7 @@ test("the homepage category list has the same search bar", async ({ page, baseUR
   await page.goto("/admin/content/categories");
   const rows = page.locator("#admin-main tbody tr");
   const before = await rows.count();
-  await page.getByRole("searchbox", { name: adminSite.adminHome.search.label }).fill("zzzz-no-such-category");
+  await page.getByRole("searchbox", { name: adminSite.adminCategories.searchLabel }).fill("zzzz-no-such-category");
   await expect(page).toHaveURL(/q=zzzz/);
   await expect(page.getByText(admin.common.noResults)).toBeVisible();
   expect(before).toBeGreaterThan(0);
@@ -149,7 +149,7 @@ test("the categories list shows how many items each category has and links to th
   });
   await signInAs(page, baseURL!, { role: "admin", adminRole: "content" });
   await page.goto("/admin/content/categories");
-  await expect(page.getByRole("columnheader", { name: adminSite.adminHome.columns.items })).toBeVisible();
+  await expect(page.getByRole("columnheader", { name: new RegExp(adminSite.adminCategories.columnLabels.items, "i") })).toBeVisible();
   const link = page.getByRole("link", { name: adminSite.adminHome.viewItems(form._count.formProducts, form.name), exact: true });
   await expect(link).toHaveText(String(form._count.formProducts));
   await link.click();

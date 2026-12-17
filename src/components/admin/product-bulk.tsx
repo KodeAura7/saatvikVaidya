@@ -25,7 +25,7 @@ type Selection = {
 
 const SelectionContext = createContext<Selection | null>(null);
 
-function useSelection() {
+export function useSelection() {
   const value = useContext(SelectionContext);
   if (!value) throw new Error("Bulk selection used outside BulkProvider");
   return value;
@@ -54,7 +54,7 @@ export function BulkProvider({ pageIds, children }: { pageIds: number[]; childre
 
 const boxClasses = "size-5 cursor-pointer accent-brand";
 
-export function RowCheck({ id, name }: { id: number; name: string }) {
+export function RowCheck({ id, name, label }: { id: number; name: string; label?: string }) {
   const { selected, toggle } = useSelection();
   return (
     <label className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center">
@@ -62,7 +62,7 @@ export function RowCheck({ id, name }: { id: number; name: string }) {
         type="checkbox"
         checked={selected.has(id)}
         onChange={() => toggle(id)}
-        aria-label={copy.selectRow(name)}
+        aria-label={label ?? copy.selectRow(name)}
         className={boxClasses}
       />
     </label>
@@ -70,7 +70,7 @@ export function RowCheck({ id, name }: { id: number; name: string }) {
 }
 
 /** The header's select-all (tables) and a labelled one above the cards (phones). */
-export function SelectAllCheck({ phone = false }: { phone?: boolean }) {
+export function SelectAllCheck({ phone = false, label = copy.selectAll }: { phone?: boolean; label?: string }) {
   const { selected, pageIds, setAll } = useSelection();
   const all = pageIds.length > 0 && pageIds.every((id) => selected.has(id));
   const some = !all && pageIds.some((id) => selected.has(id));
@@ -88,10 +88,10 @@ export function SelectAllCheck({ phone = false }: { phone?: boolean }) {
           if (el) el.indeterminate = some;
         }}
         onChange={(event) => setAll(event.target.checked)}
-        aria-label={phone ? undefined : copy.selectAll}
+        aria-label={phone ? undefined : label}
         className={boxClasses}
       />
-      {phone && copy.selectAll}
+      {phone && label}
     </label>
   );
 }
