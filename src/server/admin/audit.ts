@@ -53,6 +53,8 @@ export type AdminAction =
   | "export.users"
   | "export.products"
   | "export.product-images"
+  | "export.backup"
+  | "import.backup"
   | "coins.adjust"
   | "coins.rules.update"
   | "ebook.create"
