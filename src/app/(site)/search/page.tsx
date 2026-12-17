@@ -68,7 +68,7 @@ export default async function SearchPage({
   const parsed = catalogueFiltersSchema.parse(raw);
   const type = searchTypeSchema.parse(raw.type);
   // Products are searched across the whole catalogue: only the words and the page count.
-  const filters = { ...parsed, form: undefined, area: undefined, brand: undefined, sort: "featured" as const };
+  const filters = { ...parsed, form: undefined, area: [], brand: undefined, sort: "featured" as const };
   const q = filters.q;
   const [viewer, popular, discount, session] = await Promise.all([
     getPricingViewer(),

@@ -184,3 +184,15 @@ div.svs-configurator>button{justify-self:start;padding-inline:1.25rem}
 button.svs-lang{font:inherit;font-weight:700;border:0;cursor:pointer;color:#fff;white-space:nowrap}
 button.svs-lang:hover{background:#ffffff2e}
 .svs-build .svs-head button.svs-lang{color:#173f32}
+
+/* Care-area filter: a button that opens a list of tick boxes (any number of areas). */
+.svs-careareas{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:.6rem}
+.svs-careareas>span{font-weight:650}
+.svs-careareas>button{display:inline-flex;align-items:center;justify-content:space-between;gap:.6rem;min-width:11rem;min-height:2.75rem;background:#fff;border:1px solid #a6bbac;border-radius:.5rem;padding:.45rem .65rem;color:#153c2d;font:inherit;cursor:pointer}
+.svs-careareas>button[aria-expanded=true]{border-color:#b46523}
+.svs-careareas-panel{position:absolute;z-index:30;top:calc(100% + .35rem);left:0;min-width:15rem;max-width:min(22rem,calc(100vw - 2rem));max-height:20rem;overflow:auto;background:#fff;border:1px solid #a6bbac;border-radius:.65rem;padding:.35rem;box-shadow:0 10px 30px #1a3a2d26}
+.svs-careareas-panel label{display:flex;align-items:center;gap:.6rem;min-height:2.75rem;padding:.3rem .55rem;border-radius:.45rem;cursor:pointer;color:#153c2d}
+.svs-careareas-panel label:hover{background:#f0f7ee}
+.svs-careareas-panel input[type=checkbox]{width:1.15rem;height:1.15rem;accent-color:#15513c}
+.svs-careareas-clear{display:block;width:100%;min-height:2.75rem;margin-top:.25rem;border:0;border-top:1px solid #dde5da;background:transparent;color:#125b41;font:inherit;font-weight:700;cursor:pointer}
+@media(max-width:710px){.svs-careareas{width:100%}.svs-careareas>button{flex:1;min-width:0}}

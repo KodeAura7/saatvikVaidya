@@ -228,10 +228,17 @@ export type BrandSort = (typeof brandSorts)[number];
 
 /** Step 1 with these filters, e.g. { form: "syrup", minPrice: "100" }; defaults left out. */
 export function launchHref(
-  filters: Partial<Record<"q" | "form" | "area" | "maker" | "type" | "system" | "pack" | "minPrice" | "maxPrice" | "sort" | "page", string | number>> = {},
+  filters: Partial<Record<"q" | "form" | "maker" | "type" | "system" | "pack" | "minPrice" | "maxPrice" | "sort" | "page", string | number>> & {
+    /** Care areas: any of them. */
+    area?: string[];
+  } = {},
 ): string {
   const query = new URLSearchParams();
   for (const [name, value] of Object.entries(filters)) {
+    if (Array.isArray(value)) {
+      value.forEach((item) => query.append(name, item));
+      continue;
+    }
     if (value === undefined || value === "") continue;
     if (name === "sort" && value === "featured") continue;
     if (name === "page" && Number(value) <= 1) continue;
@@ -255,18 +262,6 @@ export const brandFormGroups = [
   { key: "care", label: "Personal care", forms: ["personal-care"] },
   { key: "sets", label: "Sets", forms: ["kits"] },
   { key: "other", label: "More forms", forms: ["kupipakwa"] },
-] as const;
-
-/** The v10 "Filter by disease / care area" choices, with the care area each one stands for. */
-export const brandCareAreas = [
-  { key: "digestive-care", label: "Digestion & piles" },
-  { key: "kidney-care", label: "Kidney & urinary" },
-  { key: "liver-care", label: "Liver health" },
-  { key: "diabetes-care", label: "Metabolic & thyroid" },
-  { key: "joint-care", label: "Joint & muscle" },
-  { key: "skin-care", label: "Skin & hair" },
-  { key: "respiratory-care", label: "Respiratory" },
-  { key: "womens-health", label: "Women’s health" },
 ] as const;
 
 /** A pack size as v10 shows it: "1 litre" is "1 L", "60 gm" is "60 g", a strength in brackets is dropped. */
