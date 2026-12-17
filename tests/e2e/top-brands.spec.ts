@@ -118,3 +118,36 @@ test.describe("Top Brands page", () => {
     });
   }
 });
+
+// Filters, search and sort update the list in place: no page reload, and the
+// page stays where it was scrolled.
+test("search, sort and rail links change the list without reloading the page", async ({ page }) => {
+  await makeBrandProduct("pranacharya"); // so the rail has a category to click
+  await page.goto("/products");
+  await page.evaluate(() => {
+    (window as unknown as { __kept: boolean }).__kept = true;
+  });
+  const kept = () => page.evaluate(() => (window as unknown as { __kept?: boolean }).__kept === true);
+
+  // Search (Enter in the box).
+  const search = page.getByRole("searchbox", { name: copy.filters.searchLabel });
+  await search.fill("zzzz-no-such-product");
+  await search.press("Enter");
+  await expect(page).toHaveURL(/q=zzzz-no-such-product/);
+  expect(await kept()).toBe(true);
+
+  // Sort (a select that submits itself).
+  await page.getByLabel(copy.filters.sort).selectOption("name");
+  await expect(page).toHaveURL(/sort=name/);
+  await expect(page).toHaveURL(/q=zzzz-no-such-product/);
+  expect(await kept()).toBe(true);
+
+  // A rail link keeps the other filters, and the scroll position stays.
+  await page.evaluate(() => window.scrollTo(0, 300));
+  const before = await page.evaluate(() => window.scrollY);
+  const rail = page.getByRole("complementary", { name: copy.filters.formsLabel });
+  await rail.getByRole("link").nth(1).click();
+  await expect(page).toHaveURL(/form=/);
+  expect(await kept()).toBe(true);
+  expect(Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThan(40);
+});
