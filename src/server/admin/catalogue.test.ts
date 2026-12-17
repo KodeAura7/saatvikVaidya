@@ -256,6 +256,26 @@ describe("product images", () => {
     return (await db.product.findUniqueOrThrow({ where: { slug: "triphala-churna" } })).id;
   }
 
+  it("finds or adds a Build Your Brand variant by its typed name", async () => {
+    const id = await productId();
+    // Not a Build Your Brand product: a typed name is refused.
+    await db.product.update({ where: { id }, data: { brandEligible: false } });
+    expect(await addProductImage({ productId: id, bytes: png, alt: "x", variantName: "Blue", actorId: adminId })).toEqual({
+      ok: false,
+      error: "variant",
+    });
+    await db.product.update({ where: { id }, data: { brandEligible: true } });
+    const added = await addProductImage({ productId: id, bytes: png, alt: "x", variantName: "Sky Blue", actorId: adminId });
+    const again = await addProductImage({ productId: id, bytes: png, alt: "y", variantName: "sky  blue", actorId: adminId });
+    if (!added.ok || !again.ok) throw new Error("upload failed");
+    const rows = await db.productVariant.findMany({ where: { productId: id } });
+    // The four defaults were saved, plus one new variant (not added twice).
+    expect(rows).toHaveLength(5);
+    const variant = rows.find((row) => row.name === "Sky Blue");
+    const images = await db.productImage.findMany({ where: { productId: id } });
+    expect(images.map((image) => image.variant)).toEqual([variant?.key, variant?.key]);
+  });
+
   it("stores checked photos, orders them, renames and deletes them", async () => {
     const id = await productId();
     const first = await addProductImage({ productId: id, bytes: png, alt: "Front", actorId: adminId });

@@ -22,7 +22,8 @@ import {
   searchPhotoProducts,
   type PhotoProduct,
 } from "@/lib/bulk-photos";
-import { matchProductByFileName } from "@/lib/photo-names";
+import { matchProductByFileName, matchVariantByFileName } from "@/lib/photo-names";
+import { MAX_VARIANT_NAME } from "@/lib/brand-theme";
 import { MAX_PRODUCT_IMAGES, productImageUpload } from "@/lib/catalogue";
 import { cn } from "@/lib/cn";
 import { formatFileSize } from "@/lib/verification";
@@ -43,6 +44,8 @@ type Row = {
   productId: number | null;
   /** "" for a general photo, else a variant key of the product. */
   variant: string;
+  /** Build Your Brand products: any variant name, typed or read from the file name. */
+  variantName: string;
   file: File | null;
   /** An object URL for the thumbnail. */
   preview: string | null;
@@ -197,15 +200,22 @@ export function BulkPhotoUpload({
       const matches = list.map((file) =>
         matchProductByFileName(file.name, products),
       );
-      const anyMatch = matches.some(Boolean);
+      // Build Your Brand variant photos: "PRODUCT_VARIANT.webp" picks the
+      // product and fills the variant name.
+      const brandProducts = products.filter((p) => p.brandEligible);
+      const variantMatches = list.map((file, index) =>
+        matches[index] ? null : matchVariantByFileName(file.name, brandProducts),
+      );
+      const anyMatch = matches.some(Boolean) || variantMatches.some(Boolean);
       const added = list.map((file, index) => {
-        const matched = matches[index];
+        const matched = matches[index] ?? variantMatches[index]?.product ?? null;
         const rowProduct = anyMatch ? (matched?.id ?? null) : productId;
         if (!anyMatch && index > 0) variant = nextVariant(productId, variant);
         const row: Row = {
           ...(index === 0 && reuse ? reuse : blankRow(newId(), rowProduct)),
           productId: rowProduct,
           variant: anyMatch ? "" : variant,
+          variantName: variantMatches[index]?.variantName ?? "",
           file,
           preview: previewOf(file),
           status: "ready",
@@ -292,8 +302,11 @@ export function BulkPhotoUpload({
     setProgress({ done: 0, total: queue.length });
     for (const row of queue) {
       const product = byId.get(row.productId!)!;
-      const variantName =
-        product.variants.find((v) => v.key === row.variant)?.name ?? null;
+      // Build Your Brand: the typed name (the server finds or adds the variant).
+      const typedName = product.brandEligible ? row.variantName.trim() : "";
+      const variantName = product.brandEligible
+        ? typedName || null
+        : (product.variants.find((v) => v.key === row.variant)?.name ?? null);
       update(row.id, { status: "uploading" });
       const form = new FormData();
       form.set("file", row.file!);
@@ -301,7 +314,8 @@ export function BulkPhotoUpload({
         "alt",
         row.alt.trim() || defaultPhotoAlt(product.name, variantName),
       );
-      form.set("variant", row.variant);
+      if (product.brandEligible) form.set("variantName", typedName);
+      else form.set("variant", row.variant);
       let result: Partial<Row>;
       try {
         const response = await fetch(
@@ -505,6 +519,7 @@ function blankRow(id: string, productId: number | null): Row {
     id,
     productId,
     variant: "",
+    variantName: "",
     file: null,
     preview: null,
     alt: "",
@@ -536,6 +551,7 @@ function PhotoRow({
   const error = (field: RowField) =>
     row.status === "error" && row.field === field ? row.message : undefined;
   const fileIds = useFieldIds(undefined, { error: error("file") });
+  const listId = useId();
   const noVariants = !product || product.variants.length === 0;
   const fieldError = (message?: string) =>
     message ? (
@@ -626,6 +642,7 @@ function PhotoRow({
                   variant: picked.variants.some((v) => v.key === row.variant)
                     ? row.variant
                     : "",
+                  variantName: picked.brandEligible ? row.variantName : "",
                 })
               }
             />
@@ -640,27 +657,47 @@ function PhotoRow({
         </div>
       </Td>
       <Td label={text.columns.variant}>
-        <select
-          aria-label={text.variant(position)}
-          value={row.variant}
-          disabled={disabled || noVariants}
-          onChange={(event) => onChange({ variant: event.target.value })}
-          title={
-            !product
-              ? text.variantPick
-              : product.variants.length === 0
-                ? text.variantNone
-                : undefined
-          }
-          className={cn(inputClasses, "h-9 cursor-pointer text-[13px]")}
-        >
-          <option value="">{text.variantGeneral}</option>
-          {(product?.variants ?? []).map((variant) => (
-            <option key={variant.key} value={variant.key}>
-              {variant.name}
-            </option>
-          ))}
-        </select>
+        {product?.brandEligible ? (
+          <>
+            <input
+              aria-label={text.variant(position)}
+              value={row.variantName}
+              maxLength={MAX_VARIANT_NAME}
+              list={`${listId}-variants`}
+              placeholder={text.variantTextPlaceholder}
+              disabled={disabled}
+              onChange={(event) => onChange({ variantName: event.target.value })}
+              className={cn(inputClasses, "h-9 text-[13px]")}
+            />
+            <datalist id={`${listId}-variants`}>
+              {product.variants.map((variant) => (
+                <option key={variant.key} value={variant.name} />
+              ))}
+            </datalist>
+          </>
+        ) : (
+          <select
+            aria-label={text.variant(position)}
+            value={row.variant}
+            disabled={disabled || noVariants}
+            onChange={(event) => onChange({ variant: event.target.value })}
+            title={
+              !product
+                ? text.variantPick
+                : product.variants.length === 0
+                  ? text.variantNone
+                  : undefined
+            }
+            className={cn(inputClasses, "h-9 cursor-pointer text-[13px]")}
+          >
+            <option value="">{text.variantGeneral}</option>
+            {(product?.variants ?? []).map((variant) => (
+              <option key={variant.key} value={variant.key}>
+                {variant.name}
+              </option>
+            ))}
+          </select>
+        )}
         {fieldError(error("variant"))}
       </Td>
       <Td label={text.columns.alt}>

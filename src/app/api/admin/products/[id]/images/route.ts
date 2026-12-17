@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { z } from "zod";
 import { admin } from "@/content/admin";
 import { MAX_PRODUCT_IMAGES, productImageUpload } from "@/lib/catalogue";
+import { MAX_VARIANT_NAME } from "@/lib/brand-theme";
 import { formatFileSize } from "@/lib/verification";
 import {
   addProductImage,
@@ -87,6 +88,10 @@ export async function POST(
   if (!parsed.success) return fail("alt");
   const variant = imageVariantSchema.safeParse(form.get("variant"));
   if (!variant.success) return fail("variant");
+  // Build Your Brand: a variant by any name (found, or added by the server).
+  const variantNameField = form.get("variantName");
+  const variantName = typeof variantNameField === "string" ? variantNameField : "";
+  if (variantName.length > MAX_VARIANT_NAME * 2) return fail("variant");
   if (file.size > productImageUpload.maxBytes) return fail("tooLarge");
 
   const result = await addProductImage({
@@ -94,6 +99,7 @@ export async function POST(
     bytes: new Uint8Array(await file.arrayBuffer()),
     alt: parsed.data.alt,
     variant: variant.data,
+    variantName,
     actorId: session.user.id,
   });
   if (!result.ok) return fail(result.error);

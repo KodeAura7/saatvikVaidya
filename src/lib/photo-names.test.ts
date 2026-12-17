@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchProductByFileName, photoFileName, safeFileBase } from "./photo-names";
+import { matchProductByFileName, matchVariantByFileName, photoFileName, safeFileBase } from "./photo-names";
 
 const products = [
   { name: "Arogyavardhini Vati", slug: "arogyavardhini-vati" },
@@ -21,5 +21,26 @@ describe("photo names", () => {
     expect(matchProductByFileName("triphala-churna.webp", products)?.slug).toBe("triphala-churna");
     expect(matchProductByFileName("Unknown.jpg", products)).toBeNull();
     expect(matchProductByFileName("Dup.jpg", products)).toBeNull();
+  });
+});
+
+describe("matchVariantByFileName", () => {
+  const products = [
+    { name: "Ashwagandha", slug: "ashwagandha" },
+    { name: "Triphala Churna", slug: "triphala-churna" },
+  ];
+  it("reads PRODUCT_VARIANT", () => {
+    expect(matchVariantByFileName("Ashwagandha_Blue.webp", products)).toEqual({
+      product: products[0],
+      variantName: "Blue",
+    });
+  });
+  it("splits at the last underscore and reads earlier ones as spaces", () => {
+    expect(matchVariantByFileName("triphala_churna_Royal Blue.jpg", products)?.variantName).toBe("Royal Blue");
+    expect(matchVariantByFileName("Triphala_Churna_Blue.png", products)?.product).toBe(products[1]);
+  });
+  it("is null when no product matches", () => {
+    expect(matchVariantByFileName("Unknown_Blue.webp", products)).toBeNull();
+    expect(matchVariantByFileName("Ashwagandha.webp", products)).toBeNull();
   });
 });
