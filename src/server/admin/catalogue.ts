@@ -97,7 +97,8 @@ const productFormSchema = z
         .regex(productSlugPattern, errors.slug)
         .nullable(),
     ),
-    brandId: z.coerce.number({ error: errors.brand }).int(errors.brand).positive(errors.brand),
+    // Build Your Brand products have no brand (checked in the transform); Top Brands products need one.
+    brandId: z.preprocess(blankToNull, z.coerce.number({ error: errors.brand }).int(errors.brand).positive(errors.brand).nullable()),
     formId: z.coerce.number({ error: errors.form }).int(errors.form).positive(errors.form),
     practiceAreaIds: z
       .array(z.coerce.number().int().positive(), { error: errors.practiceAreas })
@@ -241,6 +242,8 @@ const productFormSchema = z
       brandMaxMrpPaise = defaultBrandMaxMrpPaise(brandPricePaise);
     }
 
+    if (data.brandEligible) data.brandId = null;
+
     if (
       data.brandEligible &&
       (data.brandMinQty === null || data.brandUnitPrice === null || data.brandUnitLabel === null)
@@ -342,8 +345,14 @@ export function parseProductForm(
     price: values[`brandTiers.${index}.price`] ?? "",
   }));
   const parsed = productFormSchema.safeParse({ ...values, practiceAreaIds, tiers, brandTiers });
-  if (parsed.success) return { success: true, data: parsed.data };
-  return { success: false, fieldErrors: fieldErrorsOf(parsed.error) };
+  // Top Brands products need a brand; Build Your Brand products have none. This
+  // depends on a sibling field, so it is checked here (and shows with the other errors).
+  const brandMissing = !["on", "true"].includes(values.brandEligible ?? "") && (values.brandId ?? "").trim() === "";
+  if (parsed.success && !brandMissing) return { success: true, data: parsed.data };
+  return {
+    success: false,
+    fieldErrors: { ...(parsed.success ? {} : fieldErrorsOf(parsed.error)), ...(brandMissing ? { brandId: errors.brand } : {}) },
+  };
 }
 
 // ─── Reading ────────────────────────────────────────────────────────────────
@@ -697,7 +706,7 @@ async function checkRelations(
   input: ProductInput,
 ): Promise<Record<string, string> | null> {
   const [brand, form, areas] = await Promise.all([
-    tx.brand.findUnique({ where: { id: input.brandId }, select: { id: true } }),
+    input.brandId === null ? Promise.resolve(true) : tx.brand.findUnique({ where: { id: input.brandId }, select: { id: true } }),
     tx.category.findFirst({
       where: { id: input.formId, kind: "FORM" },
       select: { id: true },

@@ -151,13 +151,16 @@ export function ProductForm({
           autoCapitalize="none"
           spellCheck={false}
         />
-        <SelectField
-          name="brandId"
-          label={form.brand}
-          values={values}
-          options={choices(form.chooseBrand, options.brands)}
-          required
-        />
+        {/* Build Your Brand products are sold under the buyer's own brand, so they have none. */}
+        {!brandEligible && (
+          <SelectField
+            name="brandId"
+            label={form.brand}
+            values={values}
+            options={choices(form.chooseBrand, options.brands)}
+            required
+          />
+        )}
         <SelectField
           name="formId"
           label={form.productForm}

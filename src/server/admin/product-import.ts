@@ -103,8 +103,9 @@ function toFormValues(
   const found: RowCheck["errors"] = {};
   const get = (field: ImportField) => (row[field] ?? "").trim();
 
-  const brandId = lookups.brands.get(nameKey(get("brand")));
-  if (brandId === undefined) found.brand = get("brand") === "" ? errors.generic : errors.brand;
+  // Build Your Brand products have no brand; only Top Brands rows need one.
+  const brandId = line === "brand" ? undefined : lookups.brands.get(nameKey(get("brand")));
+  if (line !== "brand" && brandId === undefined) found.brand = get("brand") === "" ? errors.generic : errors.brand;
   const formId = lookups.forms.get(nameKey(get("form")));
   if (formId === undefined) found.form = get("form") === "" ? errors.generic : errors.form;
 
