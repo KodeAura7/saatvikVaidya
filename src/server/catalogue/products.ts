@@ -137,8 +137,8 @@ export type ProductPage = {
   sizes: SizeOption[];
 };
 
-/** Products the shop shows. */
-const shopVisible = { active: true } satisfies Prisma.ProductWhereInput;
+/** Products the shop shows: active Top Brands items, never Build Your Brand ones. */
+const shopVisible = { active: true, brandEligible: false } satisfies Prisma.ProductWhereInput;
 
 // ─── Reading ────────────────────────────────────────────────────────────────
 
@@ -328,7 +328,7 @@ export async function listCatalogue(
     : [];
 
   const where: Prisma.ProductWhereInput = {
-    active: true,
+    ...shopVisible,
     ...(filters.form &&
       (railKeys
         ? { form: { is: { key: { in: railKeys } } } }
@@ -390,7 +390,7 @@ export async function readProductPage(
 ): Promise<ProductPage | null> {
   if (slug.length > 120 || !productSlugPattern.test(slug)) return null;
   const row = await db.product.findFirst({
-    where: { slug, active: true },
+    where: { slug, ...shopVisible },
     include: {
       brand: { select: { key: true, name: true } },
       form: { select: { key: true, name: true, glyph: true } },
@@ -444,7 +444,7 @@ export async function readProductPage(
 export async function readProductMeta(slug: string) {
   if (slug.length > 120 || !productSlugPattern.test(slug)) return null;
   return db.product.findFirst({
-    where: { slug, active: true },
+    where: { slug, ...shopVisible },
     select: { name: true, description: true },
   });
 }

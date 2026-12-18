@@ -75,15 +75,6 @@ export const productSeed: ProductSeed[] = [
     stock: 240,
     featured: true,
     sortOrder: 10,
-    brand: {
-      minQty: 50,
-      unitPricePaise: 18_000,
-      unitLabel: "bottles",
-      tiers: [
-        { minQuantity: 200, pricePaise: 16_500 },
-        { minQuantity: 500, pricePaise: 15_000 },
-      ],
-    },
   },
   {
     slug: "chandraprabha-vati",

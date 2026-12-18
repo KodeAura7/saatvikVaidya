@@ -13,6 +13,9 @@ import {
 
 // The public catalogue against the seeded sample products.
 
+/** A Build Your Brand item: the shop must never list it. */
+const buildYourBrandSlug = "dashmoolarishta";
+
 const doctor: PricingViewer = { kind: "professional", professional: true, bulk: false };
 const pharmacy: PricingViewer = { kind: "professional", professional: true, bulk: true };
 
@@ -22,6 +25,12 @@ const filters = (params: Record<string, string> = {}) =>
 beforeAll(async () => {
   await clearContentTables(db);
   await seedDatabase(db);
+  // The seed makes four samples brand-eligible too. Here only one stays a
+  // Build Your Brand item; the rest stand in for real Top Brands products.
+  await db.product.updateMany({
+    where: { brandEligible: true, slug: { not: buildYourBrandSlug } },
+    data: { brandEligible: false },
+  });
 });
 
 afterAll(async () => {
@@ -49,10 +58,16 @@ describe("catalogueFiltersSchema", () => {
 });
 
 describe("listCatalogue", () => {
+  it("never shows Build Your Brand items", async () => {
+    const listing = await listCatalogue(filters({ q: "dashmoolarishta" }), guestViewer);
+    expect(listing.products).toEqual([]);
+    expect(await readProductPage(buildYourBrandSlug, guestViewer)).toBeNull();
+  });
+
   it("lists every active sample product, featured first, 12 a page", async () => {
     const listing = await listCatalogue(filters(), guestViewer);
-    expect(listing.total).toBe(productSeed.length);
-    expect(listing.products).toHaveLength(12);
+    expect(listing.total).toBe(productSeed.length - 1);
+    expect(listing.products).toHaveLength(productSeed.length - 1);
     expect(listing.pageCount).toBe(1);
     expect(listing.products.slice(0, 3).map((p) => p.slug)).toEqual([
       "punarnava-mandoor",
@@ -120,7 +135,7 @@ describe("listCatalogue", () => {
   it("ignores filter keys that don't exist", async () => {
     const listing = await listCatalogue(filters({ brand: "no-such-brand" }), guestViewer);
     expect(listing.filters.brand).toBeUndefined();
-    expect(listing.total).toBe(productSeed.length);
+    expect(listing.total).toBe(productSeed.length - 1);
   });
 
   it("searches names, brands, forms, areas and ingredients; every word must match", async () => {
@@ -129,7 +144,7 @@ describe("listCatalogue", () => {
     expect(await search("punarnava")).toEqual(["punarnava-mandoor"]);
     expect(await search("ashwagandha")).toEqual(["chyawanprash", "mahanarayan-taila"]);
     expect(await search("flowgra joint")).toEqual(["kaishore-guggulu", "mahanarayan-taila"]);
-    expect(await search("arishta")).toEqual(["ashokarishta", "dashmoolarishta"]);
+    expect(await search("arishta")).toEqual(["ashokarishta"]);
     expect(await search("unobtainium")).toEqual([]);
   });
 
