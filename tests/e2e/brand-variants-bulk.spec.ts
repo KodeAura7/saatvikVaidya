@@ -40,26 +40,37 @@ test("an admin changes and removes variants of several products at once", async 
   const [one, two] = [await make(1), await make(2)];
 
   await signInAs(page, baseURL!, { role: "admin", adminRole: "catalogue" });
-  await page.goto(`/admin/catalogue/build-your-brand/variants?q=${encodeURIComponent(token)}`);
-  await expect(page.getByText(text.count(2, 2))).toBeVisible();
-  expect(await horizontalOverflow(page)).toBe(0);
+  await page.goto("/admin/catalogue/build-your-brand/variants");
+  const search = page.getByRole("searchbox", { name: text.filters.search });
 
-  // Rename one variant by hand in the first product.
-  await page.getByLabel(text.group.variantName(one.name)).first().fill("Forest");
-  await expect(page.getByText(text.bar.changed(1))).toBeVisible();
+  // Search several products at once, separated by commas.
+  await search.fill(`${one.name}, ${two.name}`);
+  await expect(page.getByText(text.filters.count(2, await db.product.count({ where: { brandEligible: true, isSample: false } })))).toBeVisible();
+
+  // Edit the first product, then search for another one: the edit is kept, no save needed.
+  await page.getByLabel(text.group.variantName(1, one.name)).fill("Forest");
+  await expect(page.getByText(text.bar.changed(1, 0))).toBeVisible();
+  await search.fill(two.name);
+  await expect(page.getByLabel(text.group.variantName(1, one.name))).toHaveCount(0);
+  await expect(page.getByText(text.bar.changed(1, 1))).toBeVisible();
 
   // Remove "Saffron" from both products at once.
+  await search.fill(`${one.name}, ${two.name}`);
+  await page.getByRole("button", { name: text.mass.button }).click();
   await page.getByRole("checkbox", { name: text.group.selectAll }).check();
   await page.getByRole("combobox", { name: text.mass.variantName, exact: true }).fill("Saffron");
   await page.getByRole("button", { name: text.mass.apply }).click();
   await expect(page.getByText(text.mass.result(2, 0, 0))).toBeVisible();
-  await expect(page.getByText(text.bar.changed(2))).toBeVisible();
+  await expect(page.getByText(text.bar.changed(2, 0))).toBeVisible();
   await expect(page.getByText(text.bar.removing(2))).toBeVisible();
 
   // Nothing is written until Save.
   expect(await db.productVariant.count({ where: { productId: { in: [one.id, two.id] } } })).toBe(4);
   await page.getByRole("button", { name: text.bar.save }).click();
   await expect(page.getByText(text.result.saved(2), { exact: true })).toBeVisible();
+  // The filters stay after saving.
+  await expect(search).toHaveValue(`${one.name}, ${two.name}`);
+  await expect(page).toHaveURL(/q=/);
 
   const rows = await db.productVariant.findMany({ where: { productId: { in: [one.id, two.id] } }, orderBy: [{ productId: "asc" }] });
   expect(rows.map((r) => [r.productId, r.key, r.name])).toEqual([
@@ -68,10 +79,15 @@ test("an admin changes and removes variants of several products at once", async 
   ]);
 
   // The last variant of a product cannot be removed.
-  await page.getByRole("checkbox", { name: text.group.selectAll }).check();
   await page.getByRole("combobox", { name: text.mass.variantName, exact: true }).fill("Green");
   await page.getByRole("button", { name: text.mass.apply }).click();
   await expect(page.getByText(text.mass.result(0, 1, 1))).toBeVisible();
+
+  // The system filter narrows the list; reset brings the products back.
+  await page.getByRole("button", { name: text.filters.systems.UNANI, exact: true }).click();
+  await expect(page.getByText(text.noResults)).toBeVisible();
+  await page.getByRole("button", { name: text.filters.reset }).click();
+  await expect(search).toHaveValue("");
 });
 
 test("the bulk variants page fits a phone", async ({ page, baseURL }) => {

@@ -143,6 +143,68 @@ export function MultiFilter({
 }
 
 /**
+ * The same dropdown for a screen that filters on the page (nothing is reloaded):
+ * the picks are held by the caller through `value` and `onChange`.
+ */
+export function MultiSelectFilter({
+  label,
+  options,
+  value,
+  onChange,
+  allLabel,
+  className,
+}: {
+  label: string;
+  options: readonly FilterOption[];
+  value: readonly string[];
+  onChange: (next: string[]) => void;
+  allLabel: string;
+  className?: string;
+}) {
+  const active = value.length > 0;
+  const toggle = (picked: string, on: boolean) => {
+    const next = on ? [...value, picked] : value.filter((v) => v !== picked);
+    onChange(options.map((o) => o.value).filter((v) => next.includes(v)));
+  };
+  return (
+    <Menu.Root modal={false}>
+      <Menu.Trigger
+        aria-label={label}
+        className={cn(
+          triggerBase,
+          "h-9",
+          active ? "border-brand bg-brand-soft text-brand" : "border-line bg-surface text-ink hover:border-brand",
+          className,
+        )}
+      >
+        <span className="text-muted">{label}:</span>
+        <span>
+          {!active ? allLabel : value.length === 1 ? (options.find((o) => o.value === value[0])?.label ?? value[0]) : `${value.length} selected`}
+        </span>
+        <ChevronDown aria-hidden className="size-4" />
+      </Menu.Trigger>
+      <Menu.Portal>
+        <Menu.Content align="start" sideOffset={6} className={contentClass}>
+          {options.map((option) => (
+            <CheckItem key={option.value} checked={value.includes(option.value)} onChange={(on) => toggle(option.value, on)}>
+              {option.label}
+            </CheckItem>
+          ))}
+          {active && (
+            <Menu.Item
+              onSelect={() => onChange([])}
+              className={cn(itemClass, "mt-1 border-t border-line font-bold text-brand")}
+            >
+              {allLabel}
+            </Menu.Item>
+          )}
+        </Menu.Content>
+      </Menu.Portal>
+    </Menu.Root>
+  );
+}
+
+/**
  * The "Columns" button above a table: a window with one row per column.
  * Ticking a row shows or hides it straight away, and the arrows move a shown
  * column up or down (the table follows that order). `locked` columns stay on.

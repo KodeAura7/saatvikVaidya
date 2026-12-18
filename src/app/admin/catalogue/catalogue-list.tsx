@@ -348,7 +348,7 @@ export async function CatalogueList({
         );
       case "stock":
         return (
-          <Td key={c} label={text.columns.stock}>
+          <Td key={c} label={text.columns.stock} className="md:min-w-40">
             <span className="block">
               {text.stockShop(formatNumber(product.shopStock))}
             </span>

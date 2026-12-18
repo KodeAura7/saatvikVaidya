@@ -27,8 +27,8 @@ export function AdminPageHeader({
   return (
     <div
       className={cn(
-        "flex flex-col sm:flex-row sm:justify-between",
-        compact ? "gap-2 sm:items-center sm:gap-4" : "gap-3 sm:items-end sm:gap-8",
+        "flex sm:flex-row sm:justify-between",
+        compact ? "flex-row flex-wrap items-center justify-between gap-2 sm:gap-4" : "flex-col gap-3 sm:items-end sm:gap-8",
         className,
       )}
     >

@@ -1,79 +1,51 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronLeft, Search } from "lucide-react";
-import { AutoSubmit } from "@/components/admin/auto-submit";
+import { ChevronLeft } from "lucide-react";
 import { AdminPageHeader } from "@/components/admin/page-header";
-import { Pagination } from "@/components/admin/pagination";
-import { VariantsEditor } from "@/components/admin/variants-editor";
-import { buttonClasses } from "@/components/ui/button";
-import { inputClasses } from "@/components/ui/field";
+import { VariantsEditor, type VariantFilters } from "@/components/admin/variants-editor";
 import { brandVariantsBulk as copy } from "@/content/brand-variants-bulk";
-import { cn } from "@/lib/cn";
+import { productSystems } from "@/lib/catalogue";
 import { listVariantProducts } from "@/server/admin/brand-variants-bulk";
 import { requireAdmin } from "@/server/auth/session";
 
 export const metadata: Metadata = { title: copy.metaTitle };
 
 const PATH = "/admin/catalogue/build-your-brand/variants";
-const first = (value: unknown) => (Array.isArray(value) ? value[0] : value);
+const many = (value: unknown): string[] =>
+  (Array.isArray(value) ? value : [value]).flatMap((item) => (typeof item === "string" ? item.split(",") : [])).map((item) => item.trim()).filter(Boolean);
 
-/** Build Your Brand products grouped by item: change variants and photos of many at once. */
+/** Build Your Brand products as dense rows: change variants and photos of many at once. */
 export default async function BrandVariantsBulkPage({
   searchParams,
 }: PageProps<"/admin/catalogue/build-your-brand/variants">) {
   await requireAdmin("catalogue", PATH);
-  const query = await searchParams;
-  const rawQ = first(query.q);
-  const q = typeof rawQ === "string" ? rawQ.trim().slice(0, 100) : "";
-  const rawPage = Number(first(query.page));
-  const requested = Number.isInteger(rawPage) && rawPage >= 1 ? Math.min(rawPage, 10_000) : 1;
-  const { products, total, pageCount } = await listVariantProducts({ q, page: requested });
-  const page = Math.min(requested, pageCount);
+  const [{ products, forms, areas }, query] = await Promise.all([listVariantProducts(), searchParams]);
+  // The filters come back from the address, so a reload keeps them; the page filters on its own after that.
+  const system = typeof query.system === "string" && (productSystems as readonly string[]).includes(query.system) ? query.system : "";
+  const initialFilters: VariantFilters = {
+    system,
+    forms: many(query.form).filter((key) => forms.some((option) => option.key === key)),
+    areas: many(query.area).filter((key) => areas.some((option) => option.key === key)),
+    q: typeof query.q === "string" ? query.q.slice(0, 300) : "",
+  };
 
   return (
     <>
-      <Link
-        href="/admin/catalogue/build-your-brand"
-        className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-brand hover:underline"
-      >
-        <ChevronLeft aria-hidden className="size-4" />
-        {copy.back}
-      </Link>
-      <AdminPageHeader eyebrow={copy.eyebrow} title={copy.title} description={copy.description} />
-      <div className="mt-4 flex flex-wrap items-center gap-2 rounded-lg border border-line bg-surface p-3 shadow-card">
-        <form method="get" role="search" aria-label={copy.searchLabel} className="min-w-52 flex-1">
-          <label htmlFor="variants-q" className="sr-only">
-            {copy.searchLabel}
-          </label>
-          <span className="relative block">
-            <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted" />
-            <input
-              id="variants-q"
-              type="search"
-              name="q"
-              defaultValue={q}
-              placeholder={copy.searchPlaceholder}
-              maxLength={100}
-              className={cn(inputClasses, "h-10 pl-10 text-sm")}
-            />
-          </span>
-          <AutoSubmit />
-        </form>
-        <p className="text-sm font-bold text-muted">{copy.count(products.length, total)}</p>
-        {q && (
-          <Link href={PATH} className={buttonClasses({ variant: "link" })}>
-            {copy.clearSearch}
+      <AdminPageHeader
+        compact
+        title={copy.title}
+        action={
+          <Link href="/admin/catalogue/build-your-brand" className="inline-flex min-h-11 items-center gap-1 text-sm font-bold text-brand hover:underline md:min-h-9">
+            <ChevronLeft aria-hidden className="size-4" />
+            {copy.back}
           </Link>
-        )}
-      </div>
+        }
+      />
       {products.length === 0 ? (
-        <p className="mt-4 rounded-lg border border-line bg-surface p-6 text-center text-muted">
-          {q ? copy.noResults : copy.empty}
-        </p>
+        <p className="mt-2 rounded-lg border border-line bg-surface p-6 text-center text-muted">{copy.empty}</p>
       ) : (
-        <VariantsEditor key={`${q}|${page}`} products={products} />
+        <VariantsEditor products={products} forms={forms} areas={areas} initialFilters={initialFilters} />
       )}
-      <Pagination basePath={PATH} params={{ q: q || undefined }} page={page} pageCount={pageCount} />
     </>
   );
 }
