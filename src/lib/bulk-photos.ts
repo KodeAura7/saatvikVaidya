@@ -12,6 +12,8 @@ export type PhotoProduct = {
   brand: string | null;
   packSize: string;
   active: boolean;
+  /** Not an extra size of another product (matters when file names pick a product by name). */
+  main?: boolean;
   /** Build Your Brand product: its photos can be marked with a label variant. */
   brandEligible: boolean;
   /** Photos it has now. */

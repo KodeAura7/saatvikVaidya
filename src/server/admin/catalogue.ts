@@ -582,6 +582,7 @@ export async function listPhotoUploadProducts(): Promise<PhotoProduct[]> {
       packSize: true,
       active: true,
       brandEligible: true,
+      sizeOfId: true,
       brand: { select: { name: true } },
       _count: { select: { images: true } },
       variants: {
@@ -597,6 +598,7 @@ export async function listPhotoUploadProducts(): Promise<PhotoProduct[]> {
     brand: product.brand?.name ?? null,
     packSize: product.packSize,
     active: product.active,
+    main: product.sizeOfId === null,
     brandEligible: product.brandEligible,
     imageCount: product._count.images,
     variants: product.brandEligible
