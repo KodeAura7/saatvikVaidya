@@ -3,8 +3,9 @@
 import { useEffect, useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ExternalLink, ImagePlus, Layers, Search, Trash2, Undo2, X } from "lucide-react";
+import { ExternalLink, ImagePlus, Layers, Plus, Search, Trash2, Undo2, X } from "lucide-react";
 import {
+  addVariantAction,
   deleteVariantPhotoAction,
   saveBulkVariantsAction,
 } from "@/app/admin/catalogue/build-your-brand/variants/actions";
@@ -14,7 +15,7 @@ import { Button } from "@/components/ui/button";
 import { inputClasses } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
 import { brandVariantsBulk as copy } from "@/content/brand-variants-bulk";
-import { MAX_VARIANT_NAME, type BrandThemeKey } from "@/lib/brand-theme";
+import { MAX_BRAND_VARIANTS, MAX_VARIANT_NAME, type BrandThemeKey } from "@/lib/brand-theme";
 import { MAX_BULK_SAVE, type VariantOption, type VariantProduct } from "@/lib/brand-variants-bulk";
 import { defaultPhotoAlt } from "@/lib/bulk-photos";
 import { productImageSrc, productImageUpload } from "@/lib/catalogue";
@@ -478,6 +479,19 @@ export function VariantsEditor({
                       </li>
                     );
                   })}
+                  <li className="w-40 shrink-0">
+                    <NewVariant
+                      product={product}
+                      full={product.variants.length >= MAX_BRAND_VARIANTS}
+                      onAdded={(added) =>
+                        setDrafts((current) =>
+                          current[product.id]
+                            ? { ...current, [product.id]: [...current[product.id], { ...added, removed: false }] }
+                            : current,
+                        )
+                      }
+                    />
+                  </li>
                 </ul>
               </li>
             );
@@ -596,6 +610,107 @@ function MassPanel({
       {error && <p role="alert" className="w-full text-small font-bold text-danger">{error}</p>}
       <p aria-live="polite" className="w-full text-small font-bold text-brand-dark empty:hidden">{note}</p>
     </section>
+  );
+}
+
+/** The last tile of a product's row: a name and an image make one more variant, added at once. */
+function NewVariant({
+  product,
+  full,
+  onAdded,
+}: {
+  product: VariantProduct;
+  full: boolean;
+  onAdded: (variant: { key: string; name: string; style: BrandThemeKey }) => void;
+}) {
+  const router = useRouter();
+  const toast = useToast();
+  const [name, setName] = useState("");
+  const [file, setFile] = useState<File | null>(null);
+  const [busy, setBusy] = useState(false);
+
+  async function add() {
+    if (file && file.size > productImageUpload.maxBytes) {
+      return toast({ title: copy.group.tooLarge(formatFileSize(productImageUpload.maxBytes)), tone: "error" });
+    }
+    setBusy(true);
+    try {
+      const reply = await addVariantAction(product.id, name).catch(() => null);
+      if (!reply) return toast({ title: copy.group.photoFailed, tone: "error" });
+      if (!reply.ok) return toast({ title: copy.group.newFailed[reply.reason], tone: "error" });
+      let photoOk = true;
+      if (file) {
+        const form = new FormData();
+        form.set("file", file);
+        form.set("alt", defaultPhotoAlt(product.name, reply.name));
+        form.set("variant", reply.key);
+        try {
+          const response = await fetch(`/api/admin/products/${product.id}/images`, { method: "POST", body: form });
+          photoOk = ((await response.json()) as { ok: boolean }).ok;
+        } catch {
+          photoOk = false;
+        }
+      }
+      onAdded({ key: reply.key, name: reply.name, style: reply.style });
+      toast({ title: photoOk ? copy.group.newAdded : copy.group.newAddedNoPhoto, tone: photoOk ? "success" : "error" });
+      setName("");
+      setFile(null);
+      router.refresh();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  if (full) return <p className="p-1.5 text-small text-muted">{copy.group.newFull(MAX_BRAND_VARIANTS)}</p>;
+  return (
+    <div className="rounded-md border border-dashed border-line-strong p-1.5" aria-busy={busy || undefined}>
+      <input
+        value={name}
+        maxLength={MAX_VARIANT_NAME}
+        disabled={busy}
+        placeholder={copy.group.newVariant}
+        aria-label={copy.group.newName(product.name)}
+        onChange={(event) => setName(event.target.value)}
+        onKeyDown={(event) => {
+          if (event.key === "Enter") {
+            event.preventDefault();
+            if (name.trim() && !busy) void add();
+          }
+        }}
+        className={cn(inputClasses, "h-8 w-full min-w-0 px-2 text-[13px]")}
+      />
+      <div className="mt-1 flex items-center gap-1.5">
+        <label
+          title={file?.name ?? copy.group.newImage(product.name)}
+          className="inline-flex h-14 min-w-0 flex-1 cursor-pointer flex-col items-center justify-center gap-0.5 rounded-md border border-dashed border-line-strong px-1 text-brand hover:bg-brand-soft has-disabled:cursor-not-allowed has-disabled:opacity-60"
+        >
+          <ImagePlus aria-hidden className="size-4" />
+          <span className="max-w-full truncate text-xs font-bold">{file ? file.name : copy.group.newPickImage}</span>
+          <input
+            type="file"
+            accept={productImageUpload.accept}
+            disabled={busy}
+            aria-label={copy.group.newImage(product.name)}
+            className="sr-only"
+            onChange={(event) => {
+              setFile(event.target.files?.[0] ?? null);
+              event.target.value = "";
+            }}
+          />
+        </label>
+        <Button
+          type="button"
+          size="sm"
+          loading={busy}
+          disabled={!name.trim() || busy}
+          aria-label={copy.group.newAddFor(product.name)}
+          onClick={() => void add()}
+          icon={<Plus aria-hidden className="size-4" />}
+        >
+          {copy.group.newAdd}
+        </Button>
+      </div>
+    </div>
   );
 }
 

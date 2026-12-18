@@ -1,6 +1,6 @@
 import "server-only";
 import { z } from "zod";
-import { brandThemeKeys, MAX_BRAND_VARIANTS, MAX_VARIANT_NAME, toBrandVariants, variantKeyPattern } from "@/lib/brand-theme";
+import { brandThemeKeys, DEFAULT_BRAND_THEME, MAX_BRAND_VARIANTS, MAX_VARIANT_NAME, toBrandVariants, variantKeyPattern, type BrandThemeKey } from "@/lib/brand-theme";
 import { brand as brandCopy } from "@/content/brand";
 import { MAX_BULK_SAVE, MAX_VARIANT_PRODUCTS, type VariantOption, type VariantProduct } from "@/lib/brand-variants-bulk";
 import { db } from "@/server/db";
@@ -88,4 +88,40 @@ export async function saveBulkVariants(
     else results.push({ productId: change.productId, status: "ok" });
   }
   return { ok: true, results };
+}
+
+export type AddVariantResult =
+  | { ok: true; key: string; name: string; style: BrandThemeKey }
+  | { ok: false; reason: "invalid" | "duplicate" | "full" | "notFound" };
+
+/**
+ * Adds one variant to the end of a product's saved list (independent of any
+ * unsaved edits on the page) and returns its new key, so a photo can follow.
+ */
+export async function addBulkVariant(
+  productId: number,
+  rawName: string,
+  actorId: string,
+): Promise<AddVariantResult> {
+  const name = z.string().trim().min(1).max(MAX_VARIANT_NAME).safeParse(rawName);
+  if (!name.success || !Number.isInteger(productId) || productId <= 0) return { ok: false, reason: "invalid" };
+  const stored = await db.productVariant.findMany({
+    where: { productId },
+    orderBy: [{ sortOrder: "asc" }, { key: "asc" }],
+    select: { key: true, name: true, style: true },
+  });
+  // A product with no stored rows shows the four defaults; adding saves them too.
+  const current = toBrandVariants(stored, brandCopy.customise.themes);
+  if (current.length >= MAX_BRAND_VARIANTS) return { ok: false, reason: "full" };
+  if (current.some((variant) => variant.name.toLowerCase() === name.data.toLowerCase())) {
+    return { ok: false, reason: "duplicate" };
+  }
+  const used = new Set(current.map((variant) => variant.style));
+  const style = brandThemeKeys.find((key) => !used.has(key)) ?? DEFAULT_BRAND_THEME;
+  const saved = await saveProductVariants(productId, [...current, { key: "", name: name.data, style }], actorId);
+  if (!saved) return { ok: false, reason: "notFound" };
+  if ("error" in saved) return { ok: false, reason: "invalid" };
+  const created = await db.productVariant.findFirst({ where: { productId, name: name.data }, select: { key: true } });
+  if (!created) return { ok: false, reason: "invalid" };
+  return { ok: true, key: created.key, name: name.data, style };
 }
