@@ -252,12 +252,14 @@ export async function listBrandProducts(
   // Forms the admin lists for this page but the groups don't cover get a row too.
   const railForms = await readRailForms("buildBrand");
   const forms = buildRail(railForms, inSection.map((row) => ({ formKey: row.form.key })));
-  // The care-area choices are the active practice areas from Categories that have products here.
-  const areas = [
-    ...new Map(all.flatMap((row) => row.practiceAreas.map((area) => [area.key, area] as const))).values(),
-  ]
-    .sort((a, b) => a.sortOrder - b.sortOrder || a.id - b.id)
-    .map(({ key, name }) => ({ key, name }));
+  // The care-area choices are the active practice areas the admin lists on Build Your Brand (Categories: "Show on Build Your Brand").
+  const areas = (
+    await db.category.findMany({
+      where: { kind: "PRACTICE_AREA", active: true, showInBuildBrand: true },
+      orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+      select: { key: true, name: true },
+    })
+  ).map(({ key, name }) => ({ key, name }));
   const makers = [
     ...new Map(all.flatMap((row) => (row.brand ? [[row.brand.key, row.brand] as const] : []))).values(),
   ]

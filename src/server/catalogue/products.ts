@@ -300,9 +300,16 @@ export async function listCatalogue(
   });
   const railForms = await readRailForms("topBrands");
   const formGroups = buildRail(railForms, scoped.map((row) => ({ formKey: row.form.key })));
-  const areaKeys = new Set(scoped.flatMap((row) => row.practiceAreas.map((area) => area.key)));
-  // The care-area choices are the active practice areas from Categories that have products here.
-  const careAreas = base.areas.filter((area) => areaKeys.has(area.key));
+  // The care-area choices are the active practice areas the admin lists on Top Brands (Categories: "Show on Top Brands").
+  const listed = new Set(
+    (
+      await db.category.findMany({
+        where: { kind: "PRACTICE_AREA", active: true, showInTopBrands: true },
+        select: { key: true },
+      })
+    ).map((row) => row.key),
+  );
+  const careAreas = base.areas.filter((area) => listed.has(area.key));
   const packCounts = new Map<string, number>();
   for (const row of packRows) {
     const label = packLabel(row.packSize);
@@ -311,7 +318,7 @@ export async function listCatalogue(
   const packs = [...packCounts.entries()]
     .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
     .map(([pack]) => pack);
-  const facets: CatalogueFacets = { ...base, formGroups, careAreas, packs };
+  const facets: CatalogueFacets = { ...base, areas: careAreas, formGroups, careAreas, packs };
 
   // `form` is a rail row key (a group, or a form the admin added) or (older links) one form category key.
   const railKeys = railFormKeys(formGroups, railForms, input.form);
