@@ -121,7 +121,7 @@ export function V10Toolbar({ facets, filters }: { facets: CatalogueFacets; filte
         <div className="co-topic">
           <label>
             {v3.topic}
-            <AutoSubmitSelect form="products-filters" name="area" aria-label={copy.filters.area} defaultValue={filters.area ?? ""}>
+            <AutoSubmitSelect key={filters.area ?? ""} form="products-filters" name="area" aria-label={copy.filters.area} defaultValue={filters.area ?? ""}>
               <option value="">{v3.allCareAreas}</option>
               {facets.careAreas.map((option) => (
                 <option key={option.key} value={option.key}>

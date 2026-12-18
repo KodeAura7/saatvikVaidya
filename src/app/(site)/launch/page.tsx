@@ -295,7 +295,7 @@ async function ProductStep({
             <div className="co-topic">
               <label>
                 {v3.topic}
-                <AutoSubmitSelect form="launch-filters" name="area" aria-label={text.filters.area} defaultValue={filters.area ?? ""}>
+                <AutoSubmitSelect key={filters.area ?? ""} form="launch-filters" name="area" aria-label={text.filters.area} defaultValue={filters.area ?? ""}>
                   <option value="">{v3.allCareAreas}</option>
                   {listing.areas.map((option) => (
                     <option key={option.key} value={option.key}>

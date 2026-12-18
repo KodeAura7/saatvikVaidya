@@ -310,7 +310,8 @@ export async function listCatalogue(
   const filters: CatalogueFilters = {
     ...input,
     form: railKeys ? input.form : known(facets.forms, input.form),
-    area: known(facets.areas, input.area),
+    // A care area with no products in the chosen brand/system is dropped, so the list shows all care areas.
+    area: known(facets.careAreas, input.area),
     brand: known(facets.brands, input.brand),
     pack: input.pack && packs.includes(input.pack) ? input.pack : undefined,
   };
