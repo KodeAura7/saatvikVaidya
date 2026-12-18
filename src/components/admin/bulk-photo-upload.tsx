@@ -9,7 +9,15 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
-import { ImagePlus, LayoutGrid, List, Plus, Trash2, Upload } from "lucide-react";
+import {
+  Copy,
+  ImagePlus,
+  LayoutGrid,
+  List,
+  Plus,
+  Trash2,
+  Upload,
+} from "lucide-react";
 import { FormAlert } from "@/components/site/auth/form-alert";
 import { Badge, type BadgeVariant } from "@/components/ui/badge";
 import { Button, buttonClasses } from "@/components/ui/button";
@@ -30,7 +38,10 @@ import {
   searchPhotoProducts,
   type PhotoProduct,
 } from "@/lib/bulk-photos";
-import { matchProductByFileName, matchVariantByFileName } from "@/lib/photo-names";
+import {
+  matchProductByFileName,
+  matchVariantByFileName,
+} from "@/lib/photo-names";
 import { MAX_VARIANT_NAME } from "@/lib/brand-theme";
 import { MAX_PRODUCT_IMAGES, productImageUpload } from "@/lib/catalogue";
 import { cn } from "@/lib/cn";
@@ -123,7 +134,9 @@ export function BulkPhotoUpload({
   useEffect(() => {
     // After mount, so the server and first client render agree.
     // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the saved choice once
-    setView(window.localStorage.getItem(VIEW_KEY) === "image" ? "image" : "record");
+    setView(
+      window.localStorage.getItem(VIEW_KEY) === "image" ? "image" : "record",
+    );
   }, []);
 
   function chooseView(next: View) {
@@ -228,11 +241,14 @@ export function BulkPhotoUpload({
       // product and fills the variant name.
       const brandProducts = products.filter((p) => p.brandEligible);
       const variantMatches = list.map((file, index) =>
-        matches[index] ? null : matchVariantByFileName(file.name, brandProducts),
+        matches[index]
+          ? null
+          : matchVariantByFileName(file.name, brandProducts),
       );
       const anyMatch = matches.some(Boolean) || variantMatches.some(Boolean);
       const added = list.map((file, index) => {
-        const matched = matches[index] ?? variantMatches[index]?.product ?? null;
+        const matched =
+          matches[index] ?? variantMatches[index]?.product ?? null;
         const rowProduct = anyMatch ? (matched?.id ?? null) : productId;
         if (!anyMatch && index > 0) variant = nextVariant(productId, variant);
         const row: Row = {
@@ -262,6 +278,27 @@ export function BulkPhotoUpload({
       const left = current.filter((r) => r.id !== id);
       return left.length > 0 ? left : [blankRow(newId(), null)];
     });
+  }
+
+  /** A copy of the row right below it: same medicine, variant and description, no image yet. */
+  function cloneRow(id: string) {
+    setRows((current) => {
+      const index = current.findIndex((r) => r.id === id);
+      if (index < 0) return current;
+      const { productId, variant, variantName, alt } = current[index];
+      const copy: Row = {
+        ...blankRow(newId(), productId),
+        variant,
+        variantName,
+        alt,
+      };
+      return [
+        ...current.slice(0, index + 1),
+        copy,
+        ...current.slice(index + 1),
+      ];
+    });
+    setSummary(null);
   }
 
   function clearDone() {
@@ -443,41 +480,42 @@ export function BulkPhotoUpload({
           className="md:overflow-visible"
           sortable={false}
         >
-        <THead>
-          <Th className="w-10">#</Th>
-          <Th className="w-56">{text.columns.image}</Th>
-          <Th>{text.columns.medicine}</Th>
-          <Th className="w-44">{text.columns.variant}</Th>
-          <Th>{text.columns.alt}</Th>
-          <Th className="w-28">{text.columns.status}</Th>
-          <Th className="w-10">
-            <span className="sr-only">{text.columns.remove}</span>
-          </Th>
-        </THead>
+          <THead>
+            <Th className="w-10">#</Th>
+            <Th className="w-56">{text.columns.image}</Th>
+            <Th>{text.columns.medicine}</Th>
+            <Th className="w-44">{text.columns.variant}</Th>
+            <Th>{text.columns.alt}</Th>
+            <Th className="w-28">{text.columns.status}</Th>
+            <Th className="w-10">
+              <span className="sr-only">{text.columns.remove}</span>
+            </Th>
+          </THead>
           <TBody>
-          {rows.map((row, index) => (
-            <PhotoRow
-              key={row.id}
-              row={row}
-              view={view}
-              position={index + 1}
-              products={products}
-              product={
-                row.productId === null ? undefined : byId.get(row.productId)
-              }
-              disabled={busy || row.status === "done"}
-              busy={busy}
-              onChange={(change) => update(row.id, change)}
-              onFile={(file) => {
-                dropPreview(row.preview);
-                update(row.id, {
-                  file,
-                  preview: file ? previewOf(file) : null,
-                });
-              }}
-              onRemove={() => removeRow(row.id)}
-            />
-          ))}
+            {rows.map((row, index) => (
+              <PhotoRow
+                key={row.id}
+                row={row}
+                view={view}
+                position={index + 1}
+                products={products}
+                product={
+                  row.productId === null ? undefined : byId.get(row.productId)
+                }
+                disabled={busy || row.status === "done"}
+                busy={busy}
+                onChange={(change) => update(row.id, change)}
+                onFile={(file) => {
+                  dropPreview(row.preview);
+                  update(row.id, {
+                    file,
+                    preview: file ? previewOf(file) : null,
+                  });
+                }}
+                onClone={() => cloneRow(row.id)}
+                onRemove={() => removeRow(row.id)}
+              />
+            ))}
           </TBody>
         </DataTable>
       ) : (
@@ -502,6 +540,7 @@ export function BulkPhotoUpload({
                   preview: file ? previewOf(file) : null,
                 });
               }}
+              onClone={() => cloneRow(row.id)}
               onRemove={() => removeRow(row.id)}
             />
           ))}
@@ -632,6 +671,7 @@ function PhotoRow({
   busy,
   onChange,
   onFile,
+  onClone,
   onRemove,
 }: {
   row: Row;
@@ -643,6 +683,7 @@ function PhotoRow({
   busy: boolean;
   onChange: (change: Partial<Row>) => void;
   onFile: (file: File | null) => void;
+  onClone: () => void;
   onRemove: () => void;
 }) {
   const error = (field: RowField) =>
@@ -694,7 +735,10 @@ function PhotoRow({
               imageView ? "size-25" : "size-9",
             )}
           >
-            <ImagePlus aria-hidden className={imageView ? "size-6" : "size-4"} />
+            <ImagePlus
+              aria-hidden
+              className={imageView ? "size-6" : "size-4"}
+            />
           </span>
         )}
         <span className={cn("min-w-0", imageView && "mt-1 block")}>
@@ -842,16 +886,29 @@ function PhotoRow({
   );
 
   const removeButton = (
-    <Button
-      type="button"
-      variant="link"
-      size="sm"
-      onClick={onRemove}
-      disabled={busy}
-      aria-label={text.remove(position)}
-      className="text-danger md:min-h-8"
-      icon={<Trash2 aria-hidden className="size-4" />}
-    />
+    <div className="flex items-center gap-1">
+      <Button
+        type="button"
+        variant="link"
+        size="sm"
+        onClick={onClone}
+        disabled={busy || row.status === "done"}
+        aria-label={text.clone(position)}
+        title={text.cloneTitle}
+        className="text-brand md:min-h-8"
+        icon={<Copy aria-hidden className="size-4" />}
+      />
+      <Button
+        type="button"
+        variant="link"
+        size="sm"
+        onClick={onRemove}
+        disabled={busy}
+        aria-label={text.remove(position)}
+        className="text-danger md:min-h-8"
+        icon={<Trash2 aria-hidden className="size-4" />}
+      />
+    </div>
   );
 
   if (imageView) {
