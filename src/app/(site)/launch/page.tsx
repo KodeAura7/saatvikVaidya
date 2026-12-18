@@ -1,6 +1,5 @@
 import { RailLink } from "@/components/site/catalogue/rail-link";
 import { AutoSubmitSelect } from "@/components/site/auto-submit-select";
-import { CareAreaFilter } from "@/components/site/care-area-filter";
 import { randomUUID } from "node:crypto";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
@@ -149,10 +148,10 @@ async function ProductStep({
   const inCart = new Map((cart?.lines ?? []).map((line) => [line.productId, line.quantity]));
   const text = copy.product;
   const v3 = copy.launch.v3;
-  const hrefFor = (next: Partial<Record<Exclude<keyof typeof filters, "area">, string | number | undefined>> & { area?: string[] }) =>
+  const hrefFor = (next: Partial<Record<keyof typeof filters, string | number | undefined>>) =>
     launchHref({ ...filters, type, system, ...next, page: undefined });
   const resultsLabel = filters.q ? text.resultsFor(listing.total, filters.q) : text.results(listing.total);
-  const key = [type, system, filters.pack, filters.form, filters.area.join(","), filters.sort, filters.q].join("|");
+  const key = [type, system, filters.pack, filters.form, filters.area, filters.sort, filters.q].join("|");
   const familyIcon = {
     AYURVEDIC: (
       <>
@@ -294,14 +293,17 @@ async function ProductStep({
           </div>
           {listing.areas.length > 0 && (
             <div className="co-topic">
-              <CareAreaFilter
-                form="launch-filters"
-                label={v3.topic}
-                ariaLabel={text.filters.area}
-                allLabel={v3.allCareAreas}
-                options={listing.areas}
-                selected={filters.area}
-              />
+              <label>
+                {v3.topic}
+                <AutoSubmitSelect form="launch-filters" name="area" aria-label={text.filters.area} defaultValue={filters.area ?? ""}>
+                  <option value="">{v3.allCareAreas}</option>
+                  {listing.areas.map((option) => (
+                    <option key={option.key} value={option.key}>
+                      {option.name}
+                    </option>
+                  ))}
+                </AutoSubmitSelect>
+              </label>
               <small>{v3.topicNote}</small>
             </div>
           )}

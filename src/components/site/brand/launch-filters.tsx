@@ -58,7 +58,7 @@ export function LaunchFilterPanel({
         // Remount when the URL's filters change (a chip, say), so the inputs pick up the new values.
         key={[
           filters.form,
-          filters.area?.join(","),
+          filters.area,
           filters.minPrice,
           filters.maxPrice,
           filters.sort,
@@ -76,7 +76,7 @@ export function LaunchFilterPanel({
         {filters.q && <input type="hidden" name="q" value={filters.q} />}
         {/* Product form and practice area are chosen in the toolbar and the side lists. */}
         {filters.form && <input type="hidden" name="form" value={filters.form} />}
-        {filters.area?.map((key) => <input key={key} type="hidden" name="area" value={key} />)}
+        {filters.area && <input type="hidden" name="area" value={filters.area} />}
         {hasRange && (
           <fieldset className="flex flex-col gap-2">
             <legend className="text-xs font-extrabold text-ink">{copy.price}</legend>

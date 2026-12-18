@@ -78,7 +78,6 @@ export const catalogue = {
     label: "Filter and sort products",
     toggle: "Filters & sort",
     toggleCount: (n: number) => `Filters & sort (${n})`,
-    areasSelected: (n: number) => `${n} care areas`,
     form: "Form",
     area: "Shop by Disease",
     system: "Categories",

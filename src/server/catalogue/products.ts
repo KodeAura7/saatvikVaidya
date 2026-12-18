@@ -10,7 +10,6 @@ import {
   type CatalogueSort,
 } from "@/lib/catalogue";
 import { packLabel } from "@/lib/brand";
-import { keysParam } from "@/lib/filter-keys";
 import { buildRail, railFormKeys, readRailForms } from "@/server/catalogue/form-rail";
 import { db } from "@/server/db";
 import { sellableByProduct, sellableOf, sweepLapsedHolds } from "@/server/inventory/availability";
@@ -45,7 +44,7 @@ export const catalogueFiltersSchema = z.object({
     .transform((value) => value || undefined)
     .catch(undefined),
   form: keyParam,
-  area: keysParam,
+  area: keyParam,
   brand: keyParam,
   pack: z
     .preprocess(first, z.string().trim().max(40).optional())
@@ -311,7 +310,7 @@ export async function listCatalogue(
   const filters: CatalogueFilters = {
     ...input,
     form: railKeys ? input.form : known(facets.forms, input.form),
-    area: input.area.filter((key) => facets.areas.some((option) => option.key === key)),
+    area: known(facets.areas, input.area),
     brand: known(facets.brands, input.brand),
     pack: input.pack && packs.includes(input.pack) ? input.pack : undefined,
   };
@@ -327,7 +326,7 @@ export async function listCatalogue(
         : { form: { is: { key: filters.form } } })),
     ...(filters.brand && { brand: { is: { key: filters.brand } } }),
     ...(filters.system && { system: filters.system }),
-    ...(filters.area.length > 0 && { practiceAreas: { some: { key: { in: filters.area } } } }),
+    ...(filters.area && { practiceAreas: { some: { key: filters.area } } }),
     ...(filters.pack && { packSize: { in: rawPacks } }),
     ...searchWhere(filters.q),
     // One card per product: other sizes are picked on its page.

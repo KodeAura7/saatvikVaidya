@@ -8,7 +8,7 @@ import { horizontalOverflow } from "./helpers";
 /** A product of the given brand (slug "e2e-...", removed by tests/e2e/cleanup.ts). */
 async function makeBrandProduct(brandKey: string, withAreas = false) {
   const db = e2eDb();
-  const areas = withAreas ? await db.category.findMany({ where: { kind: "PRACTICE_AREA", active: true }, take: 2, orderBy: { id: "asc" } }) : [];
+  const areas = withAreas ? await db.category.findMany({ where: { kind: "PRACTICE_AREA", active: true }, take: 1, orderBy: { id: "asc" } }) : [];
   const form = await db.category.findFirstOrThrow({ where: { kind: "FORM", active: true } });
   const brand = await db.brand.findUniqueOrThrow({ where: { key: brandKey } });
   const token = `${Date.now().toString(36)}${randomInt(10_000)}`;
@@ -47,7 +47,7 @@ test.describe("Top Brands page", () => {
   });
 
   test("rail, pack strip and care-area filter work and keep each other", async ({ page }) => {
-    await makeBrandProduct("pranacharya", true); // so there are care areas to choose
+    await makeBrandProduct("pranacharya", true); // so there is a care area to choose
     await page.goto("/products");
     const rail = page.getByRole("complementary", { name: copy.filters.formsLabel });
     await expect(rail.locator(".sv-side-icon").first()).toBeVisible();
@@ -66,18 +66,10 @@ test.describe("Top Brands page", () => {
     await expect(page).toHaveURL(/form=/);
     await expect(rail.locator("a[aria-current='true']").first()).toBeVisible();
 
-    // Care areas are ticked from a list, any number at once, and keep the form group.
-    const areas = page.getByRole("button", { name: new RegExp(`^${copy.filters.area}`) });
-    await areas.click();
-    const boxes = page.getByRole("group", { name: copy.v3.topic }).getByRole("checkbox");
-    await boxes.nth(0).check();
+    // A care area keeps the form group.
+    await page.getByLabel(copy.filters.area).selectOption({ index: 1 });
     await expect(page).toHaveURL(/form=/);
     await expect(page).toHaveURL(/area=/);
-    if ((await boxes.count()) > 1) {
-      await boxes.nth(1).check();
-      await expect.poll(() => new URL(page.url()).searchParams.getAll("area").length).toBe(2);
-      await expect(page.getByRole("group", { name: copy.v3.topic }).getByRole("checkbox", { checked: true })).toHaveCount(2);
-    }
   });
 
   test("brand tab shows only that brand's tiles with the v10 details", async ({ page }) => {

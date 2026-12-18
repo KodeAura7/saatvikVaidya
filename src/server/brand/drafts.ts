@@ -9,7 +9,6 @@ import {
   type BrandTerms,
 } from "@/lib/brand";
 import { packLabel } from "@/lib/brand";
-import { keysParam } from "@/lib/filter-keys";
 import { buildRail, railFormKeys, readRailForms } from "@/server/catalogue/form-rail";
 import { packMrpProblem, toBrandVariants, type BrandVariant } from "@/lib/brand-theme";
 import type { LabelProblem, LabelValues } from "@/lib/label";
@@ -152,7 +151,7 @@ export const brandFiltersSchema = z.object({
     .transform((value) => value || undefined)
     .catch(undefined),
   form: keyParam,
-  area: keysParam,
+  area: keyParam,
   maker: keyParam,
   type: z.preprocess(first, z.enum(medicineTypes).optional()).catch(undefined),
   system: z.preprocess(first, z.enum(productSystems).optional()).catch(undefined),
@@ -171,8 +170,7 @@ export type BrandFilterOption = { key: string; name: string; icon?: string | nul
 export type BrandProductFilters = {
   q?: string;
   form?: string;
-  /** Care areas (practice-area keys): products in any of them. */
-  area?: string[];
+  area?: string;
   maker?: string;
   /** Patent or Ayurvedic section; unset shows both. */
   type?: (typeof medicineTypes)[number];
@@ -189,8 +187,8 @@ export type BrandProductFilters = {
 
 export type BrandProductListing = {
   /** The filters in use, with unknown keys and a flipped or out-of-range price dropped. */
-  filters: Required<Pick<BrandProductFilters, "sort" | "page" | "area">> &
-    Omit<BrandProductFilters, "sort" | "page" | "area">;
+  filters: Required<Pick<BrandProductFilters, "sort" | "page">> &
+    Omit<BrandProductFilters, "sort" | "page">;
   products: BrandProduct[];
   /** Products matching the filters, over all pages. */
   total: number;
@@ -290,7 +288,7 @@ export async function listBrandProducts(
   const used = {
     q: filters.q,
     form: known(forms, filters.form),
-    area: (filters.area ?? []).filter((key) => areas.some((option) => option.key === key)),
+    area: known(areas, filters.area),
     maker: known(makers, filters.maker),
     type: filters.type,
     system: filters.system,
@@ -305,7 +303,7 @@ export async function listBrandProducts(
     ...(used.form && {
       form: { is: { key: { in: railFormKeys(forms, railForms, used.form) ?? [] } } },
     }),
-    ...(used.area.length > 0 && { practiceAreas: { some: { key: { in: used.area } } } }),
+    ...(used.area && { practiceAreas: { some: { key: used.area } } }),
     ...(used.maker && { brand: { is: { key: used.maker } } }),
     ...(used.type && { medicineType: used.type }),
     ...(used.system && { system: used.system }),

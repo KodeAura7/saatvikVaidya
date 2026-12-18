@@ -228,17 +228,10 @@ export type BrandSort = (typeof brandSorts)[number];
 
 /** Step 1 with these filters, e.g. { form: "syrup", minPrice: "100" }; defaults left out. */
 export function launchHref(
-  filters: Partial<Record<"q" | "form" | "maker" | "type" | "system" | "pack" | "minPrice" | "maxPrice" | "sort" | "page", string | number>> & {
-    /** Care areas: any of them. */
-    area?: string[];
-  } = {},
+  filters: Partial<Record<"q" | "form" | "area" | "maker" | "type" | "system" | "pack" | "minPrice" | "maxPrice" | "sort" | "page", string | number>> = {},
 ): string {
   const query = new URLSearchParams();
   for (const [name, value] of Object.entries(filters)) {
-    if (Array.isArray(value)) {
-      value.forEach((item) => query.append(name, item));
-      continue;
-    }
     if (value === undefined || value === "") continue;
     if (name === "sort" && value === "featured") continue;
     if (name === "page" && Number(value) <= 1) continue;
