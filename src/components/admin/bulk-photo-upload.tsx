@@ -1,8 +1,15 @@
 "use client";
 
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import {
+  useEffect,
+  useId,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import Link from "next/link";
-import { ImagePlus, Plus, Trash2, Upload } from "lucide-react";
+import { ImagePlus, LayoutGrid, List, Plus, Trash2, Upload } from "lucide-react";
 import { FormAlert } from "@/components/site/auth/form-alert";
 import { Badge, type BadgeVariant } from "@/components/ui/badge";
 import { Button, buttonClasses } from "@/components/ui/button";
@@ -16,6 +23,7 @@ import {
 } from "@/components/admin/data-table";
 import { inputClasses, useFieldIds } from "@/components/ui/field";
 import { admin as copy } from "@/content/admin";
+import { adminBulk } from "@/content/admin-bulk";
 import {
   defaultPhotoAlt,
   rowsOverLimit,
@@ -29,6 +37,10 @@ import { cn } from "@/lib/cn";
 import { formatFileSize } from "@/lib/verification";
 
 const text = copy.catalogue.bulkPhotos;
+const viewText = adminBulk.view;
+const VIEW_KEY = "admin.bulkPhotoView";
+
+type View = "image" | "record";
 const imageErrors = copy.catalogue.images.errors;
 const maxSize = formatFileSize(productImageUpload.maxBytes);
 
@@ -92,6 +104,7 @@ export function BulkPhotoUpload({
       blankRow(`row-${i + 1}`, null),
     ),
   ]);
+  const [view, setView] = useState<View>("record");
   const [busy, setBusy] = useState(false);
   const [dragging, setDragging] = useState(false);
   const [progress, setProgress] = useState<{
@@ -107,6 +120,17 @@ export function BulkPhotoUpload({
 
   // Free the thumbnails when the page is left.
   const previews = useRef(new Set<string>());
+  useEffect(() => {
+    // After mount, so the server and first client render agree.
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads the saved choice once
+    setView(window.localStorage.getItem(VIEW_KEY) === "image" ? "image" : "record");
+  }, []);
+
+  function chooseView(next: View) {
+    setView(next);
+    window.localStorage.setItem(VIEW_KEY, next);
+  }
+
   useEffect(() => {
     const urls = previews.current;
     return () => urls.forEach((url) => URL.revokeObjectURL(url));
@@ -399,7 +423,10 @@ export function BulkPhotoUpload({
           : "border-line",
       )}
     >
-      <p className="mb-3 text-small text-muted">{text.dropHelp}</p>
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p className="min-w-0 flex-1 text-small text-muted">{text.dropHelp}</p>
+        <ViewToggle view={view} onChange={chooseView} />
+      </div>
       {formError && <FormAlert className="mb-4">{formError}</FormAlert>}
       {summary && (
         <FormAlert
@@ -410,11 +437,12 @@ export function BulkPhotoUpload({
         </FormAlert>
       )}
 
-      <DataTable
-        caption={text.rowsLabel}
-        className="md:overflow-visible"
-        sortable={false}
-      >
+      {view === "record" ? (
+        <DataTable
+          caption={text.rowsLabel}
+          className="md:overflow-visible"
+          sortable={false}
+        >
         <THead>
           <Th className="w-10">#</Th>
           <Th className="w-56">{text.columns.image}</Th>
@@ -426,11 +454,12 @@ export function BulkPhotoUpload({
             <span className="sr-only">{text.columns.remove}</span>
           </Th>
         </THead>
-        <TBody>
+          <TBody>
           {rows.map((row, index) => (
             <PhotoRow
               key={row.id}
               row={row}
+              view={view}
               position={index + 1}
               products={products}
               product={
@@ -449,8 +478,35 @@ export function BulkPhotoUpload({
               onRemove={() => removeRow(row.id)}
             />
           ))}
-        </TBody>
-      </DataTable>
+          </TBody>
+        </DataTable>
+      ) : (
+        <ul aria-label={text.rowsLabel} className="flex flex-col gap-2">
+          {rows.map((row, index) => (
+            <PhotoRow
+              key={row.id}
+              row={row}
+              view={view}
+              position={index + 1}
+              products={products}
+              product={
+                row.productId === null ? undefined : byId.get(row.productId)
+              }
+              disabled={busy || row.status === "done"}
+              busy={busy}
+              onChange={(change) => update(row.id, change)}
+              onFile={(file) => {
+                dropPreview(row.preview);
+                update(row.id, {
+                  file,
+                  preview: file ? previewOf(file) : null,
+                });
+              }}
+              onRemove={() => removeRow(row.id)}
+            />
+          ))}
+        </ul>
+      )}
 
       <div className="mt-5 flex flex-col gap-3 border-t border-line pt-5 sm:flex-row sm:flex-wrap sm:items-center">
         <Button
@@ -527,8 +583,48 @@ function blankRow(id: string, productId: number | null): Row {
   };
 }
 
+function ViewToggle({
+  view,
+  onChange,
+}: {
+  view: View;
+  onChange: (view: View) => void;
+}) {
+  const options: { value: View; label: string; icon: typeof List }[] = [
+    { value: "image", label: viewText.image, icon: LayoutGrid },
+    { value: "record", label: viewText.record, icon: List },
+  ];
+  return (
+    <div
+      role="radiogroup"
+      aria-label={viewText.label}
+      className="inline-flex shrink-0 rounded-md border border-line bg-surface-alt p-0.5"
+    >
+      {options.map(({ value, label, icon: Icon }) => (
+        <button
+          key={value}
+          type="button"
+          role="radio"
+          aria-checked={view === value}
+          onClick={() => onChange(value)}
+          className={cn(
+            "inline-flex min-h-8 items-center gap-1.5 rounded-sm px-2.5 text-xs font-bold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand",
+            view === value
+              ? "bg-surface text-brand shadow-card"
+              : "text-muted hover:text-ink",
+          )}
+        >
+          <Icon aria-hidden className="size-3.5" />
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
 function PhotoRow({
   row,
+  view,
   position,
   products,
   product,
@@ -539,6 +635,7 @@ function PhotoRow({
   onRemove,
 }: {
   row: Row;
+  view: View;
   position: number;
   products: PhotoProduct[];
   product: PhotoProduct | undefined;
@@ -553,10 +650,243 @@ function PhotoRow({
   const fileIds = useFieldIds(undefined, { error: error("file") });
   const listId = useId();
   const noVariants = !product || product.variants.length === 0;
+  const imageView = view === "image";
   const fieldError = (message?: string) =>
     message ? (
       <p className="mt-1 text-xs font-medium text-danger">{message}</p>
     ) : null;
+
+  const imageField = (
+    <>
+      <label
+        onDragOver={(event) => {
+          if (!disabled && event.dataTransfer.types.includes("Files"))
+            event.preventDefault();
+        }}
+        onDrop={(event) => {
+          const dropped = event.dataTransfer.files[0];
+          if (disabled || !dropped) return;
+          // One file on a row replaces that row's image (and doesn't bubble to the whole-table drop).
+          event.preventDefault();
+          event.stopPropagation();
+          onFile(dropped);
+        }}
+        className={cn(
+          "cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand",
+          imageView ? "block w-25" : "flex items-center gap-2",
+          disabled && "pointer-events-none opacity-60",
+        )}
+      >
+        {row.preview ? (
+          // eslint-disable-next-line @next/next/no-img-element -- a local preview (blob: URL)
+          <img
+            src={row.preview}
+            alt=""
+            className={cn(
+              "shrink-0 rounded-md border border-line bg-surface-alt object-contain",
+              imageView ? "size-25" : "size-9",
+            )}
+          />
+        ) : (
+          <span
+            className={cn(
+              "grid shrink-0 place-items-center rounded-md border border-dashed border-line-strong bg-surface-alt text-muted",
+              imageView ? "size-25" : "size-9",
+            )}
+          >
+            <ImagePlus aria-hidden className={imageView ? "size-6" : "size-4"} />
+          </span>
+        )}
+        <span className={cn("min-w-0", imageView && "mt-1 block")}>
+          <span className="block text-xs font-bold text-brand">
+            {row.file ? text.columns.change : text.columns.choose}
+          </span>
+          {row.file && (
+            <span
+              className="block max-w-48 text-xs break-all text-muted"
+              title={row.file.name}
+            >
+              <span className="font-semibold text-ink">{row.file.name}</span>
+              {" · "}
+              {formatFileSize(row.file.size)}
+            </span>
+          )}
+        </span>
+        <input
+          id={fileIds.inputId}
+          type="file"
+          accept={productImageUpload.accept}
+          disabled={disabled}
+          aria-label={text.file(position)}
+          aria-invalid={error("file") ? true : undefined}
+          onChange={(event) => onFile(event.target.files?.[0] ?? null)}
+          className="sr-only"
+        />
+      </label>
+      {fieldError(error("file"))}
+    </>
+  );
+
+  const productField = (
+    <div className="flex items-start gap-2">
+      <div className="min-w-0 flex-1">
+        <ProductPicker
+          label={text.product(position)}
+          products={products}
+          selected={product}
+          disabled={disabled}
+          error={error("product")}
+          onSelect={(picked) =>
+            onChange({
+              productId: picked.id,
+              variant: picked.variants.some((v) => v.key === row.variant)
+                ? row.variant
+                : "",
+              variantName: picked.brandEligible ? row.variantName : "",
+            })
+          }
+        />
+      </div>
+      {product && (
+        <Badge
+          variant="brand"
+          className="mt-2.5 shrink-0 px-1.5 py-1 text-[9px] tracking-[0.04em]"
+        >
+          {product.brandEligible
+            ? text.brandProduct
+            : text.topBrandProduct(product.brand)}
+        </Badge>
+      )}
+    </div>
+  );
+
+  const variantField = (
+    <>
+      {product?.brandEligible ? (
+        <>
+          <input
+            aria-label={text.variant(position)}
+            value={row.variantName}
+            maxLength={MAX_VARIANT_NAME}
+            list={`${listId}-variants`}
+            placeholder={text.variantTextPlaceholder}
+            disabled={disabled}
+            onChange={(event) => onChange({ variantName: event.target.value })}
+            className={cn(inputClasses, "h-9 text-[13px]")}
+          />
+          <datalist id={`${listId}-variants`}>
+            {product.variants.map((variant) => (
+              <option key={variant.key} value={variant.name} />
+            ))}
+          </datalist>
+        </>
+      ) : (
+        <select
+          aria-label={text.variant(position)}
+          value={row.variant}
+          disabled={disabled || noVariants}
+          onChange={(event) => onChange({ variant: event.target.value })}
+          title={
+            !product
+              ? text.variantPick
+              : product.variants.length === 0
+                ? text.variantNone
+                : undefined
+          }
+          className={cn(inputClasses, "h-9 cursor-pointer text-[13px]")}
+        >
+          <option value="">{text.variantGeneral}</option>
+          {(product?.variants ?? []).map((variant) => (
+            <option key={variant.key} value={variant.key}>
+              {variant.name}
+            </option>
+          ))}
+        </select>
+      )}
+      {fieldError(error("variant"))}
+    </>
+  );
+
+  const altField = (
+    <>
+      <input
+        aria-label={text.alt(position)}
+        value={row.alt}
+        maxLength={200}
+        placeholder={text.altPlaceholder}
+        disabled={disabled}
+        onChange={(event) => onChange({ alt: event.target.value })}
+        className={cn(inputClasses, "h-9 text-[13px]")}
+      />
+      {fieldError(error("alt"))}
+    </>
+  );
+
+  const statusField = (
+    <>
+      <Badge variant={statusBadge[row.status]}>{text.status[row.status]}</Badge>
+      {row.status === "done" && product && (
+        <Link
+          href={`/admin/catalogue/${product.id}/edit#images`}
+          className="mt-1 block text-xs font-bold text-brand hover:underline"
+        >
+          {text.openProduct}
+        </Link>
+      )}
+      {row.status === "error" && row.message && !row.field && (
+        <span className="mt-1 block text-xs font-medium text-danger">
+          {row.message}
+        </span>
+      )}
+    </>
+  );
+
+  const removeButton = (
+    <Button
+      type="button"
+      variant="link"
+      size="sm"
+      onClick={onRemove}
+      disabled={busy}
+      aria-label={text.remove(position)}
+      className="text-danger md:min-h-8"
+      icon={<Trash2 aria-hidden className="size-4" />}
+    />
+  );
+
+  if (imageView) {
+    // Image view: a large picture box, the other fields stacked beside it.
+    const stacked = (label: string, field: ReactNode) => (
+      <div className="grid gap-1 sm:grid-cols-[6.5rem_minmax(0,1fr)] sm:items-start sm:gap-3">
+        <span className="text-xs font-bold text-muted sm:pt-2.5">{label}</span>
+        <div className="min-w-0">{field}</div>
+      </div>
+    );
+    return (
+      <li
+        aria-label={text.row(position)}
+        className={cn(
+          "flex gap-3 rounded-lg border border-line p-3",
+          row.status === "error" && "border-danger/40 bg-danger-soft/40",
+          row.status === "done" && "bg-surface-alt",
+        )}
+      >
+        <div className="flex shrink-0 flex-col items-start gap-1">
+          <span className="text-xs font-bold text-muted">#{position}</span>
+          {imageField}
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          {stacked(text.columns.medicine, productField)}
+          {stacked(text.columns.variant, variantField)}
+          {stacked(text.columns.alt, altField)}
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>{statusField}</div>
+            {removeButton}
+          </div>
+        </div>
+      </li>
+    );
+  }
 
   return (
     <Tr
@@ -570,178 +900,12 @@ function PhotoRow({
       <Td label="#" className="text-muted md:align-middle">
         {position}
       </Td>
-      <Td label={text.columns.image}>
-        <label
-          onDragOver={(event) => {
-            if (!disabled && event.dataTransfer.types.includes("Files"))
-              event.preventDefault();
-          }}
-          onDrop={(event) => {
-            const dropped = event.dataTransfer.files[0];
-            if (disabled || !dropped) return;
-            // One file on a row replaces that row's image (and doesn't bubble to the whole-table drop).
-            event.preventDefault();
-            event.stopPropagation();
-            onFile(dropped);
-          }}
-          className={cn(
-            "flex cursor-pointer items-center gap-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-brand",
-            disabled && "pointer-events-none opacity-60",
-          )}
-        >
-          {row.preview ? (
-            // eslint-disable-next-line @next/next/no-img-element -- a local preview (blob: URL)
-            <img
-              src={row.preview}
-              alt=""
-              className="size-9 shrink-0 rounded-md border border-line bg-surface-alt object-contain"
-            />
-          ) : (
-            <span className="grid size-9 shrink-0 place-items-center rounded-md border border-dashed border-line-strong bg-surface-alt text-muted">
-              <ImagePlus aria-hidden className="size-4" />
-            </span>
-          )}
-          <span className="min-w-0">
-            <span className="block text-xs font-bold text-brand">
-              {row.file ? text.columns.change : text.columns.choose}
-            </span>
-            {row.file && (
-              <span
-                className="block max-w-40 truncate text-xs text-muted"
-                title={row.file.name}
-              >
-                {row.file.name} · {formatFileSize(row.file.size)}
-              </span>
-            )}
-          </span>
-          <input
-            id={fileIds.inputId}
-            type="file"
-            accept={productImageUpload.accept}
-            disabled={disabled}
-            aria-label={text.file(position)}
-            aria-invalid={error("file") ? true : undefined}
-            onChange={(event) => onFile(event.target.files?.[0] ?? null)}
-            className="sr-only"
-          />
-        </label>
-        {fieldError(error("file"))}
-      </Td>
-      <Td label={text.columns.medicine}>
-        <div className="flex items-start gap-2">
-          <div className="min-w-0 flex-1">
-            <ProductPicker
-              label={text.product(position)}
-              products={products}
-              selected={product}
-              disabled={disabled}
-              error={error("product")}
-              onSelect={(picked) =>
-                onChange({
-                  productId: picked.id,
-                  variant: picked.variants.some((v) => v.key === row.variant)
-                    ? row.variant
-                    : "",
-                  variantName: picked.brandEligible ? row.variantName : "",
-                })
-              }
-            />
-          </div>
-          {product && (
-            <Badge variant="brand" className="mt-2 shrink-0">
-              {product.brandEligible
-                ? text.brandProduct
-                : text.topBrandProduct(product.brand)}
-            </Badge>
-          )}
-        </div>
-      </Td>
-      <Td label={text.columns.variant}>
-        {product?.brandEligible ? (
-          <>
-            <input
-              aria-label={text.variant(position)}
-              value={row.variantName}
-              maxLength={MAX_VARIANT_NAME}
-              list={`${listId}-variants`}
-              placeholder={text.variantTextPlaceholder}
-              disabled={disabled}
-              onChange={(event) => onChange({ variantName: event.target.value })}
-              className={cn(inputClasses, "h-9 text-[13px]")}
-            />
-            <datalist id={`${listId}-variants`}>
-              {product.variants.map((variant) => (
-                <option key={variant.key} value={variant.name} />
-              ))}
-            </datalist>
-          </>
-        ) : (
-          <select
-            aria-label={text.variant(position)}
-            value={row.variant}
-            disabled={disabled || noVariants}
-            onChange={(event) => onChange({ variant: event.target.value })}
-            title={
-              !product
-                ? text.variantPick
-                : product.variants.length === 0
-                  ? text.variantNone
-                  : undefined
-            }
-            className={cn(inputClasses, "h-9 cursor-pointer text-[13px]")}
-          >
-            <option value="">{text.variantGeneral}</option>
-            {(product?.variants ?? []).map((variant) => (
-              <option key={variant.key} value={variant.key}>
-                {variant.name}
-              </option>
-            ))}
-          </select>
-        )}
-        {fieldError(error("variant"))}
-      </Td>
-      <Td label={text.columns.alt}>
-        <input
-          aria-label={text.alt(position)}
-          value={row.alt}
-          maxLength={200}
-          placeholder={text.altPlaceholder}
-          disabled={disabled}
-          onChange={(event) => onChange({ alt: event.target.value })}
-          className={cn(inputClasses, "h-9 text-[13px]")}
-        />
-        {fieldError(error("alt"))}
-      </Td>
-      <Td label={text.columns.status}>
-        <Badge variant={statusBadge[row.status]}>
-          {text.status[row.status]}
-        </Badge>
-        {row.status === "done" && product && (
-          <Link
-            href={`/admin/catalogue/${product.id}/edit#images`}
-            className="mt-1 block text-xs font-bold text-brand hover:underline"
-          >
-            {text.openProduct}
-          </Link>
-        )}
-        {row.status === "error" && row.message && !row.field && (
-          <span className="mt-1 block text-xs font-medium text-danger">
-            {row.message}
-          </span>
-        )}
-      </Td>
-      <Td>
-        <Button
-          type="button"
-          variant="link"
-          size="sm"
-          onClick={onRemove}
-          disabled={busy}
-          aria-label={text.remove(position)}
-          className="text-danger md:min-h-8"
-          icon={<Trash2 aria-hidden className="size-4" />}
-        />
-      </Td>
+      <Td label={text.columns.image}>{imageField}</Td>
+      <Td label={text.columns.medicine}>{productField}</Td>
+      <Td label={text.columns.variant}>{variantField}</Td>
+      <Td label={text.columns.alt}>{altField}</Td>
+      <Td label={text.columns.status}>{statusField}</Td>
+      <Td>{removeButton}</Td>
     </Tr>
   );
 }

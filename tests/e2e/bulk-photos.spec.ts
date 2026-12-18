@@ -2,6 +2,7 @@ import { stockCreate } from "../setup/stock-create";
 import { randomInt } from "node:crypto";
 import { test, expect, type Locator } from "@playwright/test";
 import { admin } from "../../src/content/admin";
+import { adminBulk } from "../../src/content/admin-bulk";
 import { E2E_CONTENT_PREFIX, e2eDb, signInAs } from "./auth-helpers";
 import { png } from "./brand-helpers";
 import { axeViolations, collectErrors, horizontalOverflow, openActionMenu } from "./helpers";
@@ -71,21 +72,20 @@ test("an admin uploads many variant photos for several medicines at once", async
   await expect(rows).toHaveCount(10);
 
   // Search picks the medicine; the variant list is that product's.
-  await expect(variant(1).getByRole("option")).toHaveCount(1);
   const picker = medicine(1);
   await picker.fill(`bulk jar ${token}`);
   const results = section.getByRole("listbox", { name: text.product(1) });
   await expect(results.getByRole("option")).toHaveCount(1);
   await results.getByRole("option", { name: jar.name }).click();
   await expect(picker).toHaveValue(jar.name);
-  await variant(1).selectOption({ label: "Saffron Glow" });
+  await variant(1).fill("Saffron Glow");
   await row(1).getByLabel(text.file(1), { exact: true }).setInputFiles(file("saffron.png"));
   await expect(row(1).getByText("saffron.png")).toBeVisible();
 
   // Row 2: the same medicine, another variant.
   await medicine(2).fill(`bulk jar ${token}`);
   await section.getByRole("listbox", { name: text.product(2) }).getByRole("option", { name: jar.name }).click();
-  await variant(2).selectOption({ label: "Royal Maroon" });
+  await variant(2).fill("Royal Maroon");
   await row(2).getByLabel(text.file(2), { exact: true }).setInputFiles(file("maroon.png"));
 
   // Several images at once go to the empty rows at the end; pick their medicine by hand.
@@ -94,7 +94,7 @@ test("an admin uploads many variant photos for several medicines at once", async
   await expect(row(10).getByText("white.png")).toBeVisible();
   await medicine(10).fill(`bulk jar ${token}`);
   await section.getByRole("listbox", { name: text.product(10) }).getByRole("option", { name: jar.name }).click();
-  await variant(10).selectOption({ label: "Minimal White" });
+  await variant(10).fill("Minimal White");
 
   // Row 4 is for the other medicine (keyboard): no variants, so general.
   const picker4 = medicine(4);
@@ -183,4 +183,39 @@ test("Build Your Brand has export and import buttons for variant photos", async 
   expect(zip.status()).toBe(200);
   expect(zip.headers()["content-type"]).toContain("application/zip");
   expect(zip.headers()["content-disposition"]).toContain("variant-photos-build-your-brand");
+});
+
+test("the bulk upload switches between record view and image view", async ({ page, baseURL }) => {
+  await signInAs(page, baseURL!, { role: "admin", adminRole: "catalogue" });
+  await page.goto("/admin/catalogue/photos");
+  const section = page.locator("#admin-main").getByRole("region", { name: text.rowsLabel });
+  const views = section.getByRole("radiogroup", { name: adminBulk.view.label });
+  const record = views.getByRole("radio", { name: adminBulk.view.record });
+  const image = views.getByRole("radio", { name: adminBulk.view.image });
+
+  // Record view is the default: a table, with the chosen file's name shown.
+  await expect(record).toHaveAttribute("aria-checked", "true");
+  await expect(section.getByRole("row", { name: text.row(1), exact: true })).toBeVisible();
+  await section.getByLabel(text.file(1), { exact: true }).setInputFiles(file("lotus-front.png"));
+  await expect(section.getByText("lotus-front.png")).toBeVisible();
+
+  // Image view: the same rows as stacked fields around a 100 px picture box.
+  await image.click();
+  await expect(image).toHaveAttribute("aria-checked", "true");
+  await expect(section.locator("table")).toHaveCount(0);
+  const first = section.getByRole("listitem", { name: text.row(1), exact: true });
+  await expect(first.getByText("lotus-front.png")).toBeVisible();
+  const box = await first.locator("img").boundingBox();
+  expect(Math.round(box!.width)).toBe(100);
+  expect(Math.round(box!.height)).toBe(100);
+  await expect(first.getByRole("combobox", { name: text.product(1), exact: true })).toBeVisible();
+  await expect(first.getByLabel(text.variant(1), { exact: true })).toBeVisible();
+  await expect(first.getByLabel(text.alt(1), { exact: true })).toBeVisible();
+  expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+
+  // The choice is remembered, and the file is kept when switching back.
+  await page.reload();
+  await expect(section.getByRole("radiogroup", { name: adminBulk.view.label }).getByRole("radio", { name: adminBulk.view.image })).toHaveAttribute("aria-checked", "true");
+  await section.getByRole("radio", { name: adminBulk.view.record }).click();
+  await expect(section.getByRole("row", { name: text.row(1), exact: true })).toBeVisible();
 });
