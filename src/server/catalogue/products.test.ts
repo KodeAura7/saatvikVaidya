@@ -100,20 +100,23 @@ describe("listCatalogue", () => {
     ]);
   });
 
-  it("care areas come from the active practice-area categories that have products", async () => {
+  it("care areas are the active practice areas switched on for Top Brands, with or without products", async () => {
+    const areas = await db.category.findMany({ where: { kind: "PRACTICE_AREA", active: true }, orderBy: { id: "asc" } });
+    const [first, second] = areas;
+    await db.category.updateMany({ where: { id: { in: [first.id, second.id] } }, data: { showInTopBrands: true } });
     const all = await listCatalogue(filters(), guestViewer);
-    const areas = await db.category.findMany({ where: { kind: "PRACTICE_AREA", active: true } });
-    expect(all.facets.careAreas.length).toBeGreaterThan(0);
-    for (const option of all.facets.careAreas) {
-      expect(areas.find((area) => area.key === option.key)?.name).toBe(option.name);
-    }
-    const first = all.facets.careAreas[0];
-    await db.category.update({ where: { key: first.key }, data: { active: false } });
+    expect(all.facets.careAreas.find((o) => o.key === first.key)?.name).toBe(first.name);
+    expect(all.facets.areas.map((o) => o.key)).toEqual(all.facets.careAreas.map((o) => o.key));
+    await db.category.update({ where: { id: first.id }, data: { showInTopBrands: false } });
     try {
       const hidden = await listCatalogue(filters(), guestViewer);
-      expect(hidden.facets.careAreas.map((option) => option.key)).not.toContain(first.key);
+      expect(hidden.facets.careAreas.map((o) => o.key)).not.toContain(first.key);
+      expect(hidden.facets.careAreas.map((o) => o.key)).toContain(second.key);
+      await db.category.update({ where: { id: first.id }, data: { showInTopBrands: true, active: false } });
+      const inactive = await listCatalogue(filters(), guestViewer);
+      expect(inactive.facets.careAreas.map((o) => o.key)).not.toContain(first.key);
     } finally {
-      await db.category.update({ where: { key: first.key }, data: { active: true } });
+      await db.category.update({ where: { id: first.id }, data: { showInTopBrands: true, active: true } });
     }
   });
 

@@ -195,14 +195,22 @@ describe("eligible products", () => {
     expect(listing.products.map((product) => product.id)).not.toContain(size.id);
   });
 
-  it("care areas are the practice-area categories with products here, named as in Categories", async () => {
-    const [one] = await db.category.findMany({ where: { kind: "PRACTICE_AREA", active: true }, orderBy: { id: "asc" }, take: 1 });
+  it("care areas are the active practice areas switched on for Build Your Brand, named as in Categories", async () => {
+    const [one, two] = await db.category.findMany({ where: { kind: "PRACTICE_AREA", active: true }, orderBy: { id: "asc" }, take: 2 });
     const product = await makeProduct(db, { brand: { minQty: 6, unitPricePaise: 15_000 } });
     await db.product.update({ where: { id: product.id }, data: { practiceAreas: { connect: [{ id: one.id }] } } });
+    await db.category.updateMany({ where: { id: { in: [one.id, two.id] } }, data: { showInBuildBrand: true } });
     const all = await listBrandProducts({});
     expect(all.areas.find((area) => area.key === one.key)?.name).toBe(one.name);
+    expect(all.areas.map((area) => area.key)).toContain(two.key); // listed even with no products
     const byArea = await listBrandProducts({ area: one.key });
     expect(byArea.products.map((p) => p.id)).toContain(product.id);
+    await db.category.update({ where: { id: two.id }, data: { showInBuildBrand: false } });
+    try {
+      expect((await listBrandProducts({})).areas.map((area) => area.key)).not.toContain(two.key);
+    } finally {
+      await db.category.update({ where: { id: two.id }, data: { showInBuildBrand: true } });
+    }
   });
 
   it("filters by branded price, sorts and pages", async () => {
