@@ -42,6 +42,15 @@ test("an admin ticks products, updates them together and deletes them", async ({
   await expect(page.getByRole("toolbar", { name: text.selected(2) })).toBeVisible();
   expect(await horizontalOverflow(page)).toBe(0);
 
+  // Open in new tabs: one tab per ticked product, selection stays.
+  await page.getByRole("button", { name: text.openInTabs }).click();
+  await expect.poll(() => page.context().pages().length).toBe(3);
+  await expect
+    .poll(() => page.context().pages().map((tab) => tab.url()).filter((url) => /\/admin\/catalogue\/\d+\/edit/.test(url)).sort())
+    .toEqual([`${baseURL}/admin/catalogue/${one.id}/edit`, `${baseURL}/admin/catalogue/${two.id}/edit`].sort());
+  await page.bringToFront();
+  await expect(page.getByRole("toolbar", { name: text.selected(2) })).toBeVisible();
+
   // Update: hide both and raise prices 10%.
   await page.getByRole("button", { name: text.update }).click();
   const dialog = page.getByRole("dialog");

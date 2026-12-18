@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchProductByFileName, matchVariantByFileName, photoFileName, safeFileBase } from "./photo-names";
+import { matchProductByFileName, matchVariantByFileName, photoFileName, safeFileBase, variantPhotoFileName } from "./photo-names";
 
 const products = [
   { name: "Arogyavardhini Vati", slug: "arogyavardhini-vati" },
@@ -42,5 +42,26 @@ describe("matchVariantByFileName", () => {
   it("is null when no product matches", () => {
     expect(matchVariantByFileName("Unknown_Blue.webp", products)).toBeNull();
     expect(matchVariantByFileName("Ashwagandha.webp", products)).toBeNull();
+  });
+});
+
+describe("variantPhotoFileName", () => {
+  it("names a variant photo Product_Variant and numbers extra photos", () => {
+    expect(variantPhotoFileName("Arogyawardhani", "Blue", 0, "jpg")).toBe("Arogyawardhani_Blue.jpg");
+    expect(variantPhotoFileName("Arogyawardhani", "Green", 1, "png")).toBe("Arogyawardhani_Green (2).png");
+    expect(variantPhotoFileName("Triphala Churna", "Sky_Blue", 0, "webp")).toBe("Triphala Churna_Sky Blue.webp");
+  });
+
+  it("is read back by matchVariantByFileName, copy numbers dropped", () => {
+    const products = [{ name: "Arogyawardhani" }, { name: "Triphala Churna" }];
+    for (const [file, product, variantName] of [
+      ["Arogyawardhani_Blue.jpg", "Arogyawardhani", "Blue"],
+      ["Arogyawardhani_Green (2).png", "Arogyawardhani", "Green"],
+      ["Triphala Churna_Sky Blue.webp", "Triphala Churna", "Sky Blue"],
+    ] as const) {
+      const found = matchVariantByFileName(file, products);
+      expect(found?.product.name).toBe(product);
+      expect(found?.variantName).toBe(variantName);
+    }
   });
 });

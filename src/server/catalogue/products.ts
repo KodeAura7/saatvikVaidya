@@ -9,7 +9,8 @@ import {
   productSlugPattern,
   type CatalogueSort,
 } from "@/lib/catalogue";
-import { brandCareAreas, packLabel } from "@/lib/brand";
+import { packLabel } from "@/lib/brand";
+import { keysParam } from "@/lib/filter-keys";
 import { buildRail, railFormKeys, readRailForms } from "@/server/catalogue/form-rail";
 import { db } from "@/server/db";
 import { sellableByProduct, sellableOf, sweepLapsedHolds } from "@/server/inventory/availability";
@@ -44,7 +45,7 @@ export const catalogueFiltersSchema = z.object({
     .transform((value) => value || undefined)
     .catch(undefined),
   form: keyParam,
-  area: keyParam,
+  area: keysParam,
   brand: keyParam,
   pack: z
     .preprocess(first, z.string().trim().max(40).optional())
@@ -293,9 +294,8 @@ export async function listCatalogue(
   const railForms = await readRailForms("topBrands");
   const formGroups = buildRail(railForms, scoped.map((row) => ({ formKey: row.form.key })));
   const areaKeys = new Set(scoped.flatMap((row) => row.practiceAreas.map((area) => area.key)));
-  const careAreas = brandCareAreas
-    .filter((area) => areaKeys.has(area.key))
-    .map(({ key, label }) => ({ key, name: label }));
+  // The care-area choices are the active practice areas from Categories that have products here.
+  const careAreas = base.areas.filter((area) => areaKeys.has(area.key));
   const packCounts = new Map<string, number>();
   for (const row of scoped) {
     const label = packLabel(row.packSize);
@@ -311,7 +311,7 @@ export async function listCatalogue(
   const filters: CatalogueFilters = {
     ...input,
     form: railKeys ? input.form : known(facets.forms, input.form),
-    area: known(facets.areas, input.area),
+    area: input.area.filter((key) => facets.areas.some((option) => option.key === key)),
     brand: known(facets.brands, input.brand),
     pack: input.pack && packs.includes(input.pack) ? input.pack : undefined,
   };
@@ -327,7 +327,7 @@ export async function listCatalogue(
         : { form: { is: { key: filters.form } } })),
     ...(filters.brand && { brand: { is: { key: filters.brand } } }),
     ...(filters.system && { system: filters.system }),
-    ...(filters.area && { practiceAreas: { some: { key: filters.area } } }),
+    ...(filters.area.length > 0 && { practiceAreas: { some: { key: { in: filters.area } } } }),
     ...(filters.pack && { packSize: { in: rawPacks } }),
     ...searchWhere(filters.q),
     // One card per product: other sizes are picked on its page.

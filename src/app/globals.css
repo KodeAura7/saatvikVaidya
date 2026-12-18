@@ -770,3 +770,8 @@ input[data-no-spin]::-webkit-outer-spin-button {
   -webkit-appearance: none;
   margin: 0;
 }
+
+/* A shop or Build Your Brand list is being swapped in after a filter change. */
+html[data-live-pending] {
+  cursor: progress;
+}

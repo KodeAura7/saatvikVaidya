@@ -133,6 +133,8 @@ export const admin = {
     sortColumn: (name: string) => `Sort by ${name.toLowerCase()}`,
     customSort: "Column order",
     page: (current: number, total: number) => `Page ${current} of ${total}`,
+    goToPage: (n: number) => `Go to page ${n}`,
+    pages: "Pages",
     previous: "Previous",
     next: "Next",
     count: (n: number, one: string, many: string) =>
@@ -791,6 +793,8 @@ export const admin = {
     searchPlaceholder: "Name or slug",
     statusFilter: "Status",
     exportPhotos: "Export photos (ZIP)",
+    exportVariantPhotos: "Export variant photos (ZIP)",
+    importVariantPhotos: "Import variant photos",
     comingSoonBadge: "Coming soon",
     pricesTba: "To be announced",
     photoUpload: {
@@ -1052,9 +1056,8 @@ export const admin = {
     variants: {
       title: "Variants",
       description: (max: number) =>
-        `Build Your Brand: the label variants buyers pick from, in this order (1 to ${max}). Rename them, add or remove them. A variant without a photo shows the drawn pack in its pack colour. Removing a variant turns its photos into general photos.`,
+        `Build Your Brand: the label variants buyers pick from, in this order (1 to ${max}). Rename them, add or remove them. Removing a variant turns its photos into general photos.`,
       name: (n: number) => `Variant ${n} name`,
-      style: (n: number) => `Variant ${n} pack colour`,
       add: "Add variant",
       remove: (n: number) => `Remove variant ${n}`,
       save: "Save variants",

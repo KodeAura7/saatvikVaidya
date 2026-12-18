@@ -16,7 +16,7 @@ import {
 const doctor: PricingViewer = { kind: "professional", professional: true, bulk: false };
 const pharmacy: PricingViewer = { kind: "professional", professional: true, bulk: true };
 
-const filters = (params: Record<string, string> = {}) =>
+const filters = (params: Record<string, string | string[]> = {}) =>
   catalogueFiltersSchema.parse(params);
 
 beforeAll(async () => {
@@ -35,7 +35,7 @@ describe("catalogueFiltersSchema", () => {
     ).toEqual({
       q: undefined,
       form: undefined,
-      area: undefined,
+      area: [],
       brand: undefined,
       sort: "featured",
       page: 1,
@@ -76,13 +76,43 @@ describe("listCatalogue", () => {
       "triphala-churna",
     ]);
     const combined = await listCatalogue(
-      filters({ area: "joint-care", brand: "flowgra" }),
+      filters({ area: ["joint-care"], brand: "flowgra" }),
       guestViewer,
     );
     expect(combined.products.map((p) => p.slug).sort()).toEqual([
       "kaishore-guggulu",
       "mahanarayan-taila",
     ]);
+  });
+
+  it("care areas come from the practice-area categories and can be several at once", async () => {
+    const all = await listCatalogue(filters(), guestViewer);
+    const areas = await db.category.findMany({ where: { kind: "PRACTICE_AREA", active: true } });
+    // Only active practice areas that have products here, under the admin's names.
+    expect(all.facets.careAreas.length).toBeGreaterThan(0);
+    for (const option of all.facets.careAreas) {
+      expect(areas.find((area) => area.key === option.key)?.name).toBe(option.name);
+    }
+    const [first, second] = all.facets.careAreas;
+    const one = await listCatalogue(filters({ area: [first.key] }), guestViewer);
+    const two = await listCatalogue(filters({ area: [first.key, second.key] }), guestViewer);
+    expect(one.total).toBeGreaterThan(0);
+    // Any of the chosen areas, so adding one never narrows the list.
+    expect(two.total).toBeGreaterThanOrEqual(one.total);
+    expect(two.filters.area).toEqual([first.key, second.key]);
+    // Unknown keys are dropped.
+    const bad = await listCatalogue(filters({ area: ["no-such-area"] }), guestViewer);
+    expect(bad.filters.area).toEqual([]);
+    expect(bad.total).toBe(all.total);
+
+    // A hidden practice area disappears from the choices.
+    await db.category.update({ where: { key: first.key }, data: { active: false } });
+    try {
+      const hidden = await listCatalogue(filters(), guestViewer);
+      expect(hidden.facets.careAreas.map((option) => option.key)).not.toContain(first.key);
+    } finally {
+      await db.category.update({ where: { key: first.key }, data: { active: true } });
+    }
   });
 
   it("filters by rail form group and pack chip, and counts the groups", async () => {

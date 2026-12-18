@@ -8,7 +8,8 @@ import {
   brandTermsOf,
   type BrandTerms,
 } from "@/lib/brand";
-import { brandCareAreas, packLabel } from "@/lib/brand";
+import { packLabel } from "@/lib/brand";
+import { keysParam } from "@/lib/filter-keys";
 import { buildRail, railFormKeys, readRailForms } from "@/server/catalogue/form-rail";
 import { packMrpProblem, toBrandVariants, type BrandVariant } from "@/lib/brand-theme";
 import type { LabelProblem, LabelValues } from "@/lib/label";
@@ -151,7 +152,7 @@ export const brandFiltersSchema = z.object({
     .transform((value) => value || undefined)
     .catch(undefined),
   form: keyParam,
-  area: keyParam,
+  area: keysParam,
   maker: keyParam,
   type: z.preprocess(first, z.enum(medicineTypes).optional()).catch(undefined),
   system: z.preprocess(first, z.enum(productSystems).optional()).catch(undefined),
@@ -170,7 +171,8 @@ export type BrandFilterOption = { key: string; name: string; icon?: string | nul
 export type BrandProductFilters = {
   q?: string;
   form?: string;
-  area?: string;
+  /** Care areas (practice-area keys): products in any of them. */
+  area?: string[];
   maker?: string;
   /** Patent or Ayurvedic section; unset shows both. */
   type?: (typeof medicineTypes)[number];
@@ -187,8 +189,8 @@ export type BrandProductFilters = {
 
 export type BrandProductListing = {
   /** The filters in use, with unknown keys and a flipped or out-of-range price dropped. */
-  filters: Required<Pick<BrandProductFilters, "sort" | "page">> &
-    Omit<BrandProductFilters, "sort" | "page">;
+  filters: Required<Pick<BrandProductFilters, "sort" | "page" | "area">> &
+    Omit<BrandProductFilters, "sort" | "page" | "area">;
   products: BrandProduct[];
   /** Products matching the filters, over all pages. */
   total: number;
@@ -226,8 +228,10 @@ export async function listBrandProducts(
   filters: BrandProductFilters,
   paging: { pageSize?: number; /** Show every page up to the current one, for a "Show more" button. */ cumulative?: boolean } = {},
 ): Promise<BrandProductListing> {
+  // The counts and filter choices stand for the cards shown: one per product,
+  // so a size that is picked on its main product's page isn't counted again.
   const all = await db.product.findMany({
-    where: brandProductWhere,
+    where: { ...brandProductWhere, ...listedSizeWhere(brandProductWhere) },
     select: {
       brandUnitPricePaise: true,
       packSize: true,
@@ -250,8 +254,12 @@ export async function listBrandProducts(
   // Forms the admin lists for this page but the groups don't cover get a row too.
   const railForms = await readRailForms("buildBrand");
   const forms = buildRail(railForms, inSection.map((row) => ({ formKey: row.form.key })));
-  const areaKeys = new Set(all.flatMap((row) => row.practiceAreas.map((area) => area.key)));
-  const areas = brandCareAreas.filter((area) => areaKeys.has(area.key)).map(({ key, label }) => ({ key, name: label }));
+  // The care-area choices are the active practice areas from Categories that have products here.
+  const areas = [
+    ...new Map(all.flatMap((row) => row.practiceAreas.map((area) => [area.key, area] as const))).values(),
+  ]
+    .sort((a, b) => a.sortOrder - b.sortOrder || a.id - b.id)
+    .map(({ key, name }) => ({ key, name }));
   const makers = [
     ...new Map(all.flatMap((row) => (row.brand ? [[row.brand.key, row.brand] as const] : []))).values(),
   ]
@@ -282,7 +290,7 @@ export async function listBrandProducts(
   const used = {
     q: filters.q,
     form: known(forms, filters.form),
-    area: known(areas, filters.area),
+    area: (filters.area ?? []).filter((key) => areas.some((option) => option.key === key)),
     maker: known(makers, filters.maker),
     type: filters.type,
     system: filters.system,
@@ -297,7 +305,7 @@ export async function listBrandProducts(
     ...(used.form && {
       form: { is: { key: { in: railFormKeys(forms, railForms, used.form) ?? [] } } },
     }),
-    ...(used.area && { practiceAreas: { some: { key: used.area } } }),
+    ...(used.area.length > 0 && { practiceAreas: { some: { key: { in: used.area } } } }),
     ...(used.maker && { brand: { is: { key: used.maker } } }),
     ...(used.type && { medicineType: used.type }),
     ...(used.system && { system: used.system }),

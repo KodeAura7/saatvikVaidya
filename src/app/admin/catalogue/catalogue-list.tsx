@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   Download,
   ImagePlus,
+  Layers,
   Pencil,
   Plus,
   Search,
@@ -49,6 +50,7 @@ import { buttonClasses } from "@/components/ui/button";
 import { inputClasses } from "@/components/ui/field";
 import { admin as copy } from "@/content/admin";
 import { brand as brandCopy } from "@/content/brand";
+import { brandVariantsBulk as variantsBulkCopy } from "@/content/brand-variants-bulk";
 import { productInline as productInlineCopy } from "@/content/product-inline";
 import { productImport } from "@/content/product-import";
 import { listHref, sortParam, sortValue } from "@/lib/admin-sort";
@@ -474,6 +476,32 @@ export async function CatalogueList({
               <Download aria-hidden className="size-4.5" />
               {text.exportPhotos}
             </a>
+            {line === "brand" && (
+              <>
+                <a
+                  data-keep-edits
+                  href="/admin/catalogue/export-images?line=brand&variants=1"
+                  className={buttonClasses({ variant: "secondary", size: "sm", className: "md:min-h-9" })}
+                >
+                  <Download aria-hidden className="size-4.5" />
+                  {text.exportVariantPhotos}
+                </a>
+                <Link
+                  href="/admin/catalogue/photos"
+                  className={buttonClasses({ variant: "secondary", size: "sm", className: "md:min-h-9" })}
+                >
+                  <Upload aria-hidden className="size-4.5" />
+                  {text.importVariantPhotos}
+                </Link>
+                <Link
+                  href="/admin/catalogue/build-your-brand/variants"
+                  className={buttonClasses({ variant: "secondary", size: "sm", className: "md:min-h-9" })}
+                >
+                  <Layers aria-hidden className="size-4.5" />
+                  {variantsBulkCopy.link}
+                </Link>
+              </>
+            )}
             <Link
               href="/admin/catalogue/brand-import"
               className={buttonClasses({

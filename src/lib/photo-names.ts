@@ -15,6 +15,22 @@ export function photoFileName(productName: string, index: number, extension: str
   return `${index === 0 ? base : `${base} (${index + 1})`}.${extension}`;
 }
 
+/**
+ * A Build Your Brand variant photo's name: "Product_Variant.jpg", then
+ * "Product_Variant (2).jpg". The upload reads it back with matchVariantByFileName.
+ */
+export function variantPhotoFileName(
+  productName: string,
+  variantName: string,
+  index: number,
+  extension: string,
+): string {
+  // Underscores split product from variant, so a variant name can't hold one.
+  const variant = safeFileBase(variantName.replace(/_/g, " "));
+  const base = `${safeFileBase(productName)}_${variant}`;
+  return `${index === 0 ? base : `${base} (${index + 1})`}.${extension}`;
+}
+
 const key = (value: string) => value.toLowerCase().replace(/\s+/g, " ").trim();
 
 /**
@@ -54,7 +70,13 @@ export function matchVariantByFileName<T extends { name: string; slug?: string }
 ): { product: T; variantName: string } | null {
   const noExt = fileName.replace(/\.[A-Za-z0-9]{2,5}$/, "");
   for (let at = noExt.lastIndexOf("_"); at > 0; at = noExt.lastIndexOf("_", at - 1)) {
-    const variantName = noExt.slice(at + 1).replace(/_/g, " ").replace(/\s+/g, " ").trim();
+    // A trailing " (2)" is a copy number (the export numbers a variant's extra photos).
+    const variantName = noExt
+      .slice(at + 1)
+      .replace(/\s*\(\d+\)$/, "")
+      .replace(/_/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
     if (!variantName) continue;
     const product = matchProductByFileName(`${noExt.slice(0, at).replace(/_/g, " ")}.img`, products);
     if (product) return { product, variantName: variantName.slice(0, 40) };

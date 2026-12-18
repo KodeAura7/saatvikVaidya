@@ -164,3 +164,23 @@ test("images can be dragged and dropped onto the bulk upload table", async ({ pa
   await expect(section.getByText("two.png")).toBeVisible();
   await expect(section.getByText("three.png")).toBeVisible();
 });
+
+test("Build Your Brand has export and import buttons for variant photos", async ({ page, baseURL }) => {
+  await signInAs(page, baseURL!, { role: "admin", adminRole: "catalogue" });
+  const catalogue = admin.catalogue;
+
+  await page.goto("/admin/catalogue/build-your-brand");
+  const exportLink = page.getByRole("link", { name: catalogue.exportVariantPhotos });
+  await expect(exportLink).toHaveAttribute("href", "/admin/catalogue/export-images?line=brand&variants=1");
+  await page.getByRole("link", { name: catalogue.importVariantPhotos }).click();
+  await expect(page).toHaveURL(/\/admin\/catalogue\/photos$/);
+
+  // The shop line has no variants: no buttons, and the route refuses.
+  await page.goto("/admin/catalogue");
+  await expect(page.getByRole("link", { name: catalogue.exportVariantPhotos })).toHaveCount(0);
+  expect((await page.request.get("/admin/catalogue/export-images?line=top&variants=1")).status()).toBe(404);
+  const zip = await page.request.get("/admin/catalogue/export-images?line=brand&variants=1");
+  expect(zip.status()).toBe(200);
+  expect(zip.headers()["content-type"]).toContain("application/zip");
+  expect(zip.headers()["content-disposition"]).toContain("variant-photos-build-your-brand");
+});

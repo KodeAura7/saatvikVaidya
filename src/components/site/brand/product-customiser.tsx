@@ -151,7 +151,7 @@ export function ProductCustomiser({
                   ) : (
                     <ThemedPack theme={option.style} name={name} detail={detail} size="sm" className="w-14" />
                   )}
-                  <span className="line-clamp-2 w-full [overflow-wrap:anywhere]">{option.name}</span>
+                  <span className="w-full [overflow-wrap:anywhere]">{option.name}</span>
                 </button>
               );
             })}

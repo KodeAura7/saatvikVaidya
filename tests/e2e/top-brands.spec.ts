@@ -6,8 +6,9 @@ import { E2E_CONTENT_PREFIX, e2eDb } from "./auth-helpers";
 import { horizontalOverflow } from "./helpers";
 
 /** A product of the given brand (slug "e2e-...", removed by tests/e2e/cleanup.ts). */
-async function makeBrandProduct(brandKey: string) {
+async function makeBrandProduct(brandKey: string, withAreas = false) {
   const db = e2eDb();
+  const areas = withAreas ? await db.category.findMany({ where: { kind: "PRACTICE_AREA", active: true }, take: 2, orderBy: { id: "asc" } }) : [];
   const form = await db.category.findFirstOrThrow({ where: { kind: "FORM", active: true } });
   const brand = await db.brand.findUniqueOrThrow({ where: { key: brandKey } });
   const token = `${Date.now().toString(36)}${randomInt(10_000)}`;
@@ -25,6 +26,7 @@ async function makeBrandProduct(brandKey: string) {
       hsnCode: "30049011",
       moq: 1,
       stockItem: stockCreate(`E2E Brand Vati ${token}`, 20),
+      ...(areas.length > 0 && { practiceAreas: { connect: areas.map((area) => ({ id: area.id })) } }),
     },
     select: { name: true, slug: true },
   });
@@ -45,6 +47,7 @@ test.describe("Top Brands page", () => {
   });
 
   test("rail, pack strip and care-area filter work and keep each other", async ({ page }) => {
+    await makeBrandProduct("pranacharya", true); // so there are care areas to choose
     await page.goto("/products");
     const rail = page.getByRole("complementary", { name: copy.filters.formsLabel });
     await expect(rail.locator(".sv-side-icon").first()).toBeVisible();
@@ -63,10 +66,18 @@ test.describe("Top Brands page", () => {
     await expect(page).toHaveURL(/form=/);
     await expect(rail.locator("a[aria-current='true']").first()).toBeVisible();
 
-    // A care area keeps the form group.
-    await page.getByLabel(copy.filters.area).selectOption({ index: 1 });
+    // Care areas are ticked from a list, any number at once, and keep the form group.
+    const areas = page.getByRole("button", { name: new RegExp(`^${copy.filters.area}`) });
+    await areas.click();
+    const boxes = page.getByRole("group", { name: copy.v3.topic }).getByRole("checkbox");
+    await boxes.nth(0).check();
     await expect(page).toHaveURL(/form=/);
     await expect(page).toHaveURL(/area=/);
+    if ((await boxes.count()) > 1) {
+      await boxes.nth(1).check();
+      await expect.poll(() => new URL(page.url()).searchParams.getAll("area").length).toBe(2);
+      await expect(page.getByRole("group", { name: copy.v3.topic }).getByRole("checkbox", { checked: true })).toHaveCount(2);
+    }
   });
 
   test("brand tab shows only that brand's tiles with the v10 details", async ({ page }) => {
@@ -117,4 +128,37 @@ test.describe("Top Brands page", () => {
       await expect(toggle).toHaveText("हिन्दी");
     });
   }
+});
+
+// Filters, search and sort update the list in place: no page reload, and the
+// page stays where it was scrolled.
+test("search, sort and rail links change the list without reloading the page", async ({ page }) => {
+  await makeBrandProduct("pranacharya"); // so the rail has a category to click
+  await page.goto("/products");
+  await page.evaluate(() => {
+    (window as unknown as { __kept: boolean }).__kept = true;
+  });
+  const kept = () => page.evaluate(() => (window as unknown as { __kept?: boolean }).__kept === true);
+
+  // Search (Enter in the box).
+  const search = page.getByRole("searchbox", { name: copy.filters.searchLabel });
+  await search.fill("zzzz-no-such-product");
+  await search.press("Enter");
+  await expect(page).toHaveURL(/q=zzzz-no-such-product/);
+  expect(await kept()).toBe(true);
+
+  // Sort (a select that submits itself).
+  await page.getByLabel(copy.filters.sort).selectOption("name");
+  await expect(page).toHaveURL(/sort=name/);
+  await expect(page).toHaveURL(/q=zzzz-no-such-product/);
+  expect(await kept()).toBe(true);
+
+  // A rail link keeps the other filters, and the scroll position stays.
+  await page.evaluate(() => window.scrollTo(0, 300));
+  const before = await page.evaluate(() => window.scrollY);
+  const rail = page.getByRole("complementary", { name: copy.filters.formsLabel });
+  await rail.getByRole("link").nth(1).click();
+  await expect(page).toHaveURL(/form=/);
+  expect(await kept()).toBe(true);
+  expect(Math.abs((await page.evaluate(() => window.scrollY)) - before)).toBeLessThan(40);
 });

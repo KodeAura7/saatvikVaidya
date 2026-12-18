@@ -18,6 +18,7 @@ import { cartCount } from "@/server/cart/cart";
 import { currentCartOwner } from "@/server/cart/request";
 import { readUnverifiedState } from "@/server/verification/documents";
 import { unreadBySection, unreadCount } from "@/server/notifications/notifications";
+import { LiveFilters } from "@/components/site/live-filters";
 
 // Every public page: skip link, header with nav rail, footer, and the dock on
 // phones. The /design showcase sits outside this group on purpose.
@@ -97,6 +98,7 @@ export default async function SiteLayout({
         sectionBadges={sectionBadges}
       />
       {unverified && <VerifyBanner state={unverified} />}
+      <LiveFilters />
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
         {children}
       </main>

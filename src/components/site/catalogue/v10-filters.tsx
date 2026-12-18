@@ -3,6 +3,7 @@ import { catalogue as copy } from "@/content/catalogue";
 import { catalogueHref, catalogueSorts } from "@/lib/catalogue";
 import type { CatalogueFacets, CatalogueFilters } from "@/server/catalogue/products";
 import { AutoSubmitSelect } from "@/components/site/brand/auto-submit-select";
+import { CareAreaFilter } from "@/components/site/care-area-filter";
 import { filterParams } from "./active-filters";
 import { RailLink } from "./rail-link";
 
@@ -61,7 +62,7 @@ export function V10FilterForm({
 }: {
   filters: CatalogueFilters;
 }) {
-  const key = [filters.form, filters.area, filters.brand, filters.system, filters.pack, filters.sort, filters.q].join("|");
+  const key = [filters.form, filters.area.join(","), filters.brand, filters.system, filters.pack, filters.sort, filters.q].join("|");
   return (
     <form key={key} id="products-filters" action="/products" method="get" role="search" aria-label={copy.filters.label} className="svs-filterform">
       {filters.brand && <input type="hidden" name="brand" value={filters.brand} />}
@@ -119,17 +120,14 @@ export function V10Toolbar({ facets, filters }: { facets: CatalogueFacets; filte
       </div>
       {facets.careAreas.length > 0 && (
         <div className="co-topic">
-          <label>
-            {v3.topic}
-            <AutoSubmitSelect form="products-filters" name="area" aria-label={copy.filters.area} defaultValue={filters.area ?? ""}>
-              <option value="">{v3.allCareAreas}</option>
-              {facets.careAreas.map((option) => (
-                <option key={option.key} value={option.key}>
-                  {option.name}
-                </option>
-              ))}
-            </AutoSubmitSelect>
-          </label>
+          <CareAreaFilter
+            form="products-filters"
+            label={v3.topic}
+            ariaLabel={copy.filters.area}
+            allLabel={v3.allCareAreas}
+            options={facets.careAreas}
+            selected={filters.area}
+          />
           <small>{v3.topicNote}</small>
         </div>
       )}

@@ -178,6 +178,47 @@ describe("eligible products", () => {
     expect(byForm.total).toBe(byForm.totalEligible);
   });
 
+  it("counts a category once per card: another size of a product adds no extra count", async () => {
+    const countOf = async () => {
+      const listing = await listBrandProducts({});
+      const form = await db.category.findFirstOrThrow({ where: { kind: "FORM" } });
+      return listing.forms.find((row) => row.key === form.key)?.count ?? 0;
+    };
+    const before = await countOf();
+    const main = await makeProduct(db, { brand: { minQty: 6, unitPricePaise: 15_000 } });
+    const size = await makeProduct(db, { brand: { minQty: 6, unitPricePaise: 15_000 } });
+    expect(await countOf()).toBe(before + 2);
+    await db.product.update({ where: { id: size.id }, data: { sizeOfId: main.id } });
+    expect(await countOf()).toBe(before + 1);
+    const listing = await listBrandProducts({});
+    expect(listing.products.map((product) => product.id)).toContain(main.id);
+    expect(listing.products.map((product) => product.id)).not.toContain(size.id);
+  });
+
+  it("care areas are the practice-area categories with products here, and several can be chosen", async () => {
+    const [one, two] = await db.category.findMany({ where: { kind: "PRACTICE_AREA", active: true }, orderBy: { id: "asc" }, take: 2 });
+    const first = await makeProduct(db, { brand: { minQty: 6, unitPricePaise: 15_000 } });
+    const second = await makeProduct(db, { brand: { minQty: 6, unitPricePaise: 15_000 } });
+    await db.product.update({ where: { id: first.id }, data: { practiceAreas: { connect: [{ id: one.id }] } } });
+    await db.product.update({ where: { id: second.id }, data: { practiceAreas: { connect: [{ id: two.id }] } } });
+
+    const all = await listBrandProducts({});
+    const keys = all.areas.map((area) => area.key);
+    expect(keys).toEqual(expect.arrayContaining([one.key, two.key]));
+    // Named as in Categories.
+    expect(all.areas.find((area) => area.key === one.key)?.name).toBe(one.name);
+
+    const either = await listBrandProducts({ area: [one.key, two.key] });
+    const ids = either.products.map((product) => product.id);
+    expect(ids).toEqual(expect.arrayContaining([first.id, second.id]));
+    expect(either.filters.area).toEqual([one.key, two.key]);
+    const only = await listBrandProducts({ area: [two.key] });
+    expect(only.products.map((product) => product.id)).toContain(second.id);
+    expect(only.products.map((product) => product.id)).not.toContain(first.id);
+    // An unknown key is dropped rather than emptying the list.
+    expect((await listBrandProducts({ area: ["no-such-area"] })).filters.area).toEqual([]);
+  });
+
   it("filters by branded price, sorts and pages", async () => {
     const cheap = await makeProduct(db, { brand: { minQty: 6, unitPricePaise: 11_100 } });
     const dear = await makeProduct(db, { brand: { minQty: 6, unitPricePaise: 99_900 } });

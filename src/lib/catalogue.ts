@@ -72,11 +72,15 @@ export const productImageSrc = (id: number) => `/api/product-images/${id}`;
 
 /** The catalogue listing with these filters, e.g. { brand: "flowgra" }. */
 export function catalogueHref(
-  filters: Partial<Record<"q" | "form" | "area" | "brand" | "system" | "sort" | "pack" | "page", string>> = {},
+  filters: Partial<Record<"q" | "form" | "brand" | "system" | "sort" | "pack" | "page", string>> & {
+    /** Care areas: any of them. */
+    area?: string[];
+  } = {},
 ): string {
   const query = new URLSearchParams();
   for (const [name, value] of Object.entries(filters)) {
-    if (value) query.set(name, value);
+    if (Array.isArray(value)) value.forEach((item) => query.append(name, item));
+    else if (value) query.set(name, value);
   }
   const text = query.toString();
   return text ? `/products?${text}` : "/products";
