@@ -25,7 +25,7 @@ export const productInline = {
   leave: {
     title: "You have unsaved changes",
     body: (n: number) =>
-      `${products(n)} in the table changed and not saved. Save them first, or cancel the changes, before you leave this view.`,
+      `${products(n)} in the table changed and not saved. Save them first, or cancel the changes, before you go to another section.`,
     save: "Save and continue",
     discard: "Cancel changes and continue",
     stay: "Keep editing",

@@ -46,9 +46,21 @@ test("an admin edits cells in the table, sees Save/Cancel, and is asked before l
   await expect(page.getByText(text.barStatus(1))).toHaveCount(0);
   await expect(page.getByLabel(text.editLabel("Form", product.name))).toHaveValue(String(forms[0].id));
 
-  // Edit again, try to leave by changing the search: the dialog appears.
+  // Edit again: searching, filtering and opening the product keep the edit, with no dialog.
   await page.getByLabel(text.editLabel("Category", product.name)).selectOption("UNANI");
   await page.getByRole("searchbox").fill("zzz-nothing");
+  await expect(page.getByText(text.barStatus(1))).toBeVisible();
+  await expect(page.getByRole("dialog", { name: text.leave.title })).toHaveCount(0);
+  await page.getByRole("searchbox").fill(token);
+  await expect(page.getByLabel(text.editLabel("Category", product.name))).toHaveValue("UNANI");
+  await page.getByRole("link", { name: `Edit ${product.name}`, exact: true }).last().click();
+  await expect(page).toHaveURL(new RegExp(`/admin/catalogue/${product.id}/edit`));
+  await page.goBack();
+  await expect(page.getByText(text.barStatus(1))).toBeVisible();
+  await expect(page.getByLabel(text.editLabel("Category", product.name))).toHaveValue("UNANI");
+
+  // Only moving to another menu section asks.
+  await page.locator('[data-admin-nav] a:not([href^="/admin/catalogue"]):not([href^="/admin/content"])').first().evaluate((link) => (link as HTMLElement).click());
   await expect(page.getByRole("dialog", { name: text.leave.title })).toBeVisible();
   await page.getByRole("button", { name: text.leave.stay }).click();
   await expect(page.getByText(text.barStatus(1))).toBeVisible();
