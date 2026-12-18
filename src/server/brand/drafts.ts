@@ -264,13 +264,20 @@ export async function listBrandProducts(
     .sort((a, b) => a.name.localeCompare(b.name))
     .map(({ key, name }) => ({ key, name }));
 
+  // Pack choices cover every size, not just the one shown on the card.
+  const allSizes = await db.product.findMany({
+    where: brandProductWhere,
+    select: { packSize: true, medicineType: true, system: true },
+  });
   const packCounts = new Map<string, number>();
-  for (const row of inSection) {
+  for (const row of allSizes.filter(
+    (r) => (!filters.type || r.medicineType === filters.type) && (!filters.system || r.system === filters.system),
+  )) {
     const label = packLabel(row.packSize);
     packCounts.set(label, (packCounts.get(label) ?? 0) + 1);
   }
   const packs = [...packCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([pack]) => pack);
-  const rawPacks = (label: string) => [...new Set(inSection.map((row) => row.packSize))].filter((raw) => packLabel(raw) === label);
+  const rawPacks = (label: string) => [...new Set(allSizes.map((row) => row.packSize))].filter((raw) => packLabel(raw) === label);
 
   const prices = all.map((row) => (row.brandUnitPricePaise ?? 0) / 100);
   const priceRange = prices.length
@@ -316,8 +323,10 @@ export async function listBrandProducts(
       },
     }),
     ...searchWhere(used.q),
-    // One card per product: other sizes are picked on its page.
-    ...listedSizeWhere(brandProductWhere),
+    // One card per product: other sizes are picked on its page. A pack filter
+    // looks at every size, so a product shows when the chosen size is one of its
+    // sizes, and its card is that size.
+    ...(!used.pack && listedSizeWhere(brandProductWhere)),
   };
   const total = await db.product.count({ where });
   const pageSize = paging.pageSize ?? BRAND_PRODUCTS_PAGE_SIZE;

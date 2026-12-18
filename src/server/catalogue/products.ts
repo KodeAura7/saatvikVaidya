@@ -282,6 +282,14 @@ export async function listCatalogue(
     ...(input.system && { system: input.system }),
     ...listedSizeWhere(shopVisible),
   };
+  const packRows = await db.product.findMany({
+    where: {
+      ...shopVisible,
+      ...(input.brand && { brand: { is: { key: input.brand } } }),
+      ...(input.system && { system: input.system }),
+    },
+    select: { packSize: true },
+  });
   const scoped = await db.product.findMany({
     where: scope,
     select: {
@@ -296,7 +304,7 @@ export async function listCatalogue(
   // The care-area choices are the active practice areas from Categories that have products here.
   const careAreas = base.areas.filter((area) => areaKeys.has(area.key));
   const packCounts = new Map<string, number>();
-  for (const row of scoped) {
+  for (const row of packRows) {
     const label = packLabel(row.packSize);
     packCounts.set(label, (packCounts.get(label) ?? 0) + 1);
   }
@@ -316,7 +324,7 @@ export async function listCatalogue(
     pack: input.pack && packs.includes(input.pack) ? input.pack : undefined,
   };
   const rawPacks = filters.pack
-    ? [...new Set(scoped.map((row) => row.packSize))].filter((raw) => packLabel(raw) === filters.pack)
+    ? [...new Set(packRows.map((row) => row.packSize))].filter((raw) => packLabel(raw) === filters.pack)
     : [];
 
   const where: Prisma.ProductWhereInput = {
@@ -330,8 +338,9 @@ export async function listCatalogue(
     ...(filters.area && { practiceAreas: { some: { key: filters.area } } }),
     ...(filters.pack && { packSize: { in: rawPacks } }),
     ...searchWhere(filters.q),
-    // One card per product: other sizes are picked on its page.
-    ...listedSizeWhere(shopVisible),
+    // One card per product: other sizes are picked on its page. A pack filter
+    // looks at every size, so the card shown is the size that matches.
+    ...(!filters.pack && listedSizeWhere(shopVisible)),
   };
 
   const total = await db.product.count({ where });
