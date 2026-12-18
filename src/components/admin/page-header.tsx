@@ -3,12 +3,15 @@ import { Eyebrow } from "@/components/ui/badge";
 import { cn } from "@/lib/cn";
 
 export type AdminPageHeaderProps = {
-  eyebrow: ReactNode;
+  /** Left out in compact mode. */
+  eyebrow?: ReactNode;
   title: ReactNode;
   description?: ReactNode;
   /** Usually one button or link, e.g. "Add user". */
   action?: ReactNode;
   className?: string;
+  /** A tight header for record-heavy screens: no eyebrow or description, a smaller title. */
+  compact?: boolean;
 };
 
 /** Eyebrow, page title and an optional action, stacked on phones. A wide action
@@ -19,20 +22,27 @@ export function AdminPageHeader({
   description,
   action,
   className,
+  compact,
 }: AdminPageHeaderProps) {
   return (
     <div
       className={cn(
-        "flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between sm:gap-8",
+        "flex flex-col sm:flex-row sm:justify-between",
+        compact ? "gap-2 sm:items-center sm:gap-4" : "gap-3 sm:items-end sm:gap-8",
         className,
       )}
     >
       <div className="min-w-0 sm:flex-1">
-        <Eyebrow>{eyebrow}</Eyebrow>
-        <h1 className="mt-1 text-xl leading-tight font-extrabold tracking-[-0.02em] break-words text-ink sm:text-2xl">
+        {!compact && eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
+        <h1
+          className={cn(
+            "leading-tight font-extrabold tracking-[-0.02em] break-words text-ink",
+            compact ? "text-lg" : "mt-1 text-xl sm:text-2xl",
+          )}
+        >
           {title}
         </h1>
-        {description && (
+        {!compact && description && (
           <p className="mt-1 max-w-2xl text-[13px] text-muted">{description}</p>
         )}
       </div>

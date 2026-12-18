@@ -775,3 +775,13 @@ input[data-no-spin]::-webkit-outer-spin-button {
 html[data-live-pending] {
   cursor: progress;
 }
+
+/* "Wrap text" off: table cells stay on one line, cut short with "…" (desktop tables only). */
+@media (min-width: 820px) {
+  html[data-table-wrap="off"] [data-wrap-table] td {
+    max-width: 24ch;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}

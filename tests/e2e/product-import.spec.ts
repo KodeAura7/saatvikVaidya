@@ -4,7 +4,7 @@ import { test, expect } from "@playwright/test";
 import { admin } from "../../src/content/admin";
 import { productImport as text } from "../../src/content/product-import";
 import { E2E_CONTENT_PREFIX, e2eDb, signInAs } from "./auth-helpers";
-import { collectErrors, horizontalOverflow } from "./helpers";
+import { collectErrors, horizontalOverflow, openActionMenu } from "./helpers";
 
 // Product CSV import: upload, match columns, edit a row in the table, fix a
 // problem the check finds, import. Products have slugs "e2e-..." so
@@ -27,7 +27,7 @@ test("an admin imports products from a CSV, mapping columns and editing rows", a
 
   await signInAs(page, baseURL!, { role: "admin", adminRole: "catalogue" });
   await page.goto("/admin/catalogue");
-  await page.getByRole("link", { name: text.importLink }).click();
+  await (await openActionMenu(page, "Import")).getByRole("menuitem", { name: text.importLink }).click();
   await expect(page).toHaveURL(/\/admin\/catalogue\/import\?line=top$/);
 
   // 1. Upload.
@@ -85,7 +85,7 @@ test("an admin imports products from a CSV, mapping columns and editing rows", a
   await page.goto("/admin/catalogue");
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("link", { name: text.exportLink }).click(),
+    (async () => (await openActionMenu(page, "Export")).getByRole("menuitem", { name: text.exportLink }).click())(),
   ]);
   expect(download.suggestedFilename()).toMatch(/^products-top-brands-\d{4}-\d{2}-\d{2}\.csv$/);
   const exported = (await readFile((await download.path())!, "utf8"));

@@ -4,7 +4,7 @@ import { test, expect, type Locator } from "@playwright/test";
 import { admin } from "../../src/content/admin";
 import { E2E_CONTENT_PREFIX, e2eDb, signInAs } from "./auth-helpers";
 import { png } from "./brand-helpers";
-import { axeViolations, collectErrors, horizontalOverflow } from "./helpers";
+import { axeViolations, collectErrors, horizontalOverflow, openActionMenu } from "./helpers";
 
 // Bulk photo upload: an admin searches for medicines, gives each photo a
 // label variant and an image (one at a time and several at once), is stopped
@@ -170,14 +170,14 @@ test("Build Your Brand has export and import buttons for variant photos", async 
   const catalogue = admin.catalogue;
 
   await page.goto("/admin/catalogue/build-your-brand");
-  const exportLink = page.getByRole("link", { name: catalogue.exportVariantPhotos });
+  const exportLink = (await openActionMenu(page, "Export")).getByRole("menuitem", { name: catalogue.exportVariantPhotos });
   await expect(exportLink).toHaveAttribute("href", "/admin/catalogue/export-images?line=brand&variants=1");
-  await page.getByRole("link", { name: catalogue.importVariantPhotos }).click();
+  await (await openActionMenu(page, "Import")).getByRole("menuitem", { name: catalogue.importVariantPhotos }).click();
   await expect(page).toHaveURL(/\/admin\/catalogue\/photos$/);
 
   // The shop line has no variants: no buttons, and the route refuses.
   await page.goto("/admin/catalogue");
-  await expect(page.getByRole("link", { name: catalogue.exportVariantPhotos })).toHaveCount(0);
+  await expect((await openActionMenu(page, "Export")).getByRole("menuitem", { name: catalogue.exportVariantPhotos })).toHaveCount(0);
   expect((await page.request.get("/admin/catalogue/export-images?line=top&variants=1")).status()).toBe(404);
   const zip = await page.request.get("/admin/catalogue/export-images?line=brand&variants=1");
   expect(zip.status()).toBe(200);

@@ -11,17 +11,21 @@ export function DataTable({
   caption,
   className,
   sortable = true,
+  wrapToggle = false,
   children,
 }: {
   caption: string;
   className?: string;
   /** Click a heading to sort the rows on screen; off for tables of live form fields. */
   sortable?: boolean;
+  /** The "Wrap text" switch above the table controls this table. */
+  wrapToggle?: boolean;
   children: ReactNode;
 }) {
   return (
     <TableSorter
       disabled={!sortable}
+      wrapTable={wrapToggle}
       className={cn(
         "relative md:overflow-x-auto md:rounded-lg md:border md:border-line md:bg-surface md:shadow-card",
         className,
