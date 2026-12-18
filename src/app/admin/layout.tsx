@@ -7,6 +7,7 @@ import {
   AdminSearchIconButton,
 } from "@/components/admin/admin-console";
 import { AdminNav } from "@/components/admin/admin-nav";
+import { RememberFilters } from "@/components/admin/remember-filters";
 import { SidebarToggle } from "@/components/admin/sidebar-toggle";
 import { AdminSignOut } from "@/components/admin/admin-sign-out";
 import { Badge } from "@/components/ui/badge";
@@ -105,7 +106,10 @@ export default async function AdminLayout({
             tabIndex={-1}
             className="min-w-0 flex-1 px-3 py-4 focus:outline-none sm:px-5 lg:px-6 lg:py-5"
           >
-            <div className="mx-auto max-w-[1400px]">{children}</div>
+            <div className="mx-auto max-w-[1400px]">
+              <RememberFilters />
+              {children}
+            </div>
           </main>
         </div>
       </div>
