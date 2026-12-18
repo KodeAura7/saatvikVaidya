@@ -72,6 +72,14 @@ const halfKilo = {
   brand: { unitPricePaise: 15_300, minQty: 24 },
 };
 
+/** The shop lists Top Brands items only, so these sizes leave Build Your Brand first. */
+async function moveToShop() {
+  await db.product.updateMany({
+    where: { OR: [{ id: main.id }, { sizeOfId: main.id }] },
+    data: { brandEligible: false },
+  });
+}
+
 async function addHalf() {
   const result = await addProductSize(main.id, halfKilo, adminId);
   if (!result?.ok) throw new Error(JSON.stringify(result));
@@ -364,6 +372,7 @@ describe("link, unlink and main", () => {
 describe("the site", () => {
   it("lists one shop card per medicine, with its sizes, and a size picker on each size's page", async () => {
     const half = await addHalf();
+    await moveToShop();
     const listing = await listCatalogue(
       catalogueFiltersSchema.parse({ q: main.name }),
       guestViewer,
@@ -381,6 +390,7 @@ describe("the site", () => {
 
   it("shows a size on its own when its main product is hidden", async () => {
     const half = await addHalf();
+    await moveToShop();
     await db.product.update({
       where: { id: main.id },
       data: { active: false },

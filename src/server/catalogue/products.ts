@@ -10,7 +10,6 @@ import {
   type CatalogueSort,
 } from "@/lib/catalogue";
 import { packLabel } from "@/lib/brand";
-import { keysParam } from "@/lib/filter-keys";
 import { buildRail, railFormKeys, readRailForms } from "@/server/catalogue/form-rail";
 import { db } from "@/server/db";
 import { sellableByProduct, sellableOf, sweepLapsedHolds } from "@/server/inventory/availability";
@@ -45,7 +44,7 @@ export const catalogueFiltersSchema = z.object({
     .transform((value) => value || undefined)
     .catch(undefined),
   form: keyParam,
-  area: keysParam,
+  area: keyParam,
   brand: keyParam,
   pack: z
     .preprocess(first, z.string().trim().max(40).optional())
@@ -138,8 +137,8 @@ export type ProductPage = {
   sizes: SizeOption[];
 };
 
-/** Products the shop shows. */
-const shopVisible = { active: true } satisfies Prisma.ProductWhereInput;
+/** Products the shop shows: active Top Brands items, never Build Your Brand ones. */
+const shopVisible = { active: true, brandEligible: false } satisfies Prisma.ProductWhereInput;
 
 // ─── Reading ────────────────────────────────────────────────────────────────
 
@@ -283,6 +282,14 @@ export async function listCatalogue(
     ...(input.system && { system: input.system }),
     ...listedSizeWhere(shopVisible),
   };
+  const packRows = await db.product.findMany({
+    where: {
+      ...shopVisible,
+      ...(input.brand && { brand: { is: { key: input.brand } } }),
+      ...(input.system && { system: input.system }),
+    },
+    select: { packSize: true },
+  });
   const scoped = await db.product.findMany({
     where: scope,
     select: {
@@ -297,7 +304,7 @@ export async function listCatalogue(
   // The care-area choices are the active practice areas from Categories that have products here.
   const careAreas = base.areas.filter((area) => areaKeys.has(area.key));
   const packCounts = new Map<string, number>();
-  for (const row of scoped) {
+  for (const row of packRows) {
     const label = packLabel(row.packSize);
     packCounts.set(label, (packCounts.get(label) ?? 0) + 1);
   }
@@ -311,27 +318,29 @@ export async function listCatalogue(
   const filters: CatalogueFilters = {
     ...input,
     form: railKeys ? input.form : known(facets.forms, input.form),
-    area: input.area.filter((key) => facets.areas.some((option) => option.key === key)),
+    // A care area with no products in the chosen brand/system is dropped, so the list shows all care areas.
+    area: known(facets.careAreas, input.area),
     brand: known(facets.brands, input.brand),
     pack: input.pack && packs.includes(input.pack) ? input.pack : undefined,
   };
   const rawPacks = filters.pack
-    ? [...new Set(scoped.map((row) => row.packSize))].filter((raw) => packLabel(raw) === filters.pack)
+    ? [...new Set(packRows.map((row) => row.packSize))].filter((raw) => packLabel(raw) === filters.pack)
     : [];
 
   const where: Prisma.ProductWhereInput = {
-    active: true,
+    ...shopVisible,
     ...(filters.form &&
       (railKeys
         ? { form: { is: { key: { in: railKeys } } } }
         : { form: { is: { key: filters.form } } })),
     ...(filters.brand && { brand: { is: { key: filters.brand } } }),
     ...(filters.system && { system: filters.system }),
-    ...(filters.area.length > 0 && { practiceAreas: { some: { key: { in: filters.area } } } }),
+    ...(filters.area && { practiceAreas: { some: { key: filters.area } } }),
     ...(filters.pack && { packSize: { in: rawPacks } }),
     ...searchWhere(filters.q),
-    // One card per product: other sizes are picked on its page.
-    ...listedSizeWhere(shopVisible),
+    // One card per product: other sizes are picked on its page. A pack filter
+    // looks at every size, so the card shown is the size that matches.
+    ...(!filters.pack && listedSizeWhere(shopVisible)),
   };
 
   const total = await db.product.count({ where });
@@ -381,7 +390,7 @@ export async function readProductPage(
 ): Promise<ProductPage | null> {
   if (slug.length > 120 || !productSlugPattern.test(slug)) return null;
   const row = await db.product.findFirst({
-    where: { slug, active: true },
+    where: { slug, ...shopVisible },
     include: {
       brand: { select: { key: true, name: true } },
       form: { select: { key: true, name: true, glyph: true } },
@@ -435,7 +444,7 @@ export async function readProductPage(
 export async function readProductMeta(slug: string) {
   if (slug.length > 120 || !productSlugPattern.test(slug)) return null;
   return db.product.findFirst({
-    where: { slug, active: true },
+    where: { slug, ...shopVisible },
     select: { name: true, description: true },
   });
 }

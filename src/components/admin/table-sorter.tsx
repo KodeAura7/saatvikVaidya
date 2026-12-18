@@ -33,10 +33,13 @@ function compare(a: string, b: string): number {
 export function TableSorter({
   className,
   disabled = false,
+  wrapTable = false,
   children,
 }: {
   className?: string;
   disabled?: boolean;
+  /** Marks the table for the "Wrap text" switch. */
+  wrapTable?: boolean;
   children: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -91,6 +94,7 @@ export function TableSorter({
   return (
     <div
       ref={ref}
+      data-wrap-table={wrapTable ? "" : undefined}
       className={cn(
         !disabled &&
           "[&_thead_th]:cursor-pointer [&_thead_th]:select-none [&_thead_th:hover]:text-brand [&_thead_th[aria-sort=ascending]]:after:content-['_▲'] [&_thead_th[aria-sort=descending]]:after:content-['_▼'] [&_thead_th[aria-sort]]:text-brand",

@@ -9,7 +9,6 @@ import {
   type BrandTerms,
 } from "@/lib/brand";
 import { packLabel } from "@/lib/brand";
-import { keysParam } from "@/lib/filter-keys";
 import { buildRail, railFormKeys, readRailForms } from "@/server/catalogue/form-rail";
 import { packMrpProblem, toBrandVariants, type BrandVariant } from "@/lib/brand-theme";
 import type { LabelProblem, LabelValues } from "@/lib/label";
@@ -152,7 +151,7 @@ export const brandFiltersSchema = z.object({
     .transform((value) => value || undefined)
     .catch(undefined),
   form: keyParam,
-  area: keysParam,
+  area: keyParam,
   maker: keyParam,
   type: z.preprocess(first, z.enum(medicineTypes).optional()).catch(undefined),
   system: z.preprocess(first, z.enum(productSystems).optional()).catch(undefined),
@@ -171,8 +170,7 @@ export type BrandFilterOption = { key: string; name: string; icon?: string | nul
 export type BrandProductFilters = {
   q?: string;
   form?: string;
-  /** Care areas (practice-area keys): products in any of them. */
-  area?: string[];
+  area?: string;
   maker?: string;
   /** Patent or Ayurvedic section; unset shows both. */
   type?: (typeof medicineTypes)[number];
@@ -189,8 +187,8 @@ export type BrandProductFilters = {
 
 export type BrandProductListing = {
   /** The filters in use, with unknown keys and a flipped or out-of-range price dropped. */
-  filters: Required<Pick<BrandProductFilters, "sort" | "page" | "area">> &
-    Omit<BrandProductFilters, "sort" | "page" | "area">;
+  filters: Required<Pick<BrandProductFilters, "sort" | "page">> &
+    Omit<BrandProductFilters, "sort" | "page">;
   products: BrandProduct[];
   /** Products matching the filters, over all pages. */
   total: number;
@@ -266,13 +264,20 @@ export async function listBrandProducts(
     .sort((a, b) => a.name.localeCompare(b.name))
     .map(({ key, name }) => ({ key, name }));
 
+  // Pack choices cover every size, not just the one shown on the card.
+  const allSizes = await db.product.findMany({
+    where: brandProductWhere,
+    select: { packSize: true, medicineType: true, system: true },
+  });
   const packCounts = new Map<string, number>();
-  for (const row of inSection) {
+  for (const row of allSizes.filter(
+    (r) => (!filters.type || r.medicineType === filters.type) && (!filters.system || r.system === filters.system),
+  )) {
     const label = packLabel(row.packSize);
     packCounts.set(label, (packCounts.get(label) ?? 0) + 1);
   }
   const packs = [...packCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([pack]) => pack);
-  const rawPacks = (label: string) => [...new Set(inSection.map((row) => row.packSize))].filter((raw) => packLabel(raw) === label);
+  const rawPacks = (label: string) => [...new Set(allSizes.map((row) => row.packSize))].filter((raw) => packLabel(raw) === label);
 
   const prices = all.map((row) => (row.brandUnitPricePaise ?? 0) / 100);
   const priceRange = prices.length
@@ -290,7 +295,7 @@ export async function listBrandProducts(
   const used = {
     q: filters.q,
     form: known(forms, filters.form),
-    area: (filters.area ?? []).filter((key) => areas.some((option) => option.key === key)),
+    area: known(areas, filters.area),
     maker: known(makers, filters.maker),
     type: filters.type,
     system: filters.system,
@@ -305,7 +310,7 @@ export async function listBrandProducts(
     ...(used.form && {
       form: { is: { key: { in: railFormKeys(forms, railForms, used.form) ?? [] } } },
     }),
-    ...(used.area.length > 0 && { practiceAreas: { some: { key: { in: used.area } } } }),
+    ...(used.area && { practiceAreas: { some: { key: used.area } } }),
     ...(used.maker && { brand: { is: { key: used.maker } } }),
     ...(used.type && { medicineType: used.type }),
     ...(used.system && { system: used.system }),
@@ -318,8 +323,10 @@ export async function listBrandProducts(
       },
     }),
     ...searchWhere(used.q),
-    // One card per product: other sizes are picked on its page.
-    ...listedSizeWhere(brandProductWhere),
+    // One card per product: other sizes are picked on its page. A pack filter
+    // looks at every size, so a product shows when the chosen size is one of its
+    // sizes, and its card is that size.
+    ...(!used.pack && listedSizeWhere(brandProductWhere)),
   };
   const total = await db.product.count({ where });
   const pageSize = paging.pageSize ?? BRAND_PRODUCTS_PAGE_SIZE;

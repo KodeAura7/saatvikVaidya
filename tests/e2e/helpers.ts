@@ -51,3 +51,9 @@ export function collectErrors(page: Page): string[] {
   page.on("pageerror", (error) => errors.push(error.message));
   return errors;
 }
+
+/** Opens the Import or Export menu on the admin catalogue header and returns it. */
+export async function openActionMenu(page: Page, name: "Import" | "Export") {
+  await page.getByRole("button", { name, exact: true }).click();
+  return page.getByRole("menu", { name });
+}

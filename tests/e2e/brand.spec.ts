@@ -6,7 +6,7 @@ import { checkout } from "../../src/content/checkout";
 import { coins } from "../../src/content/coins";
 import { E2E_CONTENT_PREFIX, e2eDb, signInAs, useFreshIp } from "./auth-helpers";
 import { png, writeStorageFile } from "./brand-helpers";
-import { axeViolations, collectErrors, horizontalOverflow } from "./helpers";
+import { axeViolations, collectErrors, horizontalOverflow, openActionMenu } from "./helpers";
 
 // Build Your Brand (P2.1) with the Launch cart, end to end on phone and
 // desktop: add several products to the Launch cart, step their quantities by
@@ -541,7 +541,7 @@ test("a catalogue admin imports brand terms from a CSV after a preview", async (
   });
   await signInAs(page, baseURL!, { role: "admin", adminRole: "catalogue" });
   await page.goto("/admin/catalogue");
-  await page.getByRole("link", { name: brand.catalogue.importLink }).click();
+  await (await openActionMenu(page, "Import")).getByRole("menuitem", { name: brand.catalogue.importLink }).click();
   await expect(page).toHaveURL("/admin/catalogue/brand-import");
 
   const file = page.getByLabel(brand.import.fileLabel);

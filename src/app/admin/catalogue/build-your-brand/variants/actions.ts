@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { deleteProductImage } from "@/server/admin/catalogue";
-import { saveBulkVariants, type BulkVariantResult } from "@/server/admin/brand-variants-bulk";
+import { addBulkVariant, saveBulkVariants, type AddVariantResult, type BulkVariantResult } from "@/server/admin/brand-variants-bulk";
 import { requireAdmin } from "@/server/auth/session";
 
 const PATH = "/admin/catalogue/build-your-brand/variants";
@@ -38,4 +38,14 @@ export async function deleteVariantPhotoAction(rawId: number): Promise<boolean> 
   const result = await deleteProductImage(id.data, user.id);
   if (result) afterChange();
   return result !== null;
+}
+
+/** Adds one new variant to a product's saved list; the photo is uploaded after, with the returned key. */
+export async function addVariantAction(rawProductId: number, rawName: string): Promise<AddVariantResult> {
+  const { user } = await requireAdmin("catalogue", PATH);
+  const id = z.number().int().positive().safeParse(rawProductId);
+  if (!id.success) return { ok: false, reason: "invalid" };
+  const result = await addBulkVariant(id.data, String(rawName), user.id);
+  if (result.ok) afterChange();
+  return result;
 }

@@ -359,6 +359,8 @@ describe("product images", () => {
     });
 
     // The shop gallery shows only the general photo.
+    // The shop lists Top Brands items only: the sample leaves Build Your Brand to be read there.
+    await db.product.update({ where: { id }, data: { brandEligible: false } });
     const page = await readProductPage("triphala-churna", guestViewer);
     expect(page?.images.map((image) => image.alt)).toEqual(["Front"]);
   });
@@ -526,6 +528,8 @@ describe("product page sections", () => {
     });
     expect(log.changes).toMatchObject({ sections: { from: "none", to: expect.stringContaining("Benefits") } });
 
+    // The shop lists Top Brands items only: the sample leaves Build Your Brand to be read there.
+    await db.product.update({ where: { id }, data: { brandEligible: false } });
     const page = await readProductPage("triphala-churna", guestViewer);
     expect(page?.sections.map((section) => [section.label, section.body])).toEqual([
       ["Benefits", "Supports digestion."],

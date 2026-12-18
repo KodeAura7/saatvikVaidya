@@ -50,9 +50,10 @@ import { buttonClasses } from "@/components/ui/button";
 import { inputClasses } from "@/components/ui/field";
 import { admin as copy } from "@/content/admin";
 import { brand as brandCopy } from "@/content/brand";
-import { brandVariantsBulk as variantsBulkCopy } from "@/content/brand-variants-bulk";
+import { adminBulk as bulkText } from "@/content/admin-bulk";
+import { ActionMenu } from "@/components/admin/action-menu";
+import { WrapToggle } from "@/components/admin/wrap-toggle";
 import { productInline as productInlineCopy } from "@/content/product-inline";
-import { productImport } from "@/content/product-import";
 import { listHref, sortParam, sortValue } from "@/lib/admin-sort";
 import {
   medicineTypes,
@@ -347,7 +348,7 @@ export async function CatalogueList({
         );
       case "stock":
         return (
-          <Td key={c} label={text.columns.stock}>
+          <Td key={c} label={text.columns.stock} className="md:min-w-40">
             <span className="block">
               {text.stockShop(formatNumber(product.shopStock))}
             </span>
@@ -435,95 +436,83 @@ export async function CatalogueList({
   return (
     <>
       <AdminPageHeader
+        compact={line === "brand"}
         eyebrow={text.eyebrow}
         title={lineText.title}
         description={lineText.description}
         action={
-          <div className="flex flex-wrap gap-2 max-sm:flex-col sm:justify-end">
-            <Link
-              href={`/admin/catalogue/import?line=${line}`}
-              className={buttonClasses({
-                variant: "secondary",
-                size: "sm",
-                className: "md:min-h-9",
-              })}
-            >
-              <Upload aria-hidden className="size-4.5" />
-              {productImport.importLink}
-            </Link>
-            {/* A file download, not a page: a plain link, no prefetch. */}
-            <a
-              data-keep-edits
-              href={`/admin/catalogue/export?line=${line}`}
-              className={buttonClasses({
-                variant: "secondary",
-                size: "sm",
-                className: "md:min-h-9",
-              })}
-            >
-              <Download aria-hidden className="size-4.5" />
-              {productImport.exportLink}
-            </a>
-            <a
-              data-keep-edits
-              href={`/admin/catalogue/export-images?line=${line}`}
-              className={buttonClasses({
-                variant: "secondary",
-                size: "sm",
-                className: "md:min-h-9",
-              })}
-            >
-              <Download aria-hidden className="size-4.5" />
-              {text.exportPhotos}
-            </a>
+          <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+            <ActionMenu
+              label={bulkText.menus.import}
+              icon={<Upload aria-hidden className="size-4.5" />}
+              items={[
+                {
+                  href: `/admin/catalogue/import?line=${line}`,
+                  label: bulkText.menus.importProducts,
+                  icon: <Upload className="size-4" />,
+                },
+                {
+                  href: "/admin/catalogue/photos",
+                  label: bulkText.menus.importImages,
+                  icon: <ImagePlus className="size-4" />,
+                },
+                ...(line === "brand"
+                  ? [
+                      {
+                        href: "/admin/catalogue/photos",
+                        label: bulkText.menus.importVariantPhotos,
+                        icon: <ImagePlus className="size-4" />,
+                      },
+                    ]
+                  : []),
+                {
+                  href: "/admin/catalogue/brand-import",
+                  label: bulkText.menus.importBrandTerms,
+                  icon: <Upload className="size-4" />,
+                },
+              ]}
+            />
+            <ActionMenu
+              label={bulkText.menus.export}
+              icon={<Download aria-hidden className="size-4.5" />}
+              items={[
+                {
+                  href: `/admin/catalogue/export?line=${line}`,
+                  label: bulkText.menus.exportProducts,
+                  icon: <Download className="size-4" />,
+                  download: true,
+                },
+                {
+                  href: `/admin/catalogue/export-images?line=${line}`,
+                  label: bulkText.menus.exportPhotos,
+                  icon: <Download className="size-4" />,
+                  download: true,
+                },
+                ...(line === "brand"
+                  ? [
+                      {
+                        href: "/admin/catalogue/export-images?line=brand&variants=1",
+                        label: bulkText.menus.exportVariantPhotos,
+                        icon: <Download className="size-4" />,
+                        download: true,
+                      },
+                    ]
+                  : []),
+              ]}
+            />
             {line === "brand" && (
-              <>
-                <a
-                  data-keep-edits
-                  href="/admin/catalogue/export-images?line=brand&variants=1"
-                  className={buttonClasses({ variant: "secondary", size: "sm", className: "md:min-h-9" })}
-                >
-                  <Download aria-hidden className="size-4.5" />
-                  {text.exportVariantPhotos}
-                </a>
-                <Link
-                  href="/admin/catalogue/photos"
-                  className={buttonClasses({ variant: "secondary", size: "sm", className: "md:min-h-9" })}
-                >
-                  <Upload aria-hidden className="size-4.5" />
-                  {text.importVariantPhotos}
-                </Link>
-                <Link
-                  href="/admin/catalogue/build-your-brand/variants"
-                  className={buttonClasses({ variant: "secondary", size: "sm", className: "md:min-h-9" })}
-                >
-                  <Layers aria-hidden className="size-4.5" />
-                  {variantsBulkCopy.link}
-                </Link>
-              </>
+              <Link
+                href="/admin/catalogue/build-your-brand/variants"
+                className={buttonClasses({
+                  variant: "secondary",
+                  size: "sm",
+                  className: "md:min-h-9",
+                })}
+              >
+                <Layers aria-hidden className="size-4.5" />
+                {bulkText.bulkVariants}
+              </Link>
             )}
-            <Link
-              href="/admin/catalogue/brand-import"
-              className={buttonClasses({
-                variant: "secondary",
-                size: "sm",
-                className: "md:min-h-9",
-              })}
-            >
-              <Upload aria-hidden className="size-4.5" />
-              {brandCopy.catalogue.importLink}
-            </Link>
-            <Link
-              href="/admin/catalogue/photos"
-              className={buttonClasses({
-                variant: "secondary",
-                size: "sm",
-                className: "md:min-h-9",
-              })}
-            >
-              <ImagePlus aria-hidden className="size-4.5" />
-              {text.bulkPhotos.link}
-            </Link>
             <Link
               href="/admin/catalogue/new"
               className={buttonClasses({ size: "sm", className: "md:min-h-9" })}
@@ -686,20 +675,23 @@ export async function CatalogueList({
 
       <div className="mt-3 flex items-center justify-between gap-3">
         <p className="text-[13px] text-muted">{text.count(total)}</p>
-        <ColumnsMenu
-          label={text.columnsButton}
-          title={text.columnsTitle}
-          resetLabel={text.columnsReset}
-          moveUp={text.moveUp}
-          moveDown={text.moveDown}
-          options={productColumnsFor(line).map((c) => ({
-            value: c,
-            label: text.columnLabels[c],
-          }))}
-          selected={cols}
-          defaults={defaultProductColumns(line)}
-          locked={["name"]}
-        />
+        <div className="flex items-center gap-3">
+          {line === "brand" && <WrapToggle />}
+          <ColumnsMenu
+            label={text.columnsButton}
+            title={text.columnsTitle}
+            resetLabel={text.columnsReset}
+            moveUp={text.moveUp}
+            moveDown={text.moveDown}
+            options={productColumnsFor(line).map((c) => ({
+              value: c,
+              label: text.columnLabels[c],
+            }))}
+            selected={cols}
+            defaults={defaultProductColumns(line)}
+            locked={["name"]}
+          />
+        </div>
       </div>
       <BulkProvider pageIds={products.map((product) => product.id)}>
         <BulkBar
@@ -708,7 +700,11 @@ export async function CatalogueList({
           forms={forms.map(({ id, name }) => ({ id, name }))}
         />
         <InlineEditProvider line={line}>
-          <DataTable caption={lineText.title} className="mt-2">
+          <DataTable
+            caption={lineText.title}
+            className="mt-2"
+            wrapToggle={line === "brand"}
+          >
             <THead>
               <Th className="w-12">
                 <SelectAllCheck />

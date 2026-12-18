@@ -21,7 +21,6 @@ import { Modal, ModalContent } from "@/components/ui/modal";
 import { adminCategories as categoryCopy } from "@/content/admin-site";
 import { productInline as copy } from "@/content/product-inline";
 import { cn } from "@/lib/cn";
-import { registerNavigationGuard } from "@/lib/unsaved-guard";
 
 type Line = "top" | "brand";
 type Draft = {
@@ -70,8 +69,13 @@ function useEdit() {
 const sameList = (a: number[], b: number[]) =>
   a.length === b.length && [...a].sort().join() === [...b].sort().join();
 
-/** Where a click would take the page, if it is an ordinary same-site link. */
-function leavingHref(event: MouseEvent): string | null {
+/**
+ * Where a click would take the admin to another menu section, if it is an
+ * ordinary same-site link in the side menu. Links inside the section (a
+ * product's edit page, a filter) and links outside the menu are left alone:
+ * the edits are kept, and come back when the list does.
+ */
+function leavingHref(event: MouseEvent, stayPrefix: string): string | null {
   if (
     event.defaultPrevented ||
     event.button !== 0 ||
@@ -87,8 +91,11 @@ function leavingHref(event: MouseEvent): string | null {
   if (anchor.target && anchor.target !== "_self") return null;
   if (anchor.hasAttribute("download") || anchor.dataset.keepEdits !== undefined)
     return null;
+  if (!anchor.closest("[data-admin-nav]")) return null;
   const url = new URL(anchor.href, window.location.href);
   if (url.origin !== window.location.origin) return null;
+  if (url.pathname === stayPrefix || url.pathname.startsWith(`${stayPrefix}/`))
+    return null;
   if (
     url.pathname === window.location.pathname &&
     url.search === window.location.search
@@ -99,8 +106,10 @@ function leavingHref(event: MouseEvent): string | null {
 
 /**
  * Holds the unsaved edits of the catalogue table. When something changed, a
- * bar with Save and Cancel appears above the table, and leaving the view (a
- * link, a filter, the next page, closing the tab) asks to save or cancel first.
+ * bar with Save and Cancel appears above the table. Filters, search, paging
+ * and opening a product keep the edits (they are remembered in this tab and
+ * come back with the list); only moving to another menu section, or closing
+ * the tab, asks to save or cancel first.
  */
 export function InlineEditProvider({
   line,
@@ -113,6 +122,8 @@ export function InlineEditProvider({
     <InlineEditCore
       onSave={(rows) => inlineUpdateAction(line, rows)}
       strings={productStrings}
+      storageKey={`admin.inlineDrafts.${line}`}
+      stayPrefix="/admin/catalogue"
     >
       {children}
     </InlineEditCore>
@@ -135,6 +146,8 @@ export function CategoryInlineEditProvider({
     <InlineEditCore
       onSave={inlineUpdateCategoriesAction}
       strings={categoryStrings}
+      storageKey="admin.inlineDrafts.categories"
+      stayPrefix="/admin/content"
     >
       {children}
     </InlineEditCore>
@@ -144,10 +157,14 @@ export function CategoryInlineEditProvider({
 function InlineEditCore({
   onSave,
   strings,
+  storageKey,
+  stayPrefix,
   children,
 }: {
   onSave: (rows: Array<{ id: number } & Draft>) => Promise<SaveResult>;
   strings: Strings;
+  storageKey: string;
+  stayPrefix: string;
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -156,6 +173,35 @@ function InlineEditCore({
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
   const [leaving, setLeaving] = useState<null | (() => void)>(null);
+
+  const [restored, setRestored] = useState(false);
+
+  // Edits are kept in this tab's session storage: they survive filters, a
+  // product's edit page and a reload, and are gone once saved or cancelled.
+  useEffect(() => {
+    try {
+      const saved: unknown = JSON.parse(
+        window.sessionStorage.getItem(storageKey) ?? "null",
+      );
+      if (saved && typeof saved === "object" && !Array.isArray(saved)) {
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- restores the saved edits once, after mount
+        setDrafts((current) => ({ ...(saved as Record<number, Draft>), ...current }));
+      }
+    } catch {
+      /* unreadable: start clean */
+    }
+    setRestored(true);
+  }, [storageKey]);
+  useEffect(() => {
+    if (!restored) return;
+    try {
+      if (Object.keys(drafts).length === 0)
+        window.sessionStorage.removeItem(storageKey);
+      else window.sessionStorage.setItem(storageKey, JSON.stringify(drafts));
+    } catch {
+      /* storage full or blocked: edits stay in memory */
+    }
+  }, [drafts, restored, storageKey]);
 
   const dirtyIds = Object.keys(drafts).map(Number);
   const dirty = dirtyIds.length;
@@ -213,21 +259,11 @@ function InlineEditCore({
     setError(null);
   }, []);
 
-  // In-app moves (filters, search, paging) wait for a choice while there are edits.
-  useEffect(() => {
-    if (dirty === 0) {
-      registerNavigationGuard(null);
-      return;
-    }
-    registerNavigationGuard((proceed) => setLeaving(() => proceed));
-    return () => registerNavigationGuard(null);
-  }, [dirty]);
-
-  // Links, and closing or reloading the tab.
+  // Side-menu links to another section, and closing or reloading the tab.
   useEffect(() => {
     if (dirty === 0) return;
     const onClick = (event: MouseEvent) => {
-      const href = leavingHref(event);
+      const href = leavingHref(event, stayPrefix);
       if (!href) return;
       event.preventDefault();
       event.stopPropagation();
@@ -243,7 +279,7 @@ function InlineEditCore({
       document.removeEventListener("click", onClick, true);
       window.removeEventListener("beforeunload", onBeforeUnload);
     };
-  }, [dirty, router]);
+  }, [dirty, router, stayPrefix]);
 
   const value = useMemo<Edit>(() => ({ drafts, setField }), [drafts, setField]);
   const busy = pending;
