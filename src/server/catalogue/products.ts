@@ -355,7 +355,8 @@ export async function listCatalogue(
   const page = Math.min(filters.page, pageCount);
   const rows = await db.product.findMany({
     where,
-    orderBy: orderFor(filters.sort, viewer),
+    // Products with photos first, whatever the chosen sort.
+    orderBy: [{ images: { _count: "desc" } }, ...orderFor(filters.sort, viewer)],
     skip: cumulative ? 0 : (page - 1) * CATALOGUE_PAGE_SIZE,
     take: cumulative ? page * CATALOGUE_PAGE_SIZE : CATALOGUE_PAGE_SIZE,
     select: cardSelect,

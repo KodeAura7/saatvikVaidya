@@ -120,10 +120,10 @@
 .svs-cartlineprice{display:block;color:#28543a;font-weight:750;font-size:.9rem;min-height:1.2em;margin:.24rem 0}.svs-review li label{margin-right:.5rem}
 @media(max-width:560px){.svs-cardprice>strong{font-size:1rem}.svs-slabs>div{grid-template-columns:repeat(3,minmax(0,1fr))}.svs-configurator>button{justify-self:stretch}.svs-baseprice{padding:.6rem .7rem}}
 /* Label themes: a thumbnail row right under the picture on small screens; the row under the facts on larger ones. */
-.svs-designstage{display:block}.svs-variantrail{display:none}.svs-designcount{display:none}
+.svs-designstage{display:block}.svs-variantrail{display:none}.svs-designpick{display:none}
 @media(max-width:820px){
 .svs-designstage{display:flex;flex-direction:column;gap:8px}
 .svs-variantrail{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;order:2}
-.svs-designcount{display:inline}
+.svs-designdesktop{display:none!important}.svs-designpick{display:block;font-weight:650;color:#536453;margin:8px 0 0}
 .svs-variantdesktop{display:none}
 }

@@ -15,7 +15,11 @@ export const brand = {
     stepsLabel: "Build Your Brand steps",
     /** Shown under the steps bar on every Build Your Brand step. */
     discountNote: "Order more pieces and your discount gets bigger.",
-    steps: ["Choose a product", "Design your label", "Checkout & track"] as const,
+    steps: [
+      "Choose a product",
+      "Design your label",
+      "Checkout & track",
+    ] as const,
     /** Second line under each step in the steps bar. */
     stepDetails: [
       "Pick the formulation and batch",
@@ -55,7 +59,8 @@ export const brand = {
       perUnit: "/unit",
       total: "Estimated total",
       units: (n: number, unit: string) => `${count(n)} ${unit}`,
-      footnote: "Minimums and prices vary by formulation and pack size. GST included.",
+      footnote:
+        "Minimums and prices vary by formulation and pack size. GST included.",
       labelTitle: "Label preview",
       yourBrand: "Your brand",
       marketedBy: (name: string) => `Marketed by ${name}`,
@@ -67,19 +72,26 @@ export const brand = {
     },
     catalogueTitle: "Featured formulations",
     cartWord: "Cart",
-    cartLabel: (n: number) => `Brand cart, ${n} ${n === 1 ? "product" : "products"}`,
+    cartLabel: (n: number) =>
+      `Brand cart, ${n} ${n === 1 ? "product" : "products"}`,
     /** UI v3: the client's v10 Build Your Brand catalogue. */
     v3: {
       familyLabel: "Formulation family",
-      family: { AYURVEDIC: "Classical", PATENT: "Patent" } as Record<"PATENT" | "AYURVEDIC", string>,
+      family: { AYURVEDIC: "Classical", PATENT: "Patent" } as Record<
+        "PATENT" | "AYURVEDIC",
+        string
+      >,
       browse: "Browse the catalogue",
       title: (type: "PATENT" | "AYURVEDIC", system?: "AYURVEDA" | "UNANI") =>
         `${type === "PATENT" ? "Patent" : "Classical"} / ${system === "UNANI" ? "Unani" : "Ayurveda"}`,
       systemLabel: "System",
       systemTabsLabel: "System of medicine",
-      systems: { AYURVEDA: "Ayurveda", UNANI: "Unani" } as Record<"AYURVEDA" | "UNANI", string>,
+      systems: { AYURVEDA: "Ayurveda", UNANI: "Unani" } as Record<
+        "AYURVEDA" | "UNANI",
+        string
+      >,
       showMore: "Show more products",
-    allPacks: "All packs",
+      allPacks: "All packs",
       tile: {
         classical: (system: string) => `Classical · ${system}`,
         patent: "Patent",
@@ -99,7 +111,10 @@ export const brand = {
       categories: "Categories",
       all: "All",
     },
-    types: { PATENT: "Patent medicines", AYURVEDIC: "Ayurvedic medicines" } as Record<"PATENT" | "AYURVEDIC", string>,
+    types: {
+      PATENT: "Patent medicines",
+      AYURVEDIC: "Ayurvedic medicines",
+    } as Record<"PATENT" | "AYURVEDIC", string>,
     viewAll: "View all",
     yourBrand: (form: string) => `Your brand · ${form}`,
     sideForm: "Product form",
@@ -126,7 +141,8 @@ export const brand = {
     search: "Search",
     formsLabel: "Browse by product type",
     allForms: "All forms",
-    empty: "No products match these filters. Try another search or clear the filters.",
+    empty:
+      "No products match these filters. Try another search or clear the filters.",
     clearAll: "Clear all filters",
     results: (n: number) => (n === 1 ? "1 product" : `${count(n)} products`),
     resultsFor: (n: number, q: string) =>
@@ -171,15 +187,19 @@ export const brand = {
     add: "Add to brand cart",
     addLabel: (name: string) => `Add ${name} to your brand cart`,
     addMore: (n: number) => `Add ${count(n)} more`,
-    addMoreLabel: (name: string, n: number) => `Add ${count(n)} more ${name} to your brand cart`,
+    addMoreLabel: (name: string, n: number) =>
+      `Add ${count(n)} more ${name} to your brand cart`,
     /** From the stock of the components the product is made of. */
-    available: (n: number, unit: string) => `Can make up to ${count(n)} ${unit} now`,
+    available: (n: number, unit: string) =>
+      `Can make up to ${count(n)} ${unit} now`,
     outOfStock: "Out of stock for now",
-    outOfStockLine: "We're restocking the packaging for this product. Please check back soon, or call us.",
+    outOfStockLine:
+      "We're restocking the packaging for this product. Please check back soon, or call us.",
     inCart: "In cart",
     inCartLine: (n: number, unit: string) => `${count(n)} ${unit} in your cart`,
     added: "Added to your brand cart",
-    bulkFrom: (n: number, unit: string, price: string) => `Bulk: ${price} each from ${count(n)} ${unit}`,
+    bulkFrom: (n: number, unit: string, price: string) =>
+      `Bulk: ${price} each from ${count(n)} ${unit}`,
     listLabel: "Products for your brand",
     cartBar: {
       label: "Your brand cart",
@@ -199,46 +219,56 @@ export const brand = {
       line: "Add products from the catalogue to start your branded order.",
       browse: "Browse products",
     },
-    quantityFor: (name: string, unit: string) => `Quantity of ${name} (${unit})`,
-    decrease: (name: string, n: number) => `Fewer ${name}, take off ${count(n)}`,
+    quantityFor: (name: string, unit: string) =>
+      `Quantity of ${name} (${unit})`,
+    decrease: (name: string, n: number) =>
+      `Fewer ${name}, take off ${count(n)}`,
     increase: (name: string, n: number) => `More ${name}, add ${count(n)}`,
-    steps: (n: number, unit: string) => `Minimum ${count(n)} ${unit}, in steps of ${count(n)}`,
-    snapped: (n: number, min: number) => `Quantities go in steps of ${count(min)}, so this is now ${count(n)}.`,
+    steps: (n: number, unit: string) =>
+      `Minimum ${count(n)} ${unit}, in steps of ${count(n)}`,
+    snapped: (n: number, min: number) =>
+      `Quantities go in steps of ${count(min)}, so this is now ${count(n)}.`,
     max: "Your entered price is too high",
     each: (price: string) => `${price} each`,
     bulkApplied: "Bulk price",
     lineTotal: "Line total",
     tiersLabel: (name: string) => `Prices for ${name}`,
-    tier: (n: number, unit: string, price: string) => `${count(n)}+ ${unit}: ${price} each`,
+    tier: (n: number, unit: string, price: string) =>
+      `${count(n)}+ ${unit}: ${price} each`,
     currentTier: "your price",
-    nextTier: (n: number, unit: string, price: string) => `Add ${count(n)} more ${unit} to pay ${price} each.`,
+    nextTier: (n: number, unit: string, price: string) =>
+      `Add ${count(n)} more ${unit} to pay ${price} each.`,
     remove: "Remove",
     removeLabel: (name: string) => `Remove ${name} from your brand cart`,
     removed: "Removed from your brand cart",
-    unavailable: "This product isn't available for branded orders now. Remove it to continue.",
+    unavailable:
+      "This product isn't available for branded orders now. Remove it to continue.",
     overStock: (n: number, unit: string) =>
       n > 0
         ? `We can make up to ${count(n)} ${unit} of this right now. Lower the quantity to continue.`
         : "This product is out of stock for now. Remove it to continue, or call us.",
-    invalid: (min: number) => `Choose a quantity in steps of ${count(min)}, starting at ${count(min)}.`,
-    overLimit:
-      "Your entered price is too high",
-    tooManyLines: (max: number) => `A brand cart can hold up to ${count(max)} products. Place this order first, then start another.`,
+    invalid: (min: number) =>
+      `Choose a quantity in steps of ${count(min)}, starting at ${count(min)}.`,
+    overLimit: "Your entered price is too high",
+    tooManyLines: (max: number) =>
+      `A brand cart can hold up to ${count(max)} products. Place this order first, then start another.`,
     summaryTitle: "Cart total",
     itemsLabel: "Products",
     continue: "Continue to delivery & payment",
     addMore: "Add another product",
     errors: {
       unavailable: "That product isn't available for branded orders now.",
-      notInCart: "That product is no longer in your brand cart. The page has been refreshed.",
-      quantity: (min: number) => `Choose a quantity in steps of ${count(min)}, starting at ${count(min)}.`,
+      notInCart:
+        "That product is no longer in your brand cart. The page has been refreshed.",
+      quantity: (min: number) =>
+        `Choose a quantity in steps of ${count(min)}, starting at ${count(min)}.`,
       aboveStock: (n: number) =>
         n > 0
           ? `We can make up to ${count(n)} of this right now.`
           : "This product is out of stock for now.",
-      tooLarge:
-        "Your entered price is too high",
-      tooManyLines: (max: number) => `A brand cart can hold up to ${count(max)} products.`,
+      tooLarge: "Your entered price is too high",
+      tooManyLines: (max: number) =>
+        `A brand cart can hold up to ${count(max)} products.`,
       generic: "We couldn't update your brand cart. Please try again.",
     },
   },
@@ -250,7 +280,9 @@ export const brand = {
     back: "All formulations",
     backToProducts: "Back to products",
     designView: "Pack design preview",
-    designNote: "For design selection only. Final label and wording require review.",
+    designPick: "Select your Preferred sticker Design",
+    designNote:
+      "For design selection only. Final label and wording require review.",
     previewBadge: "Design preview",
     cataloguePack: "Catalogue pack",
     baseRate: "Base net rate / pack",
@@ -258,7 +290,12 @@ export const brand = {
     batchMin: (n: number) => `Min. ${n}`,
     batchSave: (pct: number) => `Save ${pct}%`,
     next: "Next: add your brand name, upload your logo and review the sticker before payment.",
-    details: { form: "Form", pack: "Pack", batch: "Batch size", rate: "Net rate" },
+    details: {
+      form: "Form",
+      pack: "Pack",
+      batch: "Batch size",
+      rate: "Net rate",
+    },
     batch: (n: number, unit: string) => `${count(n)} ${unit}`,
     rate: (price: string) => `${price} / unit`,
     variantLabel: "Label theme",
@@ -278,7 +315,8 @@ export const brand = {
     yourRate: "Your net rate / pack",
     batchTotal: (n: number) => `Batch total · ${n} packs`,
     signIn: "Sign in to continue",
-    inCart: "This product is already in your brand cart. Continuing keeps its quantity and saves the new label theme.",
+    inCart:
+      "This product is already in your brand cart. Continuing keeps its quantity and saves the new label theme.",
     errors: {
       generic: "We couldn't add this product. Please try again.",
     },
@@ -321,15 +359,18 @@ export const brand = {
     previewTitle: "Live label preview",
     errors: {
       brandName: "Enter your brand name (up to 80 characters).",
-      marketedByName: "Enter the legal name of the marketer (up to 120 characters).",
+      marketedByName:
+        "Enter the legal name of the marketer (up to 120 characters).",
       address: "Enter the full postal address (up to 300 characters).",
       pin: "Enter a 6-digit PIN code.",
       phone: "Enter a phone number of 8 to 15 digits.",
       email: "Enter a valid email address.",
       mrp: {
         missing: "Enter the MRP in rupees.",
-        low: (price: string) => `The MRP can't be below your net rate of ${price}.`,
-        high: (max: string) => `The MRP can't be above ${max} for this product.`,
+        low: (price: string) =>
+          `The MRP can't be below your net rate of ${price}.`,
+        high: (max: string) =>
+          `The MRP can't be above ${max} for this product.`,
       },
       notReady: "Set a valid quantity for every product first.",
       generic: "We couldn't save your brand details. Please try again.",
@@ -346,13 +387,16 @@ export const brand = {
       replace: "Replace logo",
       uploading: "Uploading…",
       uploaded: "Logo uploaded",
-      previewAlt: (brandName: string) => `Your logo${brandName ? ` for ${brandName}` : ""}`,
+      previewAlt: (brandName: string) =>
+        `Your logo${brandName ? ` for ${brandName}` : ""}`,
       pdf: "PDF logo",
       view: "Open the file",
       errors: {
         empty: "That file is empty. Choose another one.",
-        tooLarge: (max: string) => `That file is too large. The limit is ${max}.`,
-        fileType: "Upload a PNG, JPG or PDF file. SVG and other types aren't accepted.",
+        tooLarge: (max: string) =>
+          `That file is too large. The limit is ${max}.`,
+        fileType:
+          "Upload a PNG, JPG or PDF file. SVG and other types aren't accepted.",
         rateLimited: "Too many uploads. Please wait a while and try again.",
         signedOut: "Your session ended. Sign in again to upload.",
         failed: "The upload didn't work. Please try again.",
@@ -365,7 +409,8 @@ export const brand = {
       logo: "Add a logo to this brand before you continue.",
       notes: "Keep the notes under 1,000 characters.",
       noProfile: "Choose a brand, or add a new one.",
-      labels: "Some labels are too long for their pack. Shorten the highlighted text.",
+      labels:
+        "Some labels are too long for their pack. Shorten the highlighted text.",
       form: "Check the highlighted fields.",
     },
   },
@@ -393,11 +438,17 @@ export const brand = {
     editLabel: (name: string) => `Edit ${name}`,
     remove: "Delete",
     removeLabel: (name: string) => `Delete ${name}`,
-    removeConfirm: (name: string) => `Delete ${name}? Orders you already placed are not changed.`,
+    removeConfirm: (name: string) =>
+      `Delete ${name}? Orders you already placed are not changed.`,
     removeYes: "Yes, delete",
     removeNo: "Keep it",
     colours: (primary: string | null, secondary: string | null) =>
-      [primary && `Main colour ${primary}`, secondary && `Second colour ${secondary}`].filter(Boolean).join(", "),
+      [
+        primary && `Main colour ${primary}`,
+        secondary && `Second colour ${secondary}`,
+      ]
+        .filter(Boolean)
+        .join(", "),
     form: {
       newTitle: "Add a brand",
       editTitle: (name: string) => `Edit ${name}`,
@@ -422,16 +473,20 @@ export const brand = {
       shortDescription: "Short description",
       shortDescriptionHelp: "For small packs like tubes. Up to 160 characters.",
       longDescription: "Long description",
-      longDescriptionHelp: "For bottles, jars and pouches. Up to 600 characters.",
+      longDescriptionHelp:
+        "For bottles, jars and pouches. Up to 600 characters.",
       marketedByName: "Marketed by: name",
-      marketedByNameHelp: "The business that sells the product, as printed on the pack.",
+      marketedByNameHelp:
+        "The business that sells the product, as printed on the pack.",
       marketedByAddress: "Marketed by: address",
       contactPhone: "Contact number",
-      contactPhoneHelp: "Printed for customer care. Include the STD code for a landline.",
+      contactPhoneHelp:
+        "Printed for customer care. Include the STD code for a landline.",
       marketedByPin: "Marketed by: PIN code",
       contactEmail: "Contact email",
       licenceNumbers: "Licence numbers",
-      licenceNumbersHelp: "e.g. manufacturing licence and FSSAI number, one per line.",
+      licenceNumbersHelp:
+        "e.g. manufacturing licence and FSSAI number, one per line.",
       primaryColour: "Main colour",
       secondaryColour: "Second colour",
       colourNone: "Not chosen",
@@ -450,7 +505,8 @@ export const brand = {
       profileName: "Enter a name for this brand (up to 60 characters).",
       brandName: "Enter your brand name (up to 80 characters).",
       tagline: "Keep the tagline under 120 characters.",
-      shortDescription: "Keep the short description under 160 characters, on one line.",
+      shortDescription:
+        "Keep the short description under 160 characters, on one line.",
       longDescription: "Keep the long description under 600 characters.",
       marketedByName: "Keep the name under 120 characters.",
       marketedByAddress: "Keep the address under 300 characters.",
@@ -459,7 +515,8 @@ export const brand = {
       contactEmail: "Enter a valid email address.",
       licenceNumbers: "Keep the licence numbers under 300 characters.",
       colour: "Choose a colour, or clear it.",
-      tooMany: (max: number) => `You can save up to ${max} brands. Delete one to add another.`,
+      tooMany: (max: number) =>
+        `You can save up to ${max} brands. Delete one to add another.`,
       notFound: "We couldn't find that brand.",
       form: "Check the highlighted fields.",
       generic: "That didn't work. Please try again.",
@@ -473,8 +530,10 @@ export const brand = {
     title: "Label for each product",
     line: "Each label starts from your brand, fitted to that product's pack. Change anything for one product without changing your saved brand.",
     productLabel: (name: string) => `Label for ${name}`,
-    area: (name: string, width: number, height: number) => `${name} pack · printable area ${width} × ${height} mm`,
-    logo: (width: number, height: number, placement: string) => `Logo up to ${width} × ${height} mm, ${placement}`,
+    area: (name: string, width: number, height: number) =>
+      `${name} pack · printable area ${width} × ${height} mm`,
+    logo: (width: number, height: number, placement: string) =>
+      `Logo up to ${width} × ${height} mm, ${placement}`,
     placements: {
       "top-left": "top left",
       "top-center": "top centre",
@@ -497,15 +556,19 @@ export const brand = {
     descriptionLong: "Uses your long description",
     fromProduct: "Starts from the product's own text",
     left: (n: number, limit: number) => `${n} of ${limit} characters left`,
-    over: (n: number, limit: number) => `${n} characters too long: this label fits ${limit}.`,
+    over: (n: number, limit: number) =>
+      `${n} characters too long: this label fits ${limit}.`,
     blankBrand: "The brand name can't be empty.",
     shortened: "Shortened to fit this pack. Edit it if you like.",
     changed: "Changed for this product",
     reset: "Reset to your brand",
-    resetLabel: (field: string, product: string) => `Reset ${field} for ${product} to your brand`,
+    resetLabel: (field: string, product: string) =>
+      `Reset ${field} for ${product} to your brand`,
     notPrinted: (fields: string) => `Not printed on this pack: ${fields}.`,
     summaryOver: (n: number) =>
-      n === 1 ? "1 label has text that is too long." : `${n} labels have text that is too long.`,
+      n === 1
+        ? "1 label has text that is too long."
+        : `${n} labels have text that is too long.`,
     overBadge: "Too long",
     changedBadge: "Edited",
     empty: "Add products to your brand cart first.",
@@ -520,22 +583,26 @@ export const brand = {
     title: "Review and pay",
     line: "Check everything below, choose where to deliver, then pay.",
     products: "Products",
-    confirm: "I have checked the brand, logo, marketer details and selected designs for every pack.",
+    confirm:
+      "I have checked the brand, logo, marketer details and selected designs for every pack.",
     packaging: "Packaging",
     themeMrp: (theme: string, mrp: string) => `Label ${theme} · MRP ${mrp}`,
     units: (n: number, unit: string) => `${count(n)} ${unit}`,
     noLogo: "No logo yet",
     summaryTitle: "Order summary",
-    itemDetail: (n: number, unit: string, price: string) => `${count(n)} ${unit} · ${price} each`,
+    itemDetail: (n: number, unit: string, price: string) =>
+      `${count(n)} ${unit} · ${price} each`,
     place: "Place order and pay",
     note: "You'll see the payment screen next. Prices are checked again when you place the order.",
     errors: {
       address: "Choose a delivery address.",
-      draft: "Something in your order is missing. Go back through the steps and try again.",
+      draft:
+        "Something in your order is missing. Go back through the steps and try again.",
       changed:
         "A price or product in your brand cart changed. Check your cart and try again.",
       paymentsOff: "Online payment is not available right now.",
-      checkoutOff: "We're not taking new orders right now. Please try again later.",
+      checkoutOff:
+        "We're not taking new orders right now. Please try again later.",
       generic: "We couldn't place your order. Please try again.",
     },
   },
@@ -583,17 +650,22 @@ export const brand = {
       dispatch: "Dispatch",
     },
     next: {
-      pending_payment: "Waiting for payment. Your order goes ahead once it's paid.",
+      pending_payment:
+        "Waiting for payment. Your order goes ahead once it's paid.",
       payment_failed: "The last payment didn't go through. You can try again.",
       cancelled: "This order was cancelled.",
     },
     /** What happens next, by stage of a paid order. */
     stageNext: {
-      awaiting_proof: "Your order is confirmed. Our team will start making it soon.",
-      proof_sent: "Your label proof is ready. Please check it below and approve it, or ask for changes.",
-      changes_requested: "We've got your changes. Our team will send a new proof soon.",
+      awaiting_proof:
+        "Your order is confirmed. Our team will start making it soon.",
+      proof_sent:
+        "Your label proof is ready. Please check it below and approve it, or ask for changes.",
+      changes_requested:
+        "We've got your changes. Our team will send a new proof soon.",
       proof_approved: "Proof approved. Printing will start soon.",
-      in_production: "Your packaging is being printed and your order is being made.",
+      in_production:
+        "Your packaging is being printed and your order is being made.",
       quality_check: "Your order is being checked before it leaves us.",
       dispatched: "Your order is on its way.",
       delivered: "Delivered. Thank you for ordering with us.",
@@ -626,7 +698,8 @@ export const brand = {
     logo: "Logo",
     downloadLogo: "Download logo",
     labelsTitle: "Labels as ordered",
-    labelsLine: "The label text for each product, exactly as it was ordered. Your proofs use this.",
+    labelsLine:
+      "The label text for each product, exactly as it was ordered. Your proofs use this.",
     noLabel: "No label details were saved with this order.",
     deliverTo: "Delivering to",
     payment: "Payment",
@@ -662,13 +735,16 @@ export const brand = {
     changesSent: "Thank you. We've sent your changes to our team.",
     errors: {
       comment: "Tell us what should change (up to 1,000 characters).",
-      not_allowed: "This proof can't be decided now. Refresh the page to see where your order is.",
+      not_allowed:
+        "This proof can't be decided now. Refresh the page to see where your order is.",
       not_found: "We couldn't find that order.",
-      invalid: "Something is wrong with what you sent. Please check it and try again.",
+      invalid:
+        "Something is wrong with what you sent. Please check it and try again.",
       generic: "We couldn't save that. Please try again.",
     },
     history: "Order history",
-    historyLine: (stage: string, date: string, who: string) => `${stage} · ${date} · ${who}`,
+    historyLine: (stage: string, date: string, who: string) =>
+      `${stage} · ${date} · ${who}`,
     actors: { admin: "Our team", customer: "You", system: "Automatic" },
     tracking: "Delivery",
     courier: (name: string, awb: string) => `${name}, tracking number ${awb}`,
@@ -679,11 +755,13 @@ export const brand = {
     metaTitle: "Brand orders",
     eyebrow: "Build Your Brand",
     title: "Brand orders",
-    description: "Orders in the customer's own packaging, with their logo and label details.",
+    description:
+      "Orders in the customer's own packaging, with their logo and label details.",
     searchLabel: "Search",
     searchPlaceholder: "Order number, brand, name or phone",
     statusFilter: "Status",
-    count: (n: number) => (n === 1 ? "1 brand order" : `${count(n)} brand orders`),
+    count: (n: number) =>
+      n === 1 ? "1 brand order" : `${count(n)} brand orders`,
     empty: "No brand orders yet.",
     columns: {
       order: "Order",
@@ -710,7 +788,8 @@ export const brand = {
       logo: "Logo",
       downloadLogo: "Download logo",
       labelsTitle: "Labels as ordered",
-      labelsLine: "The approved label text for each product. Print exactly this.",
+      labelsLine:
+        "The approved label text for each product. Print exactly this.",
       noLabel: "No label details were saved with this order.",
       products: "Products",
       product: "Product",
@@ -735,11 +814,14 @@ export const brand = {
       finished: "This order is finished.",
       cancelled: "This order was cancelled.",
       cancelTitle: "Cancel order",
-      cancelLine: "Possible until production starts. The payment is refunded (a test refund here) and the customer is told.",
+      cancelLine:
+        "Possible until production starts. The payment is refunded (a test refund here) and the customer is told.",
       cancel: "Cancel order",
       cancelNote: "Reason (optional)",
-      cancelNotAllowed: "This order can't be cancelled: production has started or it is already closed.",
-      cancelConfirmBody: "The payment is refunded (a test refund here) and the customer is told. This can't be undone.",
+      cancelNotAllowed:
+        "This order can't be cancelled: production has started or it is already closed.",
+      cancelConfirmBody:
+        "The payment is refunded (a test refund here) and the customer is told. This can't be undone.",
       cancelDone: "Order cancelled and the payment refunded.",
       refund: (reference: string) => `Refund ${reference}`,
       results: {
@@ -752,7 +834,8 @@ export const brand = {
         empty: "That file is empty.",
         tooLarge: "That file is too big (10 MB at most).",
         fileType: "Send a PDF, PNG or JPG file.",
-        shipping_off: "Delivery isn't switched on, so the order can't be dispatched.",
+        shipping_off:
+          "Delivery isn't switched on, so the order can't be dispatched.",
         rateLimited: "Too many proofs just now. Please wait a while.",
         noFile: "Choose a file first.",
         generic: "We couldn't do that. Please try again.",
@@ -768,11 +851,13 @@ export const brand = {
     unitPrice: "Branded price each (₹, incl. GST)",
     unitPriceHelp: "One price for every customer.",
     maxMrp: "Highest MRP per pack (₹)",
-    maxMrpHelp: "The most a buyer may print as MRP. Leave empty for 10 times the branded price.",
+    maxMrpHelp:
+      "The most a buyer may print as MRP. Leave empty for 10 times the branded price.",
     unitLabel: "Unit name",
     unitLabelHelp: "Plural, e.g. bottles, jars or packs.",
     labelSpec: "Label size (pack type)",
-    labelSpecHelp: "Decides which label fields fit, how long they can be and where the logo goes.",
+    labelSpecHelp:
+      "Decides which label fields fit, how long they can be and where the logo goes.",
     labelSpecGeneral: "General pack (default)",
     tiersHelp:
       "Optional bulk prices for bigger branded orders, from a quantity upwards. Each tier needs a quantity above the minimum and above the tier before, and a lower price. Leave rows empty to skip them.",
@@ -783,14 +868,17 @@ export const brand = {
     errors: {
       minQty: `Enter a whole number from 1 to ${count(10_000)}.`,
       unitPrice: "Enter a price above ₹0, up to ₹1,00,000.",
-      maxMrp: "Enter a highest MRP not below the branded price, up to ₹1,00,000.",
+      maxMrp:
+        "Enter a highest MRP not below the branded price, up to ₹1,00,000.",
       unitLabel: "Enter the unit name (up to 30 characters).",
       labelSpec: "Choose one of the listed label sizes.",
-      needed: "Fill in the minimum, price and unit name to open this product for branded orders.",
+      needed:
+        "Fill in the minimum, price and unit name to open this product for branded orders.",
       tierMin: `Enter a quantity above the minimum and the tier before, up to ${count(100_000)}.`,
       tierPrice: "Enter a price below the branded price and the tier before.",
       tierIncomplete: "Fill in both the quantity and the price, or neither.",
-      tierNeedsTerms: "Set the minimum and branded price before adding bulk tiers.",
+      tierNeedsTerms:
+        "Set the minimum and branded price before adding bulk tiers.",
     },
   },
 
@@ -800,14 +888,18 @@ export const brand = {
     title: "Import brand terms",
     description:
       "Upload a CSV with one row per product: product (slug or exact name), minimum, price and unit. Check the preview, then apply. Products not in the file are left as they are.",
-    template: "Columns: product, minimum, price, unit. Price is in rupees per unit, GST included.",
-    example: "product,minimum,price,unit\npunarnava-mandoor,50,180,bottles\nVasavaleha,4,260,jars",
+    template:
+      "Columns: product, minimum, price, unit. Price is in rupees per unit, GST included.",
+    example:
+      "product,minimum,price,unit\npunarnava-mandoor,50,180,bottles\nVasavaleha,4,260,jars",
     fileLabel: "CSV file",
     fileHelp: "Up to 200 KB and 500 rows.",
     preview: "Preview",
     apply: "Apply import",
-    applied: (n: number) => (n === 1 ? "1 product updated." : `${count(n)} products updated.`),
-    nothing: "There is nothing to apply. Fix the rows with errors and preview again.",
+    applied: (n: number) =>
+      n === 1 ? "1 product updated." : `${count(n)} products updated.`,
+    nothing:
+      "There is nothing to apply. Fix the rows with errors and preview again.",
     previewTitle: "Preview",
     summary: (ok: number, bad: number) =>
       `${count(ok)} ${ok === 1 ? "row" : "rows"} ready, ${count(bad)} with errors.`,
@@ -828,7 +920,8 @@ export const brand = {
       tooLarge: "The file is larger than 200 KB.",
       tooMany: "The file has more than 500 rows.",
       empty: "The file has no rows.",
-      header: "The first row must be the headings: product, minimum, price, unit.",
+      header:
+        "The first row must be the headings: product, minimum, price, unit.",
       encoding: "The file must be plain text (CSV, UTF-8).",
       product: "No product with this slug or name.",
       ambiguous: "More than one product has this name. Use the slug.",
@@ -851,19 +944,24 @@ export const brand = {
   /** Emails and SMS about brand orders (src/server/notify/brand.ts). */
   messages: {
     paid: {
-      subject: (number: string) => `Payment received: brand order ${number} is confirmed`,
-      preheader: "We're preparing your label proof. Nothing is printed until you approve it.",
+      subject: (number: string) =>
+        `Payment received: brand order ${number} is confirmed`,
+      preheader:
+        "We're preparing your label proof. Nothing is printed until you approve it.",
       heading: "Payment received. Your brand order is confirmed!",
-      line: (number: string) => `Thank you! We've received the payment for brand order ${number}.`,
+      line: (number: string) =>
+        `Thank you! We've received the payment for brand order ${number}.`,
       next: "What happens next: our team prepares your label proof and shares it with you. Nothing is printed until you approve it.",
       sms: (number: string, total: string) =>
         `Saatvik Vaidya: payment of ${total} received for brand order ${number}. We'll share your label proof soon.`,
     },
     proofSent: {
-      subject: (number: string, version: number) => `Your label proof (version ${version}) for order ${number} is ready`,
+      subject: (number: string, version: number) =>
+        `Your label proof (version ${version}) for order ${number} is ready`,
       preheader: "Please check it and approve it, or ask for changes.",
       heading: "Your label proof is ready to check.",
-      line: (number: string, version: number) => `We've shared version ${version} of your label proof for brand order ${number}.`,
+      line: (number: string, version: number) =>
+        `We've shared version ${version} of your label proof for brand order ${number}.`,
       noteTitle: "Note from our team",
       ask: "Please check it and approve it, or ask for changes. Nothing is printed until you approve.",
       button: "Open your proof",
@@ -871,7 +969,8 @@ export const brand = {
         `Saatvik Vaidya: your label proof for brand order ${number} is ready. Please check and approve it in My Brand.`,
     },
     stage: {
-      subject: (number: string, label: string) => `Brand order ${number}: ${label}`,
+      subject: (number: string, label: string) =>
+        `Brand order ${number}: ${label}`,
       headings: {
         in_production: "Your order is in production.",
         quality_check: "Your order is in quality check.",
@@ -879,29 +978,44 @@ export const brand = {
         delivered: "Your order has been delivered.",
       },
       lines: {
-        in_production: "Your proof is approved and your order is now in production.",
+        in_production:
+          "Your proof is approved and your order is now in production.",
         quality_check: "Your order is made and is now in quality check.",
         dispatched: "Your order has been dispatched.",
         delivered: "Your order has been delivered. Thank you!",
       },
       button: "View your order",
-      sms: (number: string, line: string) => `Saatvik Vaidya: brand order ${number}. ${line}`,
+      sms: (number: string, line: string) =>
+        `Saatvik Vaidya: brand order ${number}. ${line}`,
     },
     decision: {
-      subjectApproved: (number: string, brandName: string) => `Proof approved: ${number} (${brandName})`,
-      subjectChanges: (number: string, brandName: string) => `Changes requested: ${number} (${brandName})`,
+      subjectApproved: (number: string, brandName: string) =>
+        `Proof approved: ${number} (${brandName})`,
+      subjectChanges: (number: string, brandName: string) =>
+        `Changes requested: ${number} (${brandName})`,
       headingApproved: "The customer approved the proof.",
       headingChanges: "The customer asked for changes.",
-      approved: (number: string, customer: string, brandName: string, version: number) =>
+      approved: (
+        number: string,
+        customer: string,
+        brandName: string,
+        version: number,
+      ) =>
         `${customer} approved version ${version} of the proof for brand order ${number} (${brandName}). Production can start.`,
-      changes: (number: string, customer: string, brandName: string, version: number) =>
+      changes: (
+        number: string,
+        customer: string,
+        brandName: string,
+        version: number,
+      ) =>
         `${customer} asked for changes to version ${version} of the proof for brand order ${number} (${brandName}).`,
       comment: "Their comment",
       buttonApproved: "Start production",
       buttonChanges: "Send a new proof",
     },
     admin: {
-      subject: (number: string, brandName: string, total: string) => `Brand order ${number} is paid: ${brandName} (${total})`,
+      subject: (number: string, brandName: string, total: string) =>
+        `Brand order ${number} is paid: ${brandName} (${total})`,
       heading: (number: string) => `Brand order ${number} is paid`,
       line: (customer: string, brandName: string, total: string) =>
         `${customer} paid ${total} for their brand order (${brandName}). Please prepare the label proof.`,
