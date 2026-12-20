@@ -14,7 +14,9 @@ import {
   createThread,
   findViewableThreadImage,
   listThreadCategories,
+  isPreviewImage,
   listThreads,
+  previewThread,
   readThread,
   setSaved,
   toggleLike,
@@ -626,5 +628,37 @@ describe("saved talks, search and formats", () => {
     expect(await ids("poll")).toEqual([poll.id]);
     expect(await ids("photo")).toEqual([photo.id]);
     expect(await ids("video")).toEqual([video.id]);
+  });
+});
+
+describe("the signed-out preview", () => {
+  it("shows the newest talk with its photo, video thumbnail and poll, and no older media", async () => {
+    const author = await doctor();
+    const old = await createThread(author, valid);
+    const newest = await createThread(author, { ...valid, pollOptions: ["Yes", "No"] });
+    if (!old.ok || !newest.ok) throw new Error("setup failed");
+    const oldImage = await db.threadImage.create({
+      data: { threadId: old.id, fileKey: `test/prev-old-${old.id}.png`, contentType: "image/png", position: 0 },
+    });
+    const newImage = await db.threadImage.create({
+      data: { threadId: newest.id, fileKey: `test/prev-new-${newest.id}.png`, contentType: "image/png", position: 0 },
+    });
+    await db.thread.update({
+      where: { id: newest.id },
+      data: { linkUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" },
+    });
+
+    const preview = await previewThread();
+    expect(preview?.id).toBe(newest.id);
+    expect(preview?.images).toEqual([newImage.id]);
+    expect(preview?.poll?.options.map((o) => o.label)).toEqual(["Yes", "No"]);
+    expect(preview?.link).not.toBeNull();
+
+    const older = await previewThread(old.id);
+    expect(older?.images).toEqual([]);
+    expect(older?.poll).toBeNull();
+
+    expect(await isPreviewImage(newImage.id)).toBe(true);
+    expect(await isPreviewImage(oldImage.id)).toBe(false);
   });
 });

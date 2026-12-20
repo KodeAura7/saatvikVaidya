@@ -12,7 +12,7 @@ import {
 import { computeTotals, type OrderTotals, type ShippingRule } from "@/server/checkout/totals";
 import { db } from "@/server/db";
 import { makeableByProduct } from "@/server/inventory/availability";
-import { brandProductSelect, findBrandProduct, toBrandProduct, type BrandProduct } from "./drafts";
+import { brandProductSelect, findBrandProduct, getBatchSteps, toBrandProduct, type BrandProduct } from "./drafts";
 
 // The Launch cart (/launch, step 2): the products of one bulk branded order,
 // each with a quantity in steps of its brand minimum. It is separate from the
@@ -74,8 +74,9 @@ export async function readBrandCart(
     select: cartSelect,
   });
   const makeable = await makeableByProduct(rows.map((row) => row.productId), client);
+  const batchSteps = await getBatchSteps();
   const lines = rows.map((row): BrandCartLine => {
-    const product = toBrandProduct(row.product, makeable.get(row.productId) ?? null);
+    const product = toBrandProduct(row.product, makeable.get(row.productId) ?? null, [], batchSteps);
     const overStock = product !== null && product.makeable !== null && row.quantity > product.makeable;
     const valid = product !== null && !overStock && isValidBrandQuantity(row.quantity, product.terms);
     const unitPricePaise = product ? brandUnitPriceFor(product.terms, row.quantity) : 0;

@@ -193,6 +193,8 @@ export const admin = {
       "export.orders": "Exported orders",
       "export.users": "Exported users",
       "export.products": "Exported products",
+      "export.inventory": "Exported inventory",
+      "import.inventory": "Imported inventory",
       "export.product-images": "Exported product photos",
       "user.create": "Created user",
       "user.update": "Edited user",

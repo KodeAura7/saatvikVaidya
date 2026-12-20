@@ -5,6 +5,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { admin as copy } from "@/content/admin";
 import type { AdminRoleKey } from "@/lib/admin-permissions";
 import { cn } from "@/lib/cn";
+import { useProductLineHint } from "./product-line-hint";
 import { isCurrentLink, linkGroupsFor, type AdminLink } from "./admin-links";
 
 /**
@@ -22,10 +23,11 @@ export function AdminNav({
 }) {
   const pathname = usePathname();
   const search = useSearchParams().toString();
+  const line = useProductLineHint();
   const groups = linkGroupsFor(adminRole);
 
   const item = (link: AdminLink) => {
-    const current = isCurrentLink(pathname, link.href, search);
+    const current = isCurrentLink(pathname, link.href, search, line);
     const Icon = link.icon;
     return (
       <li key={link.href} className="shrink-0">

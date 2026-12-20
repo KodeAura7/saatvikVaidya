@@ -5,6 +5,7 @@ import {
   type SettingKey,
   type SettingValues,
 } from "@/content/settings";
+import { MAX_BATCH_STEPS } from "@/lib/brand";
 import { indianState } from "@/lib/india";
 import { linkTargetSchema } from "./home-schema";
 import { db } from "@/server/db";
@@ -86,6 +87,24 @@ export const settingSchemas = {
     href: linkTargetSchema.nullable(),
   }),
   "pricing.discount": z.object({ percent: z.number().int().min(0).max(90) }),
+  "brand.batchDiscounts": z.object({
+    steps: z
+      .array(
+        z.object({
+          minQuantity: z.number().int().min(2).max(1_000_000),
+          percent: z.number().int().min(1).max(90),
+        }),
+      )
+      .max(MAX_BATCH_STEPS)
+      .refine((steps) =>
+        steps.every(
+          (step, i) =>
+            i === 0 ||
+            (step.minQuantity > steps[i - 1]!.minQuantity &&
+              step.percent > steps[i - 1]!.percent),
+        ),
+      ),
+  }),
   "payment.manual": z.object({
     payeeName: z.string().trim().min(1).max(80),
     // name@bank: letters, digits, dots, dashes and underscores.

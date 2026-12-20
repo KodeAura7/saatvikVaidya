@@ -7,6 +7,7 @@ import { EditTabs, type EditTab } from "@/components/admin/edit-tabs";
 import { ConfirmDelete } from "@/components/admin/confirm-delete";
 import { Notice, parseNotice } from "@/components/admin/notice";
 import { AdminPageHeader } from "@/components/admin/page-header";
+import { ProductLineHint } from "@/components/admin/product-line-hint";
 import { ProductForm } from "@/components/admin/product-form";
 import { ProductFormSave } from "@/components/admin/product-form-save";
 import { ProductImages } from "@/components/admin/product-images";
@@ -181,6 +182,7 @@ export default async function EditProductPage({
 
   return (
     <>
+      <ProductLineHint line={product.brandEligible ? "brand" : "top"} />
       <AdminPageHeader
         eyebrow={copy.catalogue.eyebrow}
         title={copy.catalogue.editTitle(product.name)}

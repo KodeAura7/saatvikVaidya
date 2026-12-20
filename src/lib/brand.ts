@@ -31,6 +31,9 @@ export const MAX_BRAND_CART_LINES = 25;
 /** The most bulk price tiers on one product, besides its base price. */
 export const MAX_BRAND_TIERS = 4;
 
+/** Most batch-saving steps the admin can set for all products. */
+export const MAX_BATCH_STEPS = 6;
+
 /** The minimum and price that decide which quantities are allowed. */
 export type QuantityTerms = { minQty: number; unitPricePaise: number };
 
@@ -116,6 +119,20 @@ export function usableBrandTiers(
   return usable;
 }
 
+/** A batch step the admin sets for all products: from a quantity, a percent off. */
+export type BatchStep = { minQuantity: number; percent: number };
+
+/** The batch prices that follow from the admin's percent steps, as product tiers. */
+export function tiersFromBatchSteps(
+  unitPricePaise: number,
+  steps: readonly BatchStep[],
+): { minQuantity: number; pricePaise: number }[] {
+  return steps.map((step) => ({
+    minQuantity: step.minQuantity,
+    pricePaise: Math.round((unitPricePaise * (100 - step.percent)) / 100),
+  }));
+}
+
 /** How many times the branded price the MRP per pack may be, by default. */
 export const DEFAULT_MAX_MRP_MULTIPLE = 10;
 
@@ -133,14 +150,17 @@ export function brandMaxMrpOf(unitPricePaise: number, maxMrpPaise: number | null
 }
 
 /** The product's brand terms, or null if it isn't set up for Build Your Brand. */
-export function brandTermsOf(product: {
-  brandEligible: boolean;
-  brandMinQty: number | null;
-  brandUnitPricePaise: number | null;
-  brandUnitLabel: string | null;
-  brandMaxMrpPaise?: number | null;
-  brandTiers?: readonly { minQuantity: number; pricePaise: number }[];
-}): BrandTerms | null {
+export function brandTermsOf(
+  product: {
+    brandEligible: boolean;
+    brandMinQty: number | null;
+    brandUnitPricePaise: number | null;
+    brandUnitLabel: string | null;
+    brandMaxMrpPaise?: number | null;
+    brandTiers?: readonly { minQuantity: number; pricePaise: number }[];
+  },
+  batchSteps: readonly BatchStep[] = [],
+): BrandTerms | null {
   const { brandMinQty, brandUnitPricePaise, brandUnitLabel } = product;
   if (!product.brandEligible || !brandMinQty || !brandUnitPricePaise || !brandUnitLabel) {
     return null;
@@ -151,7 +171,13 @@ export function brandTermsOf(product: {
     ...base,
     unitLabel: brandUnitLabel,
     maxMrpPaise: brandMaxMrpOf(brandUnitPricePaise, product.brandMaxMrpPaise),
-    tiers: usableBrandTiers(base, product.brandTiers ?? []),
+    // A product's own batch prices win; otherwise the admin's percent steps.
+    tiers: usableBrandTiers(
+      base,
+      product.brandTiers?.length
+        ? product.brandTiers
+        : tiersFromBatchSteps(brandUnitPricePaise, batchSteps),
+    ),
   };
 }
 

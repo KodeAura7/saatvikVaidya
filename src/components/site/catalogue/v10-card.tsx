@@ -17,6 +17,10 @@ const pill = (
  */
 export function V10Card({ product }: { product: ProductCardData }) {
   const packs = product.sizes.length;
+  const { mrpPaise, unitPaise } = product.price;
+  // Signed-out visitors only ever see the MRP.
+  const percentOff = mrpPaise > 0 ? Math.round(((mrpPaise - unitPaise) / mrpPaise) * 100) : 0;
+  const showOff = !product.guest && unitPaise < mrpPaise && percentOff > 0;
   return (
     <li className="svs-card" style={{ position: "relative" }}>
       <div className="svs-art svs-tone-tabs">
@@ -47,7 +51,21 @@ export function V10Card({ product }: { product: ProductCardData }) {
           ) : (
             <>
               <small>{packs > 1 ? copy.v3.mrpFor(product.packSize) : copy.card.mrp}</small>
-              <strong>{formatPaise(product.price.mrpPaise)}</strong>
+              {showOff ? (
+                <>
+                  <strong>
+                    {formatPaise(product.price.unitPaise)}{" "}
+                    <s style={{ fontSize: ".75em", fontWeight: 500, opacity: 0.7 }}>
+                      {formatPaise(product.price.mrpPaise)}
+                    </s>
+                  </strong>
+                  <small data-testid="percent-off" style={{ color: "var(--color-success)", fontWeight: 700 }}>
+                    {copy.card.percentOff(percentOff)}
+                  </small>
+                </>
+              ) : (
+                <strong>{formatPaise(product.price.mrpPaise)}</strong>
+              )}
             </>
           )}
         </div>

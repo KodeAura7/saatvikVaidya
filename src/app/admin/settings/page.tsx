@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { SettingsForms } from "@/components/admin/settings-forms";
 import { adminSettings as copy } from "@/content/admin-site";
+import { MAX_BATCH_STEPS } from "@/lib/brand";
 import { formatDateTime, paiseToRupeeInput } from "@/lib/format";
 import { readSettingHistory, readSettingsForAdmin } from "@/server/admin/settings";
 import { requireAdmin } from "@/server/auth/session";
@@ -33,6 +34,12 @@ export default async function AdminSettingsPage() {
           freeFrom: s.shipping.freeFromPaise === null ? "" : paiseToRupeeInput(s.shipping.freeFromPaise),
         }}
         discount={{ percent: String(s.discount.percent) }}
+        brandBatches={Object.fromEntries(
+          Array.from({ length: MAX_BATCH_STEPS }, (_, i) => [
+            [`step${i}Qty`, String(s.brandBatches.steps[i]?.minQuantity ?? "")],
+            [`step${i}Percent`, String(s.brandBatches.steps[i]?.percent ?? "")],
+          ]).flat(),
+        )}
         payment={s.payment}
         seller={{
           legalName: s.seller.legalName,

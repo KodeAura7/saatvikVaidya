@@ -452,13 +452,23 @@ export function quickActionsFor(role: AdminRoleKey | null): AdminLink[] {
 }
 
 /** True when `href` is the page being shown (or a page below it). */
-export function isCurrentLink(pathname: string, href: string, search?: string): boolean {
+export function isCurrentLink(
+  pathname: string,
+  href: string,
+  search?: string,
+  line?: "top" | "brand" | null,
+): boolean {
   if (href === "/admin") return pathname === "/admin";
   // The product import page serves both lines; `?line=brand` is Build Your Brand.
   if (pathname === "/admin/catalogue/import") {
     const brand = new URLSearchParams(search).get("line") === "brand";
     if (href === "/admin/catalogue") return !brand;
     if (href === "/admin/catalogue/build-your-brand") return brand;
+  }
+  // A product's edit page doesn't show its line in the address; the page says so.
+  if (line && /^\/admin\/catalogue\/\d+(\/|$)/.test(pathname)) {
+    if (href === "/admin/catalogue") return line === "top";
+    if (href === "/admin/catalogue/build-your-brand") return line === "brand";
   }
   if (href === "/admin/catalogue") {
     return (

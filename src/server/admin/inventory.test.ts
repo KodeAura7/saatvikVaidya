@@ -139,12 +139,19 @@ describe("B2C overview", () => {
     expect(partners.rows.map((row) => row.id)).toEqual([theirs.itemId]);
     expect(partners.rows[0]).toMatchObject({ isPartner: true, brandName: "Partner X", sellable: 6, low: true, soonBatches: 1 });
     expect((await readB2cOverview(parseB2cFilters({ view: "low", brand: String(partner.id) }))).rows).toHaveLength(1);
+    // Several views OR together; both partner sides is the same as neither.
+    const either = await readB2cOverview(parseB2cFilters({ view: "low,expiring" }));
+    expect(either.rows.map((row) => row.id)).toContain(theirs.itemId);
+    expect((await readB2cOverview(parseB2cFilters({ partner: "partner,own" }))).total).toBe(all.total);
+    expect((await readB2cOverview(parseB2cFilters({ partner: "own" }))).rows.map((row) => row.id)).not.toContain(theirs.itemId);
+    expect((await readB2cOverview(parseB2cFilters({ perPage: "15" }))).filters.perPage).toBe(15);
+    expect((await readB2cOverview(parseB2cFilters({ perPage: "7" }))).filters.perPage).toBe(25);
     expect((await readB2cOverview(parseB2cFilters({ view: "expiring" }))).rows.map((row) => row.id)).toContain(theirs.itemId);
     expect((await readB2cOverview(parseB2cFilters({ view: "expired" }))).rows.map((row) => row.id)).not.toContain(theirs.itemId);
   });
 
   it("ignores junk in the filters", () => {
-    expect(parseB2cFilters({ view: "<script>", page: "-4", brand: "x", q: "  " })).toMatchObject({ view: "all", page: 1, brandId: null, q: null });
+    expect(parseB2cFilters({ view: "<script>", page: "-4", brand: "x", q: "  " })).toMatchObject({ views: [], page: 1, brandIds: [], partner: [], perPage: 25, q: null });
   });
 });
 
@@ -269,6 +276,9 @@ describe("B2B list search, filters and sorting", () => {
     expect(ids(run({ status: "inactive" }).components)).toEqual([5]);
     expect(ids(run({ status: "ok" }).components)).toEqual([2, 1]);
     // Ties go by name.
+    // Several picks in one filter OR together.
+    expect(ids(run({ type: "jar,base" }).components)).toEqual([3, 1, 4]);
+    expect(ids(run({ status: "low,made" }).components)).toEqual([3, 4]);
     expect(ids(run({ sort: "-available" }).components)).toEqual([2, 1, 5, 4, 3]);
     expect(ids(run({ sort: "type" }).components)).toEqual([2, 5, 3, 1, 4]);
   });
@@ -288,8 +298,8 @@ describe("B2B list search, filters and sorting", () => {
 
   it("drops bad values instead of failing", () => {
     expect(parseB2bFilters({ type: "<x>", status: "nope", recipe: "?", sort: "price", psort: "-x", ppage: "-2", q: " " })).toMatchObject({
-      type: null,
-      status: "all",
+      types: [],
+      statuses: [],
       recipe: "all",
       sort: { key: "name", dir: "asc" },
       psort: { key: "name", dir: "asc" },

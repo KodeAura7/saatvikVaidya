@@ -2,7 +2,7 @@ import "server-only";
 import { MAX_BRAND_UNITS } from "@/lib/brand";
 import { coinsEarned, exampleOrderRupees } from "@/lib/coins";
 import { QUIZ_SECONDS } from "@/lib/quiz";
-import { brandProductSelect, brandProductWhere, toBrandProduct } from "@/server/brand/drafts";
+import { brandProductSelect, brandProductWhere, getBatchSteps, toBrandProduct } from "@/server/brand/drafts";
 import {
   catalogueFiltersSchema,
   listCatalogue,
@@ -69,7 +69,7 @@ export async function getLaunchPreview(): Promise<LaunchPreview | null> {
     orderBy: [{ featured: "desc" }, { sortOrder: "asc" }, { id: "asc" }],
     select: { ...brandProductSelect, mrpPaise: true },
   });
-  const product = row ? toBrandProduct(row) : null;
+  const product = row ? toBrandProduct(row, null, [], await getBatchSteps()) : null;
   if (!row || !product) return null;
   const { minQty, unitPricePaise, tiers, unitLabel } = product.terms;
 

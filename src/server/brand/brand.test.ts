@@ -158,7 +158,13 @@ describe("eligible products", () => {
       unitPricePaise: 15_000,
       unitLabel: "bottles",
       maxMrpPaise: 150_000,
-      tiers: [],
+      // No batch prices of its own: the admin's default percent steps (2, 4, 6, 8%).
+      tiers: [
+        { minQty: 100, unitPricePaise: 14_700 },
+        { minQty: 250, unitPricePaise: 14_400 },
+        { minQty: 500, unitPricePaise: 14_100 },
+        { minQty: 1000, unitPricePaise: 13_800 },
+      ],
     });
     // The seeded samples are open too (sample values until the client's sheet).
     expect(listing.products.some((product) => product.slug === "vasavaleha")).toBe(true);
@@ -336,14 +342,14 @@ describe("the Launch cart", () => {
     // A line already in the cart can still grow.
     expect(await addToBrandCart(userId, products[0]!.id)).toMatchObject({ ok: true, quantity: 2 });
 
-    // ₹1,00,000 a unit: 100 units is the ₹1 crore limit, so nothing more fits.
-    const dear = await makeProduct(db, { brand: { minQty: 1, unitPricePaise: 10_000_000 } });
-    const dearer = await makeProduct(db, { brand: { minQty: 1, unitPricePaise: 10_000_000 } });
+    // ₹1,01,010 a unit: 99 units (below the first batch step) are just under the
+    // ₹1 crore limit, so another product no longer fits.
+    const dear = await makeProduct(db, { brand: { minQty: 1, unitPricePaise: 10_101_010 } });
+    const dearer = await makeProduct(db, { brand: { minQty: 1, unitPricePaise: 10_101_010 } });
     const buyer = await makeUser(db);
     await addToBrandCart(buyer, dear.id);
-    expect(await setBrandCartQuantity(buyer, dear.id, 100)).toMatchObject({ ok: true });
+    expect(await setBrandCartQuantity(buyer, dear.id, 99)).toMatchObject({ ok: true });
     expect(await addToBrandCart(buyer, dearer.id)).toEqual({ ok: false, error: { kind: "too_large" } });
-    expect(await addToBrandCart(buyer, dear.id)).toMatchObject({ ok: false });
   });
 
   it("keeps each user's cart to themselves", async () => {

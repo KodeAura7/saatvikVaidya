@@ -4,7 +4,6 @@ import { notFound } from "next/navigation";
 import { AdjustForm, ReceiveForm, SettingsForm } from "@/components/admin/inventory-forms";
 import { MovementsTable } from "@/components/admin/inventory-movements";
 import { InventoryStats } from "@/components/admin/inventory-stats";
-import { InventoryTabs } from "@/components/admin/inventory-tabs";
 import { Notice, parseNotice } from "@/components/admin/notice";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { buttonClasses } from "@/components/ui/button";
@@ -38,7 +37,6 @@ export default async function ComponentPage({ params, searchParams }: PageProps<
           </Link>
         }
       />
-      <InventoryTabs active="b2b" />
       <Notice notice={parseNotice((await searchParams).notice)} />
       <InventoryStats
         label={item.name}

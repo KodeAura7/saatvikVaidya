@@ -42,6 +42,38 @@ function parsed(group: Parameters<typeof parseSettingsForm>[0], values: Record<s
   return result.changes;
 }
 
+describe("Build Your Brand batch savings form", () => {
+  it("turns filled rows into percent steps and skips empty rows", () => {
+    const result = parseSettingsForm(
+      "brandBatches",
+      { step0Qty: "100", step0Percent: "2", step1Qty: "250", step1Percent: "4" },
+      coins,
+    );
+    expect(result).toEqual({
+      ok: true,
+      changes: {
+        "brand.batchDiscounts": {
+          steps: [
+            { minQuantity: 100, percent: 2 },
+            { minQuantity: 250, percent: 4 },
+          ],
+        },
+      },
+    });
+  });
+
+  it("rejects a row that does not rise, or is half filled", () => {
+    const flat = parseSettingsForm(
+      "brandBatches",
+      { step0Qty: "100", step0Percent: "4", step1Qty: "250", step1Percent: "4" },
+      coins,
+    );
+    expect(flat.ok).toBe(false);
+    const half = parseSettingsForm("brandBatches", { step0Qty: "100" }, coins);
+    expect(half.ok).toBe(false);
+  });
+});
+
 describe("parseSettingsForm", () => {
   it("turns the contact form into setting values, one search per line", () => {
     expect(parsed("contact", contactForm)).toEqual({

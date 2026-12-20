@@ -598,7 +598,7 @@ test("the brand catalogue filters by branded price and product type, like the st
   await expect(choices).toContainText(brand.launch.v3.tile.netRate);
   await checkPage(page, errors);
 
-  // The form rail (v10 "Categories"): All is current, a form narrows the list.
+  // The form rail (v10 "Product Type"): All is current, a form narrows the list.
   const rail = page.getByRole("complementary", { name: text.formsLabel });
   await expect(rail.getByRole("link", { name: new RegExp(`^${brand.launch.v3.all}\\b`) })).toHaveAttribute("aria-current", "true");
   await rail.getByRole("link").nth(1).click();
