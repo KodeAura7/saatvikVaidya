@@ -1,3 +1,4 @@
+import { SubmitOnClear } from "@/components/site/submit-on-clear";
 import Link from "next/link";
 import { catalogue as copy } from "@/content/catalogue";
 import { catalogueHref, catalogueSorts } from "@/lib/catalogue";
@@ -68,6 +69,7 @@ export function V10FilterForm({
       {filters.system && <input type="hidden" name="system" value={filters.system} />}
       {filters.form && <input type="hidden" name="form" value={filters.form} />}
       {filters.pack && <input type="hidden" name="pack" value={filters.pack} />}
+      <SubmitOnClear />
       <div className="svs-directoryhead">
         <div>
           <small>{v3.browse}</small>

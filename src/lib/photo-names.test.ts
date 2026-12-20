@@ -24,6 +24,25 @@ describe("photo names", () => {
   });
 });
 
+describe("products that share a name", () => {
+  const twins = [
+    { name: "Chyawanprash - Regular", slug: "cp-500", main: false, active: true },
+    { name: "Chyawanprash - Regular", slug: "cp-1kg", main: true, active: true },
+    { name: "Hidden Twin", slug: "ht-1", main: true, active: false },
+    { name: "Hidden Twin", slug: "ht-2", main: true, active: true },
+    { name: "Same", slug: "same-1", main: true, active: true },
+    { name: "Same", slug: "same-2", main: true, active: true },
+  ];
+  it("picks the main product, or the shown one, when the file name is the same for several", () => {
+    expect(matchProductByFileName("Chyawanprash - Regular.jpg", twins)?.slug).toBe("cp-1kg");
+    expect(matchVariantByFileName("Chyawanprash - Regular_Black.jpg", twins)?.product.slug).toBe("cp-1kg");
+    expect(matchProductByFileName("Hidden Twin.jpg", twins)?.slug).toBe("ht-2");
+  });
+  it("still can't tell when nothing separates them", () => {
+    expect(matchProductByFileName("Same.jpg", twins)).toBeNull();
+  });
+});
+
 describe("matchVariantByFileName", () => {
   const products = [
     { name: "Ashwagandha", slug: "ashwagandha" },

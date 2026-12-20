@@ -145,6 +145,12 @@ test("search, sort and rail links change the list without reloading the page", a
   await expect(page).toHaveURL(/q=zzzz-no-such-product/);
   expect(await kept()).toBe(true);
 
+  // Emptying the box (the × of a search field) clears the search without Enter, and keeps the sort.
+  await page.getByRole("searchbox", { name: copy.filters.searchLabel }).fill("");
+  await expect(page).not.toHaveURL(/q=/);
+  await expect(page).toHaveURL(/sort=name/);
+  expect(await kept()).toBe(true);
+
   // A rail link keeps the other filters, and the scroll position stays.
   await page.evaluate(() => window.scrollTo(0, 300));
   const before = await page.evaluate(() => window.scrollY);

@@ -1133,6 +1133,8 @@ export const admin = {
       alt: (n: number) => `Description of photo ${n}`,
       altPlaceholder: "Leave empty to use the medicine and variant name",
       remove: (n: number) => `Remove photo ${n}`,
+      clone: (n: number) => `Duplicate row ${n}`,
+      cloneTitle: "Duplicate row: same medicine and variant, add its image",
       addRow: "Add photo",
       dropHelp: "Tip: drag and drop images anywhere on this table. Drop on a row’s image to fill that row; drop on the rest to add many at once.",
       addRows: (n: number) => `Add ${n} rows`,

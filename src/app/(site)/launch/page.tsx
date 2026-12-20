@@ -1,3 +1,4 @@
+import { SubmitOnClear } from "@/components/site/submit-on-clear";
 import { RailLink } from "@/components/site/catalogue/rail-link";
 import { AutoSubmitSelect } from "@/components/site/auto-submit-select";
 import { randomUUID } from "node:crypto";
@@ -229,6 +230,7 @@ async function ProductStep({
           {system && <input type="hidden" name="system" value={system} />}
           {filters.pack && <input type="hidden" name="pack" value={filters.pack} />}
           {filters.form && <input type="hidden" name="form" value={filters.form} />}
+          <SubmitOnClear />
           <div className="svs-directoryhead">
             <div>
               <small>{v3.browse}</small>

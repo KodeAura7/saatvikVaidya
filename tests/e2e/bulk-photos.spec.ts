@@ -219,3 +219,25 @@ test("the bulk upload switches between record view and image view", async ({ pag
   await section.getByRole("radio", { name: adminBulk.view.record }).click();
   await expect(section.getByRole("row", { name: text.row(1), exact: true })).toBeVisible();
 });
+
+test("a row can be duplicated for another image of the same medicine", async ({ page, baseURL }) => {
+  const token = `${Date.now().toString(36)}${randomInt(10_000)}`;
+  const jar = await makeProduct(token, "Clone", true);
+  await signInAs(page, baseURL!, { role: "admin", adminRole: "catalogue" });
+  await page.goto(`/admin/catalogue/photos?product=${jar.id}`);
+  const section = page.locator("#admin-main").getByRole("region", { name: text.rowsLabel });
+  const rows = section.getByRole("row", { name: /^Photo \d+$/ });
+  await section.getByRole("combobox", { name: text.variant(1), exact: true }).fill("Teal");
+  await section.getByLabel(text.alt(1), { exact: true }).fill("Front view");
+  await section.getByLabel(text.file(1), { exact: true }).setInputFiles(file("teal.png"));
+  await expect(rows).toHaveCount(10);
+
+  await section.getByRole("button", { name: text.clone(1), exact: true }).click();
+  await expect(rows).toHaveCount(11);
+  // The copy sits right below, with the same medicine, variant and description, and no image.
+  await expect(section.getByRole("combobox", { name: text.product(2), exact: true })).toHaveValue(jar.name);
+  await expect(section.getByRole("combobox", { name: text.variant(2), exact: true })).toHaveValue("Teal");
+  await expect(section.getByLabel(text.alt(2), { exact: true })).toHaveValue("Front view");
+  await expect(section.getByRole("row", { name: text.row(2), exact: true }).getByText("teal.png")).toHaveCount(0);
+  await expect(section.getByRole("row", { name: text.row(1), exact: true }).getByText("teal.png")).toBeVisible();
+});

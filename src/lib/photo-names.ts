@@ -37,9 +37,10 @@ const key = (value: string) => value.toLowerCase().replace(/\s+/g, " ").trim();
  * The product a file name points at: the name without its extension and
  * without a trailing " (2)" / "-2" / "_2" copy number, compared with each
  * product's name (as the export writes it) and then its slug, ignoring case.
- * Returns null when nothing or more than one product matches.
+ * Products with the same name are narrowed to the shown ones, then the main
+ * (not an extra size) ones. Returns null when nothing, or still more than one, matches.
  */
-export function matchProductByFileName<T extends { name: string; slug?: string }>(
+export function matchProductByFileName<T extends { name: string; slug?: string; active?: boolean; main?: boolean }>(
   fileName: string,
   products: readonly T[],
 ): T | null {
@@ -48,7 +49,12 @@ export function matchProductByFileName<T extends { name: string; slug?: string }
   for (const candidate of candidates) {
     if (!candidate) continue;
     for (const pick of [(p: T) => safeFileBase(p.name), (p: T) => p.slug ?? ""]) {
-      const found = products.filter((p) => key(pick(p)) === candidate);
+      let found = products.filter((p) => key(pick(p)) === candidate);
+      // Products that share a name (the sizes of one medicine, a hidden copy): the
+      // shown ones, then the main ones, are meant; still several means we can't tell.
+      for (const narrow of [(p: T) => p.active !== false, (p: T) => p.main !== false]) {
+        if (found.length > 1 && found.some(narrow)) found = found.filter(narrow);
+      }
       if (found.length === 1) return found[0];
       if (found.length > 1) return null;
     }
@@ -64,7 +70,7 @@ export function matchProductByFileName<T extends { name: string; slug?: string }
  * Blue. Only the products passed in are considered (the caller gives Build
  * Your Brand ones). Null when nothing, or more than one product, matches.
  */
-export function matchVariantByFileName<T extends { name: string; slug?: string }>(
+export function matchVariantByFileName<T extends { name: string; slug?: string; active?: boolean; main?: boolean }>(
   fileName: string,
   products: readonly T[],
 ): { product: T; variantName: string } | null {
