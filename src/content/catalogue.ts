@@ -14,7 +14,7 @@ export const catalogue = {
     cart: "Cart",
     browse: "Browse the catalogue",
     allBrandsTitle: "All brands",
-    categories: "Categories",
+    categories: "Product Type",
     allForms: "All",
     photoPending: "Photo pending",
     comingSoon: "Coming soon",

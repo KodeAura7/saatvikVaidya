@@ -9,6 +9,7 @@
 .svs .svs-rail h3,.academy .ac-topic-rail h2 {
   margin:0;padding:.65rem .64rem .8rem;font:800 .78rem/1.25 "DM Sans",system-ui,sans-serif;
   letter-spacing:.085em;text-transform:uppercase;color:#000;
+  white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:break-word;
 }
 .svs .svs-rail>div,.academy .ac-topics,.sx-profile-links {
   display:grid;gap:.14rem;justify-items:stretch;
