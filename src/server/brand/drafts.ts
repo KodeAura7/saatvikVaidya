@@ -61,10 +61,10 @@ export const brandProductSelect = {
   brandTiers: { select: { minQuantity: true, pricePaise: true } },
   form: { select: { key: true, name: true, glyph: true } },
   brand: { select: { name: true } },
-  // The main photo: the first general one (variant photos are per theme).
+  // The main photo: the one marked "main", else the first in the shop.
   images: {
-    where: { variant: null },
-    orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+    where: { shopUse: { not: null } },
+    orderBy: [{ shopUse: "desc" }, { sortOrder: "asc" }, { id: "asc" }],
     take: 1,
     select: { id: true, alt: true },
   },
@@ -344,8 +344,12 @@ export async function listBrandProducts(
   const page = Math.min(Math.max(1, filters.page ?? 1), pageCount);
   const rows = await db.product.findMany({
     where,
-    // Products with photos first, whatever the chosen sort.
-    orderBy: [{ images: { _count: "desc" } }, ...brandOrderFor(used.sort)],
+    // Products with photos first only in the default (featured) view; a chosen
+    // sort applies to the whole list.
+    orderBy:
+      used.sort === "featured"
+        ? [{ images: { _count: "desc" } }, ...brandOrderFor(used.sort)]
+        : brandOrderFor(used.sort),
     skip: paging.cumulative ? 0 : (page - 1) * pageSize,
     take: paging.cumulative ? page * pageSize : pageSize,
     select: brandProductSelect,

@@ -60,7 +60,7 @@ test("an admin loads the client's label photos onto a medicine", async ({ page, 
     orderBy: { sortOrder: "asc" },
     select: { variant: true },
   });
-  expect(images.map((image) => image.variant)).toEqual([null, "blue-panel", "blue-wave"]);
+  expect(images.map((image) => image.variant)).toEqual(["blue-panel", "blue-wave"]);
 
   // Photos loaded from older copies (a different size) can be updated.
   await db.productImage.updateMany({ where: { productId: product.id }, data: { sizeBytes: 1 } });
@@ -75,7 +75,7 @@ test("an admin loads the client's label photos onto a medicine", async ({ page, 
     where: { productId: product.id },
     select: { id: true, sizeBytes: true },
   });
-  expect(updated).toHaveLength(3);
+  expect(updated).toHaveLength(2);
   expect(updated.every((image) => image.sizeBytes > 1)).toBe(true);
 
   // The Build Your Brand list card shows label 1 instead of the drawn pack.

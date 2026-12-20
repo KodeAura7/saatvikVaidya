@@ -1058,7 +1058,7 @@ export const admin = {
     variants: {
       title: "Variants",
       description: (max: number) =>
-        `Build Your Brand: the label variants buyers pick from, in this order (1 to ${max}). Rename them, add or remove them. Removing a variant turns its photos into general photos.`,
+        `Build Your Brand: the label variants buyers pick from, in this order (1 to ${max}). Rename them, add or remove them. Removing a variant moves its photos to the first variant.`,
       name: (n: number) => `Variant ${n} name`,
       add: "Add variant",
       remove: (n: number) => `Remove variant ${n}`,
@@ -1073,13 +1073,22 @@ export const admin = {
     images: {
       title: "Images",
       description: (max: number, size: string) =>
-        `Up to ${max} photos; the first general photo is the main image. JPG, PNG or WebP, up to ${size} each. Square photos of 1200 × 1200 px work best.`,
+        `Up to ${max} photos. Mark any photo as the shop's main photo or a gallery photo. JPG, PNG or WebP, up to ${size} each. Square photos of 1200 × 1200 px work best.`,
       variantNote:
-        "For a Build Your Brand product, mark a photo with a label variant: when a buyer picks that variant, the site shows its photo. Variants without a photo show the drawn pack. Variant photos are not shown in the shop.",
-      variant: "Shows for",
-      variantFor: (n: number) => `Image ${n} shows for`,
-      variantHelp: "General photos show in the shop and on listings.",
-      variantGeneral: "General (main photo and gallery)",
+        "For a Build Your Brand product every photo belongs to a template (variant): when a buyer picks that template, the site shows its photo. A template without a photo is not offered. Any template photo can also be the shop's main photo or a gallery photo.",
+      variant: "Template",
+      variantFor: (n: number) => `Image ${n} template`,
+      variantHelp: "Type a new template name in “Upload several photos at once”, or add templates under Variants above.",
+      galleryBadge: "In the shop gallery",
+      shopUse: {
+        label: (n: number) => `Image ${n} in the shop`,
+        uploadLabel: "In the shop",
+        auto: "Automatic",
+        none: "Not in the shop",
+        main: "Main photo",
+        gallery: "Gallery photo",
+        help: "Automatic: the first photo of a product is its main photo.",
+      },
       variantBadge: (name: string) => `Variant: ${name}`,
       bulkLink: "Upload several photos at once",
       saveFirst: "Save the product first, then add its images here.",

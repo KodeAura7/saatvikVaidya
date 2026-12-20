@@ -115,7 +115,7 @@ export const catalogue = {
     yourPrice: "Your price",
     percentOff: (n: number) => `${n}% off`,
     guestBanner: {
-      text: "Register now to get bulk discounts on every medicine.",
+      text: "Register now to get up to 50% discount",
       action: "Register now",
     },
     inStock: "In stock",

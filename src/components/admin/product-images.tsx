@@ -27,8 +27,10 @@ export type ProductImageItem = {
   id: number;
   src: string;
   alt: string;
-  /** The Build Your Brand variant key this photo is for; null: a general photo. */
+  /** The Build Your Brand template (variant key) this photo is for; null on a non-Brand product. */
   variant: string | null;
+  /** Where the shop shows it: "main", "gallery", or null (not in the shop). */
+  shopUse: string | null;
 };
 
 export type ProductImagesProps = {
@@ -59,7 +61,6 @@ export function ProductImages({
   deleteAction,
   altAction,
 }: ProductImagesProps) {
-  const mainId = images.find((image) => image.variant === null)?.id;
   return (
     <section
       id="images"
@@ -106,7 +107,8 @@ export function ProductImages({
                 className="size-24 shrink-0 rounded-md border border-line bg-surface-alt object-contain"
               />
               <div className="flex min-w-0 flex-1 flex-col gap-2">
-                {image.id === mainId && <Badge>{text.main}</Badge>}
+                {image.shopUse === "main" && <Badge>{text.main}</Badge>}
+                {image.shopUse === "gallery" && <Badge variant="orange">{text.galleryBadge}</Badge>}
                 {image.variant && (
                   <Badge variant="orange">
                     {text.variantBadge(nameFor(image.variant, variantList))}
@@ -168,12 +170,9 @@ function nameFor(key: string, variants: BrandVariant[]) {
   return variants.find((variant) => variant.key === key)?.name ?? key;
 }
 
-/** The chip value for a general photo (variant keys never look like this). */
-const GENERAL = "__general";
-
 /**
- * "Shows for" as chips: general, or one Build Your Brand label variant. The
- * choice is sent as the hidden `variant` field ("" for a general photo).
+ * "Template" as chips: one of the product's Build Your Brand label variants.
+ * The choice is sent as the hidden `variant` field.
  */
 function VariantChips({
   label,
@@ -190,17 +189,14 @@ function VariantChips({
   help?: string;
   className?: string;
 }) {
-  const [value, setValue] = useState(defaultValue ?? "");
+  const [value, setValue] = useState(defaultValue ?? names[0]?.key ?? "");
   return (
     <div className={className}>
       <ChoiceChips
         label={label}
-        options={[
-          { value: GENERAL, label: text.variantGeneral },
-          ...names.map((variant) => ({ value: variant.key, label: variant.name })),
-        ]}
-        value={value || GENERAL}
-        onValueChange={(next) => setValue(next === GENERAL ? "" : next)}
+        options={names.map((variant) => ({ value: variant.key, label: variant.name }))}
+        value={value}
+        onValueChange={setValue}
         error={error}
       />
       <input type="hidden" name="variant" value={value} />
@@ -208,6 +204,43 @@ function VariantChips({
     </div>
   );
 }
+
+/** Where the shop shows a photo: nowhere, as the main photo, or in the gallery. */
+function ShopUseChips({
+  label,
+  defaultValue,
+  withAuto = false,
+  help,
+  className,
+}: {
+  label: string;
+  defaultValue: string | null;
+  /** Upload only: leave it to the server (main if the product has none yet). */
+  withAuto?: boolean;
+  help?: string;
+  className?: string;
+}) {
+  const [value, setValue] = useState(withAuto ? AUTO : (defaultValue ?? ""));
+  return (
+    <div className={className}>
+      <ChoiceChips
+        label={label}
+        options={[
+          ...(withAuto ? [{ value: AUTO, label: text.shopUse.auto }] : []),
+          { value: "", label: text.shopUse.none },
+          { value: "main", label: text.shopUse.main },
+          { value: "gallery", label: text.shopUse.gallery },
+        ]}
+        value={value}
+        onValueChange={setValue}
+      />
+      {value !== AUTO && <input type="hidden" name="shopUse" value={value} />}
+      {help && <p className="mt-1.5 text-small text-muted">{help}</p>}
+    </div>
+  );
+}
+
+const AUTO = "__auto";
 
 /** A photo's description and, for a Build Your Brand product, its variant. */
 function DetailsForm({
@@ -246,6 +279,7 @@ function DetailsForm({
       ) : (
         <input type="hidden" name="variant" value={image.variant ?? ""} />
       )}
+      <ShopUseChips label={text.shopUse.label(position)} defaultValue={image.shopUse} className="w-full" />
       <Button type="submit" variant="secondary" size="sm" loading={pending} className="sm:mb-1">
         {text.saveAlt}
       </Button>
@@ -367,8 +401,8 @@ function UploadForm({
         />
         {variants && (
           <VariantChips
-            // A new key after each upload puts the choice back to general,
-            // like the form reset does for the other fields.
+            // A new key after each upload puts the choice back to the first
+            // template, like the form reset does for the other fields.
             key={uploads}
             label={text.variant}
             names={names}
@@ -378,6 +412,14 @@ function UploadForm({
             className="sm:col-span-2"
           />
         )}
+        <ShopUseChips
+          key={`shop-${uploads}`}
+          label={text.shopUse.uploadLabel}
+          defaultValue={null}
+          withAuto
+          help={text.shopUse.help}
+          className="sm:col-span-2"
+        />
       </div>
       <div>
         <Button

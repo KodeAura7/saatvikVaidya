@@ -221,8 +221,8 @@ const cardSelect = {
   brand: { select: { name: true } },
   form: { select: { name: true, glyph: true } },
   images: {
-    where: { variant: null },
-    orderBy: byOrder,
+    where: { shopUse: { not: null } },
+    orderBy: [{ shopUse: "desc" }, ...byOrder],
     take: 1,
     select: { id: true, alt: true },
   },
@@ -355,8 +355,12 @@ export async function listCatalogue(
   const page = Math.min(filters.page, pageCount);
   const rows = await db.product.findMany({
     where,
-    // Products with photos first, whatever the chosen sort.
-    orderBy: [{ images: { _count: "desc" } }, ...orderFor(filters.sort, viewer)],
+    // Products with photos first only in the default (featured) view. A sort
+    // the shopper chose (A to Z, price, newest) is applied to the whole list.
+    orderBy:
+      filters.sort === "featured"
+        ? [{ images: { _count: "desc" } }, ...orderFor(filters.sort, viewer)]
+        : orderFor(filters.sort, viewer),
     skip: cumulative ? 0 : (page - 1) * CATALOGUE_PAGE_SIZE,
     take: cumulative ? page * CATALOGUE_PAGE_SIZE : CATALOGUE_PAGE_SIZE,
     select: cardSelect,
@@ -407,8 +411,12 @@ export async function readProductPage(
         orderBy: byOrder,
         select: { key: true, name: true },
       },
-      // Build Your Brand variant photos belong to that page only.
-      images: { where: { variant: null }, orderBy: byOrder, select: { id: true, alt: true } },
+      // The photos the admin marked for the shop ("main" first, then "gallery").
+      images: {
+        where: { shopUse: { not: null } },
+        orderBy: [{ shopUse: "desc" }, ...byOrder],
+        select: { id: true, alt: true },
+      },
       bulkTiers: { select: { minQuantity: true, pricePaise: true } },
       sections: { orderBy: byOrder, select: { id: true, label: true, body: true } },
     },

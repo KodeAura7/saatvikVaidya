@@ -391,7 +391,8 @@ export function VariantsEditor({
                       <ExternalLink aria-hidden className="size-4" />
                     </Link>
                   </div>
-                  <PhotoStrip
+                  {/* Every photo belongs to a template now; only older leftovers show here. */}
+                  {general.length > 0 && <PhotoStrip
                     size="sm"
                     label={copy.group.general}
                     productId={product.id}
@@ -400,7 +401,7 @@ export function VariantsEditor({
                     variantName={null}
                     images={general}
                     addLabel={copy.group.addGeneral(product.name)}
-                  />
+                  />}
                   {failed[product.id] && (
                     <p role="alert" className="text-small font-bold text-danger">
                       {failed[product.id]}

@@ -1126,10 +1126,14 @@ model ProductImage {
   contentType String   @db.VarChar(64)
   sizeBytes   Int
   alt         String   @db.VarChar(200)
-  /// Null: a general photo (shop gallery; the first is the main image).
-  /// A variant key (ProductVariant.key): shown on the Build Your Brand page
-  /// when that variant is picked, and nowhere else.
+  /// A variant key (ProductVariant.key): the photo of that Build Your Brand
+  /// template, shown on its page when the variant is picked. Null only on a
+  /// product that is not a Build Your Brand one.
   variant     String?  @db.VarChar(24)
+  /// Where the photo also shows in the shop: "main" (the product's card and
+  /// first gallery photo; one per product), "gallery", or null (not in the
+  /// shop). Any variant photo can be either.
+  shopUse     String?  @db.VarChar(8)
   sortOrder   Int      @default(0)
   createdAt   DateTime @default(now())
 

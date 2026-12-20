@@ -176,7 +176,7 @@ export const hindi: Record<string, string> = {
   "Choose pack and quantity": "पैक और मात्रा चुनें",
   "Pay & track": "भुगतान करें और ट्रैक करें",
   "Review your confirmed invoice": "अपना कन्फ़र्म इनवॉइस देखें",
-  "Register now to get bulk discounts on every medicine.": "हर दवा पर बल्क डिस्काउंट पाने के लिए अभी रजिस्टर करें।",
+  "Register now to get up to 50% discount": "50% तक की छूट पाने के लिए अभी रजिस्टर करें।",
   "Register now": "अभी रजिस्टर करें",
   "Stock your clinic from trusted brands. Choose packs, review your cart and follow each delivery.": "भरोसेमंद ब्रांड्स से अपना क्लिनिक स्टॉक करें। पैक चुनें, कार्ट देखें और हर डिलीवरी को ट्रैक करें।",
   "Browse the catalogue": "कैटलॉग देखें",
