@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { RecipeForm } from "@/components/admin/inventory-forms";
-import { InventoryTabs } from "@/components/admin/inventory-tabs";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { buttonClasses } from "@/components/ui/button";
 import { inventory as copy } from "@/content/inventory";
@@ -33,7 +32,6 @@ export default async function RecipePage({ params }: PageProps<"/admin/inventory
           </Link>
         }
       />
-      <InventoryTabs active="b2b" />
       <p className="mt-4 text-sm font-bold text-ink">{text.makeable(makeable, "units")}</p>
       {!product.brandEligible && <p className="mt-1 text-sm text-muted">{text.notLaunch}</p>}
       <div className="mt-6 max-w-3xl">

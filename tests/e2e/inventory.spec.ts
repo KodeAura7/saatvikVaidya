@@ -45,7 +45,7 @@ test("the admin manages finished goods in B2C Inventory", async ({ page, baseURL
 
   await page.goto("/admin/inventory");
   await expect(page).toHaveURL(/\/admin\/inventory\/b2c/);
-  await expect(page.getByRole("link", { name: copy.tabs.b2b })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: copy.tabs.label })).toHaveCount(0);
   await page.getByRole("searchbox", { name: copy.b2c.filters.search }).fill(name);
   await page.getByRole("searchbox", { name: copy.b2c.filters.search }).press("Enter");
   await expect(main(page).getByRole("row", { name: new RegExp(name) })).toBeVisible();
@@ -195,6 +195,8 @@ test("the admin sets up components and a recipe in B2B Inventory", async ({ page
   await expect(page).toHaveURL(/status=low/);
   await expect(components).toContainText(adminCopy.common.noResults);
   await expect(row).toBeVisible();
+  // Back to the top: a button scrolled under the sticky header would fail the target-size check.
+  await page.evaluate(() => window.scrollTo(0, 0));
   await checkPage(page, errors);
 });
 

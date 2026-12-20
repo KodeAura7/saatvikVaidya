@@ -5,7 +5,6 @@ import { DataTable, EmptyRow, TBody, THead, Td, Th, Tr } from "@/components/admi
 import { AdjustForm, ReceiveForm, SettingsForm, WriteOffButton } from "@/components/admin/inventory-forms";
 import { MovementsTable } from "@/components/admin/inventory-movements";
 import { InventoryStats } from "@/components/admin/inventory-stats";
-import { InventoryTabs } from "@/components/admin/inventory-tabs";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
@@ -44,7 +43,6 @@ export default async function B2cItemPage({ params }: PageProps<"/admin/inventor
           </Link>
         }
       />
-      <InventoryTabs active="b2c" />
       <InventoryStats
         label={item.name}
         stats={[

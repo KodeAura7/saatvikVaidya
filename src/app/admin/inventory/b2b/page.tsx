@@ -11,7 +11,6 @@ import { ColumnsMenu, MultiFilter, UrlSelect } from "@/components/admin/list-fil
 import { BulkProvider, RowCheck, SelectAllCheck } from "@/components/admin/product-bulk";
 import { RefreshButton } from "@/components/admin/refresh-button";
 import { InventoryStats } from "@/components/admin/inventory-stats";
-import { InventoryTabs } from "@/components/admin/inventory-tabs";
 import { MovementsTable } from "@/components/admin/inventory-movements";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { Pagination } from "@/components/admin/pagination";
@@ -209,7 +208,6 @@ export default async function B2bInventoryPage({ searchParams }: PageProps<"/adm
           </div>
         }
       />
-      <InventoryTabs active="b2b" />
       <p className="mt-4 max-w-3xl text-sm text-muted">{text.intro}</p>
       <InventoryStats
         label={text.metaTitle}
