@@ -82,6 +82,8 @@ export function ProductCustomiser({
     variants.find((variant) => variant.key === theme)?.style ?? "classic-green";
   const photo = photos[theme];
   const renderOption = (option: BrandVariant, rail = false) => {
+    const position =
+      variants.findIndex((variant) => variant.key === option.key) + 1;
     const active = option.key === theme;
     return (
       <button
@@ -93,7 +95,7 @@ export function ProductCustomiser({
         className={cn(
           "flex shrink-0 snap-start flex-col items-center rounded-lg border-2 bg-surface-alt text-center font-bold text-ink transition focus-visible:ring-3 focus-visible:ring-brand/20",
           rail
-            ? "w-full gap-1 p-1 text-[0.62rem] leading-tight"
+            ? "relative size-14 justify-center p-0.5 text-[0.7rem]"
             : "w-22 gap-1.5 p-2 text-xs",
           active
             ? "border-brand bg-brand-soft"
@@ -115,10 +117,22 @@ export function ProductCustomiser({
             name={name}
             detail={detail}
             size="sm"
-            className={rail ? "w-9" : "w-14"}
+            className={rail ? "w-8" : "w-14"}
           />
         )}
-        <span className="w-full [overflow-wrap:anywhere]">{option.name}</span>
+        {rail ? (
+          <>
+            <span className="sr-only">{option.name}</span>
+            <span
+              aria-hidden="true"
+              className="absolute right-0 bottom-0 rounded-tl-md bg-brand-soft px-1 text-[0.65rem]"
+            >
+              {position}
+            </span>
+          </>
+        ) : (
+          <span className="w-full [overflow-wrap:anywhere]">{option.name}</span>
+        )}
       </button>
     );
   };
@@ -157,7 +171,17 @@ export function ProductCustomiser({
             <span className="svs-rep">{text.previewBadge}</span>
           </div>
         </div>
-        <small>{text.designView}</small>
+        <small>
+          {text.designView}
+          <span className="svs-designcount">
+            {" · "}
+            {Math.max(
+              1,
+              variants.findIndex((variant) => variant.key === theme) + 1,
+            )}{" "}
+            / {variants.length}
+          </span>
+        </small>
         <p className="svs-proofcaption">{text.designNote}</p>
       </div>
 
