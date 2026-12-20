@@ -1,11 +1,12 @@
 import { getSession } from "@/server/auth/session";
 import { intId } from "@/server/admin/form";
 import { getStorage } from "@/server/storage";
-import { findViewableThreadImage } from "@/server/threads/threads";
+import { findViewableThreadImage, isPreviewImage } from "@/server/threads/threads";
 
 // GET /api/thread-images/[id]: an image shared in a Dr. Talk thread, for any
-// signed-in member (like the threads themselves). Signed-out visitors, a
-// wrong id or a hidden thread get the same 404. An id always points at the
+// signed-in member (like the threads themselves). Signed-out visitors get only
+// the images of the newest thread (the preview); for them, as for a wrong id
+// or a hidden thread, anything else is the same 404. An id always points at the
 // same file, so the browser may keep it for a while.
 
 function notFound() {
@@ -17,9 +18,9 @@ function notFound() {
 
 export async function GET(_request: Request, { params }: RouteContext<"/api/thread-images/[id]">) {
   const session = await getSession();
-  if (!session) return notFound();
   const id = intId.safeParse((await params).id);
   if (!id.success) return notFound();
+  if (!session && !(await isPreviewImage(id.data))) return notFound();
 
   const image = await findViewableThreadImage(id.data);
   if (!image) return notFound();

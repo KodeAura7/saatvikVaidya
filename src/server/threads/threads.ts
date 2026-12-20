@@ -329,29 +329,50 @@ export async function listThreads(
 /** How many pinned talks the first page of a feed shows at most. */
 const pinnedLimit = 20;
 
+/** The id of the newest visible thread: the only one a signed-out visitor sees in full. */
+async function newestThreadId(): Promise<number | null> {
+  const row = await db.thread.findFirst({
+    where: { hidden: false },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    select: { id: true },
+  });
+  return row?.id ?? null;
+}
+
 /**
- * What a signed-out visitor may see: the newest thread only, with the body cut
- * short on the server and no poll, images or counts of votes. The rest of the
- * page is a blurred placeholder, so nothing else reaches the browser.
+ * What a signed-out visitor may see: the newest thread, with the body cut
+ * short on the server, plus its photos, video and poll (voting still needs
+ * sign-in). Any other thread comes without media. The rest of the page is a
+ * blurred placeholder, so nothing else reaches the browser.
  */
 export async function previewThread(id?: number): Promise<ThreadView | null> {
   const row = await db.thread.findFirst({
     where: { hidden: false, ...(id ? { id } : {}) },
-    orderBy: { createdAt: "desc" },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
     select: threadSelect(""),
   });
   if (!row) return null;
   const thread = toThread(row, "");
   const cut = thread.body.length > threadLimits.previewChars;
+  const showMedia = !id || (await newestThreadId()) === row.id;
   return {
     ...thread,
     body: cut
       ? `${thread.body.slice(0, threadLimits.previewChars).trimEnd()}…`
       : thread.body,
-    poll: null,
-    images: [],
+    poll: showMedia ? thread.poll : null,
+    images: showMedia ? thread.images : [],
     likedByMe: false,
   };
+}
+
+/** True if a signed-out visitor may see this image: it belongs to the newest visible thread. */
+export async function isPreviewImage(imageId: number): Promise<boolean> {
+  const newest = await newestThreadId();
+  if (newest === null) return false;
+  return (
+    (await db.threadImage.count({ where: { id: imageId, threadId: newest } })) > 0
+  );
 }
 
 export type ReplyPage = {
