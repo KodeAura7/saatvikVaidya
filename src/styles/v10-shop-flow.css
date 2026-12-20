@@ -119,3 +119,10 @@
 .svs-qtyrow{display:flex;align-items:flex-end;gap:10px;flex-wrap:wrap}.svs-qtyrow small{padding-bottom:.45rem}.svs-batchquote{border:1px solid #e3d3a2;border-radius:10px;padding:.7rem .85rem;background:#fffae9;color:#4c472d;font-size:.94rem;display:grid;gap:.3rem}.svs-batchquote>div{display:flex;justify-content:space-between;gap:12px;align-items:baseline;flex-wrap:wrap}.svs-batchquote>div:last-child{font-weight:750;color:#213d27}.svs-batchquote b{white-space:nowrap;font-variant-numeric:tabular-nums}.svs-savings{color:#26613e;font-size:.88rem}
 .svs-cartlineprice{display:block;color:#28543a;font-weight:750;font-size:.9rem;min-height:1.2em;margin:.24rem 0}.svs-review li label{margin-right:.5rem}
 @media(max-width:560px){.svs-cardprice>strong{font-size:1rem}.svs-slabs>div{grid-template-columns:repeat(3,minmax(0,1fr))}.svs-configurator>button{justify-self:stretch}.svs-baseprice{padding:.6rem .7rem}}
+/* Label themes: a left rail beside the picture on small screens; the row under the facts on larger ones. */
+.svs-designstage{display:block}.svs-variantrail{display:none}
+@media(max-width:820px){
+.svs-designstage{display:flex;align-items:flex-start;gap:8px}.svs-designstage>.svs-art{flex:1;min-width:0}
+.svs-variantrail{display:flex;flex:0 0 64px;flex-direction:column;gap:6px;max-height:240px;overflow-y:auto}
+.svs-variantdesktop{display:none}
+}
