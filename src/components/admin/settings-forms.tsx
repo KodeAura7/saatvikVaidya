@@ -5,6 +5,7 @@ import {
   saveAnnouncementAction,
   saveContactAction,
   saveCourseSectionsAction,
+  saveBrandBatchesAction,
   saveDiscountAction,
   savePaymentAction,
   saveSellerAction,
@@ -23,6 +24,7 @@ import {
 } from "@/components/admin/form-fields";
 import { Button } from "@/components/ui/button";
 import { adminSettings as copy } from "@/content/admin-site";
+import { MAX_BATCH_STEPS } from "@/lib/brand";
 import { indianStates } from "@/lib/india";
 import { idleForm, type FormState } from "@/server/admin/form";
 
@@ -65,6 +67,7 @@ export type SettingsFormsProps = {
   announcement: { enabled: boolean; text: string; href: string };
   shipping: { fee: string; freeFrom: string };
   discount: { percent: string };
+  brandBatches: Record<string, string>;
   payment: {
     payeeName: string;
     upiId: string;
@@ -107,7 +110,7 @@ export type SettingsFormsProps = {
   comingSoon?: boolean;
 };
 
-export function SettingsForms({ contact, announcement, shipping, discount, payment, seller, switches, courseSections, comingSoon = false }: SettingsFormsProps) {
+export function SettingsForms({ contact, announcement, shipping, discount, brandBatches, payment, seller, switches, courseSections, comingSoon = false }: SettingsFormsProps) {
   const g = copy.groups;
   return (
     <div className="mt-6 flex max-w-4xl flex-col gap-8">
@@ -224,6 +227,20 @@ export function SettingsForms({ contact, announcement, shipping, discount, payme
       <SettingsForm action={saveDiscountAction} title={g.discount.title} initial={discount}>
         {(values) => (
           <TextField name="percent" label={g.discount.percent} help={g.discount.percentHelp} values={values} inputMode="numeric" maxLength={2} required />
+        )}
+      </SettingsForm>
+
+      <SettingsForm action={saveBrandBatchesAction} title={g.brandBatches.title} initial={brandBatches}>
+        {(values) => (
+          <>
+            <p className="text-sm text-muted">{g.brandBatches.help}</p>
+            {Array.from({ length: MAX_BATCH_STEPS }, (_, i) => (
+              <div key={i} className="grid grid-cols-2 gap-3">
+                <TextField name={`step${i}Qty`} label={g.brandBatches.qty(i + 1)} values={values} inputMode="numeric" maxLength={7} optional />
+                <TextField name={`step${i}Percent`} label={g.brandBatches.percent(i + 1)} values={values} inputMode="numeric" maxLength={2} optional />
+              </div>
+            ))}
+          </>
         )}
       </SettingsForm>
 

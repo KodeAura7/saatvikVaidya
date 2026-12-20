@@ -91,6 +91,15 @@ export type SettingValues = {
    */
   "pricing.discount": { percent: number };
   /**
+   * Build Your Brand batch savings: from each quantity, this percent off the
+   * product's branded price. Used for every product that has no batch prices
+   * of its own. Quantities rise and so do the percents. Editable in
+   * /admin/settings; an empty list means no batch savings.
+   */
+  "brand.batchDiscounts": {
+    steps: readonly { minQuantity: number; percent: number }[];
+  };
+  /**
    * Where customers pay when PAYMENT_PROVIDER=manual: they place the order,
    * then pay by UPI QR code or bank transfer, and an admin marks it paid.
    * `upiId` makes the QR code (amount and order number filled in); empty
@@ -191,6 +200,14 @@ export const settingDefaults: SettingValues = {
   "ebooks.downloads": { enabled: true },
   "site.announcement": { enabled: false, text: "", href: null },
   "pricing.discount": { percent: 20 },
+  "brand.batchDiscounts": {
+    steps: [
+      { minQuantity: 100, percent: 2 },
+      { minQuantity: 250, percent: 4 },
+      { minQuantity: 500, percent: 6 },
+      { minQuantity: 1000, percent: 8 },
+    ],
+  },
   // Placeholders until the client sends the firm's UPI and bank details.
   "payment.manual": {
     payeeName: "Saatvik Vaidya",

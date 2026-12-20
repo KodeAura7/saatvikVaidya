@@ -2,6 +2,7 @@ import "server-only";
 import { updateTag } from "next/cache";
 import { z } from "zod";
 import { adminSettings as copy } from "@/content/admin-site";
+import { MAX_BATCH_STEPS } from "@/lib/brand";
 import { settingDefaults, type SettingKey, type SettingValues } from "@/content/settings";
 import { db } from "@/server/db";
 import { contentTags } from "@/server/content/cache";
@@ -14,7 +15,7 @@ import { blankToNull, checkbox, fieldErrorsOf, optionalLinkTarget } from "./form
 // the cached settings so the site shows the change at once. Call it from a
 // server action (updateTag only works there).
 
-export type SettingsGroup = "contact" | "announcement" | "courseSections" | "shipping" | "discount" | "payment" | "seller" | "switches";
+export type SettingsGroup = "contact" | "announcement" | "courseSections" | "shipping" | "discount" | "brandBatches" | "payment" | "seller" | "switches";
 
 export const settingsGroups: readonly SettingsGroup[] = [
   "contact",
@@ -22,6 +23,7 @@ export const settingsGroups: readonly SettingsGroup[] = [
   "courseSections",
   "shipping",
   "discount",
+  "brandBatches",
   "payment",
   "seller",
   "switches",
@@ -96,6 +98,38 @@ const forms = {
       .transform(Number)
       .pipe(z.number().min(0, errors.percent).max(90, errors.percent)),
   }),
+  // Rows "step0Qty"/"step0Percent" ...: a row left empty is not used.
+  brandBatches: z
+    .object(
+      Object.fromEntries(
+        Array.from({ length: MAX_BATCH_STEPS }, (_, i) => [
+          [`step${i}Qty`, z.string().trim().regex(/^(\d{1,7})?$/, errors.batch).default("")],
+          [`step${i}Percent`, z.string().trim().regex(/^(\d{1,2})?$/, errors.batch).default("")],
+        ]).flat(),
+      ) as Record<string, z.ZodDefault<z.ZodString>>,
+    )
+    .superRefine((v, ctx) => {
+      let lastQty = 0;
+      let lastPercent = 0;
+      for (let i = 0; i < MAX_BATCH_STEPS; i++) {
+        const qty = v[`step${i}Qty`] ?? "";
+        const percent = v[`step${i}Percent`] ?? "";
+        if (!qty && !percent) continue;
+        const field = qty ? `step${i}Percent` : `step${i}Qty`;
+        if (!qty || !percent) {
+          ctx.addIssue({ code: "custom", path: [field], message: errors.batch });
+          continue;
+        }
+        if (Number(qty) < 2 || Number(qty) <= lastQty) {
+          ctx.addIssue({ code: "custom", path: [`step${i}Qty`], message: errors.batchOrder });
+        }
+        if (Number(percent) < 1 || Number(percent) > 90 || Number(percent) <= lastPercent) {
+          ctx.addIssue({ code: "custom", path: [`step${i}Percent`], message: errors.batchOrder });
+        }
+        lastQty = Number(qty);
+        lastPercent = Number(percent);
+      }
+    }),
   payment: z.object({
     payeeName: text(80, errors.text),
     upiId: z.string({ error: errors.upi }).trim().max(80, errors.upi),
@@ -174,6 +208,17 @@ export function parseSettingsForm(
     case "discount": {
       const v = parsed.data as z.infer<typeof forms.discount>;
       changes["pricing.discount"] = { percent: v.percent };
+      break;
+    }
+    case "brandBatches": {
+      const v = parsed.data as Record<string, string>;
+      const steps: { minQuantity: number; percent: number }[] = [];
+      for (let i = 0; i < MAX_BATCH_STEPS; i++) {
+        if (v[`step${i}Qty`] && v[`step${i}Percent`]) {
+          steps.push({ minQuantity: Number(v[`step${i}Qty`]), percent: Number(v[`step${i}Percent`]) });
+        }
+      }
+      changes["brand.batchDiscounts"] = { steps };
       break;
     }
     case "payment":
@@ -309,7 +354,7 @@ export async function readSettingHistory(take = 12) {
 
 /** Everything the settings page shows, read straight through getSetting(). */
 export async function readSettingsForAdmin() {
-  const [phone, supportNote, popular, tagline, shipping, discount, seller, announcement, checkout, coins, ebooks, maintenance, payment, courseSections] =
+  const [phone, supportNote, popular, tagline, shipping, discount, brandBatches, seller, announcement, checkout, coins, ebooks, maintenance, payment, courseSections] =
     await Promise.all([
       getSetting("contact.phone"),
       getSetting("contact.supportNote"),
@@ -317,6 +362,7 @@ export async function readSettingsForAdmin() {
       getSetting("footer.tagline"),
       getSetting("checkout.shipping"),
       getSetting("pricing.discount"),
+      getSetting("brand.batchDiscounts"),
       getSetting("invoice.seller"),
       getSetting("site.announcement"),
       getSetting("checkout.enabled"),
@@ -326,5 +372,5 @@ export async function readSettingsForAdmin() {
       getSetting("payment.manual"),
       getSetting("courses.sections"),
     ]);
-  return { phone, supportNote, popular, tagline, shipping, discount, seller, announcement, checkout, coins, ebooks, maintenance, payment, courseSections };
+  return { phone, supportNote, popular, tagline, shipping, discount, brandBatches, seller, announcement, checkout, coins, ebooks, maintenance, payment, courseSections };
 }

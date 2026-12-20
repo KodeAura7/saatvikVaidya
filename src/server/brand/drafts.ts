@@ -6,6 +6,7 @@ import {
   brandSorts,
   type BrandSort,
   brandTermsOf,
+  type BatchStep,
   type BrandTerms,
 } from "@/lib/brand";
 import { packLabel } from "@/lib/brand";
@@ -15,6 +16,7 @@ import type { LabelProblem, LabelValues } from "@/lib/label";
 import { CATALOGUE_PAGE_SIZE, medicineTypes, productImageSrc, productSystems } from "@/lib/catalogue";
 import { searchWhere } from "@/server/catalogue/products";
 import { listedSizeWhere, sizeOptionsFor, type SizeOption } from "@/server/catalogue/sizes";
+import { getSetting } from "@/server/content/settings";
 import { db } from "@/server/db";
 import { makeableByProduct } from "@/server/inventory/availability";
 import { saveLabelDetails } from "./labels";
@@ -105,12 +107,18 @@ export type BrandProduct = {
   sizes: SizeOption[];
 };
 
+/** The admin's batch-saving steps (the same for every product without its own). */
+export async function getBatchSteps(): Promise<readonly BatchStep[]> {
+  return (await getSetting("brand.batchDiscounts")).steps;
+}
+
 export function toBrandProduct(
   row: BrandProductRow,
   makeable: number | null = null,
   sizes: SizeOption[] = [],
+  batchSteps: readonly BatchStep[] = [],
 ): BrandProduct | null {
-  const terms = row.active && !row.comingSoon ? brandTermsOf(row) : null;
+  const terms = row.active && !row.comingSoon ? brandTermsOf(row, batchSteps) : null;
   if (!terms) return null;
   const image = row.images[0];
   return {
@@ -342,14 +350,15 @@ export async function listBrandProducts(
     select: brandProductSelect,
   });
   const ids = rows.map((row) => row.id);
-  const [makeable, sizes] = await Promise.all([
+  const [makeable, sizes, batchSteps] = await Promise.all([
     makeableByProduct(ids),
     sizeOptionsFor(ids, brandProductWhere),
+    getBatchSteps(),
   ]);
   return {
     filters: { ...used, page },
     products: rows.flatMap(
-      (row) => toBrandProduct(row, makeable.get(row.id) ?? null, sizes.get(row.id)) ?? [],
+      (row) => toBrandProduct(row, makeable.get(row.id) ?? null, sizes.get(row.id), batchSteps) ?? [],
     ),
     total,
     page,
@@ -373,7 +382,12 @@ export async function findBrandProduct(
     select: brandProductSelect,
   });
   if (!row) return null;
-  return toBrandProduct(row, (await makeableByProduct([productId], client)).get(productId) ?? null);
+  return toBrandProduct(
+    row,
+    (await makeableByProduct([productId], client)).get(productId) ?? null,
+    [],
+    await getBatchSteps(),
+  );
 }
 
 /** One eligible product by its slug, or null (the product's page at /launch/[slug]). */
@@ -384,7 +398,7 @@ export async function findBrandProductBySlug(slug: string): Promise<BrandProduct
     makeableByProduct([row.id]),
     sizeOptionsFor([row.id], brandProductWhere),
   ]);
-  return toBrandProduct(row, makeable.get(row.id) ?? null, sizes.get(row.id));
+  return toBrandProduct(row, makeable.get(row.id) ?? null, sizes.get(row.id), await getBatchSteps());
 }
 
 export type BrandVariantPhoto = { src: string; alt: string };
@@ -475,8 +489,9 @@ export async function savePackaging(
       select: { productId: true, product: { select: brandProductSelect } },
     });
     const mrpProblems = new Map<number, "missing" | "low" | "high">();
+    const batchSteps = await getBatchSteps();
     for (const row of cart) {
-      const product = toBrandProduct(row.product);
+      const product = toBrandProduct(row.product, null, [], batchSteps);
       // A product no longer open for branding is reported by the cart itself.
       if (!product) continue;
       const problem = packMrpProblem(

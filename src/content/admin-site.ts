@@ -70,6 +70,12 @@ export const adminSettings = {
       percentHelp:
         "Taken off every price for everyone, including professional and bulk prices. Shown on the site as a percentage off with the old price struck through. Enter 0 to turn it off.",
     },
+    brandBatches: {
+      title: "Build Your Brand: batch savings",
+      help: 'Shown on every Build Your Brand product as "Save n%" batches, unless the product has batch prices of its own. Quantity and percent both rise from one row to the next. Leave a row empty to not use it.',
+      qty: (n: number) => `Batch ${n}: from quantity`,
+      percent: (n: number) => `Batch ${n}: save (%)`,
+    },
     payment: {
       title: "Payment details (QR and bank)",
       payeeName: "Name shown to customers",
@@ -120,6 +126,9 @@ export const adminSettings = {
     link: 'Use a site path such as "/coins", or "modal:sign-in".',
     announcementText: "Add the text to show.",
     percent: "Enter a whole number from 0 to 90.",
+    batch: "Enter whole numbers, and fill both the quantity and the percent.",
+    batchOrder:
+      "Quantity and percent must be higher than the row above (percent 1 to 90, quantity 2 or more).",
     money: "Enter an amount in rupees, such as 80 or 99.50.",
     addressLines: "Add one to three lines, each up to 120 characters.",
     state: "Choose a state.",
