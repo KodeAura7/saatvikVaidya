@@ -251,7 +251,10 @@ function CourseCard({
           aria-hidden
           className="absolute top-3 -right-12 size-32 rounded-full border-[20px] border-white/8"
         />
-        <span className="relative text-[11px] font-extrabold tracking-[0.1em] text-gold-light uppercase">
+        <span className="relative flex flex-wrap items-center gap-2 text-[11px] font-extrabold tracking-[0.1em] text-gold-light uppercase">
+          {course.badge && (
+            <span className="rounded-full bg-white px-2 py-0.5 text-brand-dark">{course.badge}</span>
+          )}
           {course.meta.value}
         </span>
         <span

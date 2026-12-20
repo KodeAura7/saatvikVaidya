@@ -43,7 +43,7 @@ export function createLocalDiskStorage(root: string): Storage {
       }
     },
 
-    async get(key) {
+    async get(key, range) {
       const path = pathOf(key);
       const info = await stat(path).catch((error: NodeJS.ErrnoException) => {
         if (error.code === "ENOENT") return null;
@@ -53,7 +53,7 @@ export function createLocalDiskStorage(root: string): Storage {
       return {
         size: info.size,
         body: Readable.toWeb(
-          createReadStream(path),
+          createReadStream(path, range ? { start: range.start, end: range.end } : undefined),
         ) as ReadableStream<Uint8Array>,
       };
     },

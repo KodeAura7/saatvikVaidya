@@ -73,6 +73,7 @@ export async function searchCourses(
         instructor: true,
         active: true,
         status: true,
+        offerState: true,
         pricePaise: true,
       },
     }),

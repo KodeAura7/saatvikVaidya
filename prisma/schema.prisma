@@ -793,9 +793,67 @@ model CourseTeaser {
   cartItems       CartItem[]
   orderItems      OrderItem[]
   feedback        CourseFeedback[]
+  /// Where staff reach the course team: shown on the course page.
+  contactNumber   String?          @db.VarChar(20)
+  /// The tile image on the course card (a path under /api/course-files/).
+  imageSrc        String?          @db.VarChar(300)
+  /// Open, closed, archived or coming soon (separate from `status`, which is staff review).
+  offerState      CourseOfferState @default(OPEN)
+  /// A highlight on the tile, e.g. "NEW" or "LIMITED TIME OFFER".
+  badge           String?          @db.VarChar(40)
+  /// The course page's tabs (Who it is for, Course documents, ...).
+  sections        CourseSection[]
+  files           CourseFile[]
 
   @@index([authorId])
   @@index([status])
+}
+
+enum CourseOfferState {
+  OPEN
+  CLOSED
+  ARCHIVE
+  COMING_SOON
+}
+
+/// One tab of a course page. `kind` is one of src/lib/course-sections.ts.
+model CourseSection {
+  id         Int          @id @default(autoincrement())
+  courseId   Int
+  course     CourseTeaser @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  sortOrder  Int          @default(0)
+  kind       String       @db.VarChar(24)
+  /// The tab's name when `kind` is "other".
+  customName String?      @db.VarChar(80)
+  /// Rich text, cleaned on the server before it is saved.
+  bodyHtml   String?      @db.Text
+  /// Picture or video shown above the text: { kind: "image" | "video", src }.
+  media      Json?
+  active     Boolean      @default(true)
+  /// Documents, videos, links and photos: [{ id, type, label, src }].
+  items      Json?
+  /// Download / preview buttons: [{ label, action, itemId }].
+  buttons    Json?
+  createdAt  DateTime     @default(now())
+  updatedAt  DateTime     @updatedAt
+
+  @@index([courseId, sortOrder])
+}
+
+/// A file staff uploaded for a course: tile image, document, photo or video.
+model CourseFile {
+  id          Int           @id @default(autoincrement())
+  /// Set when the course is saved; null while staff are still filling the form.
+  courseId    Int?
+  course      CourseTeaser? @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  fileKey     String        @unique @db.VarChar(191)
+  name        String        @db.VarChar(160)
+  contentType String        @db.VarChar(60)
+  sizeBytes   Int
+  uploadedBy  String?       @db.VarChar(64)
+  createdAt   DateTime      @default(now())
+
+  @@index([courseId])
 }
 
 /// A learner's rating and note on a course they enrolled in ("Past batches &

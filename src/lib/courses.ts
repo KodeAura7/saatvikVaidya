@@ -34,20 +34,32 @@ export function canTeach(user: { userTypeKey: string; verificationStatus: string
   return user.userTypeKey === "doctor" && user.verificationStatus === "approved";
 }
 
-type SaleFields = { active: boolean; status: string; pricePaise: number | null };
+type SaleFields = {
+  active: boolean;
+  status: string;
+  pricePaise: number | null;
+  /** Open, closed, archive or coming soon; only an open course can be bought. */
+  offerState?: string;
+};
 
 /** A course that can be bought now: shown, published and priced. */
 export function courseForSale(course: SaleFields): boolean {
   return (
     course.active &&
     course.status === "published" &&
+    (course.offerState === undefined || course.offerState === "OPEN") &&
     course.pricePaise !== null &&
     course.pricePaise > 0
   );
 }
 
 /** Listed on the site: shown and published (priced or not). */
-export const listedCourseWhere = { active: true, status: "published" } as const;
+/** Archived courses are not listed; people already enrolled can still open them. */
+export const listedCourseWhere = {
+  active: true,
+  status: "published",
+  offerState: { not: "ARCHIVE" },
+} as const;
 
 export type TextPart = { text: string; href?: string };
 

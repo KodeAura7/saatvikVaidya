@@ -1,6 +1,7 @@
 import { randomInt } from "node:crypto";
 import { test, expect, type Page } from "@playwright/test";
 import { admin as copy } from "../../src/content/admin";
+import { courseBuilder } from "../../src/content/course-builder";
 import {
   createPendingProfessional,
   e2eDb,
@@ -403,22 +404,16 @@ test.describe("as an admin", () => {
   });
 
   test("courses: add with a YouTube link, edit and delete", async ({ page }) => {
-    const key = `${E2E_CONTENT_PREFIX}course-${token()}`;
     const title = `E2E Course ${token()}`;
     await page.goto("/admin/content/courses/new");
     const form = main(page);
-    await form.getByLabel(copy.common.key, { exact: true }).fill(key);
-    await form.getByLabel(copy.courses.form.title).fill(title);
+    await form.getByLabel(copy.courses.form.title, { exact: true }).fill(title);
     await form.getByLabel(copy.courses.form.body).fill("What it covers.");
     await form.getByLabel(copy.courses.form.instructor).fill("Dr E2E");
     await form.getByLabel(copy.courses.form.duration).fill("2 days");
+    // The YouTube link sits in the folded "Home card" group.
+    await form.locator("summary").filter({ hasText: courseBuilder.basic.card }).click();
     await form.getByLabel(copy.courses.form.videoUrl).fill("https://evil.example/video");
-    await form
-      .getByLabel(copy.courses.form.tag, { exact: true })
-      .fill("SHORT COURSE");
-    await form.getByLabel(copy.courses.form.metaLabel).fill("Format");
-    await form.getByLabel(copy.courses.form.metaValue).fill("Online");
-    await form.getByLabel(copy.common.linkLabel).fill("View course");
     await form.getByRole("button", { name: copy.courses.add }).click();
     await expect(form.getByText(copy.courses.errors.videoUrl)).toBeVisible();
 
