@@ -171,18 +171,9 @@ export function ProductCustomiser({
             <span className="svs-rep">{text.previewBadge}</span>
           </div>
         </div>
-        <small>
-          {text.designView}
-          <span className="svs-designcount">
-            {" · "}
-            {Math.max(
-              1,
-              variants.findIndex((variant) => variant.key === theme) + 1,
-            )}{" "}
-            / {variants.length}
-          </span>
-        </small>
-        <p className="svs-proofcaption">{text.designNote}</p>
+        <small className="svs-designdesktop">{text.designView}</small>
+        <p className="svs-proofcaption svs-designdesktop">{text.designNote}</p>
+        <p className="svs-designpick">{text.designPick}</p>
       </div>
 
       <div className="svs-detailcopy">
