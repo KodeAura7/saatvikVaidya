@@ -344,7 +344,8 @@ export async function listBrandProducts(
   const page = Math.min(Math.max(1, filters.page ?? 1), pageCount);
   const rows = await db.product.findMany({
     where,
-    orderBy: brandOrderFor(used.sort),
+    // Products with photos first, whatever the chosen sort.
+    orderBy: [{ images: { _count: "desc" } }, ...brandOrderFor(used.sort)],
     skip: paging.cumulative ? 0 : (page - 1) * pageSize,
     take: paging.cumulative ? page * pageSize : pageSize,
     select: brandProductSelect,
