@@ -31,16 +31,76 @@ const errors = copy.errors;
 
 export const B2C_VIEWS = ["all", "low", "out", "expiring", "expired"] as const;
 export type B2cView = (typeof B2C_VIEWS)[number];
+/** The views that can be ticked together (All is the same as ticking none). */
+export const B2C_FILTER_VIEWS = ["low", "out", "expiring", "expired"] as const;
+export const B2C_PARTNERS = ["partner", "own"] as const;
 export const INVENTORY_PAGE_SIZE = 25;
+/** Rows-per-page choices on the inventory lists. */
+export const INVENTORY_PAGE_SIZES = [15, 25, 50, 100] as const;
 export const B2C_SORTS = ["name", "brand", "onHand", "reserved", "available", "expiry"] as const;
 export const B2C_SORT_DEFAULT: Sort<(typeof B2C_SORTS)[number]> = { key: "name", dir: "asc" };
 
+/** The optional columns of the B2C list (the product name is always there). */
+export const B2C_COLUMNS = ["brand", "onHand", "reserved", "available", "expiry", "threshold", "cost", "status"] as const;
+export type B2cColumn = (typeof B2C_COLUMNS)[number];
+export const B2C_COLUMN_DEFAULTS: readonly B2cColumn[] = ["brand", "onHand", "reserved", "available", "expiry", "status"];
+
+/** The optional columns of the B2B components list (the name is always there). */
+export const B2B_COLUMNS = ["type", "sku", "onHand", "reserved", "available", "threshold", "usedBy", "status"] as const;
+export type B2bColumn = (typeof B2B_COLUMNS)[number];
+export const B2B_COLUMN_DEFAULTS: readonly B2bColumn[] = ["type", "onHand", "reserved", "available", "status"];
+
+/** A value from the address as a list: `a,b`, a repeated `name=a&name=b`, or one value. */
+function listOf(value: unknown): string[] {
+  const parts = Array.isArray(value) ? value : [value];
+  return parts
+    .flatMap((part) => (typeof part === "string" ? part.split(",") : []))
+    .map((part) => part.trim())
+    .filter(Boolean);
+}
+
+/** The listed values that are allowed, once each, in the order of `allowed`. */
+function pickFrom<T extends string>(allowed: readonly T[], value: unknown): T[] {
+  const given = new Set(listOf(value));
+  return allowed.filter((entry) => given.has(entry));
+}
+
+/**
+ * Reads `cols` from the address: the shown columns, in the order to show
+ * them. Unknown or repeated names are dropped; a missing `cols` gives the
+ * defaults and `cols=none` shows only the name.
+ */
+export function parseInventoryColumns<T extends string>(raw: unknown, allowed: readonly T[], defaults: readonly T[]): T[] {
+  if (raw === undefined) return [...defaults];
+  const seen = new Set<string>();
+  const list: T[] = [];
+  for (const name of listOf(raw)) {
+    if (seen.has(name) || !(allowed as readonly string[]).includes(name)) continue;
+    seen.add(name);
+    list.push(name as T);
+  }
+  return list;
+}
+
+const pageSizeSchema = z
+  .preprocess(
+    (value) => (Array.isArray(value) ? value[0] : value),
+    z.coerce.number().refine((n): n is (typeof INVENTORY_PAGE_SIZES)[number] => (INVENTORY_PAGE_SIZES as readonly number[]).includes(n)),
+  )
+  .catch(INVENTORY_PAGE_SIZE);
+
 const b2cFilterSchema = z.object({
   q: z.preprocess(blankToNull, z.string().trim().max(100).nullable().catch(null)),
-  brandId: z.preprocess(blankToNull, z.coerce.number().int().positive().nullable().catch(null)),
-  partner: z.preprocess((value) => value === "1", z.boolean()),
-  view: z.enum(B2C_VIEWS).catch("all"),
+  brandIds: z.preprocess(
+    (value) => listOf(value).map(Number).filter((id) => Number.isInteger(id) && id > 0 && id <= 2_147_483_647),
+    z.array(z.number()).max(50),
+  ).catch([]),
+  /** "partner" and "own" are the two sides; both ticked is the same as none. */
+  partner: z.preprocess((value) => pickFrom(B2C_PARTNERS, listOf(value).map((v) => (v === "1" ? "partner" : v))), z.array(z.enum(B2C_PARTNERS))),
+  /** Several views OR together; none means all products. */
+  views: z.preprocess((value) => pickFrom(B2C_FILTER_VIEWS, value), z.array(z.enum(B2C_FILTER_VIEWS))),
   page: z.coerce.number().int().min(1).max(10_000).catch(1),
+  perPage: pageSizeSchema,
   sort: sortField(B2C_SORTS, B2C_SORT_DEFAULT),
 });
 export type B2cFilters = z.output<typeof b2cFilterSchema>;
@@ -49,10 +109,11 @@ export function parseB2cFilters(params: Record<string, string | string[] | undef
   const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
   return b2cFilterSchema.parse({
     q: first(params.q),
-    brandId: first(params.brand),
-    partner: first(params.partner),
-    view: first(params.view),
+    brandIds: params.brand,
+    partner: params.partner,
+    views: params.view,
     page: first(params.page),
+    perPage: params.perPage,
     sort: params.sort,
   });
 }
@@ -88,7 +149,8 @@ export type B2cOverview = {
   brands: { id: number; name: string; isPartner: boolean }[];
 };
 
-export async function readB2cOverview(filters: B2cFilters): Promise<B2cOverview> {
+/** Every product's stock row that matches the filters, in the chosen order, with the list's totals. */
+export async function readB2cMatching(filters: B2cFilters) {
   const [items, brands] = await Promise.all([
     db.stockItem.findMany({
       where: { kind: "finished", product: { isNot: null } },
@@ -106,7 +168,7 @@ export async function readB2cOverview(filters: B2cFilters): Promise<B2cOverview>
     }),
     db.brand.findMany({ orderBy: [{ name: "asc" }], select: { id: true, name: true, isPartner: true } }),
   ]);
-  const brandName = filters.brandId ? brands.find((brand) => brand.id === filters.brandId)?.name : undefined;
+  const brandNames = new Set(brands.filter((brand) => filters.brandIds.includes(brand.id)).map((brand) => brand.name));
   const all = items.map((item): B2cRow => {
     let sellable = 0;
     let nearest: Date | null = null;
@@ -150,20 +212,21 @@ export async function readB2cOverview(filters: B2cFilters): Promise<B2cOverview>
   const q = filters.q?.toLowerCase();
   const matching = all.filter((row) => {
     if (q && !`${row.name} ${row.packSize ?? ""} ${row.slug ?? ""}`.toLowerCase().includes(q)) return false;
-    if (brandName && row.brandName !== brandName) return false;
-    if (filters.partner && !row.isPartner) return false;
-    switch (filters.view) {
-      case "low":
-        return row.low;
-      case "out":
-        return row.sellable === 0;
-      case "expiring":
-        return row.soonBatches > 0;
-      case "expired":
-        return row.expiredBatches > 0;
-      default:
-        return true;
-    }
+    if (filters.brandIds.length > 0 && (!row.brandName || !brandNames.has(row.brandName))) return false;
+    if (filters.partner.length === 1 && row.isPartner !== (filters.partner[0] === "partner")) return false;
+    if (filters.views.length === 0) return true;
+    return filters.views.some((view) => {
+      switch (view) {
+        case "low":
+          return row.low;
+        case "out":
+          return row.sellable === 0;
+        case "expiring":
+          return row.soonBatches > 0;
+        default:
+          return row.expiredBatches > 0;
+      }
+    });
   });
   const filtered = sortRows(matching, filters.sort, (row, key) => {
     switch (key) {
@@ -177,11 +240,16 @@ export async function readB2cOverview(filters: B2cFilters): Promise<B2cOverview>
         return row[key];
     }
   });
-  const pageCount = Math.max(1, Math.ceil(filtered.length / INVENTORY_PAGE_SIZE));
+  return { filtered, counts, brands };
+}
+
+export async function readB2cOverview(filters: B2cFilters): Promise<B2cOverview> {
+  const { filtered, counts, brands } = await readB2cMatching(filters);
+  const pageCount = Math.max(1, Math.ceil(filtered.length / filters.perPage));
   const page = Math.min(filters.page, pageCount);
   return {
     filters: { ...filters, page },
-    rows: filtered.slice((page - 1) * INVENTORY_PAGE_SIZE, page * INVENTORY_PAGE_SIZE),
+    rows: filtered.slice((page - 1) * filters.perPage, page * filters.perPage),
     total: filtered.length,
     page,
     pageCount,
@@ -336,10 +404,15 @@ export const CAN_MAKE_SORT_DEFAULT: Sort<(typeof CAN_MAKE_SORTS)[number]> = { ke
 const first = (value: unknown) => (Array.isArray(value) ? value[0] : value);
 const searchText = z.preprocess((value) => blankToNull(first(value)), z.string().trim().max(100).nullable().catch(null));
 
+/** The statuses that can be ticked together (All is the same as ticking none). */
+export const COMPONENT_FILTER_STATUSES = ["low", "short", "made", "inactive", "ok"] as const;
+
 const b2bFilterSchema = z.object({
   q: searchText,
-  type: z.preprocess(first, z.enum(componentTypes).nullable().catch(null)),
-  status: z.preprocess(first, z.enum(COMPONENT_STATUSES).catch("all")),
+  types: z.preprocess((value) => pickFrom(componentTypes, value), z.array(z.enum(componentTypes))),
+  statuses: z.preprocess((value) => pickFrom(COMPONENT_FILTER_STATUSES, value), z.array(z.enum(COMPONENT_FILTER_STATUSES))),
+  cpage: z.preprocess(first, z.coerce.number().int().min(1).max(10_000).catch(1)),
+  perPage: pageSizeSchema,
   sort: sortField(COMPONENT_SORTS, COMPONENT_SORT_DEFAULT),
   pq: searchText,
   recipe: z.preprocess(first, z.enum(RECIPE_VIEWS).catch("all")),
@@ -349,14 +422,15 @@ const b2bFilterSchema = z.object({
 export type B2bFilters = z.output<typeof b2bFilterSchema>;
 
 export function parseB2bFilters(params: Record<string, string | string[] | undefined>): B2bFilters {
-  return b2bFilterSchema.parse(params);
+  // The list's `type` and `status` are the address's names for the ticked values.
+  return b2bFilterSchema.parse({ ...params, types: params.type, statuses: params.status });
 }
 
 /** A component's type key: its own type, or "base" / "other" by kind. */
 export const componentTypeOf = (row: Pick<ComponentRow, "componentType" | "kind">): string =>
   row.componentType ?? (row.kind === "base" ? "base" : "other");
 
-function componentMatches(row: ComponentRow, status: B2bFilters["status"]): boolean {
+function componentMatches(row: ComponentRow, status: (typeof COMPONENT_FILTER_STATUSES)[number]): boolean {
   switch (status) {
     case "low":
       return row.low;
@@ -366,10 +440,8 @@ function componentMatches(row: ComponentRow, status: B2bFilters["status"]): bool
       return row.madeToOrder;
     case "inactive":
       return !row.active;
-    case "ok":
-      return row.active && !row.low && !row.madeToOrder && row.available >= 0;
     default:
-      return true;
+      return row.active && !row.low && !row.madeToOrder && row.available >= 0;
   }
 }
 
@@ -378,12 +450,12 @@ export function filterB2b(overview: { components: ComponentRow[]; canMake: CanMa
   // Sorted by name first, so rows that tie on the chosen column stay A to Z.
   const byName = <T extends { name: string }>(rows: T[]) => sortRows(rows, { key: "name", dir: "asc" }, (row) => row.name);
   const q = filters.q?.toLowerCase();
-  const components = sortRows(
+  const allComponents = sortRows(
     byName(overview.components).filter(
       (row) =>
         (!q || `${row.name} ${row.sku ?? ""}`.toLowerCase().includes(q)) &&
-        (!filters.type || componentTypeOf(row) === filters.type) &&
-        componentMatches(row, filters.status),
+        (filters.types.length === 0 || (filters.types as string[]).includes(componentTypeOf(row))) &&
+        (filters.statuses.length === 0 || filters.statuses.some((status) => componentMatches(row, status))),
     ),
     filters.sort,
     (row, key) => (key === "type" ? (copy.componentTypes[componentTypeOf(row)] ?? componentTypeOf(row)) : row[key]),
@@ -413,10 +485,16 @@ export function filterB2b(overview: { components: ComponentRow[]; canMake: CanMa
       return row.makeable ?? Number.MAX_SAFE_INTEGER;
     },
   );
+  const componentPageCount = Math.max(1, Math.ceil(allComponents.length / filters.perPage));
+  const componentPage = Math.min(filters.cpage, componentPageCount);
   const pageCount = Math.max(1, Math.ceil(products.length / INVENTORY_PAGE_SIZE));
   const page = Math.min(filters.ppage, pageCount);
   return {
-    components,
+    /** Every matching component (for export). */
+    allComponents,
+    components: allComponents.slice((componentPage - 1) * filters.perPage, componentPage * filters.perPage),
+    componentPage,
+    componentPageCount,
     products: products.slice((page - 1) * INVENTORY_PAGE_SIZE, page * INVENTORY_PAGE_SIZE),
     productTotal: products.length,
     page,
@@ -521,14 +599,14 @@ const optionalText = (max: number, message: string) =>
   z.preprocess(blankToNull, z.string({ error: message }).trim().max(max, message).nullable());
 
 /** "2026-12-31" as a date (UTC midnight), or null when blank; undefined when not a date. */
-function parseDate(value: string | null | undefined): Date | null | undefined {
+export function parseDate(value: string | null | undefined): Date | null | undefined {
   if (value === null || value === undefined || value.trim() === "") return null;
   if (!/^\d{4}-\d{2}-\d{2}$/.test(value.trim())) return undefined;
   const date = new Date(`${value.trim()}T00:00:00.000Z`);
   return Number.isNaN(+date) || date.toISOString().slice(0, 10) !== value.trim() ? undefined : date;
 }
 
-function rupeesToPaise(value: string | null): number | null | undefined {
+export function rupeesToPaise(value: string | null): number | null | undefined {
   if (value === null || value.trim() === "") return null;
   if (!/^\d{1,7}(\.\d{1,2})?$/.test(value.trim())) return undefined;
   return Math.round(Number(value.trim()) * 100);

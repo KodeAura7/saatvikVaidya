@@ -1,25 +1,44 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Search } from "lucide-react";
+import { Download, Search, Upload } from "lucide-react";
+import { ActionMenu } from "@/components/admin/action-menu";
+import { AutoSubmit } from "@/components/admin/auto-submit";
 import { DataTable, EmptyRow, TBody, THead, Td, Th, Tr } from "@/components/admin/data-table";
+import { FilterChips } from "@/components/admin/filter-chips";
+import { InventoryBulkBar } from "@/components/admin/inventory-bulk";
+import { MovementsTable } from "@/components/admin/inventory-movements";
 import { InventoryStats } from "@/components/admin/inventory-stats";
 import { InventoryTabs } from "@/components/admin/inventory-tabs";
-import { MovementsTable } from "@/components/admin/inventory-movements";
+import { ColumnsMenu, MultiFilter, UrlSelect } from "@/components/admin/list-filters";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { Pagination } from "@/components/admin/pagination";
-import { AutoSubmit } from "@/components/admin/auto-submit";
+import { BulkProvider, RowCheck, SelectAllCheck } from "@/components/admin/product-bulk";
+import { RefreshButton } from "@/components/admin/refresh-button";
 import { SortTh } from "@/components/admin/sort-header";
-import { SortSelect } from "@/components/admin/sort-select";
 import { Badge } from "@/components/ui/badge";
-import { Button, buttonClasses } from "@/components/ui/button";
+import { buttonClasses } from "@/components/ui/button";
 import { inputClasses } from "@/components/ui/field";
 import { admin as adminCopy } from "@/content/admin";
 import { inventory as copy } from "@/content/inventory";
-import { listHref, sortParam } from "@/lib/admin-sort";
+import { inventoryTools as tools } from "@/content/inventory-tools";
+import { listHref, sortParam, sortValue } from "@/lib/admin-sort";
 import { cn } from "@/lib/cn";
-import { formatDate, formatNumber } from "@/lib/format";
+import { formatDate, formatNumber, formatPaise } from "@/lib/format";
 import { EXPIRY_WARN_DAYS } from "@/lib/inventory";
-import { B2C_SORT_DEFAULT, B2C_VIEWS, parseB2cFilters, readB2cOverview, readMovements } from "@/server/admin/inventory";
+import {
+  B2C_COLUMNS,
+  B2C_COLUMN_DEFAULTS,
+  B2C_FILTER_VIEWS,
+  B2C_PARTNERS,
+  B2C_SORT_DEFAULT,
+  INVENTORY_PAGE_SIZE,
+  INVENTORY_PAGE_SIZES,
+  parseB2cFilters,
+  parseInventoryColumns,
+  readB2cOverview,
+  readMovements,
+  type B2cColumn,
+} from "@/server/admin/inventory";
 import { requireAdmin } from "@/server/auth/session";
 
 export const metadata: Metadata = { title: copy.b2c.metaTitle };
@@ -29,25 +48,161 @@ const basePath = "/admin/inventory/b2c";
 
 export default async function B2cInventoryPage({ searchParams }: PageProps<"/admin/inventory/b2c">) {
   await requireAdmin("inventory");
-  const filters = parseB2cFilters(await searchParams);
+  const query = await searchParams;
+  const filters = parseB2cFilters(query);
+  const cols = parseInventoryColumns(query.cols, B2C_COLUMNS, B2C_COLUMN_DEFAULTS);
   const [overview, movements] = await Promise.all([
     readB2cOverview(filters),
     readMovements({ item: { kind: "finished" } }, 15),
   ]);
   const { rows, counts } = overview;
-  const filtered = Boolean(filters.q || filters.brandId || filters.partner || filters.view !== "all");
+  const filtered = Boolean(filters.q || filters.brandIds.length || filters.partner.length || filters.views.length);
+  const colsDefault = cols.join(",") === B2C_COLUMN_DEFAULTS.join(",");
   const params = {
     q: filters.q ?? undefined,
-    brand: filters.brandId ? String(filters.brandId) : undefined,
-    partner: filters.partner ? "1" : undefined,
-    view: filters.view === "all" ? undefined : filters.view,
+    brand: filters.brandIds.join(",") || undefined,
+    partner: filters.partner.join(",") || undefined,
+    view: filters.views.join(",") || undefined,
+    perPage: filters.perPage === INVENTORY_PAGE_SIZE ? undefined : String(filters.perPage),
     sort: sortParam(filters.sort, B2C_SORT_DEFAULT),
+    cols: colsDefault ? undefined : cols.join(",") || "none",
   };
-  const viewHref = (view: (typeof B2C_VIEWS)[number]) => listHref(basePath, { sort: params.sort, view }, "stock");
+  const viewHref = (view: (typeof B2C_FILTER_VIEWS)[number]) => listHref(basePath, { sort: params.sort, view }, "stock");
+
+  const viewOptions = B2C_FILTER_VIEWS.map((view) => ({ value: view, label: text.filters.views[view] }));
+  const brandOptions = overview.brands.map((brand) => ({
+    value: String(brand.id),
+    label: brand.isPartner ? `${brand.name} (${text.partner})` : brand.name,
+  }));
+  const partnerOptions = B2C_PARTNERS.map((value) => ({ value, label: tools.filters.partnerOptions[value] }));
+  const chipGroups = [
+    { name: "view", label: tools.filters.show, options: viewOptions, picked: filters.views as string[] },
+    { name: "brand", label: tools.filters.brand, options: brandOptions, picked: filters.brandIds.map(String) },
+    { name: "partner", label: tools.filters.partner, options: partnerOptions, picked: filters.partner as string[] },
+  ];
+  const chips = [
+    ...(filters.q
+      ? [{ key: "q", label: `${tools.searchLabel}: ${filters.q}`, href: listHref(basePath, { ...params, q: undefined }, "stock") }]
+      : []),
+    ...chipGroups.flatMap((group) =>
+      group.picked.map((value) => ({
+        key: `${group.name}:${value}`,
+        label: `${group.label}: ${group.options.find((o) => o.value === value)?.label ?? value}`,
+        href: listHref(basePath, { ...params, [group.name]: group.picked.filter((v) => v !== value).join(",") || undefined }, "stock"),
+      })),
+    ),
+  ];
+  const sortHref = (sort: typeof filters.sort) => listHref(basePath, { ...params, sort: sortParam(sort, B2C_SORT_DEFAULT) }, "stock");
+  // The export carries the filters (not the columns or the page).
+  const exportParams = { ...params, scope: "b2c", cols: undefined, perPage: undefined, sort: undefined };
+
+  const columnLabel = (column: B2cColumn) => tools.columns.b2c[column];
+  const sortable: Partial<Record<B2cColumn, "brand" | "onHand" | "reserved" | "available" | "expiry">> = {
+    brand: "brand",
+    onHand: "onHand",
+    reserved: "reserved",
+    available: "available",
+    expiry: "expiry",
+  };
+  const headCell = (column: B2cColumn) => {
+    const key = sortable[column];
+    return key ? (
+      <SortTh key={column} column={key} sort={filters.sort} href={sortHref}>
+        {column === "brand" ? text.columns.partner : columnLabel(column)}
+      </SortTh>
+    ) : (
+      <Th key={column}>{columnLabel(column)}</Th>
+    );
+  };
+  const bodyCell = (column: B2cColumn, row: (typeof rows)[number]) => {
+    switch (column) {
+      case "brand":
+        return (
+          <Td key={column} label={text.columns.partner}>
+            {row.brandName ? (
+              <span className="flex flex-wrap items-center gap-2">
+                {row.brandName}
+                {row.isPartner && <Badge variant="blue">{text.partner}</Badge>}
+              </span>
+            ) : (
+              text.noBrand
+            )}
+          </Td>
+        );
+      case "onHand":
+        return (
+          <Td key={column} label={columnLabel(column)}>
+            {formatNumber(row.onHand)}
+          </Td>
+        );
+      case "reserved":
+        return (
+          <Td key={column} label={columnLabel(column)}>
+            {formatNumber(row.reserved)}
+          </Td>
+        );
+      case "available":
+        return (
+          <Td key={column} label={columnLabel(column)} className="font-bold text-ink">
+            {formatNumber(row.sellable)}
+          </Td>
+        );
+      case "expiry":
+        return (
+          <Td key={column} label={columnLabel(column)} className="whitespace-nowrap">
+            {row.nearestExpiry ? formatDate(row.nearestExpiry) : text.noExpiry}
+          </Td>
+        );
+      case "threshold":
+        return (
+          <Td key={column} label={columnLabel(column)}>
+            {formatNumber(row.lowThreshold)}
+          </Td>
+        );
+      case "cost":
+        return (
+          <Td key={column} label={columnLabel(column)} className="whitespace-nowrap">
+            {row.purchaseCostPaise === null ? "–" : formatPaise(row.purchaseCostPaise)}
+          </Td>
+        );
+      default:
+        return (
+          <Td key={column} label={columnLabel(column)}>
+            <span className="flex flex-wrap gap-1.5">
+              {row.sellable === 0 ? <Badge variant="live">{text.badges.out}</Badge> : row.low && <Badge variant="orange">{text.badges.low}</Badge>}
+              {row.soonBatches > 0 && <Badge variant="gold">{text.badges.soon(row.soonBatches)}</Badge>}
+              {row.expiredBatches > 0 && <Badge variant="live">{text.badges.expired(row.expiredBatches)}</Badge>}
+              {row.sellable > 0 && !row.low && row.soonBatches === 0 && row.expiredBatches === 0 && <Badge variant="brand">{text.badges.ok}</Badge>}
+            </span>
+          </Td>
+        );
+    }
+  };
 
   return (
     <>
-      <AdminPageHeader eyebrow={copy.eyebrow} title={copy.title} description={copy.description} />
+      <AdminPageHeader
+        eyebrow={copy.eyebrow}
+        title={copy.title}
+        description={copy.description}
+        action={
+          <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+            <ActionMenu
+              label={tools.menus.import}
+              icon={<Upload aria-hidden className="size-4.5" />}
+              items={[{ href: "/admin/inventory/import?scope=b2c", label: tools.menus.importStock, icon: <Upload className="size-4" /> }]}
+            />
+            <ActionMenu
+              label={tools.menus.export}
+              icon={<Download aria-hidden className="size-4.5" />}
+              items={[
+                { href: listHref("/admin/inventory/export", exportParams), label: tools.menus.exportList, icon: <Download className="size-4" />, download: true },
+                { href: "/admin/inventory/export?scope=b2c&all=1", label: tools.menus.exportAll, icon: <Download className="size-4" />, download: true },
+              ]}
+            />
+          </div>
+        }
+      />
       <InventoryTabs active="b2c" />
       <p className="mt-4 max-w-3xl text-sm text-muted">{text.intro}</p>
 
@@ -73,161 +228,115 @@ export default async function B2cInventoryPage({ searchParams }: PageProps<"/adm
         </p>
       )}
 
-      <form
-        id="stock"
-        method="get"
-        action={`${basePath}#stock`}
-        role="search"
-        aria-label={text.filters.search}
-        className="mt-6 grid gap-3 rounded-xl border border-line bg-surface p-4 shadow-card sm:grid-cols-2 lg:grid-cols-[2fr_1fr_1fr_1.2fr_auto] scroll-mt-24"
-      >
-        <div className="flex flex-col">
-          <label htmlFor="inv-q" className="mb-1.5 text-xs font-extrabold text-ink">
-            {text.filters.search}
-          </label>
-          <span className="relative block">
-            <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted" />
-            <input
-              id="inv-q"
-              type="search"
-              name="q"
-              defaultValue={filters.q ?? ""}
-              placeholder={text.filters.searchPlaceholder}
-              maxLength={100}
-              className={cn(inputClasses, "pl-10")}
-            />
-          </span>
+      <div id="stock" className="mt-6 scroll-mt-24 rounded-lg border border-line bg-surface p-3 shadow-card">
+        <div className="flex flex-wrap items-center gap-2">
+          <form method="get" action={`${basePath}#stock`} role="search" aria-label={text.filters.search} className="min-w-52 flex-1">
+            <label htmlFor="inv-q" className="sr-only">
+              {text.filters.search}
+            </label>
+            <span className="relative block">
+              <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted" />
+              <input
+                id="inv-q"
+                type="search"
+                name="q"
+                defaultValue={filters.q ?? ""}
+                placeholder={text.filters.searchPlaceholder}
+                maxLength={100}
+                className={cn(inputClasses, "h-10 pl-10 text-sm")}
+              />
+            </span>
+            {/* The picked filters stay while the search changes. */}
+            {Object.entries(params).map(([name, value]) =>
+              name !== "q" && value ? <input key={name} type="hidden" name={name} value={value} /> : null,
+            )}
+            <AutoSubmit />
+          </form>
+          <MultiFilter name="view" label={tools.filters.show} options={viewOptions} selected={filters.views} allLabel={adminCopy.common.all} />
+          <MultiFilter name="brand" label={tools.filters.brand} options={brandOptions} selected={filters.brandIds.map(String)} allLabel={adminCopy.common.all} />
+          <MultiFilter name="partner" label={tools.filters.partner} options={partnerOptions} selected={filters.partner} allLabel={adminCopy.common.all} />
+          <UrlSelect
+            name="perPage"
+            label={tools.perPage}
+            value={String(filters.perPage)}
+            defaultValue={String(INVENTORY_PAGE_SIZE)}
+            options={INVENTORY_PAGE_SIZES.map((n) => ({ value: String(n), label: String(n) }))}
+          />
+          <UrlSelect
+            name="sort"
+            label={adminCopy.common.sortBy}
+            value={sortValue(filters.sort)}
+            defaultValue={sortValue(B2C_SORT_DEFAULT)}
+            options={
+              text.filters.sorts.some((o) => o.value === sortValue(filters.sort))
+                ? text.filters.sorts
+                : [...text.filters.sorts, { value: sortValue(filters.sort), label: adminCopy.common.customSort }]
+            }
+          />
+          <RefreshButton />
         </div>
-        <div className="flex flex-col">
-          <label htmlFor="inv-brand" className="mb-1.5 text-xs font-extrabold text-ink">
-            {text.filters.brand}
-          </label>
-          <select id="inv-brand" name="brand" defaultValue={filters.brandId ?? ""} className={cn(inputClasses, "cursor-pointer")}>
-            <option value="">{adminCopy.common.all}</option>
-            {overview.brands.map((brand) => (
-              <option key={brand.id} value={brand.id}>
-                {brand.name}
-                {brand.isPartner ? ` (${text.partner})` : ""}
-              </option>
-            ))}
-          </select>
-        </div>
-        <div className="flex flex-col">
-          <label htmlFor="inv-view" className="mb-1.5 text-xs font-extrabold text-ink">
-            {text.filters.view}
-          </label>
-          <select id="inv-view" name="view" defaultValue={filters.view} className={cn(inputClasses, "cursor-pointer")}>
-            {B2C_VIEWS.map((view) => (
-              <option key={view} value={view}>
-                {text.filters.views[view]}
-              </option>
-            ))}
-          </select>
-        </div>
-        <SortSelect id="inv-sort" sort={filters.sort} options={text.filters.sorts} />
-        <div className="flex items-end gap-2">
-          <Button type="submit" variant="secondary" className="flex-1 sm:flex-none">
-            {adminCopy.common.filter}
-          </Button>
-          {filtered && (
-            <Link href={listHref(basePath, { sort: params.sort }, "stock")} className={buttonClasses({ variant: "link" })}>
-              {adminCopy.common.clearFilters}
-            </Link>
-          )}
-        </div>
-        <label className="flex min-h-11 items-center gap-2 text-sm font-semibold text-ink sm:col-span-2 lg:col-span-5">
-          <input type="checkbox" name="partner" value="1" defaultChecked={filters.partner} className="size-4.5 accent-brand" />
-          {text.filters.partnerOnly}
-        </label>
-        <AutoSubmit />
-      </form>
+        <FilterChips chips={chips} clearHref={listHref(basePath, { sort: params.sort, perPage: params.perPage, cols: params.cols }, "stock")} />
+      </div>
 
-      <p className="mt-4 text-small text-muted">{text.count(overview.total)}</p>
-      <DataTable caption={text.metaTitle} className="mt-3">
-        <THead>
-          {(
-            [
-              ["name", text.columns.product],
-              ["brand", text.columns.partner],
-              ["onHand", text.columns.onHand],
-              ["reserved", text.columns.reserved],
-              ["available", text.columns.available],
-              ["expiry", text.columns.expiry],
-            ] as const
-          ).map(([column, label]) => (
-            <SortTh
-              key={column}
-              column={column}
-              sort={filters.sort}
-              href={(sort) => listHref(basePath, { ...params, sort: sortParam(sort, B2C_SORT_DEFAULT) }, "stock")}
-            >
-              {label}
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <p className="text-small text-muted">{text.count(overview.total)}</p>
+        <ColumnsMenu
+          label={tools.columnsButton}
+          title={tools.columnsTitle}
+          resetLabel={tools.columnsReset}
+          moveUp={tools.moveUp}
+          moveDown={tools.moveDown}
+          options={B2C_COLUMNS.map((c) => ({ value: c, label: columnLabel(c) }))}
+          selected={cols}
+          defaults={B2C_COLUMN_DEFAULTS}
+        />
+      </div>
+      <BulkProvider pageIds={rows.map((row) => row.id)}>
+        <SelectAllCheck phone label={tools.bulk.selectAll} />
+        <InventoryBulkBar scope="b2c" />
+        <DataTable caption={text.metaTitle} className="mt-2">
+          <THead>
+            <Th className="w-12">
+              <SelectAllCheck label={tools.bulk.selectAll} />
+            </Th>
+            <SortTh column="name" sort={filters.sort} href={sortHref}>
+              {text.columns.product}
             </SortTh>
-          ))}
-          <Th>{text.columns.status}</Th>
-          <Th>
-            <span className="sr-only">{text.columns.actions}</span>
-          </Th>
-        </THead>
-        <TBody>
-          {rows.length === 0 && <EmptyRow colSpan={8}>{filtered ? adminCopy.common.noResults : text.empty}</EmptyRow>}
-          {rows.map((row) => (
-            <Tr key={row.id}>
-              <Td>
-                <span className="font-bold text-ink">{row.name}</span>
-                {row.packSize && (
-                  <span className="ml-1.5 text-small font-semibold text-muted">{row.packSize}</span>
-                )}
-                {row.slug && <code className="block text-small text-muted">{row.slug}</code>}
-              </Td>
-              <Td label={text.columns.partner}>
-                {row.brandName ? (
-                  <span className="flex flex-wrap items-center gap-2">
-                    {row.brandName}
-                    {row.isPartner && <Badge variant="blue">{text.partner}</Badge>}
-                  </span>
-                ) : (
-                  text.noBrand
-                )}
-              </Td>
-              <Td label={text.columns.onHand}>{formatNumber(row.onHand)}</Td>
-              <Td label={text.columns.reserved}>{formatNumber(row.reserved)}</Td>
-              <Td label={text.columns.available} className="font-bold text-ink">
-                {formatNumber(row.sellable)}
-              </Td>
-              <Td label={text.columns.expiry} className="whitespace-nowrap">
-                {row.nearestExpiry ? formatDate(row.nearestExpiry) : text.noExpiry}
-              </Td>
-              <Td label={text.columns.status}>
-                <span className="flex flex-wrap gap-1.5">
-                  {row.sellable === 0 ? <Badge variant="live">{text.badges.out}</Badge> : row.low && <Badge variant="orange">{text.badges.low}</Badge>}
-                  {row.soonBatches > 0 && <Badge variant="gold">{text.badges.soon(row.soonBatches)}</Badge>}
-                  {row.expiredBatches > 0 && <Badge variant="live">{text.badges.expired(row.expiredBatches)}</Badge>}
-                  {row.sellable > 0 && !row.low && row.soonBatches === 0 && row.expiredBatches === 0 && <Badge variant="brand">{text.badges.ok}</Badge>}
-                </span>
-              </Td>
-              <Td>
-                <div className="max-md:mt-2 max-md:*:flex-1 md:flex md:justify-end">
-                  <Link
-                    href={`/admin/inventory/b2c/${row.id}`}
-                    aria-label={text.manageLabel(row.packSize ? `${row.name} ${row.packSize}` : row.name)}
-                    className={buttonClasses({ variant: "secondary", size: "sm" })}
-                  >
-                    {text.manage}
-                  </Link>
-                </div>
-              </Td>
-            </Tr>
-          ))}
-        </TBody>
-      </DataTable>
-      <Pagination
-        basePath="/admin/inventory/b2c"
-        params={params}
-        page={overview.page}
-        pageCount={overview.pageCount}
-        hash="stock"
-      />
+            {cols.map(headCell)}
+            <Th>
+              <span className="sr-only">{text.columns.actions}</span>
+            </Th>
+          </THead>
+          <TBody>
+            {rows.length === 0 && <EmptyRow colSpan={3 + cols.length}>{filtered ? adminCopy.common.noResults : text.empty}</EmptyRow>}
+            {rows.map((row) => (
+              <Tr key={row.id}>
+                <Td>
+                  <RowCheck id={row.id} name={row.name} label={tools.bulk.selectRow(row.name)} />
+                </Td>
+                <Td>
+                  <span className="font-bold text-ink">{row.name}</span>
+                  {row.packSize && <span className="ml-1.5 text-small font-semibold text-muted">{row.packSize}</span>}
+                  {row.slug && <code className="block text-small text-muted">{row.slug}</code>}
+                </Td>
+                {cols.map((column) => bodyCell(column, row))}
+                <Td>
+                  <div className="max-md:mt-2 max-md:*:flex-1 md:flex md:justify-end">
+                    <Link
+                      href={`/admin/inventory/b2c/${row.id}`}
+                      aria-label={text.manageLabel(row.packSize ? `${row.name} ${row.packSize}` : row.name)}
+                      className={buttonClasses({ variant: "secondary", size: "sm" })}
+                    >
+                      {text.manage}
+                    </Link>
+                  </div>
+                </Td>
+              </Tr>
+            ))}
+          </TBody>
+        </DataTable>
+      </BulkProvider>
+      <Pagination basePath={basePath} params={params} page={overview.page} pageCount={overview.pageCount} hash="stock" />
 
       <h2 className="mt-10 text-h3 text-ink">{text.recent}</h2>
       <MovementsTable rows={movements} caption={text.recent} showItem />
