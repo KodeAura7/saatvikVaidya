@@ -31,6 +31,11 @@ export type CourseCardItem = {
   hasVideo: boolean;
   /** Has the longer course write-up (the "Original prospectus" resource). */
   hasProspectus: boolean;
+  /** A highlight on the tile, e.g. "NEW". */
+  badge: string | null;
+  /** The tile picture (a course file path). */
+  imageSrc: string | null;
+  offerState: "OPEN" | "CLOSED" | "ARCHIVE" | "COMING_SOON";
 };
 
 export type LiveCardItem = {
@@ -87,6 +92,9 @@ async function readLearning(): Promise<{
       link: link(c.linkLabel, c.linkHref, `CourseTeaser ${c.key}`),
       pricePaise: courseForSale(c) ? c.pricePaise : null,
       href: courseForSale(c) ? courseHref(c.key) : null,
+      badge: c.badge,
+      imageSrc: c.imageSrc,
+      offerState: c.offerState,
       hasVideo: Boolean(c.videoUrl),
       hasProspectus: Boolean(c.details),
     })),

@@ -28,7 +28,12 @@ import {
 } from "@/server/admin/quiz";
 import { requireAdmin } from "@/server/auth/session";
 import { contentTags } from "@/server/content/cache";
+import { newUniqueCourseKey, removeStoredFiles, saveCourseSections } from "@/server/courses/builder";
 import { hasEnrolments, reviewCourse } from "@/server/courses/courses";
+import { courseBuilder as builderCopy } from "@/content/course-builder";
+import { sectionsInputSchema, type SectionInput } from "@/lib/course-sections";
+import { logAdminAction, diffFields } from "@/server/admin/audit";
+import { db } from "@/server/db";
 
 // Server actions for /admin/content/*. Each checks the admin session itself,
 // validates with Zod and, for homepage content, expires the homepage cache
@@ -53,20 +58,39 @@ function afterChange(kind: ContentKind | "quiz") {
   revalidatePath("/admin", "layout");
 }
 
+/** The course form's tabs, sent as one JSON field. Null when it can't be read. */
+function parseSections(values: Record<string, string>): SectionInput[] | null {
+  if (!values.sections) return [];
+  try {
+    const parsed = sectionsInputSchema.safeParse(JSON.parse(values.sections));
+    return parsed.success ? parsed.data : null;
+  } catch {
+    return null;
+  }
+}
+
 async function create(
   kind: ContentKind,
   formData: FormData,
 ): Promise<FormState> {
   const { user } = await requireAdmin("content");
   const values = formValues(formData);
-  const key = keySchema.safeParse(values.key);
+  const isCourse = kind === "course";
   const parsed = schemas[kind].safeParse(values);
-  if (!key.success || !parsed.success) {
+  // A course's key is made from its title; the others are typed in.
+  const key = isCourse
+    ? parsed.success
+      ? { success: true as const, data: await newUniqueCourseKey((parsed.data as { title: string }).title) }
+      : { success: true as const, data: "" }
+    : keySchema.safeParse(values.key);
+  const sections = isCourse ? parseSections(values) : [];
+  if (!key.success || !parsed.success || sections === null) {
     return {
       status: "error",
       fieldErrors: {
         ...(parsed.success ? {} : fieldErrorsOf(parsed.error)),
         ...(key.success ? {} : { key: copy.common.keyHelp }),
+        ...(sections === null ? { sections: builderCopy.errors.sectionsBroken } : {}),
       },
       values,
     };
@@ -80,6 +104,10 @@ async function create(
   );
   if (!result.ok) {
     return { status: "error", fieldErrors: result.fieldErrors, values };
+  }
+  if (isCourse) {
+    const imageSrc = (parsed.data as { imageSrc: string | null }).imageSrc;
+    await db.$transaction((tx) => saveCourseSections(tx, result.id, sections ?? [], imageSrc));
   }
   afterChange(kind);
   redirect(`${listPath[kind]}?notice=created`);
@@ -95,10 +123,14 @@ async function update(
   if (!id.success) notFound();
   const values = formValues(formData);
   const parsed = schemas[kind].safeParse(values);
-  if (!parsed.success) {
+  const sections = kind === "course" ? parseSections(values) : [];
+  if (!parsed.success || sections === null) {
     return {
       status: "error",
-      fieldErrors: fieldErrorsOf(parsed.error),
+      fieldErrors: {
+        ...(parsed.success ? {} : fieldErrorsOf(parsed.error)),
+        ...(sections === null ? { sections: builderCopy.errors.sectionsBroken } : {}),
+      },
       values,
     };
   }
@@ -113,7 +145,13 @@ async function update(
   if (!result.ok) {
     return { status: "error", fieldErrors: result.fieldErrors, values };
   }
+  if (kind === "course") {
+    const imageSrc = (parsed.data as { imageSrc: string | null }).imageSrc;
+    const unused = await db.$transaction((tx) => saveCourseSections(tx, id.data, sections ?? [], imageSrc));
+    await removeStoredFiles(unused);
+  }
   afterChange(kind);
+  revalidatePath("/courses", "layout");
   redirect(`${listPath[kind]}?notice=saved`);
 }
 
@@ -125,7 +163,13 @@ async function remove(kind: ContentKind, formData: FormData): Promise<void> {
   if (kind === "course" && (await hasEnrolments(id.data))) {
     redirect(`${listPath.course}?error=enrolments`);
   }
+  // Its uploaded files go with it (read before the course row disappears).
+  const files = kind === "course" ? await db.courseFile.findMany({ where: { courseId: id.data }, select: { id: true, fileKey: true } }) : [];
   await deleteContent(kind, id.data, user.id);
+  if (files.length) {
+    await db.courseFile.deleteMany({ where: { id: { in: files.map((file) => file.id) } } });
+    await removeStoredFiles(files.map((file) => file.fileKey));
+  }
   afterChange(kind);
   redirect(`${listPath[kind]}?notice=deleted`);
 }
@@ -172,6 +216,31 @@ export async function updateCourseAction(
 }
 export async function deleteCourseAction(formData: FormData) {
   return remove("course", formData);
+}
+
+/** The Active switch on the course list: shows or hides a course on the site. */
+export async function setCourseActiveAction(id: number, active: boolean): Promise<{ ok: boolean }> {
+  const { user } = await requireAdmin("content");
+  const parsed = intId.safeParse(id);
+  if (!parsed.success) return { ok: false };
+  const done = await db.$transaction(async (tx) => {
+    const course = await tx.courseTeaser.findUnique({ where: { id: parsed.data }, select: { active: true } });
+    if (!course) return false;
+    if (course.active === active) return true;
+    await tx.courseTeaser.update({ where: { id: parsed.data }, data: { active } });
+    await logAdminAction(tx, {
+      actorId: user.id,
+      action: "course.update",
+      resource: "CourseTeaser",
+      resourceId: parsed.data,
+      changes: diffFields({ active: course.active }, { active }),
+    });
+    return true;
+  });
+  if (!done) return { ok: false };
+  afterChange("course");
+  revalidatePath("/courses", "layout");
+  return { ok: true };
 }
 
 /** Staff approve (list) or send back a doctor's course (B2). */

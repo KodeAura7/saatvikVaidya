@@ -11,6 +11,7 @@ import { logAdminAction } from "@/server/admin/audit";
 import { youtubeUrlSchema } from "@/server/admin/content";
 import { fieldErrorsOf, optionalPrice, optionalText, requiredText } from "@/server/admin/form";
 import { db } from "@/server/db";
+import { readCourseSections, type CourseSectionView } from "./builder";
 import { createNotifications } from "@/server/notifications/notifications";
 import { sendCourseEnrolled, sendCourseReviewed, sendCourseSubmitted } from "@/server/notify/courses";
 
@@ -103,6 +104,12 @@ export type CoursePage = {
   /** Only for enrolled buyers, the author and staff. */
   accessDetails: string | null;
   canSeeAccess: boolean;
+  offerState: "OPEN" | "CLOSED" | "ARCHIVE" | "COMING_SOON";
+  badge: string | null;
+  /** Where to call about the course (blank: the site's number). */
+  contactNumber: string | null;
+  /** The tabs staff built, active ones only. Empty: the page uses the older fixed sections. */
+  sections: CourseSectionView[];
 };
 
 /**
@@ -117,7 +124,7 @@ export async function readCoursePage(key: string, viewer: CourseViewer): Promise
   });
   if (!course) return null;
   const paidCount = (await enrolmentCounts([course.id])).get(course.id) ?? 0;
-  const listed = course.active && course.status === "published";
+  const listed = course.active && course.status === "published" && course.offerState !== "ARCHIVE";
   const isAdmin = viewer?.role === "admin";
   const isAuthor = viewer !== null && course.authorId === viewer.id;
   const enrolled = viewer ? (await enrolledCourseIds(viewer.id, [course.id])).has(course.id) : false;
@@ -161,6 +168,10 @@ export async function readCoursePage(key: string, viewer: CourseViewer): Promise
     isAuthor,
     accessDetails: canSeeAccess ? course.accessDetails : null,
     canSeeAccess,
+    offerState: course.offerState,
+    badge: course.badge,
+    contactNumber: course.contactNumber,
+    sections: (await readCourseSections(course.id)).filter((section) => section.active),
   };
 }
 

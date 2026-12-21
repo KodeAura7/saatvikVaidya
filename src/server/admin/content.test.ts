@@ -59,6 +59,7 @@ const courseForm = {
   videoUrl: "https://www.youtube.com/watch?v=abc123",
   linkLabel: "View course",
   linkHref: "",
+  offerState: "OPEN",
   sortOrder: "10",
   active: "on",
 };
@@ -256,6 +257,32 @@ describe("courses", () => {
       duration: "2 days",
       videoUrl: "https://www.youtube.com/watch?v=abc123",
     });
+  });
+
+  it("gives the card text sensible defaults and checks the new fields", () => {
+    const base = { sortOrder: "1" };
+    const parsed = courseInputSchema.parse({
+      ...base,
+      title: "Only a title",
+      offerState: "COMING_SOON",
+      badge: "NEW",
+      contactNumber: "+91 98765 43210",
+      imageSrc: "/api/course-files/7",
+    });
+    expect(parsed).toMatchObject({
+      tag: "NEW",
+      body: "",
+      metaLabel: "Duration",
+      metaValue: "Self-paced",
+      linkLabel: "View course",
+      offerState: "COMING_SOON",
+      contactNumber: "+91 98765 43210",
+      imageSrc: "/api/course-files/7",
+    });
+    expect(courseInputSchema.safeParse({ ...base, title: "", offerState: "OPEN" }).success).toBe(false);
+    expect(courseInputSchema.safeParse({ ...base, title: "x", offerState: "PAUSED" }).success).toBe(false);
+    expect(courseInputSchema.safeParse({ ...base, title: "x", offerState: "OPEN", contactNumber: "12" }).success).toBe(false);
+    expect(courseInputSchema.safeParse({ ...base, title: "x", offerState: "OPEN", imageSrc: "https://evil.test/a.png" }).success).toBe(false);
   });
 
   it("accepts only https YouTube links", () => {

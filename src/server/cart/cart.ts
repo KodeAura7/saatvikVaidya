@@ -259,7 +259,7 @@ export type CourseIssue = { kind: "unavailable" } | { kind: "enrolled" };
 export async function addCourseToCart(owner: CartOwner, courseId: number): Promise<CartChange> {
   const course = await db.courseTeaser.findUnique({
     where: { id: courseId },
-    select: { active: true, status: true, pricePaise: true },
+    select: { active: true, status: true, pricePaise: true, offerState: true },
   });
   if (!course || !courseForSale(course)) return { ok: false, error: { kind: "unavailable" } };
   if (owner.kind === "user" && (await enrolledCourseIds(owner.userId, [courseId])).has(courseId)) {
@@ -406,6 +406,7 @@ export const cartCourseSelect = {
   instructor: true,
   active: true,
   status: true,
+  offerState: true,
   pricePaise: true,
   gstRate: true,
 } satisfies Prisma.CourseTeaserSelect;

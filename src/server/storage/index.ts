@@ -14,12 +14,16 @@ export interface Storage {
   /** Saves `body` under `key`, replacing any file already there. */
   put(key: string, body: Uint8Array): Promise<void>;
   /** The file, or null if there's none under `key`. */
-  get(key: string): Promise<StoredFile | null>;
+  get(key: string, range?: ByteRange): Promise<StoredFile | null>;
   /** Removes the file; does nothing if it's already gone. */
   delete(key: string): Promise<void>;
 }
 
+/** Inclusive byte positions, as in an HTTP Range header. */
+export type ByteRange = { start: number; end: number };
+
 export type StoredFile = {
+  /** The whole file's size, even when only a range is streamed. */
   size: number;
   /** The contents, streamed (ebooks and images can be large). */
   body: ReadableStream<Uint8Array>;

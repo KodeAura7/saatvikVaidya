@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { courseCategoryKeys, courseHref, type CourseCategoryKey } from "@/lib/courses";
 import { courses as copy } from "@/content/courses";
+import { badgeTone } from "@/content/course-builder";
 import type { CourseCardItem } from "@/server/content/pages";
 
 const text = copy.v3;
@@ -233,18 +234,28 @@ export function CoursesAcademy({ courses }: { courses: CourseCardItem[] }) {
               return (
                 <article key={course.key} className="ac-card ac-tile">
                   <Link className="ac-tile-link" href={courseHref(course.key)}>
+                    {course.badge && (
+                      <span className="ac-badge" data-tone={badgeTone(course.badge)}>
+                        {course.badge}
+                      </span>
+                    )}
                     <div
                       className="ac-art"
                       aria-hidden
                       style={{ ["--ac-art-bg" as string]: artBg[key] }}
                     >
-                      <svg
-                        className="ac-drawing"
-                        viewBox="0 0 24 24"
-                        style={{ stroke: "#2c5a43", strokeWidth: 0.5, width: "42%", height: "70%" }}
-                      >
-                        {icons[tones[key]]}
-                      </svg>
+                      {course.imageSrc ? (
+                        // eslint-disable-next-line @next/next/no-img-element -- our own file route
+                        <img className="ac-tile-img" src={course.imageSrc} alt="" loading="lazy" />
+                      ) : (
+                        <svg
+                          className="ac-drawing"
+                          viewBox="0 0 24 24"
+                          style={{ stroke: "#2c5a43", strokeWidth: 0.5, width: "42%", height: "70%" }}
+                        >
+                          {icons[tones[key]]}
+                        </svg>
+                      )}
                     </div>
                     <div className="ac-tile-copy">
                       <span className="ac-tile-status">{course.tag}</span>

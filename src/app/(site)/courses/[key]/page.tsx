@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { CourseSections } from "@/components/site/courses/course-sections";
+import { badgeTone, courseBuilder } from "@/content/course-builder";
 import { CourseEnrol } from "@/components/site/courses/course-enrol";
 import { courses as copy } from "@/content/courses";
 import { signInPath } from "@/lib/auth-routes";
@@ -36,11 +38,20 @@ export default async function CoursePage({ params }: PageProps<"/courses/[key]">
   const loaded = await load((await params).key);
   const course = loaded?.course;
   if (!course) notFound();
-  const [inCart, phone, sections] = await Promise.all([
+  const [inCart, sitePhone, sections] = await Promise.all([
     course.forSale && !course.enrolled && !course.awaitingPaymentOrderId ? courseInCart(await currentCartOwner(), course.id) : false,
     getSetting("contact.phone"),
     getSetting("courses.sections"),
   ]);
+  const phone = course.contactNumber ?? sitePhone;
+  const stateNote =
+    course.offerState === "COMING_SOON"
+      ? { title: courseBuilder.page.comingSoon, text: courseBuilder.page.comingSoonText }
+      : course.offerState === "CLOSED"
+        ? { title: courseBuilder.page.closed, text: courseBuilder.page.closedText }
+        : course.offerState === "ARCHIVE"
+          ? { title: courseBuilder.page.archived, text: courseBuilder.page.archivedText }
+          : null;
   const exploreItems = course.explore
     ? course.explore.split(/\r?\n/).map((line) => line.trim()).filter(Boolean)
     : [...sections.explore.items];
@@ -76,10 +87,13 @@ export default async function CoursePage({ params }: PageProps<"/courses/[key]">
         <div className="ac-detail" data-course={course.key}>
           <div className="ac-main">
             <header className="ac-head">
-              <div className="ac-eyebrow">{course.tag}</div>
+              <div className="ac-eyebrow">
+                {course.tag}
+                {course.badge && <span className="ac-badge" data-tone={badgeTone(course.badge)} style={{ position: "static", marginInlineStart: "0.6rem" }}>{course.badge}</span>}
+              </div>
               <h1>{course.title}</h1>
               {course.instructor && <span className="ac-pill">{text.by(course.instructor)}</span>}
-              <p className="ac-lead">{course.body}</p>
+              {course.body && <p className="ac-lead">{course.body}</p>}
             </header>
             {course.preview && (
               <section className="ac-panel">
@@ -106,6 +120,10 @@ export default async function CoursePage({ params }: PageProps<"/courses/[key]">
               </section>
             )}
 
+            {course.sections.length > 0 ? (
+              <CourseSections sections={course.sections} />
+            ) : (
+              <>
             <section className="ac-panel" aria-labelledby="course-audience">
               <h2 id="course-audience">{sections.audience.title}</h2>
               <p>{course.audience ?? sections.audience.text}</p>
@@ -154,6 +172,9 @@ export default async function CoursePage({ params }: PageProps<"/courses/[key]">
               </section>
             )}
 
+              </>
+            )}
+
             {course.canSeeAccess && (
               <section className="ac-panel" aria-labelledby="course-access">
                 {course.enrolled ? (
@@ -185,7 +206,19 @@ export default async function CoursePage({ params }: PageProps<"/courses/[key]">
           {!course.enrolled && (
             <aside className="ac-side" aria-label={text.price}>
               <div className="ac-side-inner">
-                {course.forSale && course.pricePaise !== null ? (
+                {stateNote ? (
+                  <>
+                    <div className="ac-eyebrow">{stateNote.title}</div>
+                    <h2>{stateNote.title}</h2>
+                    <p>{stateNote.text}</p>
+                    <div className="ac-action-stack">
+                      <a className="ac-btn ac-primary" href={telHref(phone)}>
+                        {sym("clinical", bookPath)}
+                        <span className="sv-side-label">{courseBuilder.page.call(phone)}</span>
+                      </a>
+                    </div>
+                  </>
+                ) : course.forSale && course.pricePaise !== null ? (
                   <>
                     <div className="ac-eyebrow">{text.price}</div>
                     <h2>{formatPaise(course.pricePaise)}</h2>

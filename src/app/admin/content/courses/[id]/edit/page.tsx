@@ -6,11 +6,14 @@ import { CourseReview } from "@/components/admin/course-review";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { admin as copy } from "@/content/admin";
 import { courses as coursesCopy } from "@/content/courses";
+import { legacySections } from "@/lib/course-legacy";
+import type { SectionInput } from "@/lib/course-sections";
 import { courseHref } from "@/lib/courses";
 import { paiseToRupeeInput } from "@/lib/format";
 import { getCourse } from "@/server/admin/content";
 import { fieldValuesOf, intId } from "@/server/admin/form";
 import { requireAdmin } from "@/server/auth/session";
+import { readCourseSections } from "@/server/courses/builder";
 import { enrolmentCounts } from "@/server/courses/courses";
 import { reviewCourseAction, updateCourseAction } from "../../../actions";
 
@@ -25,6 +28,19 @@ export default async function EditCoursePage({
   if (!course) notFound();
   const enrolments = (await enrolmentCounts([course.id])).get(course.id) ?? 0;
   const { author, ...row } = course;
+  const saved = await readCourseSections(course.id);
+  // Courses made before the builder: show their old text as tabs to edit.
+  const initialSections = saved.length
+    ? saved.map(({ kind, customName, bodyHtml, media, active, items, buttons }) => ({
+        kind: kind as SectionInput["kind"],
+        customName: customName ?? "",
+        bodyHtml,
+        media,
+        active,
+        items,
+        buttons,
+      }))
+    : legacySections(course);
   return (
     <>
       <AdminPageHeader
@@ -51,6 +67,7 @@ export default async function EditCoursePage({
       )}
       <CourseForm
         mode="edit"
+        initialSections={initialSections}
         action={updateCourseAction.bind(null, course.id)}
         initial={{
           ...fieldValuesOf(row),

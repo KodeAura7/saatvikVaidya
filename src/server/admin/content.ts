@@ -1,9 +1,11 @@
 import "server-only";
 import { z } from "zod";
 import { admin as copy } from "@/content/admin";
+import { courseBuilder as courseBuilderCopy } from "@/content/course-builder";
 import { courses as coursesCopy } from "@/content/courses";
 import type { Prisma } from "@/generated/prisma/client";
 import { gstRates } from "@/lib/catalogue";
+import { courseBuilderLimits, courseOfferStates } from "@/lib/course-sections";
 import { courseLimits } from "@/lib/courses";
 import { db } from "@/server/db";
 import {
@@ -183,19 +185,46 @@ const documentUrlSchema = z.preprocess(
 );
 
 const saleErrors = coursesCopy.admin.errors;
+const builderErrors = courseBuilderCopy.errors;
+
+/** A phone number: 7 to 15 digits, with an optional "+", spaces, dashes and brackets. */
+const contactNumberSchema = z.preprocess(
+  blankToNull,
+  z
+    .string({ error: builderErrors.contact })
+    .trim()
+    .max(20, builderErrors.contact)
+    .refine((value) => /^\+?[0-9 ()-]+$/.test(value) && value.replace(/\D/g, "").length >= 7 && value.replace(/\D/g, "").length <= 15, builderErrors.contact)
+    .nullable(),
+);
+
+/** The tile image: a picture uploaded for courses, or blank. */
+const tileImageSchema = z.preprocess(
+  blankToNull,
+  z
+    .string({ error: builderErrors.image })
+    .trim()
+    .refine((value) => /^\/api\/course-files\/\d+$/.test(value), builderErrors.image)
+    .nullable(),
+);
 
 export const courseInputSchema = z
   .object({
     title: requiredText(160, check),
-    tag: requiredText(60, check),
-    body: requiredText(300, check),
+    // Card text is optional: blank gets a default below.
+    tag: optionalText(60, check),
+    body: optionalText(300, check),
     instructor: optionalText(80, check),
     duration: optionalText(40, check),
-    metaLabel: requiredText(40, check),
-    metaValue: requiredText(80, check),
+    metaLabel: optionalText(40, check),
+    metaValue: optionalText(80, check),
     videoUrl: youtubeUrlSchema,
-    linkLabel: requiredText(80, check),
+    linkLabel: optionalText(80, check),
     linkHref: optionalLinkTarget(courseErrors.link),
+    contactNumber: contactNumberSchema,
+    imageSrc: tileImageSchema,
+    offerState: z.enum(courseOfferStates, { error: check }),
+    badge: optionalText(courseBuilderLimits.badge, builderErrors.badge),
     // Online sales (B1). Blank: not sold online.
     price: optionalPrice(saleErrors.price, courseLimits.maxRupees * 100),
     gstRate: z.preprocess(
@@ -217,7 +246,15 @@ export const courseInputSchema = z
     documentUrl: documentUrlSchema,
     ...placement,
   })
-  .transform(({ price, ...data }) => ({ ...data, pricePaise: price }));
+  .transform(({ price, tag, body, metaLabel, metaValue, linkLabel, ...data }) => ({
+    ...data,
+    pricePaise: price,
+    tag: tag ?? data.badge ?? "Course",
+    body: body ?? "",
+    metaLabel: metaLabel ?? "Duration",
+    metaValue: metaValue ?? data.duration ?? "Self-paced",
+    linkLabel: linkLabel ?? "View course",
+  }));
 
 export type CourseInput = z.infer<typeof courseInputSchema>;
 

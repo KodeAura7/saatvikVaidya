@@ -5,6 +5,8 @@ import { createAddress, parseAddress } from "@/server/checkout/addresses";
 import { placeOrder } from "@/server/checkout/orders";
 import { completePayment } from "@/server/checkout/payments";
 import { db } from "@/server/db";
+import { courseAnalytics } from "./analytics";
+import { findServableCourseFile, newUniqueCourseKey, readCourseSections, saveCourseSections } from "./builder";
 import type { Message } from "@/server/notify";
 import type { PricingViewer } from "@/server/pricing/rules";
 import { seedDatabase } from "@/server/seed";
@@ -330,5 +332,83 @@ describe("buying a course", () => {
       shipping,
     });
     expect(placed).toEqual({ ok: false, error: "cart_changed" });
+  });
+});
+
+describe("the course builder", () => {
+  it("makes the key from the title and adds a number when it is taken", async () => {
+    expect(await newUniqueCourseKey("T Ayurveda Guru!")).toBe("t-ayurveda-guru");
+    await db.courseTeaser.create({
+      data: { key: "t-ayurveda-guru", tag: "x", title: "x", body: "", metaLabel: "a", metaValue: "b", linkLabel: "c" },
+    });
+    expect(await newUniqueCourseKey("T Ayurveda Guru")).toBe("t-ayurveda-guru-2");
+  });
+
+  it("saves tabs in order, cleans the text and keeps only the files it still uses", async () => {
+    const { course } = await listedCourse();
+    const keep = await db.courseFile.create({
+      data: { fileKey: `course-files/t/${randomUUID().replaceAll("-", "")}.pdf`, name: "a.pdf", contentType: "application/pdf", sizeBytes: 10 },
+    });
+    const drop = await db.courseFile.create({
+      data: { courseId: course.id, fileKey: `course-files/t/${randomUUID().replaceAll("-", "")}.pdf`, name: "b.pdf", contentType: "application/pdf", sizeBytes: 10 },
+    });
+    const sections = [
+      { kind: "other" as const, customName: "Fees", bodyHtml: '<p onclick="x()">Hi</p><script>1</script>', media: null, active: true,
+        items: [{ id: "abcd1234", type: "document" as const, label: "Brochure", src: `/api/course-files/${keep.id}` }],
+        buttons: [{ label: "Get it", action: "download" as const, itemId: "abcd1234" }] },
+      { kind: "audience" as const, customName: "", bodyHtml: "<p><br></p>", media: null, active: false, items: [], buttons: [] },
+    ];
+    const gone = await db.$transaction((tx) => saveCourseSections(tx, course.id, sections, null));
+    expect(gone).toEqual([drop.fileKey]);
+    const saved = await readCourseSections(course.id);
+    expect(saved.map((tab) => [tab.kind, tab.active])).toEqual([["other", true], ["audience", false]]);
+    expect(saved[0]!.bodyHtml).toBe("<p>Hi</p>");
+    expect(saved[1]!.bodyHtml).toBe("");
+    expect(saved[0]!.buttons[0]!.itemId).toBe("abcd1234");
+    expect((await db.courseFile.findUniqueOrThrow({ where: { id: keep.id } })).courseId).toBe(course.id);
+    expect(await db.courseFile.findUnique({ where: { id: drop.id } })).toBeNull();
+  });
+
+  it("shows a course file to the public only while its course is listed", async () => {
+    const { course } = await listedCourse();
+    const file = await db.courseFile.create({
+      data: { courseId: course.id, fileKey: `course-files/t/${randomUUID().replaceAll("-", "")}.mp4`, name: "v.mp4", contentType: "video/mp4", sizeBytes: 10 },
+    });
+    const loose = await db.courseFile.create({
+      data: { fileKey: `course-files/t/${randomUUID().replaceAll("-", "")}.png`, name: "p.png", contentType: "image/png", sizeBytes: 10 },
+    });
+    expect(await findServableCourseFile(file.id, null)).toMatchObject({ name: "v.mp4" });
+    // Not yet saved with a course: staff only.
+    expect(await findServableCourseFile(loose.id, null)).toBeNull();
+    expect(await findServableCourseFile(loose.id, { id: "a", isAdmin: true })).not.toBeNull();
+    await db.courseTeaser.update({ where: { id: course.id }, data: { offerState: "ARCHIVE" } });
+    expect(await findServableCourseFile(file.id, null)).toBeNull();
+    expect(await findServableCourseFile(file.id, { id: "a", isAdmin: true })).not.toBeNull();
+  });
+
+  it("closed, coming-soon and archived courses cannot be bought; archived ones are not listed", async () => {
+    const { course } = await listedCourse();
+    for (const offerState of ["CLOSED", "COMING_SOON", "ARCHIVE"] as const) {
+      await db.courseTeaser.update({ where: { id: course.id }, data: { offerState } });
+      const userId = await makeUser(db, { type: "customer" });
+      expect(await addCourseToCart({ kind: "user", userId }, course.id)).toMatchObject({ ok: false });
+    }
+    expect(await readCoursePage(course.key, null)).toBeNull();
+    await db.courseTeaser.update({ where: { id: course.id }, data: { offerState: "COMING_SOON", badge: "COMING SOON" } });
+    expect(await readCoursePage(course.key, null)).toMatchObject({ offerState: "COMING_SOON", badge: "COMING SOON", forSale: false });
+  });
+
+  it("counts who enrolled, by type, state and month", async () => {
+    const { course } = await listedCourse();
+    const who = await buyer(course.id);
+    await buyAndPay(who);
+    const stats = await courseAnalytics(course.id);
+    expect(stats).toMatchObject({ enrolled: 1, last30Days: 1, revenuePaise: 149_900 });
+    expect(stats!.byType).toHaveLength(1);
+    expect(stats!.byType[0]).toMatchObject({ count: 1 });
+    expect(stats!.byState[0]).toMatchObject({ count: 1 });
+    expect(stats!.byMonth).toHaveLength(1);
+    expect(stats!.recent).toHaveLength(1);
+    expect(await courseAnalytics(-1)).toBeNull();
   });
 });

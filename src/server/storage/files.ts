@@ -54,6 +54,10 @@ const signatures: { type: string; parts: { at: number; bytes: number[] }[] }[] =
       { at: 8, bytes: [0x57, 0x45, 0x42, 0x50] },
     ],
   },
+  // MP4: "ftyp" at byte 4.
+  { type: "video/mp4", parts: [{ at: 4, bytes: [0x66, 0x74, 0x79, 0x70] }] },
+  // WebM / Matroska (EBML header).
+  { type: "video/webm", parts: [{ at: 0, bytes: [0x1a, 0x45, 0xdf, 0xa3] }] },
 ];
 
 /** The file's real type from its first bytes, or null if it isn't one we know. */
