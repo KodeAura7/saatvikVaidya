@@ -223,6 +223,10 @@ export const courseInputSchema = z
     linkHref: optionalLinkTarget(courseErrors.link),
     contactNumber: contactNumberSchema,
     imageSrc: tileImageSchema,
+    // The course page's own image, when it differs from the tile's.
+    pageImageSrc: tileImageSchema,
+    sameImage: checkbox,
+    showPageImage: checkbox,
     offerState: z.enum(courseOfferStates, { error: check }),
     badge: optionalText(courseBuilderLimits.badge, builderErrors.badge),
     // Online sales (B1). Blank: not sold online.
@@ -248,6 +252,8 @@ export const courseInputSchema = z
   })
   .transform(({ price, tag, body, metaLabel, metaValue, linkLabel, ...data }) => ({
     ...data,
+    // One image for both places: no separate page image is kept.
+    pageImageSrc: data.sameImage ? null : data.pageImageSrc,
     pricePaise: price,
     tag: tag ?? data.badge ?? "Course",
     body: body ?? "",

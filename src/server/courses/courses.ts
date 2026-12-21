@@ -108,6 +108,8 @@ export type CoursePage = {
   badge: string | null;
   /** Where to call about the course (blank: the site's number). */
   contactNumber: string | null;
+  /** The image at the top of the page, or null when staff left it off. */
+  pageImage: string | null;
   /** The tabs staff built, active ones only. Empty: the page uses the older fixed sections. */
   sections: CourseSectionView[];
 };
@@ -171,6 +173,7 @@ export async function readCoursePage(key: string, viewer: CourseViewer): Promise
     offerState: course.offerState,
     badge: course.badge,
     contactNumber: course.contactNumber,
+    pageImage: course.showPageImage ? (course.sameImage ? course.imageSrc : course.pageImageSrc) : null,
     sections: (await readCourseSections(course.id)).filter((section) => section.active),
   };
 }

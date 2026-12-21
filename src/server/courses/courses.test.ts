@@ -353,10 +353,10 @@ describe("the course builder", () => {
       data: { courseId: course.id, fileKey: `course-files/t/${randomUUID().replaceAll("-", "")}.pdf`, name: "b.pdf", contentType: "application/pdf", sizeBytes: 10 },
     });
     const sections = [
-      { kind: "other" as const, customName: "Fees", bodyHtml: '<p onclick="x()">Hi</p><script>1</script>', media: null, active: true,
+      { kind: "other" as const, customName: "Fees", bodyHtml: '<p onclick="x()">Hi</p><script>1</script>', media: null, active: true, inSidebar: false, layout: ["buttons" as const, "text" as const],
         items: [{ id: "abcd1234", type: "document" as const, label: "Brochure", src: `/api/course-files/${keep.id}` }],
         buttons: [{ label: "Get it", action: "download" as const, itemId: "abcd1234" }] },
-      { kind: "audience" as const, customName: "", bodyHtml: "<p><br></p>", media: null, active: false, items: [], buttons: [] },
+      { kind: "audience" as const, customName: "", bodyHtml: "<p><br></p>", media: null, active: false, inSidebar: true, layout: ["media" as const, "text" as const, "files" as const, "buttons" as const], items: [], buttons: [] },
     ];
     const gone = await db.$transaction((tx) => saveCourseSections(tx, course.id, sections, null));
     expect(gone).toEqual([drop.fileKey]);
@@ -365,6 +365,9 @@ describe("the course builder", () => {
     expect(saved[0]!.bodyHtml).toBe("<p>Hi</p>");
     expect(saved[1]!.bodyHtml).toBe("");
     expect(saved[0]!.buttons[0]!.itemId).toBe("abcd1234");
+    // The chosen order is kept and missing parts are added at the end.
+    expect(saved[0]!.layout).toEqual(["buttons", "text", "media", "files"]);
+    expect(saved.map((tab) => tab.inSidebar)).toEqual([false, true]);
     expect((await db.courseFile.findUniqueOrThrow({ where: { id: keep.id } })).courseId).toBe(course.id);
     expect(await db.courseFile.findUnique({ where: { id: drop.id } })).toBeNull();
   });

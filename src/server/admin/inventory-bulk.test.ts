@@ -59,6 +59,18 @@ describe("bulk update of stock items", () => {
     expect(await db.adminLog.count({ where: { action: "inventory.item.update", resourceId: String(b.item.id) } })).toBe(1);
   });
 
+  it("adds stock to each ticked item through the stock engine", async () => {
+    const a = await finished();
+    const before = (await db.stockItem.findUniqueOrThrow({ where: { id: a.item.id } })).onHand;
+    expect(parseInventoryChanges({ addQuantity: "0" }, "b2c")).toMatchObject({ ok: false });
+    expect(parseInventoryChanges({ addQuantity: "-3" }, "b2c")).toMatchObject({ ok: false });
+    const parsed = parseInventoryChanges({ addQuantity: "25" }, "b2c");
+    if (!parsed.ok) throw new Error(parsed.error);
+    expect(await bulkUpdateStockItems([a.item.id], parsed.changes, "b2c", adminId)).toEqual({ updated: 1, skipped: 0 });
+    expect((await db.stockItem.findUniqueOrThrow({ where: { id: a.item.id } })).onHand).toBe(before + 25);
+    expect(await db.stockMovement.count({ where: { itemId: a.item.id, type: "receipt", quantity: 25 } })).toBe(1);
+  });
+
   it("changes cost by a percentage and skips items with no cost yet", async () => {
     const withCost = await finished();
     const without = await finished();

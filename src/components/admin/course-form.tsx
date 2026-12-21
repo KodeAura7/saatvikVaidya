@@ -15,6 +15,7 @@ import {
   courseBuilderLimits,
   courseOfferStates,
   keyFromTitle,
+  sectionBlocks,
   sectionTitle,
   type SectionInput,
 } from "@/lib/course-sections";
@@ -57,6 +58,8 @@ const blankSection = (): SectionInput => ({
   bodyHtml: "",
   media: null,
   active: true,
+  inSidebar: false,
+  layout: [...sectionBlocks],
   items: [],
   buttons: [],
 });
@@ -142,7 +145,13 @@ export function CourseForm({ action, initial, mode, initialSections = [] }: Cour
             <TextAreaField name="body" label={b.body} values={values} maxLength={300} optional className="sm:col-span-2" />
             <TextField name="instructor" label={b.instructor} values={values} maxLength={80} optional />
             <TextField name="duration" label={b.duration} help={b.durationHelp} values={values} maxLength={40} optional />
-            <TileImage initial={values.text("imageSrc")} error={values.error("imageSrc")} />
+            <CourseImages
+              initialTile={values.text("imageSrc")}
+              initialPage={values.text("pageImageSrc")}
+              initialSame={values.checked("sameImage")}
+              initialShow={values.checked("showPageImage")}
+              error={values.error("imageSrc") ?? values.error("pageImageSrc")}
+            />
             <SelectField
               name="offerState"
               label={b.state}
@@ -233,9 +242,8 @@ export function CourseForm({ action, initial, mode, initialSections = [] }: Cour
   );
 }
 
-/** Upload (or remove) the tile image; the chosen picture is sent as "imageSrc". */
-function TileImage({ initial, error }: { initial: string; error?: string }) {
-  const [src, setSrc] = useState(initial);
+/** One picture: choose a file, preview it and remove it. */
+function ImagePicker({ label, help, src, onChange }: { label: string; help: string; src: string; onChange: (src: string) => void }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const input = useRef<HTMLInputElement>(null);
@@ -245,14 +253,13 @@ function TileImage({ initial, error }: { initial: string; error?: string }) {
     setBusy(true);
     setMessage(null);
     const result = await uploadToCourse("image", file, courseBuilder.upload.failed);
-    if (result.ok) setSrc(result.file.href);
+    if (result.ok) onChange(result.file.href);
     else setMessage(result.message);
     setBusy(false);
   }
   return (
     <div className="flex flex-col gap-2">
-      <span id={id} className="text-xs font-extrabold text-ink">{b.image}</span>
-      <input type="hidden" name="imageSrc" value={src} />
+      <span id={id} className="text-xs font-extrabold text-ink">{label}</span>
       {src && (
         // eslint-disable-next-line @next/next/no-img-element -- our own file route
         <img src={src} alt="" className="h-28 w-44 rounded-md border border-line object-cover" />
@@ -262,7 +269,7 @@ function TileImage({ initial, error }: { initial: string; error?: string }) {
           {courseBuilder.upload.choose}
         </Button>
         {src && (
-          <Button type="button" variant="link" onClick={() => setSrc("")}>
+          <Button type="button" variant="link" onClick={() => onChange("")}>
             {courseBuilder.section.mediaRemove}
           </Button>
         )}
@@ -279,8 +286,55 @@ function TileImage({ initial, error }: { initial: string; error?: string }) {
           event.target.value = "";
         }}
       />
-      <p className="text-small text-muted">{b.imageHelp}</p>
-      {(message || error) && <p role="alert" className="text-small font-semibold text-danger">{message ?? error}</p>}
+      <p className="text-small text-muted">{help}</p>
+      {message && <p role="alert" className="text-small font-semibold text-danger">{message}</p>}
+    </div>
+  );
+}
+
+/**
+ * The course card's image and, optionally, the course page's image. Sends
+ * "imageSrc", "pageImageSrc", "sameImage" and "showPageImage".
+ */
+function CourseImages({
+  initialTile,
+  initialPage,
+  initialSame,
+  initialShow,
+  error,
+}: {
+  initialTile: string;
+  initialPage: string;
+  initialSame: boolean;
+  initialShow: boolean;
+  error?: string;
+}) {
+  const [tile, setTile] = useState(initialTile);
+  const [page, setPage] = useState(initialPage);
+  const [same, setSame] = useState(initialSame);
+  const [show, setShow] = useState(initialShow);
+  const tick = "inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-bold text-ink";
+  return (
+    <div className="flex flex-col gap-3 sm:col-span-2">
+      <input type="hidden" name="imageSrc" value={tile} />
+      <input type="hidden" name="pageImageSrc" value={same ? "" : page} />
+      <input type="hidden" name="sameImage" value={same ? "on" : "false"} />
+      <input type="hidden" name="showPageImage" value={show ? "on" : "false"} />
+      <ImagePicker label={b.image} help={b.imageHelp} src={tile} onChange={setTile} />
+      <label className={tick}>
+        <input type="checkbox" checked={show} onChange={(event) => setShow(event.target.checked)} className="size-5 accent-brand" />
+        {b.showPageImage}
+      </label>
+      {show && (
+        <>
+          <label className={tick}>
+            <input type="checkbox" checked={same} onChange={(event) => setSame(event.target.checked)} className="size-5 accent-brand" />
+            {b.sameImage}
+          </label>
+          {!same && <ImagePicker label={b.pageImage} help={b.pageImageHelp} src={page} onChange={setPage} />}
+        </>
+      )}
+      {error && <p role="alert" className="text-small font-semibold text-danger">{error}</p>}
     </div>
   );
 }

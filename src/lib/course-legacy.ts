@@ -1,4 +1,4 @@
-import { newItemId, type SectionInput } from "./course-sections";
+import { newItemId, sectionBlocks, type SectionInput } from "./course-sections";
 
 // Courses made before the course builder keep their page text in separate
 // columns. This turns them into tabs so staff can edit them in the builder.
@@ -32,6 +32,8 @@ const blank = (kind: SectionInput["kind"], bodyHtml: string): SectionInput => ({
   bodyHtml,
   media: null,
   active: true,
+  inSidebar: false,
+  layout: [...sectionBlocks],
   items: [],
   buttons: [],
 });

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef, useState } from "react";
-import { FileText, ImageIcon, Link2, Plus, Trash2, Video } from "lucide-react";
+import { ArrowDown, ArrowUp, FileText, ImageIcon, Link2, Plus, Trash2, Video } from "lucide-react";
 import { FormAlert } from "@/components/site/auth/form-alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,6 +11,7 @@ import {
   courseBuilderLimits,
   courseUploadRules,
   newItemId,
+  normaliseBlockOrder,
   sectionKinds,
   type CourseUploadKind,
   type ItemType,
@@ -118,6 +119,15 @@ export function CourseSectionEditor({ section, error, onChange }: Props) {
       buttons: section.buttons.filter((button) => button.itemId !== id),
     });
 
+  const order = normaliseBlockOrder(section.layout);
+  const moveBlock = (index: number, by: -1 | 1) => {
+    const next = [...order];
+    const target = index + by;
+    if (target < 0 || target >= next.length) return;
+    [next[index], next[target]] = [next[target]!, next[index]!];
+    onChange({ layout: next });
+  };
+
   return (
     <div className="flex flex-col gap-5" data-section-uid={section.uid}>
       {error && <FormAlert tone="error">{error}</FormAlert>}
@@ -158,6 +168,18 @@ export function CourseSectionEditor({ section, error, onChange }: Props) {
           </button>
           <p className="text-small text-muted">{t.activeHelp}</p>
         </div>
+        <div className="flex flex-col gap-1.5 sm:col-span-2">
+          <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-bold text-ink">
+            <input
+              type="checkbox"
+              checked={section.inSidebar}
+              onChange={(event) => onChange({ inSidebar: event.target.checked })}
+              className="size-5 accent-brand"
+            />
+            {t.sidebar}
+          </label>
+          <p className="text-small text-muted">{t.sidebarHelp}</p>
+        </div>
         {section.kind === "other" && (
           <Input
             label={t.customName}
@@ -169,6 +191,28 @@ export function CourseSectionEditor({ section, error, onChange }: Props) {
           />
         )}
       </div>
+
+      <fieldset className="flex flex-col gap-2 rounded-lg border border-line p-4">
+        <legend className="px-1 text-xs font-extrabold text-ink">{t.layout}</legend>
+        <p className="text-small text-muted">{t.layoutHelp}</p>
+        <ol className="flex flex-col gap-2">
+          {order.map((block, index) => (
+            <li key={block} className="flex items-center justify-between gap-3 rounded-md border border-line bg-surface-alt px-3 py-2">
+              <span className="text-sm font-bold text-ink">
+                {index + 1}. {t.blocks[block]}
+              </span>
+              <span className="flex gap-1">
+                <Button type="button" variant="link" disabled={index === 0} onClick={() => moveBlock(index, -1)} aria-label={t.blockUp(t.blocks[block])}>
+                  <ArrowUp aria-hidden className="size-4" />
+                </Button>
+                <Button type="button" variant="link" disabled={index === order.length - 1} onClick={() => moveBlock(index, 1)} aria-label={t.blockDown(t.blocks[block])}>
+                  <ArrowDown aria-hidden className="size-4" />
+                </Button>
+              </span>
+            </li>
+          ))}
+        </ol>
+      </fieldset>
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor={`${base}-text`} className="text-xs font-extrabold text-ink">
@@ -213,6 +257,20 @@ export function CourseSectionEditor({ section, error, onChange }: Props) {
             {section.media.src.startsWith("/api/course-files/") && section.media.kind === "video" && (
               <video src={section.media.src} controls className="max-h-48 w-fit rounded-md border border-line" />
             )}
+            {section.media.kind === "video" && section.media.src !== "" && (
+              <div className="flex flex-col gap-1">
+                <label className="inline-flex min-h-11 cursor-pointer items-center gap-2 text-sm font-bold text-ink">
+                  <input
+                    type="checkbox"
+                    checked={section.media.autoplay === true}
+                    onChange={(event) => onChange({ media: { ...section.media!, autoplay: event.target.checked } })}
+                    className="size-5 accent-brand"
+                  />
+                  {t.autoplay}
+                </label>
+                <p className="text-small text-muted">{t.autoplayHelp}</p>
+              </div>
+            )}
             <div className="flex flex-wrap items-center gap-3">
               <Button type="button" variant="secondary" loading={busy} onClick={() => mediaInput.current?.click()}>
                 {t.mediaUpload}
@@ -220,7 +278,7 @@ export function CourseSectionEditor({ section, error, onChange }: Props) {
               <HiddenFile inputRef={mediaInput} kind={section.media.kind === "video" ? "video" : "image"} multiple={false} label={t.mediaUpload} onFiles={(files) => {
                 const kind = section.media?.kind ?? "image";
                 void upload(kind === "video" ? "video" : "image", files).then(([file]) => {
-                  if (file) onChange({ media: { kind, src: file.href } });
+                  if (file) onChange({ media: { kind, src: file.href, autoplay: section.media?.autoplay } });
                 });
               }} />
               <Button type="button" variant="link" onClick={() => onChange({ media: null })}>
@@ -231,7 +289,7 @@ export function CourseSectionEditor({ section, error, onChange }: Props) {
               label={`${t.mediaLink}: ${t.mediaLinkLabel}`}
               type="url"
               value={section.media.src.startsWith("/api/") ? "" : section.media.src}
-              onChange={(event) => onChange({ media: { kind: section.media?.kind ?? "image", src: event.target.value } })}
+              onChange={(event) => onChange({ media: { ...section.media!, src: event.target.value } })}
             />
           </div>
         )}

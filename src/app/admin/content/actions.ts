@@ -106,8 +106,8 @@ async function create(
     return { status: "error", fieldErrors: result.fieldErrors, values };
   }
   if (isCourse) {
-    const imageSrc = (parsed.data as { imageSrc: string | null }).imageSrc;
-    await db.$transaction((tx) => saveCourseSections(tx, result.id, sections ?? [], imageSrc));
+    const { imageSrc, pageImageSrc } = parsed.data as { imageSrc: string | null; pageImageSrc: string | null };
+    await db.$transaction((tx) => saveCourseSections(tx, result.id, sections ?? [], [imageSrc, pageImageSrc]));
   }
   afterChange(kind);
   redirect(`${listPath[kind]}?notice=created`);
@@ -146,8 +146,8 @@ async function update(
     return { status: "error", fieldErrors: result.fieldErrors, values };
   }
   if (kind === "course") {
-    const imageSrc = (parsed.data as { imageSrc: string | null }).imageSrc;
-    const unused = await db.$transaction((tx) => saveCourseSections(tx, id.data, sections ?? [], imageSrc));
+    const { imageSrc, pageImageSrc } = parsed.data as { imageSrc: string | null; pageImageSrc: string | null };
+    const unused = await db.$transaction((tx) => saveCourseSections(tx, id.data, sections ?? [], [imageSrc, pageImageSrc]));
     await removeStoredFiles(unused);
   }
   afterChange(kind);

@@ -55,6 +55,7 @@ export type AdminAction =
   | "export.traffic"
   | "import.traffic"
   | "export.products"
+  | "export.courses"
   | "export.inventory"
   | "import.inventory"
   | "export.product-images"

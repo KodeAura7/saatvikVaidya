@@ -64,6 +64,9 @@ export default async function CoursePage({ params }: PageProps<"/courses/[key]">
     { label: text.certification, value: course.certification ?? text.defaultCertification },
   ].filter((fact): fact is { label: string; value: string } => fact !== null);
 
+  const mainSections = course.sections.filter((section) => !section.inSidebar);
+  const sideSections = course.sections.filter((section) => section.inSidebar);
+
   const sym = (id: string, d: string) => (
     <span className="sv-side-icon ac-action-mark" data-side-tone={id} aria-hidden>
       <svg className="ac-icon" aria-hidden viewBox="0 0 24 24">
@@ -94,6 +97,10 @@ export default async function CoursePage({ params }: PageProps<"/courses/[key]">
               <h1>{course.title}</h1>
               {course.instructor && <span className="ac-pill">{text.by(course.instructor)}</span>}
               {course.body && <p className="ac-lead">{course.body}</p>}
+              {course.pageImage && (
+                // eslint-disable-next-line @next/next/no-img-element -- our own file route
+                <img className="ac-page-img" src={course.pageImage} alt="" />
+              )}
             </header>
             {course.preview && (
               <section className="ac-panel">
@@ -121,7 +128,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[key]">
             )}
 
             {course.sections.length > 0 ? (
-              <CourseSections sections={course.sections} />
+              <CourseSections sections={mainSections} />
             ) : (
               <>
             <section className="ac-panel" aria-labelledby="course-audience">
@@ -203,9 +210,14 @@ export default async function CoursePage({ params }: PageProps<"/courses/[key]">
             )}
           </div>
 
-          {!course.enrolled && (
+          {(!course.enrolled || sideSections.length > 0) && (
             <aside className="ac-side" aria-label={text.price}>
-              <div className="ac-side-inner">
+              {sideSections.length > 0 && (
+                <div className="ac-side-sections">
+                  <CourseSections sections={sideSections} side />
+                </div>
+              )}
+              {!course.enrolled && <div className="ac-side-inner">
                 {stateNote ? (
                   <>
                     <div className="ac-eyebrow">{stateNote.title}</div>
@@ -257,7 +269,7 @@ export default async function CoursePage({ params }: PageProps<"/courses/[key]">
                     </div>
                   </>
                 )}
-              </div>
+              </div>}
             </aside>
           )}
         </div>

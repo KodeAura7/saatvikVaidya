@@ -19,6 +19,23 @@ export const sectionKinds = [
 ] as const;
 export type SectionKind = (typeof sectionKinds)[number];
 
+/** The blocks of a tab that staff can put in any order. */
+export const sectionBlocks = ["media", "text", "files", "buttons"] as const;
+export type SectionBlock = (typeof sectionBlocks)[number];
+export const defaultBlockOrder: readonly SectionBlock[] = sectionBlocks;
+
+/** A saved order, with anything missing added at the end and repeats dropped. */
+export function normaliseBlockOrder(order: readonly string[] | null | undefined): SectionBlock[] {
+  const result: SectionBlock[] = [];
+  for (const block of order ?? []) {
+    if ((sectionBlocks as readonly string[]).includes(block) && !result.includes(block as SectionBlock)) {
+      result.push(block as SectionBlock);
+    }
+  }
+  for (const block of sectionBlocks) if (!result.includes(block)) result.push(block);
+  return result;
+}
+
 export const itemTypes = ["document", "video", "link", "photo"] as const;
 export type ItemType = (typeof itemTypes)[number];
 
@@ -66,6 +83,8 @@ const source = z
 export const sectionMediaSchema = z.object({
   kind: z.enum(["image", "video"]),
   src: source,
+  /** Videos only: play (muted) when the video scrolls into view. */
+  autoplay: z.boolean().optional(),
 });
 
 export const sectionItemSchema = z.object({
@@ -88,6 +107,8 @@ export const sectionInputSchema = z
     bodyHtml: z.string().max(courseBuilderLimits.bodyHtml * 2).default(""),
     media: sectionMediaSchema.nullable().default(null),
     active: z.boolean().default(true),
+    inSidebar: z.boolean().default(false),
+    layout: z.array(z.enum(sectionBlocks)).max(sectionBlocks.length).default([...sectionBlocks]),
     items: z.array(sectionItemSchema).max(courseBuilderLimits.items).default([]),
     buttons: z.array(sectionButtonSchema).max(courseBuilderLimits.buttons).default([]),
   })
