@@ -82,48 +82,45 @@ test("an admin adds a photo per label variant and the page shows it for that var
     .locator("#admin-main")
     .getByRole("region", { name: text.title });
   await expect(images.getByText(text.variantNote)).toBeVisible();
-  await upload(page, "Front of the jar", text.variantGeneral);
+  // The first photo is the shop's main photo by itself; template photos
+  // after it stay out of the shop until marked.
+  await upload(page, "Front of the jar", themes["classic-green"]!);
   await upload(page, "Saffron label jar", themes["saffron-glow"]!);
   await expect(
     images.getByText(text.variantBadge(themes["saffron-glow"]!)),
   ).toBeVisible();
   await expect(images.getByText(text.main, { exact: true })).toHaveCount(1);
+  await expect(images.getByText(text.galleryBadge, { exact: true })).toHaveCount(0);
   await checkPage(page, errors);
 
-  // The default variant (Classic Green) has no photo: the drawn pack.
+  // Buyers are offered only the templates that have a photo; nothing is drawn.
   await page.goto(`/launch/${product.slug}`);
   const photo = (alt: string) => page.getByRole("img", { name: alt });
+  const radios = page.getByRole("radiogroup").getByRole("radio");
+  await expect(radios).toHaveCount(2);
   await expect(
     page.getByRole("radio", { name: themes["classic-green"] }),
   ).toBeChecked();
+  await expect(photo("Front of the jar")).toBeVisible();
   await expect(photo("Saffron label jar")).toHaveCount(0);
-  await expect(photo("Front of the jar")).toHaveCount(0);
+  await expect(page.getByRole("radio", { name: themes["royal-maroon"] })).toHaveCount(0);
 
   await page.getByRole("radio", { name: themes["saffron-glow"] }).click();
   await expect(photo("Saffron label jar")).toBeVisible();
   await checkPage(page, errors);
 
-  await page.getByRole("radio", { name: themes["royal-maroon"] }).click();
-  await expect(photo("Saffron label jar")).toHaveCount(0);
-
-  // Mark the general photo as Royal Maroon's: it moves to that variant.
+  // Make the Saffron photo the shop's main photo: the old main one is a gallery photo.
   await page.goto(`/admin/catalogue/${product.id}/edit`);
   await images
-    .getByRole("radiogroup", { name: text.variantFor(1), exact: true })
-    .getByRole("radio", { name: themes["royal-maroon"]!, exact: true })
+    .getByRole("radiogroup", { name: text.shopUse.label(2), exact: true })
+    .getByRole("radio", { name: text.shopUse.main, exact: true })
     .click();
   await images
-    .getByRole("listitem", { name: text.item(1) })
+    .getByRole("listitem", { name: text.item(2) })
     .getByRole("button", { name: text.saveAlt })
     .click();
-  await expect(
-    images.getByText(text.variantBadge(themes["royal-maroon"]!)),
-  ).toBeVisible();
-  await expect(images.getByText(text.main, { exact: true })).toHaveCount(0);
-
-  await page.goto(`/launch/${product.slug}`);
-  await page.getByRole("radio", { name: themes["royal-maroon"] }).click();
-  await expect(photo("Front of the jar")).toBeVisible();
+  await expect(images.getByText(text.galleryBadge, { exact: true })).toHaveCount(1);
+  await expect(images.getByText(text.main, { exact: true })).toHaveCount(1);
   expect(errors).toEqual([]);
 });
 
@@ -157,19 +154,20 @@ test("an admin renames, adds and removes a product's variants and buyers see the
 
   // "Shows for" lists the new variants.
   const images = page.locator("#admin-main").getByRole("region", { name: text.title });
+  await upload(page, "Classic jar", themes["classic-green"]!);
   await upload(page, "Lavan Bhaskar jar", "Lavan Bhaskar");
 
   await page.goto(`/launch/${product.slug}`);
   const radios = page.getByRole("radiogroup").getByRole("radio");
-  // Each thumbnail draws a small pack, so check the radios' names, not text.
-  const names = [themes["classic-green"]!, "Hingwastak label", themes["royal-maroon"]!, "Lavan Bhaskar"];
+  // Only templates with a photo are offered.
+  const names = [themes["classic-green"]!, "Lavan Bhaskar"];
   await expect(radios).toHaveCount(names.length);
   for (const [i, name] of names.entries()) await expect(radios.nth(i)).toHaveAccessibleName(name);
   await page.getByRole("radio", { name: "Lavan Bhaskar" }).click();
   await expect(page.getByRole("img", { name: "Lavan Bhaskar jar" })).toBeVisible();
   await checkPage(page, errors);
 
-  // Down to one variant: the photo of a removed one becomes general.
+  // Down to one variant: the photo of a removed one moves to the first.
   await page.goto(`/admin/catalogue/${product.id}/edit`);
   for (const n of [4, 3, 2]) await form.getByRole("button", { name: v.remove(n) }).click();
   await expect(form.getByRole("button", { name: v.remove(1) })).toBeDisabled();
@@ -177,7 +175,8 @@ test("an admin renames, adds and removes a product's variants and buyers see the
   await expect(form.getByRole("status")).toHaveText(admin.common.notices.saved);
   await expect(images.getByText(text.main, { exact: true })).toHaveCount(1);
   await page.goto(`/launch/${product.slug}`);
-  await expect(radios).toHaveCount(1);
-  await expect(radios.first()).toHaveAccessibleName(themes["classic-green"]!);
+  // One template left: no picker, its photo shows.
+  await expect(radios).toHaveCount(0);
+  await expect(page.getByRole("img", { name: "Classic jar" })).toBeVisible();
   expect(errors).toEqual([]);
 });

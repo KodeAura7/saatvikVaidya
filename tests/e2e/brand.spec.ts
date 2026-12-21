@@ -141,6 +141,21 @@ test("add several products to the launch cart, set bulk quantities, pay for them
 
   // "View & customise" opens the product's page: pick a label theme, and
   // "Continue — choose quantity" puts it in the cart (at its minimum) on step 2.
+  // Buyers are offered only the templates that have a photo.
+  for (const key of ["classic-green", "royal-maroon"]) {
+    const fileKey = `products/${product.id}/${randomBytes(8).toString("hex")}.png`;
+    await writeStorageFile(fileKey, png);
+    await e2eDb().productImage.create({
+      data: {
+        productId: product.id,
+        fileKey,
+        contentType: "image/png",
+        sizeBytes: png.byteLength,
+        alt: `${key} label`,
+        variant: key,
+      },
+    });
+  }
   await page.goto(`/launch?q=${encodeURIComponent(product.name)}`);
   await checkPage(page, errors);
   await page.getByRole("link", { name: brand.customise.viewLabel(product.name) }).click();

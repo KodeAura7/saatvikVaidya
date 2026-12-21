@@ -468,7 +468,7 @@ export async function listAdminProducts(filters: ProductFilters, line: ProductLi
         ...(filters.maxPrice !== undefined && { lte: filters.maxPrice * 100 }),
       },
     }),
-    ...(filters.images.length === 1 && { images: { [filters.images[0] === "with" ? "some" : "none"]: { variant: null } } }),
+    ...(filters.images.length === 1 && { images: { [filters.images[0] === "with" ? "some" : "none"]: { shopUse: { not: null } } } }),
   };
   if (filters.stock.length === 1) {
     // Stock is worked out per product (batches, holds, expiry), so find the
@@ -517,8 +517,8 @@ export async function listAdminProducts(filters: ProductFilters, line: ProductLi
         select: { key: true, name: true, style: true },
       },
       images: {
-        where: { variant: null },
-        orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+        where: { shopUse: { not: null } },
+        orderBy: [{ shopUse: "desc" }, { sortOrder: "asc" }, { id: "asc" }],
         take: 1,
         select: { id: true },
       },
@@ -914,6 +914,14 @@ export const imageVariantSchema = z
   .nullish()
   .transform((value): string | null => value || null);
 
+/** Where a photo shows in the shop: "main", "gallery", or "" for nowhere. */
+export const imageShopUseSchema = z
+  .enum(["", "main", "gallery"])
+  .nullish()
+  .transform((value): "main" | "gallery" | null => value || null);
+
+export type ImageShopUse = "main" | "gallery" | null;
+
 export type ImageUploadError =
   | "notFound"
   | "tooMany"
@@ -937,7 +945,11 @@ async function productVariants(
 }
 
 async function hasVariant(client: Prisma.TransactionClient, productId: number, key: string | null) {
-  if (key === null) return true;
+  if (key === null) {
+    // A Build Your Brand product's photos all belong to a template.
+    const product = await client.product.findUnique({ where: { id: productId }, select: { brandEligible: true } });
+    return !product?.brandEligible;
+  }
   return (await productVariants(client, productId)).some((variant) => variant.key === key);
 }
 
@@ -1005,6 +1017,8 @@ export async function addProductImage(options: {
    * that name (ignoring case) is used, else a new one is added. Wins over `variant`.
    */
   variantName?: string | null;
+  /** Shop use; missing: "main" when the product has no shop photo, else none for a Build Your Brand template photo and "gallery" otherwise. */
+  shopUse?: ImageShopUse;
   actorId: string;
 }): Promise<{ ok: true; id: number } | { ok: false; error: ImageUploadError }> {
   const checked = checkUpload(options.bytes, productImageUpload);
@@ -1035,10 +1049,14 @@ export async function addProductImage(options: {
         const resolved = await findOrAddVariant(tx, options.productId, typedName, options.actorId);
         if (!resolved) return { ok: false as const, error: "variant" as const };
         variantKey = resolved;
-      } else if (!(await hasVariant(tx, options.productId, variantKey))) {
+      }
+      if (!typedName && !(await hasVariant(tx, options.productId, variantKey))) {
         return { ok: false as const, error: "variant" as const };
       }
       const last = Math.max(0, ...images.map((image) => image.sortOrder));
+      const hasMain = (await tx.productImage.count({ where: { productId: options.productId, shopUse: "main" } })) > 0;
+      let shopUse: ImageShopUse = options.shopUse ?? (!hasMain ? "main" : variantKey ? null : "gallery");
+      if (shopUse === "main" && hasMain) shopUse = "gallery";
       const image = await tx.productImage.create({
         data: {
           productId: options.productId,
@@ -1047,6 +1065,7 @@ export async function addProductImage(options: {
           sizeBytes: options.bytes.byteLength,
           alt: options.alt,
           variant: variantKey,
+          shopUse,
           sortOrder: last + 10,
         },
         select: { id: true },
@@ -1060,6 +1079,7 @@ export async function addProductImage(options: {
           imageId: image.id,
           alt: options.alt,
           variant: variantKey,
+          shopUse,
         }),
       });
       return { ok: true as const, id: image.id };
@@ -1139,23 +1159,30 @@ export async function moveProductImage(
 /** Changes a photo's description and which variant (if any) it shows. */
 export async function updateProductImageDetails(
   imageId: number,
-  details: { alt: string; variant: string | null },
+  details: { alt: string; variant: string | null; shopUse: ImageShopUse },
   actorId: string,
 ): Promise<{ productId: number } | { error: "variant" } | null> {
   return db.$transaction(async (tx) => {
     const image = await tx.productImage.findUnique({ where: { id: imageId } });
     if (!image) return null;
-    if (details.variant !== image.variant && !(await hasVariant(tx, image.productId, details.variant))) {
+    if (!(await hasVariant(tx, image.productId, details.variant))) {
       return { error: "variant" as const };
     }
     const changes = diffFields(
-      { alt: image.alt, variant: image.variant },
-      { alt: details.alt, variant: details.variant },
+      { alt: image.alt, variant: image.variant, shopUse: image.shopUse },
+      { alt: details.alt, variant: details.variant, shopUse: details.shopUse },
     );
     if (Object.keys(changes).length === 0) return { productId: image.productId };
+    if (details.shopUse === "main") {
+      // One main photo per product: the old one stays in the shop gallery.
+      await tx.productImage.updateMany({
+        where: { productId: image.productId, shopUse: "main", id: { not: imageId } },
+        data: { shopUse: "gallery" },
+      });
+    }
     await tx.productImage.update({
       where: { id: imageId },
-      data: { alt: details.alt, variant: details.variant },
+      data: { alt: details.alt, variant: details.variant, shopUse: details.shopUse },
     });
     await logAdminAction(tx, {
       actorId,
@@ -1290,7 +1317,8 @@ export async function saveProductVariants(
     if (removed.length > 0) {
       await tx.productImage.updateMany({
         where: { productId, variant: { in: removed } },
-        data: { variant: null },
+        // The photos stay, on the product's first template.
+        data: { variant: after[0]?.key ?? null },
       });
     }
     await logAdminAction(tx, {

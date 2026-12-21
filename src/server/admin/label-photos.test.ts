@@ -83,10 +83,10 @@ describe("loadLabelPhotos", () => {
   it("gives every pack size its colour variants, a shop photo and variant photos", async () => {
     const big = await product("Test Label Arishta");
     const small = await product("Test Label Arishta");
-    expect(await labelPhotoStatus({ sets, folder })).toEqual({ products: 2, photos: 6, outdated: 0 });
+    expect(await labelPhotoStatus({ sets, folder })).toEqual({ products: 2, photos: 4, outdated: 0 });
 
     const result = await loadLabelPhotos(adminId, { sets, folder });
-    expect(result).toEqual({ ok: true, products: 2, photos: 6 });
+    expect(result).toEqual({ ok: true, products: 2, photos: 4 });
 
     for (const { id } of [big, small]) {
       const variants = await db.productVariant.findMany({
@@ -101,11 +101,13 @@ describe("loadLabelPhotos", () => {
       const images = await db.productImage.findMany({
         where: { productId: id },
         orderBy: { sortOrder: "asc" },
-        select: { variant: true, alt: true, fileKey: true, contentType: true },
+        select: { variant: true, shopUse: true, alt: true, fileKey: true, contentType: true },
       });
-      expect(images.map((image) => image.variant)).toEqual([null, "purple", "royal-blue"]);
+      expect(images.map((image) => image.variant)).toEqual(["purple", "royal-blue"]);
+      // Every photo belongs to a template; the first is also the shop photo.
+      expect(images.map((image) => image.shopUse)).toEqual(["main", null]);
       expect(images[0]).toMatchObject({ alt: "Test Label Arishta label, Purple", contentType: "image/jpeg" });
-      const stored = await getStorage().get(images[2].fileKey);
+      const stored = await getStorage().get(images[1].fileKey);
       expect(stored?.size).toBe(jpeg(2).byteLength);
     }
     expect(
@@ -121,12 +123,12 @@ describe("loadLabelPhotos", () => {
     await product("Test Label Vati", { isSample: true });
     const vati = await product("Test Label Vati");
 
-    expect(await loadLabelPhotos(adminId, { sets, folder })).toEqual({ ok: true, products: 1, photos: 2 });
+    expect(await loadLabelPhotos(adminId, { sets, folder })).toEqual({ ok: true, products: 1, photos: 1 });
     expect(await db.productVariant.findMany({ where: { productId: own.id }, select: { key: true } })).toEqual([
       { key: "mine" },
     ]);
     expect(await db.productImage.count({ where: { productId: own.id } })).toBe(0);
-    expect(await db.productImage.count({ where: { productId: vati.id } })).toBe(2);
+    expect(await db.productImage.count({ where: { productId: vati.id } })).toBe(1);
 
     expect(await labelPhotoStatus({ sets, folder })).toEqual({ products: 0, photos: 0, outdated: 0 });
     expect(await loadLabelPhotos(adminId, { sets, folder })).toEqual({ ok: true, products: 0, photos: 0 });
@@ -136,7 +138,7 @@ describe("loadLabelPhotos", () => {
     await product("test label vati ");
     // Before: the database matched the name but the set lookup was exact, so the page crashed.
     expect(await labelPhotoStatus({ sets, folder })).toMatchObject({ products: 1 });
-    expect(await loadLabelPhotos(adminId, { sets, folder })).toEqual({ ok: true, products: 1, photos: 2 });
+    expect(await loadLabelPhotos(adminId, { sets, folder })).toEqual({ ok: true, products: 1, photos: 1 });
     expect(await labelPhotoStatus({ sets, folder })).toMatchObject({ products: 0 });
   });
 
@@ -167,19 +169,19 @@ describe("loadLabelPhotos", () => {
     const before = await db.productImage.findMany({ where: { productId: first.id }, select: { id: true, fileKey: true } });
 
     expect(await labelPhotoStatus({ sets, folder })).toEqual({ products: 0, photos: 0, outdated: 1 });
-    expect(await updateLabelPhotos(adminId, { sets, folder })).toEqual({ ok: true, products: 1, photos: 3 });
+    expect(await updateLabelPhotos(adminId, { sets, folder })).toEqual({ ok: true, products: 1, photos: 2 });
 
     const after = await db.productImage.findMany({
       where: { productId: first.id },
       orderBy: { sortOrder: "asc" },
       select: { id: true, variant: true, sizeBytes: true },
     });
-    expect(after.map((image) => image.variant)).toEqual([null, "purple", "royal-blue"]);
-    expect(after.map((image) => image.sizeBytes)).toEqual([8, 8, 8]);
+    expect(after.map((image) => image.variant)).toEqual(["purple", "royal-blue"]);
+    expect(after.map((image) => image.sizeBytes)).toEqual([8, 8]);
     expect(after.some((image) => before.some((old) => old.id === image.id))).toBe(false);
     expect(await getStorage().get(before[0].fileKey)).toBeNull();
     expect(await db.productVariant.count({ where: { productId: first.id } })).toBe(2);
-    expect(await db.productImage.count({ where: { productId: edited.id, sizeBytes: 11 } })).toBe(3);
+    expect(await db.productImage.count({ where: { productId: edited.id, sizeBytes: 11 } })).toBe(2);
 
     expect(await labelPhotoStatus({ sets, folder })).toEqual({ products: 0, photos: 0, outdated: 0 });
     await rm(old, { recursive: true, force: true });

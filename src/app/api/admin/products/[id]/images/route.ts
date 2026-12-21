@@ -8,6 +8,7 @@ import { formatFileSize } from "@/lib/verification";
 import {
   addProductImage,
   imageAltSchema,
+  imageShopUseSchema,
   imageVariantSchema,
   type ImageUploadError,
 } from "@/server/admin/catalogue";
@@ -88,6 +89,10 @@ export async function POST(
   if (!parsed.success) return fail("alt");
   const variant = imageVariantSchema.safeParse(form.get("variant"));
   if (!variant.success) return fail("variant");
+  // Absent: the server decides (main when the product has none yet).
+  const shopUseField = form.get("shopUse");
+  const shopUse = shopUseField === null ? undefined : imageShopUseSchema.safeParse(shopUseField);
+  if (shopUse && !shopUse.success) return fail("variant");
   // Build Your Brand: a variant by any name (found, or added by the server).
   const variantNameField = form.get("variantName");
   const variantName = typeof variantNameField === "string" ? variantNameField : "";
@@ -100,6 +105,7 @@ export async function POST(
     alt: parsed.data.alt,
     variant: variant.data,
     variantName,
+    shopUse: shopUse?.success ? shopUse.data : undefined,
     actorId: session.user.id,
   });
   if (!result.ok) return fail(result.error);

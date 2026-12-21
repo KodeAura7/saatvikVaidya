@@ -9,6 +9,7 @@ import {
   deleteProduct,
   deleteProductImage,
   imageAltSchema,
+  imageShopUseSchema,
   imageVariantSchema,
   moveProductImage,
   parseProductForm,
@@ -150,7 +151,8 @@ export async function updateProductImageAction(
   if (!id.success) notFound();
   const alt = imageAltSchema.safeParse(formData.get("alt"));
   const variant = imageVariantSchema.safeParse(formData.get("variant"));
-  if (!alt.success || !variant.success) {
+  const shopUse = imageShopUseSchema.safeParse(formData.get("shopUse"));
+  if (!alt.success || !variant.success || !shopUse.success) {
     return {
       status: "error",
       fieldErrors: {
@@ -164,7 +166,7 @@ export async function updateProductImageAction(
   }
   const result = await updateProductImageDetails(
     id.data,
-    { alt: alt.data, variant: variant.data },
+    { alt: alt.data, variant: variant.data, shopUse: shopUse.data ?? null },
     user.id,
   );
   if (!result) return { status: "error", message: copy.common.notFound };

@@ -62,7 +62,6 @@ export default async function LaunchProductPage({ params }: PageProps<"/launch/[
       <ProductCustomiser
         productId={product.id}
         name={product.name}
-        detail={`${product.formName} • ${product.packSize}`}
         variants={product.variants}
         initialTheme={pickVariant(inCart?.labelTheme, product.variants)?.key ?? ""}
         terms={terms}

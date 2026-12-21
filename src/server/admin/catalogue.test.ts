@@ -278,6 +278,7 @@ describe("product images", () => {
 
   it("stores checked photos, orders them, renames and deletes them", async () => {
     const id = await productId();
+    await db.product.update({ where: { id }, data: { brandEligible: false } });
     const first = await addProductImage({ productId: id, bytes: png, alt: "Front", actorId: adminId });
     const second = await addProductImage({ productId: id, bytes: webp, alt: "Back", actorId: adminId });
     if (!first.ok || !second.ok) throw new Error("upload failed");
@@ -302,7 +303,7 @@ describe("product images", () => {
     // Moving past the end does nothing.
     await moveProductImage(second.id, "up", adminId);
 
-    await updateProductImageDetails(first.id, { alt: "Front of the pack", variant: null }, adminId);
+    await updateProductImageDetails(first.id, { alt: "Front of the pack", variant: null, shopUse: null }, adminId);
     expect((await db.productImage.findUniqueOrThrow({ where: { id: first.id } })).alt).toBe(
       "Front of the pack",
     );
@@ -317,6 +318,7 @@ describe("product images", () => {
 
   it("refuses other file types, missing products and too many photos", async () => {
     const id = await productId();
+    await db.product.update({ where: { id }, data: { brandEligible: false } });
     const add = (bytes: Uint8Array, productId = id) =>
       addProductImage({ productId, bytes, alt: "Photo", actorId: adminId });
     expect(await add(pdf)).toEqual({ ok: false, error: "fileType" });
@@ -328,14 +330,16 @@ describe("product images", () => {
     expect(await db.productImage.count({ where: { productId: id } })).toBe(MAX_PRODUCT_IMAGES);
   });
 
-  it("keeps variant photos for their Build Your Brand theme, out of the shop", async () => {
+  it("keeps variant photos for their Build Your Brand template; the shop shows only the ones marked", async () => {
     const id = await productId();
-    const add = (alt: string, variant: "saffron-glow" | null) =>
+    const add = (alt: string, variant: string | null) =>
       addProductImage({ productId: id, bytes: png, alt, variant, actorId: adminId });
-    const general = await add("Front", null);
+    // A Build Your Brand product's photo always belongs to a template.
+    expect(await add("No template", null)).toEqual({ ok: false, error: "variant" });
+    const general = await add("Front", "classic-green");
     const saffron = await add("Saffron label", "saffron-glow");
     const saffronBack = await add("Saffron back", "saffron-glow");
-    const maroon = await add("Maroon label", null);
+    const maroon = await add("Maroon label", "classic-green");
     if (!general.ok || !saffron.ok || !saffronBack.ok || !maroon.ok) {
       throw new Error("upload failed");
     }
@@ -343,26 +347,32 @@ describe("product images", () => {
     // Marked later: the fourth photo becomes Royal Maroon's, with an audit entry.
     await updateProductImageDetails(
       maroon.id,
-      { alt: "Maroon label", variant: "royal-maroon" },
+      { alt: "Maroon label", variant: "royal-maroon", shopUse: null },
       adminId,
     );
     const log = await db.adminLog.findFirstOrThrow({
       where: { resource: "Product", resourceId: String(id), action: "product.image.update" },
       orderBy: { id: "desc" },
     });
-    expect(log.changes).toMatchObject({ variant: { from: null, to: "royal-maroon" } });
+    expect(log.changes).toMatchObject({ variant: { from: "classic-green", to: "royal-maroon" } });
 
     // The first photo per theme; themes without one are left out.
     expect(await brandVariantPhotos(id)).toEqual({
+      "classic-green": { src: `/api/product-images/${general.id}`, alt: "Front" },
       "saffron-glow": { src: `/api/product-images/${saffron.id}`, alt: "Saffron label" },
       "royal-maroon": { src: `/api/product-images/${maroon.id}`, alt: "Maroon label" },
     });
 
-    // The shop gallery shows only the general photo.
+    // The first photo became the main one; any template photo can join the
+    // shop gallery, or take over as the main photo (the old one stays in the gallery).
+    await updateProductImageDetails(saffron.id, { alt: "Saffron label", variant: "saffron-glow", shopUse: "gallery" }, adminId);
     // The shop lists Top Brands items only: the sample leaves Build Your Brand to be read there.
     await db.product.update({ where: { id }, data: { brandEligible: false } });
     const page = await readProductPage("triphala-churna", guestViewer);
-    expect(page?.images.map((image) => image.alt)).toEqual(["Front"]);
+    expect(page?.images.map((image) => image.alt)).toEqual(["Front", "Saffron label"]);
+    await updateProductImageDetails(saffron.id, { alt: "Saffron label", variant: "saffron-glow", shopUse: "main" }, adminId);
+    const swapped = await readProductPage("triphala-churna", guestViewer);
+    expect(swapped?.images.map((image) => image.alt)).toEqual(["Saffron label", "Front"]);
   });
 
   it("accepts only well-formed variant keys (the product's own list is checked on save)", () => {
@@ -412,7 +422,7 @@ describe("label variants", () => {
     ).toMatchObject({ ok: false, fieldErrors: { variants: expect.any(String) } });
   });
 
-  it("renames, adds and removes variants; a removed variant's photos become general", async () => {
+  it("renames, adds and removes variants; a removed variant's photos move to the first variant", async () => {
     const id = await productId();
     const maroonPhoto = await addProductImage({
       productId: id,
@@ -443,8 +453,8 @@ describe("label variants", () => {
     ]);
     const newKey = saved[2]!.key;
     expect(newKey).toMatch(/^v[0-9a-f]{8}$/);
-    // Royal Maroon was removed: its photo is a general photo now.
-    expect((await db.productImage.findUniqueOrThrow({ where: { id: maroonPhoto.id } })).variant).toBeNull();
+    // Royal Maroon was removed: its photo moves to the first variant.
+    expect((await db.productImage.findUniqueOrThrow({ where: { id: maroonPhoto.id } })).variant).toBe("saffron-glow");
     const log = await db.adminLog.findFirstOrThrow({
       where: { resource: "Product", resourceId: String(id), action: "product.update" },
       orderBy: { id: "desc" },
@@ -458,7 +468,7 @@ describe("label variants", () => {
       await addProductImage({ productId: id, bytes: png, alt: "Old", variant: "royal-maroon", actorId: adminId }),
     ).toEqual({ ok: false, error: "variant" });
     expect(
-      await updateProductImageDetails(maroonPhoto.id, { alt: "Maroon label", variant: "royal-maroon" }, adminId),
+      await updateProductImageDetails(maroonPhoto.id, { alt: "Maroon label", variant: "royal-maroon", shopUse: null }, adminId),
     ).toEqual({ error: "variant" });
 
     // Down to one variant.
@@ -574,12 +584,12 @@ describe("listPhotoUploadProducts", () => {
   it("lists every product with its photo count and, for Build Your Brand, its variants", async () => {
     const triphala = await db.product.findUniqueOrThrow({ where: { slug: "triphala-churna" } });
     await db.product.update({ where: { id: triphala.id }, data: { brandEligible: true } });
-    await addProductImage({ productId: triphala.id, bytes: png, alt: "Front", actorId: adminId });
     await saveProductVariants(
       triphala.id,
       [{ key: "saffron-glow", name: "Hingwastak label", style: "saffron-glow" }],
       adminId,
     );
+    await addProductImage({ productId: triphala.id, bytes: png, alt: "Front", variant: "saffron-glow", actorId: adminId });
 
     const list = await listPhotoUploadProducts();
     expect(list).toHaveLength(await db.product.count());

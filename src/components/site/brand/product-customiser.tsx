@@ -17,7 +17,6 @@ import type { BrandVariant } from "@/lib/brand-theme";
 import { formatPaise } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import type { ProductImageView } from "@/server/catalogue/products";
-import { ThemedPack } from "./themed-pack";
 
 const text = copy.customise;
 
@@ -25,18 +24,16 @@ const text = copy.customise;
  * A product's page (v10 `svs-detail`): the pack preview on the left, the
  * product's facts on the right (the `children`), then our label variants
  * (one small pack per variant, a radio group that also works with the
- * keyboard) and the button that puts the product in the Launch cart with
+ * keyboard; only templates with a photo) and the button that puts the product in the Launch cart with
  * that variant and goes on to the quantity step. The big preview is the
- * admin's photo for the chosen variant, else the product photo, else the
- * drawn pack. `action` is a server action; with no `action` (signed out)
+ * admin's photo for the chosen variant, else the product photo. `action` is a server action; with no `action` (signed out)
  * the button is a sign-in link.
  */
 export function ProductCustomiser({
   productId,
   name,
-  detail,
-  variants,
-  initialTheme,
+  variants: allVariants,
+  initialTheme: startTheme,
   terms,
   initialQuantity,
   photos = {},
@@ -48,8 +45,6 @@ export function ProductCustomiser({
 }: {
   productId: number;
   name: string;
-  /** "Tablet • 60 tabs". */
-  detail: string;
   /** The product's label variants, in order (at least one). */
   variants: BrandVariant[];
   /** The key of the variant picked first. */
@@ -68,6 +63,11 @@ export function ProductCustomiser({
   /** The product's facts, drawn on the right above the variants. */
   children: React.ReactNode;
 }) {
+  // Only templates that have a photo are offered; nothing is drawn for the rest.
+  const variants = allVariants.filter((variant) => photos[variant.key]);
+  const initialTheme = variants.some((variant) => variant.key === startTheme)
+    ? startTheme
+    : (variants[0]?.key ?? startTheme);
   const [theme, setTheme] = useState(initialTheme);
   const [quantity, setQuantity] = useState(initialQuantity);
   const max = Math.max(terms.minQty, maxBrandQuantity(terms));
@@ -78,8 +78,6 @@ export function ProductCustomiser({
     ...terms.tiers,
   ];
   const count = (n: number) => new Intl.NumberFormat("en-IN").format(n);
-  const style =
-    variants.find((variant) => variant.key === theme)?.style ?? "classic-green";
   const photo = photos[theme];
   const renderOption = (option: BrandVariant, rail = false) => {
     const position =
@@ -102,24 +100,14 @@ export function ProductCustomiser({
             : "border-line hover:border-brand/50",
         )}
       >
-        {photos[option.key] ? (
-          // Decorative copy of the big picture; the name labels the button.
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={photos[option.key]?.src}
-            alt=""
-            loading="lazy"
-            className="aspect-square w-full max-w-17 object-contain"
-          />
-        ) : (
-          <ThemedPack
-            theme={option.style}
-            name={name}
-            detail={detail}
-            size="sm"
-            className={rail ? "w-8" : "w-14"}
-          />
-        )}
+        {/* Decorative copy of the big picture; the name labels the button. */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={photos[option.key]?.src}
+          alt=""
+          loading="lazy"
+          className="aspect-square w-full max-w-17 object-contain"
+        />
         {rail ? (
           <>
             <span className="sr-only">{option.name}</span>
@@ -140,13 +128,15 @@ export function ProductCustomiser({
     <article className="svs-detail">
       <div className="svs-designview">
         <div className="svs-designstage">
-          <div
-            role="radiogroup"
-            aria-label={text.variantLabel}
-            className="svs-variantrail"
-          >
-            {variants.map((option) => renderOption(option, true))}
-          </div>
+          {variants.length > 1 && (
+            <div
+              role="radiogroup"
+              aria-label={text.variantLabel}
+              className="svs-variantrail"
+            >
+              {variants.map((option) => renderOption(option, true))}
+            </div>
+          )}
           <div className="svs-art svs-art-big svs-tone-tabs">
             {photo ? (
               // Plain <img>: our own image route, already sized by the admin.
@@ -157,16 +147,8 @@ export function ProductCustomiser({
                 alt={photo.alt}
                 decoding="async"
               />
-            ) : image ? (
-              <ProductVisual image={image} glyph={glyph} loading="eager" />
             ) : (
-              <ThemedPack
-                theme={style}
-                name={name}
-                detail={detail}
-                size="md"
-                className="max-w-[200px]"
-              />
+              <ProductVisual image={image} glyph={glyph} loading="eager" />
             )}
             <span className="svs-rep">{text.previewBadge}</span>
           </div>
@@ -210,7 +192,7 @@ export function ProductCustomiser({
           </div>
         </fieldset>
         {/* The variant picker: one small pack per variant with its name. */}
-        <div className="svs-field svs-variantdesktop">
+        {variants.length > 1 && <div className="svs-field svs-variantdesktop">
           <span id="variant-label">{text.variantLabel}</span>
           <div
             role="radiogroup"
@@ -219,7 +201,7 @@ export function ProductCustomiser({
           >
             {variants.map((option) => renderOption(option))}
           </div>
-        </div>
+        </div>}
         <form action={action ?? undefined} className="svs-configurator">
           <input type="hidden" name="productId" value={productId} />
           <input type="hidden" name="theme" value={theme} />

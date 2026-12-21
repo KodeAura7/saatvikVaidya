@@ -65,11 +65,12 @@ export function ProductPhotoUpload({
     }
     setBusy(true);
     setError(null);
-    const variantName = variants.find((v) => v.key === variant)?.name ?? null;
+    const chosen = variant || variants[0]?.key || "";
+    const variantName = variants.find((v) => v.key === chosen)?.name ?? null;
     const form = new FormData();
     form.set("file", file);
     form.set("alt", alt.trim() || defaultPhotoAlt(name, variantName));
-    form.set("variant", variant);
+    form.set("variant", chosen);
     try {
       const response = await fetch(`/api/admin/products/${productId}/images`, { method: "POST", body: form });
       const reply = (await response.json()) as { ok: boolean; message?: string };
@@ -163,11 +164,10 @@ export function ProductPhotoUpload({
               </label>
               <select
                 id={`photo-variant-${productId}`}
-                value={variant}
+                value={variant || variants[0].key}
                 onChange={(event) => setVariant(event.target.value)}
                 className={cn(inputClasses, "cursor-pointer")}
               >
-                <option value="">{text.variantGeneral}</option>
                 {variants.map((v) => (
                   <option key={v.key} value={v.key}>
                     {v.name}

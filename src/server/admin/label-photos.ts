@@ -89,7 +89,7 @@ export async function labelPhotoStatus(options: Options = {}) {
   const [ready, outdated] = await Promise.all([readyProducts(sets), outdatedProducts(sets, folder)]);
   return {
     products: ready.length,
-    photos: ready.reduce((sum, product) => sum + product.set.photos.length + 1, 0),
+    photos: ready.reduce((sum, product) => sum + product.set.photos.length, 0),
     outdated: outdated.length,
   };
 }
@@ -114,10 +114,8 @@ export async function loadLabelPhotos(actorId: string, options: Options = {}): P
     const { set } = product;
     const bytesOf = (index: number) => files.get(set.photos[index].file)!;
     // Files first; if the database step fails they're removed again.
-    const generalKey = newFileKey("products", String(product.id), "jpg");
     const variantKeys = set.photos.map(() => newFileKey("products", String(product.id), "jpg"));
-    const keys = [generalKey, ...variantKeys];
-    await getStorage().put(generalKey, bytesOf(0));
+    const keys = variantKeys;
     for (let index = 0; index < variantKeys.length; index++) {
       await getStorage().put(variantKeys[index], bytesOf(index));
     }
@@ -143,15 +141,6 @@ export async function loadLabelPhotos(actorId: string, options: Options = {}): P
         });
         await tx.productImage.createMany({
           data: [
-            {
-              productId: product.id,
-              fileKey: generalKey,
-              contentType: "image/jpeg",
-              sizeBytes: bytesOf(0).byteLength,
-              alt: photoAlt(product.name, set.photos[0].name),
-              variant: null,
-              sortOrder: 10,
-            },
             ...set.photos.map((photo, index) => ({
               productId: product.id,
               fileKey: variantKeys[index],
@@ -159,7 +148,9 @@ export async function loadLabelPhotos(actorId: string, options: Options = {}): P
               sizeBytes: bytesOf(index).byteLength,
               alt: photoAlt(product.name, photo.name),
               variant: photoVariantKey(photo.name),
-              sortOrder: (index + 2) * 10,
+              // The first template's photo is the shop's main photo.
+              shopUse: index === 0 ? "main" : null,
+              sortOrder: (index + 1) * 10,
             })),
           ],
         });
@@ -225,14 +216,11 @@ async function outdatedProducts(sets: readonly PhotoSet[], folder: string): Prom
   for (const row of rows) {
     const set = setOf(sets, row.name);
     if (!set) continue;
-    const expected = [
-      { variant: null, alt: photoAlt(row.name, set.photos[0].name), file: set.photos[0].file },
-      ...set.photos.map((photo) => ({
-        variant: photoVariantKey(photo.name) as string | null,
-        alt: photoAlt(row.name, photo.name),
-        file: photo.file,
-      })),
-    ];
+    const expected = set.photos.map((photo) => ({
+      variant: photoVariantKey(photo.name) as string | null,
+      alt: photoAlt(row.name, photo.name),
+      file: photo.file,
+    }));
     const sameVariants =
       row.variants.length === set.photos.length &&
       row.variants.every(
@@ -270,10 +258,8 @@ export async function updateLabelPhotos(actorId: string, options: Options = {}):
   for (const product of outdated) {
     const { set } = product;
     const bytesOf = (index: number) => files.get(set.photos[index].file)!;
-    const generalKey = newFileKey("products", String(product.id), "jpg");
     const variantKeys = set.photos.map(() => newFileKey("products", String(product.id), "jpg"));
-    const keys = [generalKey, ...variantKeys];
-    await getStorage().put(generalKey, bytesOf(0));
+    const keys = variantKeys;
     for (let index = 0; index < variantKeys.length; index++) {
       await getStorage().put(variantKeys[index], bytesOf(index));
     }
@@ -293,15 +279,6 @@ export async function updateLabelPhotos(actorId: string, options: Options = {}):
         await tx.productImage.deleteMany({ where: { id: { in: product.images.map((image) => image.id) } } });
         await tx.productImage.createMany({
           data: [
-            {
-              productId: product.id,
-              fileKey: generalKey,
-              contentType: "image/jpeg",
-              sizeBytes: bytesOf(0).byteLength,
-              alt: photoAlt(product.name, set.photos[0].name),
-              variant: null,
-              sortOrder: 10,
-            },
             ...set.photos.map((photo, index) => ({
               productId: product.id,
               fileKey: variantKeys[index],
@@ -309,7 +286,9 @@ export async function updateLabelPhotos(actorId: string, options: Options = {}):
               sizeBytes: bytesOf(index).byteLength,
               alt: photoAlt(product.name, photo.name),
               variant: photoVariantKey(photo.name),
-              sortOrder: (index + 2) * 10,
+              // The first template's photo is the shop's main photo.
+              shopUse: index === 0 ? "main" : null,
+              sortOrder: (index + 1) * 10,
             })),
           ],
         });

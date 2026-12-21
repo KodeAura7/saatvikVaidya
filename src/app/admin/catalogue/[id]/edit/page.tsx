@@ -78,6 +78,7 @@ export default async function EditProductPage({
               src: productImageSrc(image.id),
               alt: image.alt,
               variant: image.variant,
+              shopUse: image.shopUse,
             }))}
             variants={
               product.brandEligible ||
