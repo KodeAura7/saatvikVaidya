@@ -31,12 +31,14 @@ export default async function EditCoursePage({
   const saved = await readCourseSections(course.id);
   // Courses made before the builder: show their old text as tabs to edit.
   const initialSections = saved.length
-    ? saved.map(({ kind, customName, bodyHtml, media, active, items, buttons }) => ({
+    ? saved.map(({ kind, customName, bodyHtml, media, active, inSidebar, layout, items, buttons }) => ({
         kind: kind as SectionInput["kind"],
         customName: customName ?? "",
         bodyHtml,
         media,
         active,
+        inSidebar,
+        layout,
         items,
         buttons,
       }))

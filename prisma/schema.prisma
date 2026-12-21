@@ -797,6 +797,12 @@ model CourseTeaser {
   contactNumber   String?          @db.VarChar(20)
   /// The tile image on the course card (a path under /api/course-files/).
   imageSrc        String?          @db.VarChar(300)
+  /// True: the tile image is also the course page's image; false: `pageImageSrc` is.
+  sameImage       Boolean          @default(true)
+  /// A separate image for the course page (an /api/course-files/ path).
+  pageImageSrc    String?          @db.VarChar(300)
+  /// Show an image at the top of the course page.
+  showPageImage   Boolean          @default(false)
   /// Open, closed, archived or coming soon (separate from `status`, which is staff review).
   offerState      CourseOfferState @default(OPEN)
   /// A highlight on the tile, e.g. "NEW" or "LIMITED TIME OFFER".
@@ -830,6 +836,10 @@ model CourseSection {
   /// Picture or video shown above the text: { kind: "image" | "video", src }.
   media      Json?
   active     Boolean      @default(true)
+  /// Show this tab in the right-hand column of the course page.
+  inSidebar  Boolean      @default(false)
+  /// Order of the blocks: a list of "media", "text", "files", "buttons".
+  layout     Json?
   /// Documents, videos, links and photos: [{ id, type, label, src }].
   items      Json?
   /// Download / preview buttons: [{ label, action, itemId }].

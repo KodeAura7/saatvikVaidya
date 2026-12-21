@@ -7,6 +7,8 @@ import {
   keyFromTitle,
   uniqueKey,
   type CourseUploadKind,
+  normaliseBlockOrder,
+  type SectionBlock,
   type SectionButton,
   type SectionInput,
   type SectionItem,
@@ -117,6 +119,8 @@ export type CourseSectionView = {
   bodyHtml: string;
   media: SectionMedia | null;
   active: boolean;
+  inSidebar: boolean;
+  layout: SectionBlock[];
   items: SectionItem[];
   buttons: SectionButton[];
 };
@@ -137,19 +141,21 @@ export async function readCourseSections(courseId: number): Promise<CourseSectio
     bodyHtml: row.bodyHtml ? cleanRichText(row.bodyHtml) : "",
     media: (row.media as SectionMedia | null) ?? null,
     active: row.active,
+    inSidebar: row.inSidebar,
+    layout: normaliseBlockOrder(asArray<string>(row.layout)),
     items: asArray<SectionItem>(row.items),
     buttons: asArray<SectionButton>(row.buttons),
   }));
 }
 
 /** Every uploaded file a course's tabs and tile image point at. */
-function referencedFileIds(sections: readonly SectionInput[], imageSrc: string | null): number[] {
+function referencedFileIds(sections: readonly SectionInput[], imageSrcs: readonly (string | null)[]): number[] {
   const ids = new Set<number>();
   const add = (src: string | null | undefined) => {
     const id = src ? courseFileIdOf(src) : null;
     if (id !== null) ids.add(id);
   };
-  add(imageSrc);
+  for (const src of imageSrcs) add(src);
   for (const section of sections) {
     add(section.media?.src);
     for (const item of section.items) add(item.src);
@@ -166,7 +172,7 @@ export async function saveCourseSections(
   tx: Prisma.TransactionClient,
   courseId: number,
   sections: readonly SectionInput[],
-  imageSrc: string | null,
+  imageSrcs: string | null | readonly (string | null)[],
 ): Promise<string[]> {
   await tx.courseSection.deleteMany({ where: { courseId } });
   for (const [index, section] of sections.entries()) {
@@ -180,12 +186,14 @@ export async function saveCourseSections(
         bodyHtml: isEmptyRichText(body) ? null : body,
         media: section.media ?? undefined,
         active: section.active,
+        inSidebar: section.inSidebar,
+        layout: normaliseBlockOrder(section.layout),
         items: section.items.length ? section.items : undefined,
         buttons: section.buttons.length ? section.buttons : undefined,
       },
     });
   }
-  const used = referencedFileIds(sections, imageSrc);
+  const used = referencedFileIds(sections, Array.isArray(imageSrcs) ? imageSrcs : [imageSrcs as string | null]);
   // Only claim files that are unattached or already this course's.
   await tx.courseFile.updateMany({
     where: { id: { in: used }, OR: [{ courseId: null }, { courseId }] },

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Plus } from "lucide-react";
+import { Download, Plus, Upload } from "lucide-react";
 import { CourseActiveToggle } from "@/components/admin/course-active-toggle";
 import { FormAlert } from "@/components/site/auth/form-alert";
 import { Badge } from "@/components/ui/badge";
@@ -45,10 +45,21 @@ export default async function CoursesPage({
         title={text.title}
         description={text.description}
         action={
-          <Link href="/admin/content/courses/new" className={buttonClasses()}>
-            <Plus aria-hidden className="size-4.5" />
-            {text.add}
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            <Link href="/admin/content/courses/import" className={buttonClasses({ variant: "secondary" })}>
+              <Upload aria-hidden className="size-4.5" />
+              {courseBuilder.list.import}
+            </Link>
+            {/* A file download, not a page: a plain link, not next/link. */}
+            <a href="/admin/content/courses/export?format=json" download className={buttonClasses({ variant: "secondary" })}>
+              <Download aria-hidden className="size-4.5" />
+              {courseBuilder.list.export}
+            </a>
+            <Link href="/admin/content/courses/new" className={buttonClasses()}>
+              <Plus aria-hidden className="size-4.5" />
+              {text.add}
+            </Link>
+          </div>
         }
       />
       <Notice notice={parseNotice(params.notice)} />

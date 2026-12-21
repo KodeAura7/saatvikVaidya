@@ -1,5 +1,7 @@
+import { Fragment } from "react";
+import { AutoplayVideo } from "./autoplay-video";
 import { courseBuilder } from "@/content/course-builder";
-import { courseFileIdOf, sectionTitle, type SectionItem } from "@/lib/course-sections";
+import { courseFileIdOf, sectionTitle, type SectionBlock, type SectionItem } from "@/lib/course-sections";
 import { cleanRichText } from "@/lib/rich-text";
 import type { CourseSectionView } from "@/server/courses/builder";
 
@@ -28,8 +30,8 @@ function ItemView({ item }: { item: SectionItem }) {
   );
 }
 
-/** The tabs staff built for a course: rich text, a picture or video, files and buttons. */
-export function CourseSections({ sections }: { sections: CourseSectionView[] }) {
+/** The tabs staff built for a course: rich text, a picture or video, files and buttons, in the order staff chose. */
+export function CourseSections({ sections, side = false }: { sections: CourseSectionView[]; side?: boolean }) {
   return (
     <>
       {sections.map((section) => {
@@ -37,44 +39,52 @@ export function CourseSections({ sections }: { sections: CourseSectionView[] }) 
         const headingId = `course-section-${section.id}`;
         const photos = section.items.filter((item) => item.type === "photo");
         const others = section.items.filter((item) => item.type !== "photo");
-        return (
-          <section key={section.id} className="ac-panel" id={headingId} aria-labelledby={`${headingId}-title`}>
-            <h2 id={`${headingId}-title`}>{title}</h2>
-            {section.media && section.media.src && (
+        const blocks: Record<SectionBlock, React.ReactNode> = {
+          media:
+            section.media && section.media.src ? (
               <div className="ac-media">
                 {section.media.kind === "image" ? (
                   // eslint-disable-next-line @next/next/no-img-element -- our own file route or a staff link
                   <img src={section.media.src} alt="" loading="lazy" />
                 ) : ownFile(section.media.src) ? (
-                  <video src={section.media.src} controls preload="metadata" aria-label={title} />
+                  section.media.autoplay ? (
+                    <AutoplayVideo src={section.media.src} label={title} />
+                  ) : (
+                    <video src={section.media.src} controls preload="metadata" aria-label={title} />
+                  )
                 ) : (
                   <a className="ac-btn ac-secondary" href={section.media.src} target="_blank" rel="noopener noreferrer">
                     {t.watch}
                   </a>
                 )}
               </div>
-            )}
-            {section.bodyHtml && (
-              // Cleaned again here, so a bad row in the database can't inject markup.
-              <div className="ac-rich" dangerouslySetInnerHTML={{ __html: cleanRichText(section.bodyHtml) }} />
-            )}
-            {photos.length > 0 && (
-              <div className="ac-photos">
-                {photos.map((item) => (
-                  <ItemView key={item.id} item={item} />
-                ))}
-              </div>
-            )}
-            {others.length > 0 && (
-              <ul className="ac-items">
-                {others.map((item) => (
-                  <li key={item.id} className="ac-item">
-                    <ItemView item={item} />
-                  </li>
-                ))}
-              </ul>
-            )}
-            {section.buttons.length > 0 && (
+            ) : null,
+          text: section.bodyHtml ? (
+            // Cleaned again here, so a bad row in the database can't inject markup.
+            <div className="ac-rich" dangerouslySetInnerHTML={{ __html: cleanRichText(section.bodyHtml) }} />
+          ) : null,
+          files: (
+            <>
+              {photos.length > 0 && (
+                <div className="ac-photos">
+                  {photos.map((item) => (
+                    <ItemView key={item.id} item={item} />
+                  ))}
+                </div>
+              )}
+              {others.length > 0 && (
+                <ul className="ac-items">
+                  {others.map((item) => (
+                    <li key={item.id} className="ac-item">
+                      <ItemView item={item} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </>
+          ),
+          buttons:
+            section.buttons.length > 0 ? (
               <div className="ac-tools">
                 {section.buttons.map((button, index) => {
                   const item = section.items.find((candidate) => candidate.id === button.itemId);
@@ -92,7 +102,15 @@ export function CourseSections({ sections }: { sections: CourseSectionView[] }) 
                   );
                 })}
               </div>
-            )}
+            ) : null,
+        };
+        const Heading = side ? "h3" : "h2";
+        return (
+          <section key={section.id} className="ac-panel" id={headingId} aria-labelledby={`${headingId}-title`}>
+            <Heading id={`${headingId}-title`}>{title}</Heading>
+            {section.layout.map((block) => (
+              <Fragment key={block}>{blocks[block]}</Fragment>
+            ))}
           </section>
         );
       })}
