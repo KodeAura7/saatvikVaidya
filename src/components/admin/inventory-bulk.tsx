@@ -130,6 +130,17 @@ function UpdateDialog({ scope, ids, onDone }: { scope: Scope; ids: number[]; onD
           <Field name="costPercent" label={text.fields.costPercent} hint={text.hints.costPercent}>
             {input("costPercent", "decimal")}
           </Field>
+          <Field name="addQuantity" label={text.fields.addQuantity} hint={text.hints.addQuantity}>
+            {input("addQuantity", "decimal")}
+          </Field>
+          {scope === "b2b" && (
+            <Field name="addQuantityUnit" label={text.fields.addQuantityUnit}>
+              {select(
+                "addQuantityUnit",
+                ["pcs", "g", "kg", "ml", "L"].map((unit) => ({ value: unit, label: unit })),
+              )}
+            </Field>
+          )}
           {scope === "b2b" && (
             <>
               <Field name="active" label={text.fields.active}>
