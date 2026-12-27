@@ -13,6 +13,12 @@ import { registrationSchema } from "./schemas";
  */
 export const userAdditionalFields = {
   userTypeId: { type: "number", required: true, input: true },
+  // Sent with sign-up (so input: true); the create hook below overwrites
+  // them from the validated body, and /update-user refuses them (schemas.ts).
+  firstName: { type: "string", required: false, input: true },
+  lastName: { type: "string", required: false, input: true },
+  // Set by the create hook from the validated sign-up mobile number.
+  contactPhone: { type: "string", required: false, input: false },
   role: {
     type: ["user", "admin"] as ["user", "admin"],
     required: false,
@@ -31,9 +37,18 @@ export const userAdditionalFields = {
     input: false,
   },
   verificationStatus: {
-    type: ["none", "pending", "approved", "rejected"] as [
+    type: [
       "none",
+      "incomplete",
       "pending",
+      "info_required",
+      "approved",
+      "rejected",
+    ] as [
+      "none",
+      "incomplete",
+      "pending",
+      "info_required",
       "approved",
       "rejected",
     ],
@@ -51,7 +66,7 @@ export const userAdditionalFields = {
 } as const;
 
 export function authError(
-  status: "BAD_REQUEST" | "TOO_MANY_REQUESTS",
+  status: "BAD_REQUEST" | "TOO_MANY_REQUESTS" | "CONFLICT",
   code: keyof typeof authErrors,
   headers?: HeadersInit,
 ): APIError {
@@ -85,8 +100,9 @@ export async function requireActiveUserType(userTypeId: number) {
  * request body that the policy plugin already checked:
  * - `userTypeId` must be an active UserType.
  * - `role` is always "user"; admins only come from `pnpm admin:create`.
- * - `verificationStatus` is "pending" for types that need document checks,
- *   otherwise "none".
+ * - `verificationStatus` is "incomplete" for types that need a professional
+ *   profile and documents (Step 2), otherwise "none".
+ * - `name` is the first and last name joined; both are kept apart too.
  * - `termsAcceptedAt` is the server's time, and only if terms were accepted.
  *
  * Anything else (no request, missing fields) is refused.
@@ -103,9 +119,14 @@ export async function prepareNewUser(
     data: {
       ...user,
       name: input.name,
+      firstName: input.firstName,
+      lastName: input.lastName,
+      // The mobile given at sign-up is a contact number only until it is
+      // verified (task A3); it never signs anyone in.
+      ...(input.mobile ? { contactPhone: input.mobile } : {}),
       userTypeId: userType.id,
       role: "user",
-      verificationStatus: userType.requiresVerification ? "pending" : "none",
+      verificationStatus: userType.requiresVerification ? "incomplete" : "none",
       marketingOptIn: input.marketingOptIn,
       termsAcceptedAt: new Date(),
     },

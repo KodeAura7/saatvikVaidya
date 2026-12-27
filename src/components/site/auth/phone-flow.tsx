@@ -43,7 +43,12 @@ export const phoneInputId = "sign-in-phone";
 
 type Step = "phone" | "otp" | "register";
 
-export type SignedIn = { name: string; isNew: boolean };
+export type SignedIn = {
+  name: string;
+  isNew: boolean;
+  /** A new account whose category has a Step 2 professional profile. */
+  step2?: boolean;
+};
 
 export type PhoneFlowProps = {
   userTypes: readonly SignUpUserType[];
@@ -194,25 +199,26 @@ export function PhoneFlow({
     setCodeError(undefined);
     void verify(
       code,
-      registrationReady ? toRegistration(registration) : undefined,
+      registrationReady ? toRegistration({ ...registration, mobile: phone }) : undefined,
     );
   };
 
   const submitRegistration = (event: FormEvent) => {
     event.preventDefault();
     if (busy) return;
-    const errors = validateRegistration(registration);
+    const errors = validateRegistration({ ...registration, mobile: phone });
     setRegistrationErrors(errors);
     setRegisterError(undefined);
     if (Object.keys(errors).length > 0) {
       focusFirstError(registerFormRef.current, errors, [
-        "name",
+        "firstName",
+        "lastName",
         "userType",
         "terms",
       ]);
       return;
     }
-    void verify(code, toRegistration(registration));
+    void verify(code, toRegistration({ ...registration, mobile: phone }));
   };
 
   if (step === "phone") {
@@ -284,7 +290,7 @@ export function PhoneFlow({
               setCodeError(undefined);
               void verify(
                 full,
-                registrationReady ? toRegistration(registration) : undefined,
+                registrationReady ? toRegistration({ ...registration, mobile: phone }) : undefined,
               );
             }}
             error={codeError}
@@ -338,7 +344,8 @@ export function PhoneFlow({
             setRegistration((current) => ({ ...current, ...patch }));
             setRegistrationErrors((current) => {
               const next = { ...current };
-              if ("name" in patch) delete next.name;
+              if ("firstName" in patch) delete next.firstName;
+              if ("lastName" in patch) delete next.lastName;
               if ("userTypeId" in patch) delete next.userType;
               if ("terms" in patch) delete next.terms;
               return next;
@@ -347,6 +354,7 @@ export function PhoneFlow({
           errors={registrationErrors}
           userTypes={userTypes}
           nameRef={nameRef}
+          hideMobile
         />
       )}
       {registerError && <FormAlert className="mt-4">{registerError}</FormAlert>}

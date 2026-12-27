@@ -7,21 +7,31 @@ export type SignUpUserType = {
   id: number;
   key: string;
   label: string;
+  /** Group key for the first step of the picker (src/lib/categories.ts). */
+  group: string;
   requiresVerification: boolean;
 };
 
 /**
- * Active user types for the "I am a" choice, straight from the database:
- * Customer first, then by `sortOrder` (and id, so the order is stable).
+ * Active user types for the "I am a" choice, straight from the database, in
+ * the spec's order (`sortOrder`, then id, so the order is stable).
  */
 export async function readSignUpUserTypes(): Promise<SignUpUserType[]> {
   const types = await db.userType.findMany({
     where: { active: true },
     orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
-    select: { id: true, key: true, label: true, requiresVerification: true },
+    select: {
+      id: true,
+      key: true,
+      label: true,
+      categoryGroup: true,
+      requiresVerification: true,
+    },
   });
-  const customer = types.filter((type) => type.key === "customer");
-  return [...customer, ...types.filter((type) => type.key !== "customer")];
+  return types.map(({ categoryGroup, ...type }) => ({
+    ...type,
+    group: categoryGroup,
+  }));
 }
 
 const cachedSignUpUserTypes = cachedRead(

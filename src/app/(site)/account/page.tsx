@@ -1,19 +1,18 @@
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { BadgeCheck, BookOpen, ChevronRight, Coins, GraduationCap, LayoutDashboard, Presentation, LifeBuoy, MapPin, Package, Tag, Phone, ShieldCheck, Sparkles, UserRound, type LucideIcon } from "lucide-react";
 import { NameForm, NotificationsForm, PasswordForm, TestEmailButton, VerifyEmailButton } from "@/components/site/account/profile-forms";
 import { FormAlert } from "@/components/site/auth/form-alert";
-import { ContactPhone } from "@/components/site/account/contact-phone";
-import { DocumentUpload } from "@/components/site/account/document-upload";
+import { Documents } from "@/components/site/account/documents-section";
 import { MyEbooks } from "@/components/site/ebooks/my-ebooks";
 import { listOwnedEbooks } from "@/server/ebooks/ebooks";
 import { SignOutButton } from "@/components/site/auth/sign-out-button";
 import { Badge } from "@/components/ui/badge";
-import { ButtonArrow } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { ButtonArrow, buttonClasses } from "@/components/ui/button";
 import { account as copy } from "@/content/account";
+import { profile as profileCopy } from "@/content/profile";
 import { courses as coursesCopy } from "@/content/courses";
 import { verification as documents } from "@/content/verification";
 import { signInPath } from "@/lib/auth-routes";
@@ -32,7 +31,6 @@ import {
   readProfessionalVerification,
   type ProfessionalVerification,
 } from "@/server/verification/documents";
-import { documentUpload, formatFileSize } from "@/lib/verification";
 
 export const metadata: Metadata = {
   title: copy.metaTitle,
@@ -41,7 +39,9 @@ export const metadata: Metadata = {
 
 const statusBadge = {
   none: "brand",
+  incomplete: "orange",
   pending: "orange",
+  info_required: "orange",
   approved: "brand",
   rejected: "orange",
 } as const;
@@ -135,7 +135,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
             </div>
             {verifyReward > 0 && (
               <Link
-                href="/account#account-status"
+                href="/account/professional"
                 className="-mt-2.5 mb-5.5 flex min-h-11 items-center gap-2.5 rounded-md border border-gold/45 bg-gold-soft p-3.25 text-small font-extrabold text-gold-ink hover:border-gold"
               >
                 <Coins aria-hidden className="size-4.5 shrink-0" />
@@ -439,6 +439,7 @@ function Shortcuts({ isAdmin, teacher }: { isAdmin: boolean; teacher: boolean })
 const stateBadge = {
   needed: "orange",
   review: "orange",
+  info_required: "orange",
   approved: "brand",
   rejected: "live",
 } as const;
@@ -463,6 +464,27 @@ function ProfessionalStatus({
           {documents.submittedOn(formatDate(verification.submittedAt))}
         </p>
       )}
+      {verification.correction && (
+        <div className="mt-4 rounded-md bg-gold-soft p-3.5">
+          <p className="text-small font-extrabold text-gold-ink">{documents.correctionTitle}</p>
+          <p className="mt-1 text-sm break-words text-ink">
+            {verification.correction.comment ?? documents.noCorrectionText}
+          </p>
+        </div>
+      )}
+      <Link
+        href="/account/professional"
+        className={buttonClasses({
+          variant: verification.state === "review" || verification.state === "approved" ? "secondary" : "primary",
+          className: "mt-4 max-sm:w-full",
+        })}
+      >
+        {verification.state === "needed"
+          ? profileCopy.account.continue
+          : verification.state === "info_required"
+            ? profileCopy.account.resubmit
+            : profileCopy.account.view}
+      </Link>
       {verification.rejection && (
         <>
           <div className="mt-4 rounded-md bg-danger-soft p-3.5">
@@ -478,75 +500,6 @@ function ProfessionalStatus({
         </>
       )}
     </>
-  );
-}
-
-/** Upload cards for each required document. */
-function Documents({ verification }: { verification: ProfessionalVerification }) {
-  const locked = verification.status === "approved";
-  const byType = new Map(
-    verification.documents.map((document) => [document.documentType, document]),
-  );
-  return (
-    <Card as="section" aria-labelledby="account-documents" className="sx-desk-panel mt-0!">
-      <h2 id="account-documents" className="font-heading text-h4 text-ink">
-        {documents.documentsTitle}
-      </h2>
-      <p className="mt-1.5 text-sm text-muted">
-        {locked
-          ? documents.documentsLocked
-          : documents.documentsIntro(formatFileSize(documentUpload.maxBytes))}
-        {!locked && verification.alternatives && ` ${documents.eitherHint}`}
-      </p>
-      <ul className="relative mt-5 grid gap-4 md:grid-cols-2">
-        {verification.required.map((type, index) => {
-          const document = byType.get(type);
-          const alternatives = verification.alternatives;
-          const showOr =
-            alternatives !== null &&
-            index > 0 &&
-            alternatives.includes(type) &&
-            alternatives.includes(verification.required[index - 1]);
-          return (
-            <Fragment key={type}>
-              {showOr && (
-                <li
-                  aria-hidden="true"
-                  className="flex justify-center md:pointer-events-none md:absolute md:left-1/2 md:top-1/2 md:z-10 md:-translate-x-1/2 md:-translate-y-1/2"
-                >
-                  <span className="rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold uppercase tracking-wide text-muted">
-                    {documents.either}
-                  </span>
-                </li>
-              )}
-              <DocumentUpload
-              documentType={type}
-              locked={locked}
-              current={
-                document
-                  ? {
-                      id: document.id,
-                      fileName: document.fileName,
-                      contentType: document.contentType,
-                      sizeBytes: document.sizeBytes,
-                      uploadedOn: formatDate(document.uploadedAt),
-                      verified: document.verifiedAt !== null,
-                    }
-                  : null
-              }
-            />
-            </Fragment>
-          );
-        })}
-        {verification.phone && (
-          <ContactPhone
-            number={verification.phone.number}
-            fromSignIn={verification.phone.fromSignIn}
-            locked={locked}
-          />
-        )}
-      </ul>
-    </Card>
   );
 }
 

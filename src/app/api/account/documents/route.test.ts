@@ -62,7 +62,7 @@ async function createUser(id: string, type: string, role: "user" | "admin" = "us
       email: `${id}@example.test`,
       userTypeId: types[type],
       role,
-      verificationStatus: type === "customer" ? "none" : "pending",
+      verificationStatus: type === "customer" ? "none" : "incomplete",
       termsAcceptedAt: new Date(),
     },
   });
@@ -111,8 +111,10 @@ describe("POST /api/account/documents", () => {
     );
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ ok: true, complete: true });
+    // Uploading never submits: that is the Step 2 profile's Submit button.
     const user = await db.user.findUniqueOrThrow({ where: { id: "doc" } });
-    expect(user.verificationSubmittedAt).toBeInstanceOf(Date);
+    expect(user.verificationSubmittedAt).toBeNull();
+    expect(user.verificationStatus).toBe("incomplete");
   });
 
   it("accepts images, and refuses other types by their content", async () => {

@@ -75,10 +75,12 @@ export default async function SiteLayout({
       ? { text: announcement.text, href: announcement.href }
       : null;
 
+  const coinRules = await getSetting("coins.rules");
   return (
     <SiteModalsProvider
       phone={phone}
       userTypes={userTypes}
+      profileOfferCoins={coinRules.enabled && coinRules.detailsReward > 0 ? coinRules.detailsReward : null}
       // Always false in a production build (pages are prerendered with
       // NODE_ENV=production); on `pnpm dev` it follows DEV_SHOW_OTP.
       devShowOtp={isDevOtpVisible()}

@@ -9,11 +9,11 @@ import {
   alternativeDocumentsFor,
   requiresPhoneFor,
   type DocumentType,
+  type VerificationStatusValue,
 } from "@/lib/verification";
 import { isPlaceholderEmail } from "@/server/auth/placeholder-email";
 import { db } from "@/server/db";
 import {
-  notifyAdminsOfUpload,
   sendDocumentReceived,
   sendVerificationDecision,
   type Recipient,
@@ -25,18 +25,29 @@ import { checkUpload, cleanFileName } from "@/server/storage/files";
 // admins, and the approve/reject decisions. Callers check the session first
 // and pass the signed-in user's id; nothing here trusts the browser.
 
-type Status = "none" | "pending" | "approved" | "rejected";
-export type Decision = "approved" | "rejected";
+type Status = VerificationStatusValue;
+export type Decision = "approved" | "rejected" | "info_required";
 
-/** Where a professional is in the flow, for the /account status card. */
-export type VerificationState = "needed" | "review" | "approved" | "rejected";
+/**
+ * Where a professional is in the flow, for the /account status card.
+ * `needed` is "Incomplete" (Step 2 not submitted yet); `rejected` is shown
+ * to members as "Declined".
+ */
+export type VerificationState =
+  | "needed"
+  | "review"
+  | "info_required"
+  | "approved"
+  | "rejected";
 
 export function verificationStateOf(
   status: Status,
   submittedAt: Date | null,
 ): VerificationState {
-  if (status === "approved" || status === "rejected") return status;
-  return submittedAt ? "review" : "needed";
+  if (status === "approved" || status === "rejected" || status === "info_required")
+    return status;
+  // "pending" without a submitted date is an old, half-sent application.
+  return status === "pending" && submittedAt ? "review" : "needed";
 }
 
 export type DocumentView = {
@@ -63,6 +74,8 @@ export type DecisionView = {
   id: number;
   decision: Decision;
   comment: string | null;
+  /** For info_required: the profile fields and documents to correct. */
+  fields: string[];
   authorName: string | null;
   createdAt: Date;
 };
@@ -94,6 +107,11 @@ export type ProfessionalVerification = {
    * (null if none was given, or the status was set another way).
    */
   rejection: { comment: string | null } | null;
+  /**
+   * Set while corrections are requested: our team's message and the profile
+   * fields and documents to fix (empty when the whole application).
+   */
+  correction: { comment: string | null; fields: string[] } | null;
 };
 
 /**
@@ -140,7 +158,7 @@ export async function readProfessionalVerification(
       verificationComments: {
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],
         take: 1,
-        select: { decision: true, comment: true },
+        select: { decision: true, comment: true, fields: true },
       },
     },
   });
@@ -175,6 +193,13 @@ export async function readProfessionalVerification(
       user.verificationStatus === "rejected"
         ? { comment: latest?.decision === "rejected" ? latest.comment : null }
         : null,
+    correction:
+      user.verificationStatus === "info_required"
+        ? {
+            comment: latest?.decision === "info_required" ? latest.comment : null,
+            fields: latest?.decision === "info_required" ? fieldList(latest.fields) : [],
+          }
+        : null,
   };
 }
 
@@ -194,6 +219,13 @@ export function isSubmissionComplete(
       phone.phoneNumber !== null ||
       phone.contactPhone !== null)
   );
+}
+
+/** The field names stored with a correction request (JSON), as strings. */
+export function fieldList(value: unknown): string[] {
+  return Array.isArray(value)
+    ? value.filter((item): item is string => typeof item === "string")
+    : [];
 }
 
 function sortDocuments(
@@ -261,6 +293,7 @@ export async function readDecisionHistory(
     id: row.id,
     decision: row.decision,
     comment: row.comment,
+    fields: fieldList(row.fields),
     authorName: row.author?.name ?? null,
     createdAt: row.createdAt,
   }));
@@ -282,9 +315,10 @@ export type UploadResult =
 
 /**
  * Saves a professional's document, replacing their previous file of the same
- * type. Once every required document is in, the account goes to "pending"
- * with a new submitted date (this is also how a rejected account is sent back
- * for review). Verified accounts can't change their documents.
+ * type. An upload never sends the application for review: the member submits
+ * the whole Step 2 profile from /account (see ./profile.ts), which is also how
+ * a corrected or declined application goes back to our team. `complete` says
+ * every required document is in. Verified accounts can't change their documents.
  */
 export async function uploadDocument(input: {
   userId: string;
@@ -375,18 +409,10 @@ export async function uploadDocument(input: {
         uploaded.map((item) => item.documentType),
         row,
       );
-      if (complete) {
+      if (row.verificationStatus === "none") {
         await tx.user.update({
           where: { id: user.id },
-          data: {
-            verificationStatus: "pending",
-            verificationSubmittedAt: new Date(),
-          },
-        });
-      } else if (row.verificationStatus === "none") {
-        await tx.user.update({
-          where: { id: user.id },
-          data: { verificationStatus: "pending" },
+          data: { verificationStatus: "incomplete" },
         });
       }
       return {
@@ -410,11 +436,6 @@ export async function uploadDocument(input: {
   const label = copy.documentTypes[documentType].label;
   await sendQuietly(async () => {
     await sendDocumentReceived(user, label, outcome.complete);
-    await notifyAdminsOfUpload(
-      { ...user, userTypeLabel: user.userType.label },
-      label,
-      outcome.complete,
-    );
   });
   return { ok: true, document: outcome.document, complete: outcome.complete };
 }
@@ -469,28 +490,14 @@ export async function saveContactPhone(input: {
       where: { id: user.id },
       data: {
         contactPhone: input.phone,
-        ...(complete
-          ? { verificationStatus: "pending", verificationSubmittedAt: new Date() }
-          : row.verificationStatus === "none"
-            ? { verificationStatus: "pending" }
-            : {}),
+        ...(row.verificationStatus === "none"
+          ? { verificationStatus: "incomplete" }
+          : {}),
       },
     });
     return { complete };
   });
   if (!outcome) return { ok: false, error: "locked" };
-
-  if (outcome.complete) {
-    const label = copy.phoneLabel;
-    await sendQuietly(async () => {
-      await sendDocumentReceived(user, label, true);
-      await notifyAdminsOfUpload(
-        { ...user, userTypeLabel: user.userType.label },
-        label,
-        true,
-      );
-    });
-  }
   return { ok: true, complete: outcome.complete };
 }
 
@@ -545,6 +552,8 @@ export async function recordDecision(
     decision: Decision;
     comment: string | null;
     actorId: string;
+    /** For info_required: the profile fields and documents to correct. */
+    fields?: string[];
   },
 ): Promise<void> {
   await tx.verificationComment.create({
@@ -553,12 +562,16 @@ export async function recordDecision(
       authorId: entry.actorId,
       decision: entry.decision,
       comment: entry.comment,
+      ...(entry.fields && entry.fields.length > 0 ? { fields: entry.fields } : {}),
     },
   });
-  await tx.professionalDocument.updateMany({
-    where: { userId: entry.userId },
-    data: { verifiedAt: entry.decision === "approved" ? new Date() : null },
-  });
+  // Corrections leave the files as they are (nothing is verified yet).
+  if (entry.decision !== "info_required") {
+    await tx.professionalDocument.updateMany({
+      where: { userId: entry.userId },
+      data: { verifiedAt: entry.decision === "approved" ? new Date() : null },
+    });
+  }
 }
 
 /** Tells each professional about the decision, after it's saved. */
@@ -566,10 +579,11 @@ export async function sendDecisions(
   users: Recipient[],
   decision: Decision,
   comment: string | null,
+  fields: string[] = [],
 ): Promise<void> {
   await sendQuietly(async () => {
     for (const user of users) {
-      await sendVerificationDecision(user, decision, comment);
+      await sendVerificationDecision(user, decision, comment, fields);
     }
   });
 }

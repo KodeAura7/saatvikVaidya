@@ -12,6 +12,7 @@ export type AdminAction =
   | "user.delete"
   | "user.approve"
   | "user.reject"
+  | "user.request_corrections"
   | "reel.create"
   | "reel.update"
   | "reel.delete"

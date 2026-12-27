@@ -7,7 +7,10 @@ import {
   type Page,
 } from "@playwright/test";
 import { admin } from "../../src/content/admin";
+import { fieldCopy, profile as profileCopy } from "../../src/content/profile";
 import { verification as copy } from "../../src/content/verification";
+import { profileKindOf } from "../../src/lib/categories";
+import { profileFieldsFor } from "../../src/lib/professional-profile";
 import { e2eDb, signInAs } from "./auth-helpers";
 import { axeViolations, collectErrors, horizontalOverflow } from "./helpers";
 
@@ -44,6 +47,28 @@ const statusCard = (page: Page) =>
   page.getByRole("region", { name: "Professional verification" });
 const documentCard = (page: Page, label: string) =>
   page.getByRole("listitem", { name: label });
+
+/**
+ * Fills the required fields of the member's Step 2 form and submits it for
+ * review (an upload alone never does), then waits for the confirmation.
+ */
+async function submitProfileThroughUi(page: Page, userTypeKey: string) {
+  await page.goto("/account/professional?start=1");
+  const kind = profileKindOf(userTypeKey);
+  for (const field of profileFieldsFor(kind).filter((item) => item.required)) {
+    const control = page.getByLabel(fieldCopy(kind, field.key).label, { exact: true });
+    if (field.type === "select") await control.selectOption({ index: 1 });
+    else if (field.type === "email") await control.fill("office@example.test");
+    else if (field.type === "number") await control.fill("2020");
+    else await control.fill(`E2E ${field.key}`);
+  }
+  await page
+    .getByRole("button", { name: profileCopy.page.submit })
+    .or(page.getByRole("button", { name: profileCopy.page.resubmit }))
+    .click();
+  await expect(page.getByRole("status").filter({ hasText: /Your profile is with our team|Resubmitted/ })).toBeVisible();
+  await page.goto("/account");
+}
 
 /** Picks a file in a document card and uploads it through the UI. */
 async function uploadThroughUi(
@@ -99,7 +124,7 @@ test("a doctor uploads their registration (or degree) and waits for review", asy
   // Until approved, the profile card offers coins for verifying.
   await expect(page.getByRole("link", { name: verifyReward })).toHaveAttribute(
     "href",
-    "/account#account-status",
+    "/account/professional",
   );
   const card = documentCard(page, certificate);
   await expect(card).toContainText(copy.missing);
@@ -134,8 +159,11 @@ test("a doctor uploads their registration (or degree) and waits for review", asy
     mimeType: "application/pdf",
     buffer: pdf,
   });
-  // Either document is enough, so the review starts, and "OR" is shown.
+  // Either document is enough, and "OR" is shown. The upload alone doesn't
+  // send it for review: the Step 2 profile's Submit button does.
   await expect(page.getByText(copy.either, { exact: true })).toBeVisible();
+  await expect(statusCard(page)).toContainText(copy.state.needed.badge);
+  await submitProfileThroughUi(page, "doctor");
   await expect(statusCard(page)).toContainText(copy.state.review.badge);
   await expect(statusCard(page)).toContainText(/Submitted on \d{1,2} \w{3} \d{4}/);
   await expect(card).toContainText("registration.pdf");
@@ -179,6 +207,8 @@ test("a pharmacy is submitted only once both documents are in", async ({
     mimeType: "application/pdf",
     buffer: pdf,
   });
+  await expect(statusCard(page)).toContainText(copy.state.needed.badge);
+  await submitProfileThroughUi(page, "pharmacy");
   await expect(statusCard(page)).toContainText(copy.state.review.badge);
 });
 
@@ -199,6 +229,7 @@ test("a student is submitted with their college ID card", async ({
     mimeType: "image/jpeg",
     buffer: jpg,
   });
+  await submitProfileThroughUi(page, "student");
   await expect(statusCard(page)).toContainText(copy.state.review.badge);
 });
 
@@ -238,6 +269,8 @@ test("a clinic gives its Aadhaar and PAN cards and a phone number", async ({
   await phoneCard.getByRole("button", { name: copy.phone.save }).click();
   await expect(phoneCard.getByRole("status")).toHaveText(copy.submitted);
   await expect(phoneCard).toContainText("+91 98123 45678");
+  await expect(statusCard(page)).toContainText(copy.state.needed.badge);
+  await submitProfileThroughUi(page, "clinic");
   await expect(statusCard(page)).toContainText(copy.state.review.badge);
 
   expect(await horizontalOverflow(page)).toBe(0);
@@ -324,6 +357,8 @@ test("admin review: reject with a reason, re-upload, then approve", async ({
     { name: "clear-scan.jpg", mimeType: "image/jpeg", buffer: jpg },
     copy.replace,
   );
+  // A corrected file goes back for review once the profile is submitted again.
+  await submitProfileThroughUi(proPage, "doctor");
   await expect(statusCard(proPage)).toContainText(copy.state.review.badge);
 
   // The admin sees the new file (as an image) and approves.

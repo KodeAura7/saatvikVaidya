@@ -19,10 +19,12 @@ import { Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Modal, ModalClose, ModalContent } from "@/components/ui/modal";
 import { useToast } from "@/components/ui/toast";
+import { profile as profileCopy } from "@/content/profile";
 import { shell } from "@/content/shell";
 import { signIn as signInCopy } from "@/content/sign-in";
 import { useAuthSession } from "@/lib/auth-client";
 import { safeNextPath } from "@/lib/auth-routes";
+import { formatNumber } from "@/lib/format";
 import { telHref } from "@/lib/phone";
 import type { SignUpUserType } from "@/server/content/user-types";
 import type { SignedIn } from "./auth/phone-flow";
@@ -30,7 +32,7 @@ import { SignInModal } from "./auth/sign-in-modal";
 import { TrackOrderForm } from "./orders/track-order-form";
 import { ReportProblemModal } from "./report-problem";
 
-export type SiteModal = "signIn" | "signUp" | "trackOrder" | "reportProblem";
+export type SiteModal = "signIn" | "signUp" | "trackOrder" | "reportProblem" | "profileOffer";
 
 type OpenModal = (modal: SiteModal, trigger?: HTMLElement | null) => void;
 
@@ -56,6 +58,7 @@ export function SiteModalsProvider({
   phone,
   userTypes,
   devShowOtp,
+  profileOfferCoins = null,
   children,
 }: {
   /** Support number shown in the track-order modal. */
@@ -64,6 +67,8 @@ export function SiteModalsProvider({
   userTypes: readonly SignUpUserType[];
   /** Show the latest OTP in the code step (dev only, see isDevOtpVisible). */
   devShowOtp: boolean;
+  /** Coins the Step 2 profile earns (the admin's reward), or null when none. */
+  profileOfferCoins?: number | null;
   children: ReactNode;
 }) {
   const router = useRouter();
@@ -150,7 +155,7 @@ export function SiteModalsProvider({
     nextPath.current = null;
   };
 
-  const onSignedIn = ({ name, isNew }: SignedIn) => {
+  const onSignedIn = ({ name, isNew, step2 }: SignedIn) => {
     toast({
       tone: "success",
       title: signInCopy.welcome(name),
@@ -160,7 +165,9 @@ export function SiteModalsProvider({
     // that one to take focus when it appears.
     const key = returnFocus.current?.dataset.focusKey;
     if (key) api.requestFocus(key);
-    setOpen(null);
+    // A new professional is offered Step 2 right away, on the page they were
+    // on ("Do It Later" simply closes it).
+    setOpen(step2 ? "profileOffer" : null);
     // Staying on this page: re-render it on the server so guest-only parts
     // (Dr. Talk's "Sign in to read", course and quiz buttons) show the
     // signed-in view without a manual reload.
@@ -186,6 +193,18 @@ export function SiteModalsProvider({
           onSignedIn={onSignedIn}
           onCloseAutoFocus={restoreFocus}
         />
+      </Modal>
+      <Modal open={open === "profileOffer"} onOpenChange={onOpenChange}>
+        {open === "profileOffer" && (
+          <ProfileOfferModal
+            coins={profileOfferCoins}
+            onCloseAutoFocus={restoreFocus}
+            onComplete={() => {
+              setOpen(null);
+              router.push(`/account/professional?start=1&next=${encodeURIComponent(window.location.pathname)}`);
+            }}
+          />
+        )}
       </Modal>
       <Modal open={open === "trackOrder"} onOpenChange={onOpenChange}>
         <TrackOrderModal phone={phone} onCloseAutoFocus={restoreFocus} />
@@ -267,6 +286,33 @@ export function SiteModalButton({ modal, ...props }: SiteModalButtonProps) {
 }
 
 type ModalBodyProps = { onCloseAutoFocus: (event: Event) => void };
+
+/** Step 2 offer for a new professional: "Complete My Profile" or "Do It Later". */
+function ProfileOfferModal({
+  coins,
+  onComplete,
+  onCloseAutoFocus,
+}: ModalBodyProps & { coins: number | null; onComplete: () => void }) {
+  const copy = profileCopy.offer;
+  return (
+    <ModalContent
+      title={coins ? copy.heading(formatNumber(coins)) : copy.headingNoCoins}
+      description={copy.text}
+      onCloseAutoFocus={onCloseAutoFocus}
+    >
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Button type="button" className="max-sm:w-full" onClick={onComplete}>
+          {copy.complete}
+        </Button>
+        <ModalClose asChild>
+          <Button variant="secondary" className="max-sm:w-full">
+            {copy.later}
+          </Button>
+        </ModalClose>
+      </div>
+    </ModalContent>
+  );
+}
 
 /** Order number plus phone or email, then the order's live timeline. */
 function TrackOrderModal({

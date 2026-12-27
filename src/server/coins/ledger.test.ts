@@ -129,12 +129,10 @@ describe("earning", () => {
     expect(await balance(userId)).toBe(1_250);
   });
 
-  it("credits the 'details' reward when a professional is approved", async () => {
+  it("gives nothing for approval itself: the 'details' reward is for submitting Step 2", async () => {
     const userId = await makeUser(db, { type: "doctor", verificationStatus: "pending" });
     await decideVerification([userId], "approved", null, adminId);
-    expect(await balance(userId)).toBe(1_000);
-    await decideVerification([userId], "approved", null, adminId);
-    expect(await balance(userId)).toBe(1_000);
+    expect(await balance(userId)).toBe(0);
   });
 });
 

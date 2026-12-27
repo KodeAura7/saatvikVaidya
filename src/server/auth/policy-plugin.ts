@@ -19,6 +19,7 @@ import {
 import { hitRateLimit } from "./rate-limit";
 import {
   authBodySchemas,
+  composeName,
   isAuthPath,
   registrationSchema,
   type AuthPath,
@@ -161,6 +162,30 @@ async function phoneVerify(
 }
 
 /**
+ * Sign-up for an email or mobile that already has an account is refused with
+ * a plain "already registered" error (owner decision): the form then offers
+ * Sign In and Forgot Password instead of a second account. This tells anyone
+ * whether an email or number has an account, so the rate limits on sign-up
+ * (per IP, checked before this) stay on. See docs/PLAN.md security notes.
+ */
+async function refuseRegisteredContact(
+  email: string,
+  mobile: string | undefined,
+): Promise<void> {
+  const byEmail = await db.user.findUnique({
+    where: { email },
+    select: { id: true },
+  });
+  if (byEmail) throw authError("CONFLICT", "ALREADY_REGISTERED_EMAIL");
+  if (!mobile) return;
+  const byMobile = await db.user.findFirst({
+    where: { OR: [{ phoneNumber: mobile }, { contactPhone: mobile }] },
+    select: { id: true },
+  });
+  if (byMobile) throw authError("CONFLICT", "ALREADY_REGISTERED_MOBILE");
+}
+
+/**
  * The email-otp plugin's routes we don't use: signing in, resetting a
  * password or changing an email with a code, and sending codes on request
  * (codes are only sent after a right password; see src/server/auth/index.ts).
@@ -276,8 +301,15 @@ export function policyPlugin() {
             const newPassword = newPasswordOf(path, body);
             if (newPassword !== null) checkNewPassword(newPassword);
 
-            if (path === "/sign-up/email")
+            if (path === "/sign-up/email") {
               await requireActiveUserType(body.userTypeId as number);
+              const signUp = body as Body<"/sign-up/email">;
+              await refuseRegisteredContact(signUp.email, signUp.mobile);
+              // Better Auth wants one `name`: the first and last name joined.
+              const names = composeName(signUp);
+              if (!names) throw authError("BAD_REQUEST", "INVALID_INPUT");
+              body = { ...body, name: names.name };
+            }
 
             if (path === "/phone-number/verify") {
               const result = await phoneVerify(

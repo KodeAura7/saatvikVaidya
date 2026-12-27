@@ -223,7 +223,13 @@ export async function signInAs(
     twoFactor?: boolean;
     userType?: string;
     name?: string;
-    verificationStatus?: "none" | "pending" | "approved" | "rejected";
+    verificationStatus?:
+      | "none"
+      | "incomplete"
+      | "pending"
+      | "info_required"
+      | "approved"
+      | "rejected";
   },
 ) {
   const db = e2eDb();

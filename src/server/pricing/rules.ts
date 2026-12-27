@@ -4,11 +4,14 @@
 // professional price or bulk tiers.
 //
 // - Signed out, customers and professionals not yet approved: MRP.
-// - Approved professionals (Doctor, Clinic / Hospital): professional price.
+// - Approved professional, institutional and trade accounts (any of the 24
+//   categories except Individual Customer and Other): professional price.
 // - Approved professionals whose type has bulkPricing (Pharmacy / Store,
 //   Stockist / Distributor): professional price plus bulk tiers.
 //
 // Pure functions with no database access, so the rules are easy to test.
+
+import type { VerificationStatusValue } from "@/lib/verification";
 
 /** Which of a product's prices apply to someone. */
 export type PricingViewer = {
@@ -19,9 +22,10 @@ export type PricingViewer = {
   bulk: boolean;
 };
 
+
 /** What decides the viewer: their role, verification and user type. */
 export type PricingUser = {
-  verificationStatus: "none" | "pending" | "approved" | "rejected";
+  verificationStatus: VerificationStatusValue;
   userType: {
     isProfessional: boolean;
     requiresVerification: boolean;

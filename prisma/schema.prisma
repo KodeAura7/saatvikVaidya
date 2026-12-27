@@ -26,6 +26,16 @@ model UserType {
   /// Stable identifier used in code and the seed, e.g. "customer", "doctor".
   key                  String   @unique @db.VarChar(40)
   label                String   @db.VarChar(80)
+  /// The group shown first in the "I am a..." picker (src/lib/categories.ts),
+  /// e.g. "ayurveda", "trade".
+  categoryGroup        String   @default("") @db.VarChar(40)
+  /// System of medicine ("ayurveda", "unani"...), kept apart from the role.
+  discipline           String?  @db.VarChar(40)
+  /// What the member does ("doctor", "student", "pharmacy"...).
+  roleKey              String   @default("") @db.VarChar(40)
+  /// Which Step 2 professional-profile form this category gets ("none" for
+  /// Individual Customer).
+  profileKind          String   @default("none") @db.VarChar(40)
   /// Professional types get professional prices once verified.
   isProfessional       Boolean  @default(false)
   /// Needs documents approved by an admin before professional prices apply.
@@ -58,16 +68,25 @@ enum AdminRole {
 }
 
 /// Professional document checks. `none` for types that need no check.
+/// `incomplete`: Step 2 not submitted yet (a saved draft may exist).
+/// `pending`: with the review team. `info_required`: our team asked for
+/// specific corrections. `rejected` is shown to members as "Declined".
 enum VerificationStatus {
   none
+  incomplete
   pending
+  info_required
   approved
   rejected
 }
 
 model User {
   id                         String                 @id @db.VarChar(64)
+  /// First and last name as typed at sign-up (kept apart, spelling kept).
+  /// `name` is always the two joined, because Better Auth needs one name.
   name                       String                 @db.VarChar(191)
+  firstName                  String?                @db.VarChar(80)
+  lastName                   String?                @db.VarChar(80)
   /// Better Auth requires an email. Accounts created by phone OTP get a
   /// placeholder on the reserved ".invalid" domain (see
   /// src/server/auth/placeholder-email.ts), which is never shown or mailed.
@@ -110,6 +129,7 @@ model User {
   errorOccurrences           ErrorOccurrence[]
   bugReports                 BugReport[]
   documents                  ProfessionalDocument[]
+  professionalProfile        ProfessionalProfile?
   /// Decisions about this user's verification.
   verificationComments       VerificationComment[]  @relation("VerificationSubject")
   /// Decisions this admin made about other users' verification.
@@ -466,6 +486,8 @@ model ProfessionalDocument {
 enum VerificationDecision {
   approved
   rejected
+  /// Specific corrections requested; `fields` names what to fix.
+  info_required
 }
 
 /// An admin's approve or reject decision, with an optional comment. The
@@ -480,10 +502,44 @@ model VerificationComment {
   author    User?                @relation("VerificationAuthor", fields: [authorId], references: [id], onDelete: SetNull)
   decision  VerificationDecision
   comment   String?              @db.Text
+  /// For info_required: the profile fields and document types to correct.
+  fields    Json?
   createdAt DateTime             @default(now())
 
   @@index([userId, createdAt])
   @@index([authorId])
+}
+
+/// The Step 2 professional profile (docs/SPEC_REGISTRATION_DR_TALK.md). Typed
+/// core columns hold what reviewers check; `details` holds the optional
+/// extras that differ by profile kind. `submittedAt` is set the first time
+/// the member submits it (the moment the 1,000 coins are awarded, once, via
+/// the coin ledger's unique key); `draft` stays true until then. A category
+/// change or a second role never creates a second reward.
+model ProfessionalProfile {
+  id                 Int       @id @default(autoincrement())
+  userId             String    @unique @db.VarChar(64)
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Which form this was filled in (src/lib/professional-profile.ts).
+  profileKind        String    @db.VarChar(40)
+  qualification      String?   @db.VarChar(160)
+  /// The registering council or board.
+  registrationBody   String?   @db.VarChar(160)
+  registrationNumber String?   @db.VarChar(80)
+  /// College, employer, clinic, institution or business name.
+  organisation       String?   @db.VarChar(191)
+  /// Exact designation, role, study status or (Other Healthcare) profession.
+  designation        String?   @db.VarChar(160)
+  /// Field, system of medicine or area of work.
+  field              String?   @db.VarChar(160)
+  /// Authorised contact or representative.
+  contactName        String?   @db.VarChar(120)
+  /// Optional details by kind, validated on write.
+  details            Json?
+  draft              Boolean   @default(true)
+  submittedAt        DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 }
 
 // ─── Site settings ──────────────────────────────────────────────────────────

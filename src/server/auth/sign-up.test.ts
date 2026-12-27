@@ -87,7 +87,7 @@ describe("email + password sign-up", () => {
         name: "Asha Gupta",
         userTypeId: types[key],
         role: "user",
-        verificationStatus: requiresVerification ? "pending" : "none",
+        verificationStatus: requiresVerification ? "incomplete" : "none",
         marketingOptIn: true,
         emailVerified: false,
         phoneNumber: null,
@@ -116,8 +116,8 @@ describe("email + password sign-up", () => {
     },
   );
 
-  it("sends a welcome email to a new account, and only the usual notice to an existing one", async () => {
-    const input = emailSignUp();
+  it("sends a welcome email to a new account", async () => {
+    const input = emailSignUp({ firstName: "Asha", lastName: "Gupta", name: undefined });
     await callAuth("/sign-up/email", input);
     const welcome = sent.filter(
       (message) => message.channel === "email" && message.to === input.email,
@@ -127,14 +127,61 @@ describe("email + password sign-up", () => {
     expect(welcome[0]?.channel === "email" && welcome[0].html).toContain(
       "Namaste Asha Gupta,",
     );
+  });
 
-    // Signing up again with the same email sends one email too (no hint that the account exists).
+  // Owner decision: an email or mobile that already has an account is said
+  // so openly, and the form offers Sign In and Forgot Password instead of a
+  // second account (the enumeration trade-off is in docs/PLAN.md).
+  it("says an email is already registered, and creates no second account", async () => {
+    const input = emailSignUp();
+    expect((await callAuth("/sign-up/email", input)).status).toBe(200);
     sent.length = 0;
-    await callAuth("/sign-up/email", input);
-    expect(sent).toHaveLength(1);
-    expect(sent[0]).toMatchObject({
-      subject: "Someone tried to register with your email",
+    const again = await callAuth("/sign-up/email", {
+      ...input,
+      userTypeId: types.doctor,
     });
+    expect(again.status).toBe(409);
+    expect(again.body.code).toBe("ALREADY_REGISTERED_EMAIL");
+    expect(await db.user.count({ where: { email: input.email } })).toBe(1);
+    expect(sent).toHaveLength(0);
+  });
+
+  it("says a mobile number is already registered, whichever way it is typed", async () => {
+    const national = freshPhone();
+    const first = emailSignUp({ mobile: `+91 ${national.slice(0, 5)} ${national.slice(5)}` });
+    expect((await callAuth("/sign-up/email", first)).status).toBe(200);
+    const user = await db.user.findUniqueOrThrow({ where: { email: first.email } });
+    // A contact number only: it never signs anyone in until verified (A3).
+    expect(user).toMatchObject({ contactPhone: e164(national), phoneNumber: null });
+
+    const second = await callAuth("/sign-up/email", emailSignUp({ mobile: national }));
+    expect(second.status).toBe(409);
+    expect(second.body.code).toBe("ALREADY_REGISTERED_MOBILE");
+    expect(await db.user.count()).toBe(1);
+  });
+
+  it("keeps first and last name apart and the joined name for Better Auth", async () => {
+    const input = emailSignUp({ name: undefined, firstName: "Asha", lastName: "de la Gupta" });
+    await callAuth("/sign-up/email", input);
+    const user = await db.user.findUniqueOrThrow({ where: { email: input.email } });
+    expect(user).toMatchObject({
+      firstName: "Asha",
+      lastName: "de la Gupta",
+      name: "Asha de la Gupta",
+    });
+  });
+
+  it("splits a plain `name` at the first space for scripts that send one", async () => {
+    const input = emailSignUp({ name: "Ravi Kumar Sharma" });
+    await callAuth("/sign-up/email", input);
+    const user = await db.user.findUniqueOrThrow({ where: { email: input.email } });
+    expect(user).toMatchObject({ firstName: "Ravi", lastName: "Kumar Sharma" });
+  });
+
+  it("refuses a sign-up with neither a name nor a first name", async () => {
+    const reply = await callAuth("/sign-up/email", emailSignUp({ name: undefined }));
+    expect(reply.status).toBe(400);
+    expect(await db.user.count()).toBe(0);
   });
 
   it("defaults marketingOptIn to false", async () => {
@@ -250,7 +297,7 @@ describe("phone OTP sign-up", () => {
         phoneNumberVerified: true,
         userTypeId: types[key],
         role: "user",
-        verificationStatus: requiresVerification ? "pending" : "none",
+        verificationStatus: requiresVerification ? "incomplete" : "none",
         marketingOptIn: false,
       });
       expect(isPlaceholderEmail(user.email)).toBe(true);
@@ -429,7 +476,7 @@ describe("role can't be escalated from input", () => {
     );
     expect(data).toMatchObject({
       role: "user",
-      verificationStatus: "pending",
+      verificationStatus: "incomplete",
       userTypeId: types.doctor,
       marketingOptIn: false,
     });

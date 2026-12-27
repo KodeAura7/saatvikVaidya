@@ -49,17 +49,25 @@ export const account = {
       badge: "Not needed",
       text: "Customer accounts don't need verification. You see retail prices (MRP).",
     },
+    incomplete: {
+      badge: "Incomplete",
+      text: "Continue your professional profile so our team can verify it. Until then you see retail prices (MRP).",
+    },
     pending: {
-      badge: "Pending",
-      text: "Professional prices unlock after our team verifies your documents. Until then you see retail prices (MRP).",
+      badge: "Pending review",
+      text: "Professional prices unlock after our team verifies your profile. Until then you see retail prices (MRP).",
+    },
+    info_required: {
+      badge: "Additional information required",
+      text: "Our team asked for a correction. Open your profile, update the marked items and resubmit.",
     },
     approved: {
       badge: "Verified",
       text: "Our team has verified your documents. Professional prices are unlocked for your account.",
     },
     rejected: {
-      badge: "Not approved",
-      text: "We couldn't verify your documents. Call us and we'll help you sort it out.",
+      badge: "Declined",
+      text: "We couldn't verify your profile. Call us and we'll help you sort it out.",
     },
   },
   call: (phone: string) => `Call ${phone}`,

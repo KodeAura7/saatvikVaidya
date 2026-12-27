@@ -4,14 +4,14 @@ Source: the uploaded "Registration, verification and Dr. Talk" spec. Gap audit d
 Status: **PLANNED** unless noted. Items marked ⛔ wait for an owner decision (see the questions in the hand-off message).
 
 ## A. Registration and profile
-- A1 ⛔ 24-category "I am a…" taxonomy: split discipline and role; replace the 6 `UserType` rows; map existing users; searchable select. L, Mig.
-- A2 Sign-up form: separate First/Last name, "Create My Account" and "Already have an account? Sign In" copy, show/hide password and rules. M, Mig.
+- A1 DONE (2026-12-27) 24-category "I am a…" taxonomy: split discipline and role; replace the 6 `UserType` rows; map existing users; searchable select. L, Mig.
+- A2 DONE (2026-12-27) Sign-up form: separate First/Last name, "Create My Account" and "Already have an account? Sign In" copy, show/hide password and rules. M, Mig.
 - A3 ⛔ Mobile verification: WhatsApp OTP with SMS fallback, link-based email verification, duplicate-number prompt (Sign In / Forgot Password). M-L.
-- A4 Verification statuses: add Incomplete and Additional Information Required, Resubmit, field-level correction requests, Declined with reason and support contact. M, Mig.
-- A5 Step 2 professional profile per category, saved draft, "Complete My Profile" / "Do It Later" banner. L, Mig.
+- A4 DONE (2026-12-27) Verification statuses: add Incomplete and Additional Information Required, Resubmit, field-level correction requests, Declined with reason and support contact. M, Mig.
+- A5 DONE (2026-12-27) Step 2 professional profile per category, saved draft, "Complete My Profile" / "Do It Later" banner. L, Mig.
 - A6 Shared address form with PIN lookup (district and locality fields, late-response and edit-preservation rules, "Enter Address Manually"), used in profile, billing, shipping, checkout, Build Your Brand "Marketed By". L, Mig. ⛔ lookup provider.
 - A7 Step 3 interests picker, editable in My Profile. M, Mig.
-- A8 ⛔ 1,000 coin reward trigger (once per account) and eligibility. S.
+- A8 DONE (2026-12-27) 1,000 coin reward trigger (once per account) and eligibility. S.
 - A9 Multiple roles per account, reviewed separately. L, Mig.
 - A10 Admin: request corrections, per-role review, filters (discipline, location, qualification, interests, purchases, promo opt-in). M.
 - A11 Return to original page/post after sign-in, keep drafts (verify first). S.

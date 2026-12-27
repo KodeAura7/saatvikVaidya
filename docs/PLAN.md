@@ -131,7 +131,14 @@ others, as listed in the full plan.
 - OTPs: 6 digits, expire in 5 minutes, at most 5 attempts. Rate-limit per phone
   number and per IP (for example 3 sends per 10 minutes).
 - Sign-in and sign-up are rate-limited. Error messages never reveal whether an
-  account exists.
+  account exists, **with one deliberate exception (owner decision, 27 Dec 2026):**
+  sign-up for an email or mobile number that already has an account says so
+  ("This email is already registered." / "This mobile number is already
+  registered.", codes `ALREADY_REGISTERED_EMAIL` / `ALREADY_REGISTERED_MOBILE`)
+  and the form offers Sign In and Forgot Password instead of a second account.
+  Trade-off accepted: anyone can test whether an email or number is registered
+  through the sign-up form. It is limited by the per-IP sign-up rate limit
+  (unchanged). Sign-in, password reset and OTP sends stay generic.
 - The dev OTP/email sender prints to the server log only. The optional dev
   display of the OTP in the UI works only when `NODE_ENV !== "production"` **and**
   `DEV_SHOW_OTP=true`.

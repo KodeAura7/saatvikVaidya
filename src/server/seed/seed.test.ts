@@ -1,3 +1,4 @@
+import { categories } from "@/lib/categories";
 import { existsSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { afterAll, beforeEach, describe, expect, it } from "vitest";
@@ -75,20 +76,27 @@ describe("seedDatabase", () => {
     const userTypes = await db.userType.findMany({
       orderBy: { sortOrder: "asc" },
     });
-    expect(userTypes.map((t) => [t.key, t.label])).toEqual([
-      ["customer", "Customer"],
-      ["doctor", "Ayurveda Doctor"],
-      ["student", "Ayurveda Student"],
-      ["clinic", "Clinic / Hospital"],
-      ["pharmacy", "Pharmacy / Store"],
-      ["stockist", "Stockist / Distributor"],
-    ]);
+    // The 24 categories of the registration spec, in order.
+    expect(userTypes.map((t) => t.label)).toEqual(categories.map((c) => c.label));
+    expect(userTypes).toHaveLength(24);
     expect(userTypes[0]).toMatchObject({
-      isProfessional: false,
-      requiresVerification: false,
+      key: "doctor",
+      label: "Ayurveda Doctor",
+      categoryGroup: "ayurveda",
+      discipline: "ayurveda",
+      roleKey: "doctor",
       active: true,
     });
-    for (const type of userTypes.slice(1)) {
+    // Individual Customer and Other get no professional prices.
+    const customer = userTypes.find((t) => t.key === "customer");
+    expect(customer).toMatchObject({
+      label: "Individual Customer",
+      isProfessional: false,
+      requiresVerification: false,
+      profileKind: "none",
+    });
+    expect(userTypes.find((t) => t.key === "other")).toMatchObject({ isProfessional: false });
+    for (const type of userTypes.filter((t) => !["customer", "other"].includes(t.key))) {
       expect(type).toMatchObject({
         isProfessional: true,
         requiresVerification: true,

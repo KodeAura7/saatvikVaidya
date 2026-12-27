@@ -14,6 +14,7 @@ import {
   decideVerification,
   deleteUsers,
   noteSchema,
+  requestCorrections,
   updateUser,
   userIdsSchema,
   userInputSchema,
@@ -169,4 +170,33 @@ export async function deleteUserAction(formData: FormData): Promise<void> {
   // Nothing deleted: it was the admin's own account, or already gone.
   if (result.changed === 0) redirect("/admin/users");
   redirect("/admin/users?notice=deleted");
+}
+
+const correctionsSchema = z.object({
+  id: userIdSchema,
+  note: z.string().trim().min(1, copy.review.corrections.errors.note).max(500, copy.review.corrections.errors.note),
+  // Profile field keys and document types, e.g. "registrationNumber".
+  fields: z.array(z.string().trim().min(1).max(60)).max(40),
+});
+
+/** Asks one professional for specific corrections (they see a Resubmit button). */
+export async function requestCorrectionsAction(
+  _previous: FormState,
+  formData: FormData,
+): Promise<FormState> {
+  const { user } = await requireAdmin("approvals");
+  const parsed = correctionsSchema.safeParse({
+    id: formData.get("id"),
+    note: formData.get("note") ?? "",
+    fields: formData.getAll("fields").filter((value) => typeof value === "string"),
+  });
+  if (!parsed.success) {
+    return { status: "error", message: copy.review.corrections.errors.note };
+  }
+  const result = await requestCorrections(parsed.data.id, parsed.data.note, parsed.data.fields, user.id);
+  if (!result.ok) {
+    return { status: "error", message: copy.review.corrections.errors[result.error] };
+  }
+  refreshAdmin();
+  return { status: "success", message: copy.review.corrections.sent };
 }

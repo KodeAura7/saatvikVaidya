@@ -115,12 +115,17 @@ export const notifications = {
       title: (document: string) => `${document} received`,
       body: (complete: boolean) =>
         complete
-          ? "All your documents are in. We'll let you know once they're reviewed."
+          ? "All your documents are in. Submit your profile from My account so our team can review it."
           : "Thank you. Please upload the rest of your documents too.",
     },
     approved: {
       title: "Your account is verified",
       body: "Professional prices are now unlocked.",
+    },
+    corrections: {
+      title: "We need a few corrections",
+      body: (comment: string | null) =>
+        comment ? `Please update: ${comment}` : "Please check your profile in My account and resubmit.",
     },
     rejected: {
       title: "We couldn't verify your documents",

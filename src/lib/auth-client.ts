@@ -88,7 +88,10 @@ async function post<T>(
 }
 
 export type Registration = {
-  name: string;
+  firstName: string;
+  lastName: string;
+  /** "+91" and 10 digits. */
+  mobile: string;
   userTypeId: number;
   termsAccepted: boolean;
   marketingOptIn: boolean;

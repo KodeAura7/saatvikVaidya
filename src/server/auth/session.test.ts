@@ -80,7 +80,7 @@ describe("session helpers", () => {
     expect(session?.user).toMatchObject({
       email: "session@example.com",
       role: "user",
-      verificationStatus: "pending",
+      verificationStatus: "incomplete",
       userTypeId: types.doctor,
     });
   });

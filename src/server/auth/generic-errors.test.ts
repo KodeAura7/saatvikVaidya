@@ -125,7 +125,10 @@ describe("generic replies", () => {
     expect(right.status).toBe(200);
   });
 
-  it("email sign-up: an existing email gets the same reply, and the owner is told", async () => {
+  // Deliberately NOT generic any more (owner decision, docs/PLAN.md security
+  // notes): sign-up says "already registered" so the form can offer Sign In
+  // and Forgot Password. Nothing about the existing account changes.
+  it("email sign-up: an existing email is named as registered, and nothing changes", async () => {
     const input = {
       name: "Someone",
       password: "Brahmi-leaf-oil-3",
@@ -134,12 +137,8 @@ describe("generic replies", () => {
       marketingOptIn: true,
     };
     const existing = await callAuth("/sign-up/email", { ...input, email });
-    const fresh = await callAuth("/sign-up/email", {
-      ...input,
-      email: "fresh@example.com",
-    });
-    expect(visible(existing)).toEqual(visible(fresh));
-    expect(existing.body).toEqual({ status: true });
+    expect(existing.status).toBe(409);
+    expect(existing.body.code).toBe("ALREADY_REGISTERED_EMAIL");
     expect(existing.sessionCookie).toBeNull();
 
     // The existing account is unchanged: old password works, new one doesn't.
@@ -152,10 +151,6 @@ describe("generic replies", () => {
       password: input.password,
     });
     expect(newPassword.status).toBe(401);
-
-    expect(sent).toContainEqual(
-      expect.objectContaining({ channel: "email", to: email }),
-    );
   });
 
   it("OTP send: same reply for a registered and an unknown number", async () => {

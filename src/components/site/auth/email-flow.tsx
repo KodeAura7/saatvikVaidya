@@ -31,7 +31,15 @@ type Mode = "sign-in" | "register" | "forgot";
 
 type FieldErrors = RegistrationErrors & { email?: string; password?: string };
 
-const fieldOrder = ["name", "email", "password", "userType", "terms"] as const;
+const fieldOrder = [
+  "firstName",
+  "lastName",
+  "mobile",
+  "email",
+  "password",
+  "userType",
+  "terms",
+] as const;
 
 const passwordCodes = new Set<AuthFailure["code"]>([
   "PASSWORD_TOO_SHORT",
@@ -75,6 +83,9 @@ export function EmailFlow({ userTypes, devShowOtp, startMode = "sign-in", onSign
     useState<RegistrationValues>(emptyRegistration);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [formError, setFormError] = useState<string>();
+  // The email or mobile is already registered: offer Sign In and Forgot
+  // Password instead of a second account.
+  const [registered, setRegistered] = useState<"email" | "mobile">();
   const [resetSentTo, setResetSentTo] = useState<string>();
   const [busy, setBusy] = useState(false);
   // After the password step, an admin's sign-in asks for a second code.
@@ -82,6 +93,11 @@ export function EmailFlow({ userTypes, devShowOtp, startMode = "sign-in", onSign
   // Set when the email must be confirmed with a code before signing in
   // (always after "Create account").
   const [verifying, setVerifying] = useState<{ email: string; isNew: boolean }>();
+
+  // The chosen category has a Step 2 professional profile (not Individual Customer).
+  const wantsStep2 =
+    userTypes.find((type) => String(type.id) === registration.userTypeId)
+      ?.requiresVerification ?? false;
 
   const formRef = useRef<HTMLFormElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -107,6 +123,7 @@ export function EmailFlow({ userTypes, devShowOtp, startMode = "sign-in", onSign
   const switchTo = (next: Mode) => {
     setErrors({});
     setFormError(undefined);
+    setRegistered(undefined);
     setResetSentTo(undefined);
     setMode(next);
   };
@@ -124,6 +141,14 @@ export function EmailFlow({ userTypes, devShowOtp, startMode = "sign-in", onSign
   };
 
   const showFailure = (failure: AuthFailure) => {
+    if (failure.code === "ALREADY_REGISTERED_EMAIL") {
+      setRegistered("email");
+      return;
+    }
+    if (failure.code === "ALREADY_REGISTERED_MOBILE") {
+      setRegistered("mobile");
+      return;
+    }
     const field = fieldFor(failure.code);
     if (field) showErrors({ [field]: failure.message });
     else setFormError(failure.message);
@@ -133,6 +158,7 @@ export function EmailFlow({ userTypes, devShowOtp, startMode = "sign-in", onSign
     event.preventDefault();
     if (busy) return;
     setFormError(undefined);
+    setRegistered(undefined);
 
     const next: FieldErrors =
       mode === "register" ? validateRegistration(registration) : {};
@@ -172,7 +198,11 @@ export function EmailFlow({ userTypes, devShowOtp, startMode = "sign-in", onSign
     } else if (result.data.twoFactorRedirect) {
       setNeedsTwoFactor(true);
     } else {
-      onSignedIn({ name: result.data.user.name, isNew: mode === "register" });
+      onSignedIn({
+        name: result.data.user.name,
+        isNew: mode === "register",
+        step2: mode === "register" && wantsStep2,
+      });
     }
   };
 
@@ -188,7 +218,13 @@ export function EmailFlow({ userTypes, devShowOtp, startMode = "sign-in", onSign
         email={verifying.email}
         devShowOtp={devShowOtp}
         onResend={() => signInWithEmail(verifying.email, password)}
-        onVerified={(name) => onSignedIn({ name, isNew: verifying.isNew })}
+        onVerified={(name) =>
+          onSignedIn({
+            name,
+            isNew: verifying.isNew,
+            step2: verifying.isNew && wantsStep2,
+          })
+        }
         onBack={() => {
           setVerifying(undefined);
           // Focus the email field once the form is back.
@@ -236,7 +272,7 @@ export function EmailFlow({ userTypes, devShowOtp, startMode = "sign-in", onSign
         ref={emailRef}
         id={emailInputId}
         type="email"
-        label={copy.email.email}
+        label={mode === "register" ? copy.email.registerEmail : copy.email.email}
         placeholder={copy.email.emailPlaceholder}
         autoComplete="email"
         inputMode="email"
@@ -260,6 +296,7 @@ export function EmailFlow({ userTypes, devShowOtp, startMode = "sign-in", onSign
         autoComplete={mode === "register" ? "new-password" : "current-password"}
         maxLength={128}
         showStrength={mode === "register"}
+        help={mode === "register" ? copy.email.passwordRules : undefined}
         value={password}
         onChange={(event) => {
           setPassword(event.target.value);
@@ -285,7 +322,9 @@ export function EmailFlow({ userTypes, devShowOtp, startMode = "sign-in", onSign
               values={registration}
               onChange={(patch) => {
                 setRegistration((current) => ({ ...current, ...patch }));
-                if ("name" in patch) clearError("name");
+                if ("firstName" in patch) clearError("firstName");
+                if ("lastName" in patch) clearError("lastName");
+                if ("mobile" in patch) clearError("mobile");
                 if ("userTypeId" in patch) clearError("userType");
                 if ("terms" in patch) clearError("terms");
               }}
@@ -315,6 +354,34 @@ export function EmailFlow({ userTypes, devShowOtp, startMode = "sign-in", onSign
         </Button>
       )}
       {formError && <FormAlert className="mt-3">{formError}</FormAlert>}
+      {registered && (
+        <FormAlert className="mt-3">
+          <span className="block font-bold">
+            {copy.register.alreadyRegistered[registered]}
+          </span>
+          <span className="mt-1 block">
+            {copy.register.alreadyRegistered.lead}
+          </span>
+          <span className="mt-2 flex flex-wrap gap-x-4">
+            <Button
+              type="button"
+              variant="link"
+              className="inline-flex font-extrabold"
+              onClick={() => switchTo("sign-in")}
+            >
+              {copy.register.alreadyRegistered.signIn}
+            </Button>
+            <Button
+              type="button"
+              variant="link"
+              className="inline-flex font-extrabold"
+              onClick={() => switchTo("forgot")}
+            >
+              {copy.register.alreadyRegistered.forgot}
+            </Button>
+          </span>
+        </FormAlert>
+      )}
       <Button
         type="submit"
         arrow
@@ -328,7 +395,9 @@ export function EmailFlow({ userTypes, devShowOtp, startMode = "sign-in", onSign
             ? copy.email.registerSubmit
             : copy.email.forgotSubmit}
       </Button>
-      <p className="mt-3 text-center text-sm text-muted">
+      <p
+        className={`mt-3 text-center text-sm ${mode === "register" ? "font-extrabold text-ink" : "text-muted"}`}
+      >
         {mode === "sign-in" ? (
           <>
             {copy.email.toRegister}{" "}

@@ -1,4 +1,5 @@
 import "server-only";
+import type { VerificationStatusValue } from "@/lib/verification";
 import { db } from "@/server/db";
 import { isPlaceholderEmail } from "./placeholder-email";
 
@@ -12,7 +13,7 @@ export type AccountView = {
   emailVerified: boolean;
   userTypeLabel: string;
   isProfessional: boolean;
-  verificationStatus: "none" | "pending" | "approved" | "rejected";
+  verificationStatus: VerificationStatusValue;
   marketingOptIn: boolean;
   notifyOrderSms: boolean;
   notifyOrderEmail: boolean;

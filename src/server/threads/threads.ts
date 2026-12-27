@@ -25,6 +25,7 @@ import {
   type ThreadView,
 } from "@/lib/threads";
 import { threads as copy } from "@/content/threads";
+import type { VerificationStatusValue } from "@/lib/verification";
 import { logAdminAction } from "@/server/admin/audit";
 import type { Prisma } from "@/generated/prisma/client";
 import { rateLimitRules } from "@/server/auth/policy";
@@ -68,7 +69,7 @@ const authorSelect = {
 type AuthorRow = {
   id: string;
   name: string;
-  verificationStatus: "none" | "pending" | "approved" | "rejected";
+  verificationStatus: VerificationStatusValue;
   userType: { key: string };
 };
 

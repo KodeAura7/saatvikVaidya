@@ -4,8 +4,16 @@ import { z } from "zod";
 import { admin as copy } from "@/content/admin";
 import type { Prisma } from "@/generated/prisma/client";
 import { sortField, type Sort } from "@/lib/admin-sort";
+import { profileKindOf } from "@/lib/categories";
+import { profileFieldsFor } from "@/lib/professional-profile";
 import { toIndianE164 } from "@/lib/phone";
-import { requiredDocumentsFor, type DocumentType } from "@/lib/verification";
+import {
+  canMoveStatus,
+  requiredDocumentsFor,
+  verificationStatuses,
+  type DocumentType,
+  type VerificationStatusValue,
+} from "@/lib/verification";
 import { newId } from "@/server/auth/admin";
 import { isCommonPassword } from "@/server/auth/common-passwords";
 import {
@@ -13,7 +21,6 @@ import {
   placeholderEmailFor,
 } from "@/server/auth/placeholder-email";
 import { passwordPolicy } from "@/server/auth/policy";
-import { awardProfileReward } from "@/server/coins/ledger";
 import { db } from "@/server/db";
 import { deleteFilesQuietly } from "@/server/storage";
 import {
@@ -34,13 +41,8 @@ import { blankToNull, checkbox } from "./form";
 // edit, approve/reject and delete. Callers (server actions) check the admin
 // session first and pass the admin's id as `actorId`.
 
-export const verificationStatuses = [
-  "none",
-  "pending",
-  "approved",
-  "rejected",
-] as const;
-export type VerificationStatus = (typeof verificationStatuses)[number];
+export { verificationStatuses };
+export type VerificationStatus = VerificationStatusValue;
 
 export const userRoles = ["user", "admin"] as const;
 export type UserRole = (typeof userRoles)[number];
@@ -336,7 +338,7 @@ function statusForType(
   requiresVerification: boolean,
 ): VerificationStatus {
   if (!requiresVerification) return "none";
-  return status === "none" ? "pending" : status;
+  return status === "none" ? "incomplete" : status;
 }
 
 function passwordProblem(password: string, role: UserRole): string | null {
@@ -576,7 +578,8 @@ export const noteSchema = z.preprocess(
 
 /**
  * Sets the verification decision on users whose type needs verification;
- * others are skipped. Each changed user gets an audit row and a decision in
+ * others are skipped. Approving or declining ends the review; to ask for
+ * specific corrections instead, use requestCorrections(). Each changed user gets an audit row and a decision in
  * their verification history (the note is the comment; on a rejection the
  * professional sees it as the reason), and is then told by email or SMS.
  */
@@ -627,16 +630,82 @@ export async function decideVerification(
     }
     return changed;
   });
-  if (decision === "approved") {
-    // "Add professional details": rewarded once a professional is approved.
-    for (const user of decided) {
-      await awardProfileReward(user.id, "details").catch((error: unknown) => {
-        console.error("decideVerification: coins not credited.", error);
-      });
-    }
-  }
+  // The 1,000-coin reward is NOT given here: it is awarded once, when the
+  // member submits the Step 2 profile (src/server/verification/profile.ts).
   await sendDecisions(decided, decision, note);
   return { changed: decided.length, skipped: unique.length - decided.length };
+}
+
+/**
+ * Asks one professional for specific corrections: the status becomes
+ * "info_required", the message and the named profile fields and documents
+ * are saved in their decision history, and the professional is told. The
+ * rest of their application is kept. Only an application that is with the
+ * team (pending, or corrections already asked) can be sent back.
+ */
+export async function requestCorrections(
+  userId: string,
+  note: string,
+  fields: string[],
+  actorId: string,
+): Promise<{ ok: true } | { ok: false; error: "notProfessional" | "notWithTeam" }> {
+  type Checked =
+    | { error: "notProfessional" | "notWithTeam" }
+    | { user: { id: string; name: string; email: string; phoneNumber: string | null } };
+  let allowed = new Set<string>();
+  const checked: Checked = await db.$transaction(async (tx): Promise<Checked> => {
+    const user = await tx.user.findUnique({
+      where: { id: userId },
+      select: {
+        id: true,
+        name: true,
+        email: true,
+        phoneNumber: true,
+        verificationStatus: true,
+        userType: { select: { key: true, requiresVerification: true } },
+      },
+    });
+    if (!user?.userType.requiresVerification) return { error: "notProfessional" as const };
+    // Only items that exist on this member's form or document list.
+    allowed = new Set<string>([
+      ...profileFieldsFor(profileKindOf(user.userType.key)).map((field) => field.key),
+      ...requiredDocumentsFor(user.userType.key),
+    ]);
+    if (!canMoveStatus(user.verificationStatus, "info_required") || user.verificationStatus === "none") {
+      return { error: "notWithTeam" as const };
+    }
+    await tx.user.update({
+      where: { id: user.id },
+      data: { verificationStatus: "info_required" },
+    });
+    await recordDecision(tx, {
+      userId: user.id,
+      decision: "info_required",
+      comment: note,
+      actorId,
+      fields: fields.filter((field) => allowed.has(field)),
+    });
+    await logAdminAction(tx, {
+      actorId,
+      action: "user.request_corrections",
+      resource: "User",
+      resourceId: user.id,
+      changes: diffFields(
+        { verificationStatus: user.verificationStatus },
+        { verificationStatus: "info_required" },
+      ),
+      note,
+    });
+    return { user };
+  });
+  if ("error" in checked) return { ok: false, error: checked.error };
+  await sendDecisions(
+    [checked.user],
+    "info_required",
+    note,
+    fields.filter((field) => allowed.has(field)),
+  );
+  return { ok: true };
 }
 
 /**

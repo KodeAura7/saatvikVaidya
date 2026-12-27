@@ -1,6 +1,8 @@
 // Thread (Dr. Talk) rules shared by the server and the pages. Text lives in
 // src/content/threads.ts.
 
+import { categories, categoryOf, type CategoryRole } from "@/lib/categories";
+
 /**
  * A topic a thread is filed under ("Kidney care", "Women's health"...).
  * Admins manage them at /admin/content/thread-categories.
@@ -66,18 +68,38 @@ export type ThreadCapabilities = {
 const commentOnly: ThreadCapabilities = { comment: true, text: false, media: false, poll: false };
 const everything: ThreadCapabilities = { comment: true, text: true, media: true, poll: true };
 
+const commentAndText: ThreadCapabilities = { comment: true, text: true, media: false, poll: false };
+
 /**
- * THE one table of who may publish, by account type, once the account is
- * approved. Any signed-in member may comment; a type that is not listed here
- * (customer, pharmacy, stockist, and anyone pending or unapproved) may only
- * comment. Task A1 (the 24-category taxonomy) extends this table with the
- * therapist and nursing row (text, no media or poll) and the rest.
+ * THE one table of who may publish, by account category, once the account is
+ * approved (the spec's capability matrix, built from src/lib/categories.ts):
+ * - Doctors of every system (including allopathic), students and interns,
+ *   yoga teachers, Other Healthcare Professionals, clinics, hospitals and
+ *   colleges: comment, text, media and polls.
+ * - Therapist / Nursing Professionals: comment and text only.
+ * - Medical Representatives, pharmacies, stockists, manufacturers,
+ *   Individual Customers and Other: comment only, like anyone not approved.
+ * A category change alone grants nothing: the status must be approved.
  */
-export const publishingByUserType: Readonly<Record<string, ThreadCapabilities>> = {
+const publishingByRole: Readonly<Record<CategoryRole, ThreadCapabilities>> = {
   doctor: everything,
   student: everything,
+  yoga_teacher: everything,
+  other_healthcare: everything,
   clinic: everything,
+  hospital: everything,
+  college: everything,
+  therapist: commentAndText,
+  medical_rep: commentOnly,
+  pharmacy: commentOnly,
+  stockist: commentOnly,
+  manufacturer: commentOnly,
+  customer: commentOnly,
+  other: commentOnly,
 };
+
+export const publishingByUserType: Readonly<Record<string, ThreadCapabilities>> =
+  Object.fromEntries(categories.map((category) => [category.key, publishingByRole[category.role]]));
 
 /**
  * Capabilities of a signed-in member (null = signed out: nothing). Every
@@ -96,12 +118,12 @@ export function getThreadCapabilities(
 export const canPublish = (capabilities: ThreadCapabilities): boolean =>
   capabilities.text || capabilities.media || capabilities.poll;
 
-/** A verified Ayurveda doctor: the "verified doctor" tick and a public profile (not a posting right). */
+/** A verified doctor of any system: the "verified doctor" tick and a public profile (not a posting right). */
 export function isVerifiedDoctor(user: {
   userTypeKey: string;
   verificationStatus: string;
 }): boolean {
-  return user.userTypeKey === "doctor" && user.verificationStatus === "approved";
+  return categoryOf(user.userTypeKey)?.role === "doctor" && user.verificationStatus === "approved";
 }
 
 /** The 15 report reasons of the spec, in order. */
