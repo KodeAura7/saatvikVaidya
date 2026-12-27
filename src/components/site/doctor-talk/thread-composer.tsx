@@ -16,6 +16,7 @@ import {
 } from "@/lib/threads";
 import { maxTagsPerThread, suggestTopicKey, type TagMatch, type TagView } from "@/lib/tags";
 import { threads as copy } from "@/content/threads";
+import { browserDraftStorage, clearDraft, loadDraft, saveDraft } from "@/lib/draft-storage";
 import { DsPeople, DsPhoto, DsPoll, DsVideo, VerifiedBadge } from "./ds-icons";
 
 const imageAccept = Object.keys(threadImageUpload.types).join(",");
@@ -27,6 +28,27 @@ type ComposeMode = "text" | "photo" | "video" | "poll";
 const pollBoxes = 4;
 
 type Step = "write" | "preview" | "done";
+
+/** The sessionStorage key of the unsent post (title and text). */
+const composerDraftKey = "talk-new";
+
+function readComposerDraft(): { title: string; body: string } {
+  try {
+    const data: unknown = JSON.parse(loadDraft(browserDraftStorage(), composerDraftKey) || "{}");
+    const { title, body } = (typeof data === "object" && data !== null ? data : {}) as Record<string, unknown>;
+    return {
+      title: typeof title === "string" ? title.slice(0, threadLimits.title) : "",
+      body: typeof body === "string" ? body.slice(0, threadLimits.body) : "",
+    };
+  } catch {
+    return { title: "", body: "" };
+  }
+}
+
+function saveComposerDraft(title: string, body: string): void {
+  const empty = title.trim() === "" && body.trim() === "";
+  saveDraft(browserDraftStorage(), composerDraftKey, empty ? "" : JSON.stringify({ title, body }));
+}
 
 type Published = { id: number; status: ThreadStatus; reason: string | null };
 
@@ -187,8 +209,11 @@ function ComposeBody({
   const router = useRouter();
   const ids = useId();
   const [step, setStep] = useState<Step>("write");
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
+  // An unsent draft from before (a sign-in round trip, a closed dialog) is
+  // put back; it is cleared once the post is published.
+  const [saved] = useState(readComposerDraft);
+  const [title, setTitle] = useState(saved.title);
+  const [body, setBody] = useState(saved.body);
   // No topic is preselected: the author confirms the suggestion or picks one.
   const [categoryId, setCategoryId] = useState("");
   const [files, setFiles] = useState<File[]>([]);
@@ -203,6 +228,11 @@ function ComposeBody({
   const [failed, setFailed] = useState(false);
   const [pending, setPending] = useState(false);
   const [published, setPublished] = useState<Published | null>(null);
+  useEffect(() => {
+    if (step === "done") return;
+    const timer = setTimeout(() => saveComposerDraft(title, body), 300);
+    return () => clearTimeout(timer);
+  }, [title, body, step]);
   // One submission per tap: a second tap while the first is on its way does nothing.
   const sending = useRef(false);
 
@@ -342,6 +372,7 @@ function ComposeBody({
         fieldErrors?: Record<string, string>;
       } | null;
       if (response.ok && result?.ok && result.id) {
+        clearDraft(browserDraftStorage(), composerDraftKey);
         setPublished({ id: result.id, status: result.status ?? "published", reason: result.reason ?? null });
         setStep("done");
         router.refresh();

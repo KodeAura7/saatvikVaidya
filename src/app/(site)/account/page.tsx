@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { BadgeCheck, BookOpen, ChevronRight, Coins, GraduationCap, LayoutDashboard, Presentation, LifeBuoy, MapPin, Package, Tag, Phone, ShieldCheck, Sparkles, UserRound, type LucideIcon } from "lucide-react";
+import { InterestsForm } from "@/components/site/account/interests-form";
 import { NameForm, NotificationsForm, PasswordForm, TestEmailButton, VerifyEmailButton } from "@/components/site/account/profile-forms";
 import { FormAlert } from "@/components/site/auth/form-alert";
 import { Documents } from "@/components/site/account/documents-section";
@@ -12,6 +13,7 @@ import { SignOutButton } from "@/components/site/auth/sign-out-button";
 import { Badge } from "@/components/ui/badge";
 import { ButtonArrow, buttonClasses } from "@/components/ui/button";
 import { account as copy } from "@/content/account";
+import { interests as interestsCopy } from "@/content/interests";
 import { profile as profileCopy } from "@/content/profile";
 import { courses as coursesCopy } from "@/content/courses";
 import { verification as documents } from "@/content/verification";
@@ -21,6 +23,7 @@ import { cn } from "@/lib/cn";
 import { formatDate, formatNumber, initialsOf } from "@/lib/format";
 import { formatIndianPhone, telHref } from "@/lib/phone";
 import { readAccount } from "@/server/auth/account";
+import { listInterests } from "@/server/interests/interests";
 import { getSession } from "@/server/auth/session";
 import { GuestAccount } from "@/components/site/account/guest-account";
 import { getSetting } from "@/server/content/settings";
@@ -63,10 +66,11 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
     readProfessionalVerification(user.id),
     getSetting("coins.rules"),
   ]);
-  const [ebooks, myCourses, teacher] = await Promise.all([
+  const [ebooks, myCourses, teacher, myInterests] = await Promise.all([
     listOwnedEbooks({ id: user.id, role: user.role ?? "user" }),
     listMyEnrolments(user.id),
     userCanTeach(user.id),
+    listInterests(user.id),
   ]);
   if (!profile) redirect(signInPath("/account"));
 
@@ -239,6 +243,18 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
                 link={copy.dashboard.communityLink}
               />
             </div>
+
+            <section
+              id="account-interests"
+              aria-labelledby="account-interests-title"
+              className={cn(cardClass, "scroll-mt-28 p-5 sm:p-5.25")}
+            >
+              <h2 id="account-interests-title" className={cardTitle}>
+                {interestsCopy.account.title}
+              </h2>
+              <p className="mt-2 mb-3 text-sm text-muted">{interestsCopy.account.intro}</p>
+              <InterestsForm selected={myInterests} legendId="account-interests-title" />
+            </section>
 
             <MyEbooks ebooks={ebooks} className="sx-desk-panel mt-0! scroll-mt-28" />
 

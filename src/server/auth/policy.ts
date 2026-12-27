@@ -75,6 +75,8 @@ export const rateLimitRules = {
   threadCreatePerUser: { name: "thread-create:user", windowSeconds: 60 * 60, max: 20 },
   /** Tag searches and suggestions while writing a post, by one account: 300 per 10 minutes. */
   tagSearchPerUser: { name: "tag-search:user", windowSeconds: 10 * 60, max: 300 },
+  /** PIN code lookups for the address form, by one IP: 60 per 10 minutes. */
+  pinLookupPerIp: { name: "pin-lookup:ip", windowSeconds: 10 * 60, max: 60 },
   /** Dr. Talk replies by one account: 40 per hour. */
   threadReplyPerUser: { name: "thread-reply:user", windowSeconds: 60 * 60, max: 40 },
   /** Reports of threads or replies by one account: 20 per hour. */

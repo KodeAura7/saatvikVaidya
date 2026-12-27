@@ -121,6 +121,8 @@ test("a new student signs up, saves a Step 2 draft, then submits it and earns th
   await expect(
     page.getByRole("status").filter({ hasText: profileCopy.page.submittedCoins("1,000") }),
   ).toBeVisible();
+  // Scrolled down, the sticky header can sit over a field; axe counts that as a small target.
+  await page.evaluate(() => window.scrollTo(0, 0));
   expect(await axeViolations(page)).toEqual([]);
   expect(await horizontalOverflow(page)).toBe(0);
 

@@ -8,6 +8,7 @@ import { FormAlert } from "@/components/site/auth/form-alert";
 import { Badge } from "@/components/ui/badge";
 import { buttonClasses } from "@/components/ui/button";
 import { account } from "@/content/account";
+import { interests as interestsCopy } from "@/content/interests";
 import { fieldCopy, profile as copy } from "@/content/profile";
 import { verification as documents } from "@/content/verification";
 import { cn } from "@/lib/cn";
@@ -180,6 +181,19 @@ export default async function ProfessionalProfilePage({
                   editable={editable}
                   resubmit={verification.status === "info_required" || verification.status === "rejected"}
                 />
+              </section>
+
+              <section aria-labelledby="profile-step3" className={cn(cardClass, "flex flex-col gap-3 p-5 sm:p-5.25")}>
+                <h2 id="profile-step3" className="font-heading text-h4 text-ink">
+                  {interestsCopy.account.step}
+                </h2>
+                <p className="text-sm text-muted">{interestsCopy.intro}</p>
+                <Link
+                  href={`/account/interests?next=${encodeURIComponent(next)}`}
+                  className={buttonClasses({ variant: "secondary", className: "self-start max-sm:w-full" })}
+                >
+                  {interestsCopy.account.open}
+                </Link>
               </section>
 
               <Documents verification={verification} />

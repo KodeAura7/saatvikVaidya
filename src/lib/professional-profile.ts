@@ -9,6 +9,8 @@
 // reused, never asked again.
 
 import type { ProfileKind } from "@/lib/categories";
+import { indianStateCodes } from "@/lib/india";
+import { isSixDigitPin } from "@/lib/pin-address";
 
 /** Fields that are typed columns on ProfessionalProfile. */
 export const coreFieldKeys = [
@@ -38,6 +40,8 @@ export type FieldSpec = {
   max: number;
   /** Choices for "select" (shown as written, stored as written). */
   options?: readonly string[];
+  /** Part of the shared address block (PIN lookup), shown together. */
+  group?: "address";
 };
 
 const text = (key: string, required = false, max = 160): FieldSpec => ({
@@ -63,6 +67,33 @@ const pick = (
   options: readonly string[],
   required = false,
 ): FieldSpec => ({ key, type: "select", required, max: 80, options });
+
+/** The form keys of the address block's location fields. */
+export const addressGroupKeys = {
+  pincode: "addressPin",
+  locality: "addressLocality",
+  city: "addressCity",
+  district: "addressDistrict",
+  state: "addressState",
+} as const;
+
+/**
+ * The shared address block (PIN Code, locality, city, district, state and the
+ * complete address, which is stored under `completeKey`). All optional.
+ */
+const addressGroup = (completeKey: string): FieldSpec[] => [
+  { ...text(addressGroupKeys.pincode, false, 6), group: "address" },
+  { ...text(addressGroupKeys.locality, false, 120), group: "address" },
+  { ...text(addressGroupKeys.city, false, 100), group: "address" },
+  { ...text(addressGroupKeys.district, false, 100), group: "address" },
+  { ...pick(addressGroupKeys.state, indianStateCodes), group: "address" },
+  { key: completeKey, type: "textarea", required: false, max: 300, group: "address" },
+];
+
+/** The key of a kind's Complete Address field, or undefined if it has no address block. */
+export function completeAddressKey(kind: ProfileKind): string | undefined {
+  return profileFieldsFor(kind).find((field) => field.group === "address" && field.type === "textarea")?.key;
+}
 
 export const practiceTypes = [
   "Clinical practice",
@@ -150,6 +181,7 @@ export const profileForms: Readonly<Record<Exclude<ProfileKind, "none">, readonl
     num("doctorsCount"),
     num("bedsCount"),
     text("gstNumber", false, 20),
+    ...addressGroup("address"),
   ],
   college: [
     text("organisation", true, 191),
@@ -158,7 +190,7 @@ export const profileForms: Readonly<Record<Exclude<ProfileKind, "none">, readonl
     { key: "officialEmail", type: "email", required: true, max: 191 },
     text("field", true),
     text("coursesOffered", false, 300),
-    area("campusAddress"),
+    ...addressGroup("campusAddress"),
   ],
   trade: [
     text("organisation", true, 191),
@@ -167,6 +199,7 @@ export const profileForms: Readonly<Record<Exclude<ProfileKind, "none">, readonl
     text("brandsHandled", false, 300),
     text("gstNumber", false, 20),
     text("licenceNumber", false, 80),
+    ...addressGroup("address"),
   ],
   other: [area("designation", true), area("relevantDetails")],
 };
@@ -222,6 +255,7 @@ export function incompleteFields(
       continue;
     }
     if (field.type === "email" && !emailPattern.test(value)) bad.push(field.key);
+    if (field.key === addressGroupKeys.pincode && !isSixDigitPin(value)) bad.push(field.key);
     if (field.type === "number" && calendarYearFields.has(field.key)) {
       const year = Number(value);
       if (year < 1950 || year > 2100) bad.push(field.key);

@@ -7,6 +7,7 @@ import { findAddress } from "@/server/checkout/addresses";
 import { newOrderId, newOrderNumber, startPaymentAttempt } from "@/server/checkout/orders";
 import { gstIncluded, type ShippingRule } from "@/server/checkout/totals";
 import { brandLogoUpload, type BrandLogoType } from "@/lib/brand";
+import { composeAddress } from "@/lib/pin-address";
 import { deleteFilesQuietly, getStorage, newFileKey } from "@/server/storage";
 import { db } from "@/server/db";
 import { notifyOrderPlaced } from "@/server/notify/orders";
@@ -238,7 +239,16 @@ export async function placeBrandOrder(input: PlaceBrandOrderInput): Promise<Plac
                 brandName: packaging.data.brandName,
                 tagline: packaging.data.tagline,
                 marketedByName: packaging.data.marketedByName,
-                marketedByAddress: packaging.data.marketedByAddress,
+                // The address as it will print: the complete address and where it is.
+                marketedByAddress:
+                  packaging.data.marketedByAddress &&
+                  composeAddress({
+                    address: packaging.data.marketedByAddress,
+                    locality: packaging.data.marketedByLocality,
+                    city: packaging.data.marketedByCity,
+                    district: packaging.data.marketedByDistrict,
+                    state: packaging.data.marketedByState,
+                  }),
                 marketedByPin: packaging.data.marketedByPin,
                 contactPhone: packaging.data.contactPhone,
                 contactEmail: packaging.data.contactEmail,

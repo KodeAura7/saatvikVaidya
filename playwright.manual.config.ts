@@ -38,6 +38,8 @@ export default defineConfig({
       PAYMENT_PROVIDER: "manual",
       SHIPPING_PROVIDER: "test",
       TEST_SHIPPING_IN_LOCAL_BUILD: "true",
+      // No real PIN lookups from tests (see playwright.config.ts).
+      PIN_LOOKUP_BASE_URL: "http://127.0.0.1:9/pincode",
     },
   },
 });

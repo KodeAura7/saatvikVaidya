@@ -10,6 +10,7 @@ import { requireUser } from "@/server/auth/session";
 import { MAX_BRAND_UNITS, isContactNumber, packagingLimits } from "@/lib/brand";
 import { variantKeyPattern } from "@/lib/brand-theme";
 import { formatPaise } from "@/lib/format";
+import { indianStateCodes } from "@/lib/india";
 import { MAX_BRAND_PROFILES } from "@/lib/label";
 import {
   addToBrandCart,
@@ -240,6 +241,10 @@ const brandDetailsSchema = z.object({
   marketedByName: z.string().trim().min(1).max(packagingLimits.marketedByName),
   marketedByAddress: z.string().trim().min(1).max(packagingLimits.marketedByAddress),
   marketedByPin: z.string().trim().regex(/^[1-9]\d{5}$/),
+  marketedByLocality: z.string().trim().max(120).default(""),
+  marketedByCity: z.string().trim().max(100).default(""),
+  marketedByDistrict: z.string().trim().max(100).default(""),
+  marketedByState: z.union([z.enum(indianStateCodes), z.literal("")]).default(""),
   contactPhone: z.string().trim().refine(isContactNumber).max(packagingLimits.contactPhone),
   contactEmail: z.string().trim().email().max(120),
 });

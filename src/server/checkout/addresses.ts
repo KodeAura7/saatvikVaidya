@@ -40,7 +40,9 @@ export const addressInputSchema = z
     line1: text(200, errors.line1),
     line2: optionalText(200, errors.line2),
     landmark: optionalText(120, errors.landmark),
+    locality: optionalText(120, errors.locality),
     city: text(100, errors.city),
+    district: optionalText(100, errors.district),
     state: z.enum(indianStateCodes, { error: errors.state }),
     pincode: z
       .string({ error: errors.pincode })
@@ -74,7 +76,9 @@ const addressSelect = {
   line1: true,
   line2: true,
   landmark: true,
+  locality: true,
   city: true,
+  district: true,
   state: true,
   pincode: true,
 } as const;
@@ -86,7 +90,9 @@ export type SavedAddress = {
   line1: string;
   line2: string | null;
   landmark: string | null;
+  locality: string | null;
   city: string;
+  district: string | null;
   state: string;
   pincode: string;
 };
@@ -110,7 +116,9 @@ const toColumns = (input: AddressInput) => ({
   line1: input.line1,
   line2: input.line2 ?? null,
   landmark: input.landmark ?? null,
+  locality: input.locality ?? null,
   city: input.city,
+  district: input.district ?? null,
   state: input.state,
   pincode: input.pincode,
 });

@@ -14,6 +14,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { inputClasses } from "@/components/ui/field";
 import { idleForm } from "@/server/admin/form";
+import { browserDraftStorage, clearDraft, loadDraft, saveDraft } from "@/lib/draft-storage";
 import { threadLimits } from "@/lib/threads";
 import { threads as copy } from "@/content/threads";
 import { replyAction } from "@/app/(site)/doctor-talk/actions";
@@ -46,12 +47,22 @@ export function ReplyForm({
   const formRef = useRef<HTMLFormElement>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
   const bodyId = useId();
+  // An unsent reply survives a sign-in round trip: it is kept (this tab only)
+  // while typing, put back when the form opens empty, and cleared once sent.
+  const draftKey = `talk-reply:${threadId}:${parent?.id ?? 0}`;
+  useEffect(() => {
+    const text = textRef.current;
+    if (!text || text.value !== "" || initialText) return;
+    const draft = loadDraft(browserDraftStorage(), draftKey);
+    if (draft) text.value = draft.slice(0, threadLimits.reply);
+  }, [draftKey, initialText]);
   useEffect(() => {
     if (state.status !== "success") return;
+    clearDraft(browserDraftStorage(), draftKey);
     formRef.current?.reset();
     onPosted?.();
     onDone?.();
-  }, [state, onDone, onPosted]);
+  }, [state, onDone, onPosted, draftKey]);
   // A reply to a comment opens focused, with the cursor after any "@name".
   const isAnswer = Boolean(parent);
   useEffect(() => {
@@ -89,6 +100,7 @@ export function ReplyForm({
           rows={compact ? 1 : parent ? 2 : 3}
           required
           maxLength={threadLimits.reply}
+          onChange={(event) => saveDraft(browserDraftStorage(), draftKey, event.target.value)}
           defaultValue={
             state.status === "error" ? state.values?.body : initialText
           }

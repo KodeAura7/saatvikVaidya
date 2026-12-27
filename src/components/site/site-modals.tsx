@@ -201,7 +201,9 @@ export function SiteModalsProvider({
             onCloseAutoFocus={restoreFocus}
             onComplete={() => {
               setOpen(null);
-              router.push(`/account/professional?start=1&next=${encodeURIComponent(window.location.pathname)}`);
+              // Back to this very page afterwards (query included), same-site only.
+              const here = safeNextPath(window.location.pathname + window.location.search) ?? "/";
+              router.push(`/account/professional?start=1&next=${encodeURIComponent(here)}`);
             }}
           />
         )}

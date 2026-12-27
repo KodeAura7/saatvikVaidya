@@ -71,7 +71,6 @@ async function fillAddress(page: Page, values: { state: string; pincode: string 
   await form.getByLabel(fields.name).fill("Asha Rao");
   await form.getByLabel(fields.phone).fill("9876543210");
   await form.getByLabel(fields.line1).fill("Flat 4, Shanti Apartments");
-  await form.getByLabel(fields.line2).fill("MG Road");
   await form.getByLabel(fields.city).fill("Pune");
   await form.getByLabel(fields.state).selectOption({ label: values.state });
   await form.getByLabel(fields.pincode).fill(values.pincode);

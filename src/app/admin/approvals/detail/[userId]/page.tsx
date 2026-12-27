@@ -14,9 +14,10 @@ import { Card } from "@/components/ui/card";
 import { admin as copy } from "@/content/admin";
 import { verification } from "@/content/verification";
 import { fieldCopy } from "@/content/profile";
+import { indianStateName } from "@/lib/india";
 import { profileKindOf } from "@/lib/categories";
 import { formatDate, formatDateTime } from "@/lib/format";
-import { profileFieldsFor } from "@/lib/professional-profile";
+import { addressGroupKeys, profileFieldsFor } from "@/lib/professional-profile";
 import { formatIndianPhone } from "@/lib/phone";
 import { isDocumentType } from "@/lib/verification";
 import { requireAdmin } from "@/server/auth/session";
@@ -95,7 +96,9 @@ export default async function ReviewPage({
                 <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
                   {fields.map((field) => (
                     <Row key={field.key} label={fieldCopy(kind, field.key).label}>
-                      {profile.values[field.key] ?? <span className="text-muted">—</span>}
+                      {field.key === addressGroupKeys.state && profile.values[field.key]
+                        ? indianStateName(profile.values[field.key])
+                        : (profile.values[field.key] ?? <span className="text-muted">—</span>)}
                     </Row>
                   ))}
                 </dl>

@@ -101,6 +101,10 @@ export default defineConfig({
       // The same for the test shipping provider (simulated delivery steps).
       SHIPPING_PROVIDER: "test",
       TEST_SHIPPING_IN_LOCAL_BUILD: "true",
+      // The address form's PIN lookup must not reach the real service: a
+      // closed port fails at once and the form falls back to manual entry.
+      // Specs that test the lookup mock /api/pin-lookup in the browser.
+      PIN_LOOKUP_BASE_URL: "http://127.0.0.1:9/pincode",
     },
   },
 });

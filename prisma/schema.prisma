@@ -81,6 +81,7 @@ enum VerificationStatus {
 }
 
 model User {
+  interests                  UserInterest[]
   id                         String                 @id @db.VarChar(64)
   /// First and last name as typed at sign-up (kept apart, spelling kept).
   /// `name` is always the two joined, because Better Auth needs one name.
@@ -540,6 +541,19 @@ model ProfessionalProfile {
   submittedAt        DateTime?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
+}
+
+/// One website interest a member picked in Step 3 (src/lib/interests.ts).
+/// Editable under My Profile; one row per member and interest.
+model UserInterest {
+  id        Int      @id @default(autoincrement())
+  userId    String   @db.VarChar(64)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The interest's key, e.g. "courses".
+  interest  String   @db.VarChar(40)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, interest])
 }
 
 // ─── Site settings ──────────────────────────────────────────────────────────
@@ -1382,7 +1396,10 @@ model Address {
   /// Street, area or locality.
   line2      String?   @db.VarChar(200)
   landmark   String?   @db.VarChar(120)
+  /// Locality, area or village (chosen from the PIN lookup or typed).
+  locality   String?   @db.VarChar(120)
   city       String    @db.VarChar(100)
+  district   String?   @db.VarChar(100)
   /// State or union territory code from src/lib/india.ts, e.g. "MH".
   state      String    @db.VarChar(4)
   /// Six-digit PIN code.
@@ -1958,33 +1975,38 @@ model Ebook {
 /// the shared label defaults (name, logo, colours, contact, licences, a short
 /// and a long description). One per account can be the default.
 model BrandProfile {
-  id                Int          @id @default(autoincrement())
-  userId            String       @db.VarChar(64)
-  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                 Int          @id @default(autoincrement())
+  userId             String       @db.VarChar(64)
+  user               User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// The user's name for this profile in their list.
-  profileName       String       @db.VarChar(60)
-  isDefault         Boolean      @default(false)
-  brandName         String       @db.VarChar(80)
-  tagline           String?      @db.VarChar(120)
-  shortDescription  String?      @db.VarChar(160)
-  longDescription   String?      @db.VarChar(600)
-  marketedByName    String?      @db.VarChar(120)
-  marketedByAddress String?      @db.VarChar(300)
-  contactPhone      String?      @db.VarChar(20)
+  profileName        String       @db.VarChar(60)
+  isDefault          Boolean      @default(false)
+  brandName          String       @db.VarChar(80)
+  tagline            String?      @db.VarChar(120)
+  shortDescription   String?      @db.VarChar(160)
+  longDescription    String?      @db.VarChar(600)
+  marketedByName     String?      @db.VarChar(120)
+  marketedByAddress  String?      @db.VarChar(300)
+  contactPhone       String?      @db.VarChar(20)
   /// Six-digit PIN code of the marketed-by address.
-  marketedByPin     String?      @db.VarChar(6)
-  contactEmail      String?      @db.VarChar(120)
-  licenceNumbers    String?      @db.VarChar(300)
+  marketedByPin      String?      @db.VarChar(6)
+  marketedByLocality String?      @db.VarChar(120)
+  marketedByCity     String?      @db.VarChar(100)
+  marketedByDistrict String?      @db.VarChar(100)
+  /// State code from src/lib/india.ts.
+  marketedByState    String?      @db.VarChar(4)
+  contactEmail       String?      @db.VarChar(120)
+  licenceNumbers     String?      @db.VarChar(300)
   /// #RRGGBB
-  primaryColour     String?      @db.VarChar(7)
-  secondaryColour   String?      @db.VarChar(7)
-  logoKey           String?      @unique @db.VarChar(191)
-  logoName          String?      @db.VarChar(191)
-  logoContentType   String?      @db.VarChar(64)
-  logoSizeBytes     Int?
-  createdAt         DateTime     @default(now())
-  updatedAt         DateTime     @updatedAt
-  drafts            BrandDraft[]
+  primaryColour      String?      @db.VarChar(7)
+  secondaryColour    String?      @db.VarChar(7)
+  logoKey            String?      @unique @db.VarChar(191)
+  logoName           String?      @db.VarChar(191)
+  logoContentType    String?      @db.VarChar(64)
+  logoSizeBytes      Int?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  drafts             BrandDraft[]
 
   @@index([userId, isDefault])
 }

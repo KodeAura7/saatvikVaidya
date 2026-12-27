@@ -4,11 +4,18 @@ import { useActionState } from "react";
 import { profileAction } from "@/app/(site)/account/professional/actions";
 import { FormAlert } from "@/components/site/auth/form-alert";
 import { Button } from "@/components/ui/button";
+import { PinAddressFields } from "@/components/site/pin-address-fields";
 import { Field, inputClasses, useFieldIds } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { fieldCopy, profile as copy } from "@/content/profile";
 import type { ProfileKind } from "@/lib/categories";
-import { profileFieldsFor, type FieldSpec, type ProfileValues } from "@/lib/professional-profile";
+import {
+  addressGroupKeys,
+  completeAddressKey,
+  profileFieldsFor,
+  type FieldSpec,
+  type ProfileValues,
+} from "@/lib/professional-profile";
 import { idleForm } from "@/server/admin/form";
 
 export type ProfessionalFormProps = {
@@ -36,7 +43,43 @@ export function ProfessionalForm({ kind, initial, flagged, editable, resubmit }:
   const optional = fields.filter((field) => !field.required);
   const errors = state.fieldErrors ?? {};
 
-  const renderField = (field: FieldSpec) => (
+  const completeKey = completeAddressKey(kind);
+  const renderAddress = (field: FieldSpec) => {
+    // The address block is drawn once, where its first field sits.
+    if (!completeKey || field.key !== addressGroupKeys.pincode) return null;
+    const label = fieldCopy(kind, completeKey);
+    const keys = { ...addressGroupKeys, address: completeKey };
+    const initialValues = {
+      pincode: values[keys.pincode] ?? "",
+      locality: values[keys.locality] ?? "",
+      city: values[keys.city] ?? "",
+      district: values[keys.district] ?? "",
+      state: values[keys.state] ?? "",
+      address: values[keys.address] ?? "",
+    };
+    const flaggedError = (key: string) => errors[key] ?? (flagged.includes(key) ? copy.page.correct : undefined);
+    return (
+      <PinAddressFields
+        key={`address:${Object.values(initialValues).join("|")}`}
+        names={keys}
+        initial={initialValues}
+        errors={{
+          pincode: flaggedError(keys.pincode),
+          locality: flaggedError(keys.locality),
+          city: flaggedError(keys.city),
+          district: flaggedError(keys.district),
+          state: flaggedError(keys.state),
+          address: flaggedError(keys.address),
+        }}
+        addressField={{ label: label.label, help: label.help, maxLength: 300, required: false }}
+        required={[]}
+        disabled={!editable || pending}
+      />
+    );
+  };
+
+  const renderField = (field: FieldSpec) =>
+    field.group === "address" ? renderAddress(field) : (
     <ProfileField
       key={`${field.key}:${values[field.key] ?? ""}`}
       kind={kind}
