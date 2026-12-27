@@ -1,4 +1,4 @@
-import { ReadOnlyNotice } from "@/components/site/doctor-talk/read-only-notice";
+import { CompleteProfileLink } from "@/components/site/doctor-talk/complete-profile-link";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { DoctorTalkSidebar } from "@/components/site/doctor-talk/sidebar";
@@ -11,12 +11,13 @@ import { threads } from "@/content/threads";
 import { adminAccess, getSession } from "@/server/auth/session";
 import { SignInGate } from "@/components/site/doctor-talk/sign-in-gate";
 import { z } from "zod";
-import { threadFormats, threadSearchMax, type TalkFeedState } from "@/lib/threads";
+import { canPublish, threadFormats, threadSearchMax, type TalkFeedState } from "@/lib/threads";
 import {
-  canWrite,
+  getCapabilitiesFor,
+  listMyHeldThreads,
   listThreadCategories,
   listThreadsPage,
-  previewThread,
+  visitorFeed,
 } from "@/server/threads/threads";
 
 const copy = portalPages.doctorTalk;
@@ -34,8 +35,10 @@ const searchSchema = z
   .catch(undefined);
 
 /**
- * Dr. Talk: the Thread feed. Signed-in members read and like; verified
- * doctors start threads and reply.
+ * Dr. Talk: the Thread feed. Every signed-in member reads, likes and
+ * comments; members with publishing rights also see the composer (only the
+ * tools they may use); the others get a "Complete My Profile" link instead.
+ * Signed-out visitors see three full posts, then blurred teasers.
  */
 export default async function DoctorTalkPage({
   searchParams,
@@ -62,7 +65,9 @@ export default async function DoctorTalkPage({
     search: searchSchema.parse(params.q) || null,
   };
   const isAdmin = adminAccess(session, "content") === "ok";
-  const writer = session ? await canWrite(session.user.id) : false;
+  const capabilities = session ? await getCapabilitiesFor(session.user.id) : null;
+  const publisher = capabilities ? canPublish(capabilities) : false;
+  const held = session ? await listMyHeldThreads(session.user.id) : [];
   // ?after= is the "Load more" link for browsers without JavaScript.
   const after = typeof params.after === "string" ? params.after : null;
   const { threads: items, nextCursor } = session
@@ -79,7 +84,7 @@ export default async function DoctorTalkPage({
       )
     : { threads: [], nextCursor: null };
   const narrowed = Boolean(state.category || state.format || state.search);
-  const preview = session ? null : await previewThread();
+  const visitor = session ? null : await visitorFeed();
 
   return (
     <div className="dt-desk ds-desk">
@@ -101,13 +106,34 @@ export default async function DoctorTalkPage({
       </header>
       <div className="dt-layout">
         <div className="dt-feed">
-          {session && writer && (
-            <ThreadComposer categories={categories} authorName={session.user.name} />
+          {session && capabilities && publisher && (
+            <ThreadComposer
+              categories={categories}
+              authorName={session.user.name}
+              capabilities={capabilities}
+            />
           )}
           {session ? (
             <>
               <TalkFilters categories={categories} state={state} />
-              {!writer && <ReadOnlyNotice className="mb-4" />}
+              {!publisher && <CompleteProfileLink className="mb-4" />}
+              {held.length > 0 && (
+                <section aria-labelledby="held-posts" className="ds-panel mb-4 p-4 text-small">
+                  <h2 id="held-posts" className="font-bold">
+                    {threads.held.yourPosts}
+                  </h2>
+                  <ul className="mt-2 grid gap-1">
+                    {held.map((post) => (
+                      <li key={post.id}>
+                        <Link href={`/doctor-talk/${post.id}`} className="font-bold text-brand underline">
+                          {post.title}
+                        </Link>{" "}
+                        · {threads.held.status[post.status]}
+                      </li>
+                    ))}
+                  </ul>
+                </section>
+              )}
               <div className="ds-feedlist">
                 {items.length === 0 ? (
                   <section className="ds-empty ds-panel">
@@ -127,7 +153,7 @@ export default async function DoctorTalkPage({
                           ? threads.followingEmptyText
                           : state.feed === "saved"
                             ? threads.filters.savedEmptyText
-                            : writer
+                            : publisher
                               ? threads.emptyText
                               : threads.emptyReadOnlyText}
                     </p>
@@ -150,8 +176,10 @@ export default async function DoctorTalkPage({
             <>
               <SignedOutBars />
               <div className="ds-feedlist">
-                {preview && <ThreadCard thread={preview} canLike={false} />}
-                <SignInGate next="/doctor-talk" />
+                {visitor?.full.map((thread) => (
+                  <ThreadCard key={thread.id} thread={thread} canLike={false} />
+                ))}
+                <SignInGate next="/doctor-talk" blurred={visitor?.blurred} />
               </div>
             </>
           )}

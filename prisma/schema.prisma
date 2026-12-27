@@ -137,6 +137,8 @@ model User {
   threadReportsResolved      ThreadReport[]         @relation("ThreadReportResolver")
   threadReplyReports         ThreadReplyReport[]    @relation("ThreadReplyReportReporter")
   threadReplyReportsResolved ThreadReplyReport[]    @relation("ThreadReplyReportResolver")
+  /// Dr. Talk review decisions this user recorded as a reviewer.
+  threadReviews              ThreadReview[]         @relation("ThreadReviewer")
   threadPollVotes            ThreadPollVote[]
   /// Dr. Talk follows: the doctors this user follows, and who follows them.
   following                  UserFollow[]           @relation("FollowFollower")
@@ -682,59 +684,59 @@ enum CategoryKind {
 
 /// Catalogue entry point: a product form (Vati, Churna...) or a practice area.
 model Category {
-  id           Int          @id @default(autoincrement())
+  id               Int          @id @default(autoincrement())
   /// Also the future URL slug.
-  key          String       @unique @db.VarChar(64)
-  kind         CategoryKind
-  sortOrder    Int          @default(0)
-  active       Boolean      @default(true)
-  name         String       @db.VarChar(80)
+  key              String       @unique @db.VarChar(64)
+  kind             CategoryKind
+  sortOrder        Int          @default(0)
+  active           Boolean      @default(true)
+  name             String       @db.VarChar(80)
   /// Short Devanagari mark shown on the tile, e.g. "चू".
-  glyph        String?      @db.VarChar(8)
+  glyph            String?      @db.VarChar(8)
   /// Rail icon: a built-in icon key (see src/lib/category-icons.tsx) or an uploaded image as a data URL.
-  icon         String?      @db.MediumText
+  icon             String?      @db.MediumText
   /// Lists this form in the category rail of the Top Brands catalogue (FORM only).
-  showInTopBrands  Boolean   @default(true)
+  showInTopBrands  Boolean      @default(true)
   /// Lists this form in the category rail of Build Your Brand (FORM only).
-  showInBuildBrand Boolean   @default(true)
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  showInBuildBrand Boolean      @default(true)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
   /// Products of this form (kind FORM only).
-  formProducts Product[]    @relation("ProductForm")
+  formProducts     Product[]    @relation("ProductForm")
   /// Products in this practice area (kind PRACTICE_AREA only).
-  areaProducts Product[]    @relation("ProductPracticeAreas")
+  areaProducts     Product[]    @relation("ProductPracticeAreas")
 }
 
 model Brand {
-  id          Int       @id @default(autoincrement())
+  id                        Int       @id @default(autoincrement())
   /// Also the future URL slug.
-  key         String    @unique @db.VarChar(64)
-  sortOrder   Int       @default(0)
-  active      Boolean   @default(true)
-  featured    Boolean   @default(false)
-  name        String    @db.VarChar(80)
-  monogram    String    @db.VarChar(4)
+  key                       String    @unique @db.VarChar(64)
+  sortOrder                 Int       @default(0)
+  active                    Boolean   @default(true)
+  featured                  Boolean   @default(false)
+  name                      String    @db.VarChar(80)
+  monogram                  String    @db.VarChar(4)
   /// Logo image (path under public/). Uploads come with R2 later.
-  logoSrc     String?   @db.VarChar(200)
-  tone        Tone
-  eyebrow     String    @db.VarChar(80)
-  description String    @db.VarChar(300)
-  linkLabel   String    @db.VarChar(80)
+  logoSrc                   String?   @db.VarChar(200)
+  tone                      Tone
+  eyebrow                   String    @db.VarChar(80)
+  description               String    @db.VarChar(300)
+  linkLabel                 String    @db.VarChar(80)
   /// Null links to this brand's products in the catalogue.
-  linkHref    String?   @db.VarChar(200)
+  linkHref                  String?   @db.VarChar(200)
   /// A partner brand sold alongside our own: inventory reports split by this.
-  isPartner   Boolean   @default(false)
+  isPartner                 Boolean   @default(false)
   /// Professional price rule (percent off MRP) for approved professional and
   /// trade accounts, replacing each product's own professional price. Null:
   /// no brand rule (src/server/pricing/rules.ts).
-  proDiscountPercent      Int?
+  proDiscountPercent        Int?
   /// Percent off once the cart MRP of rule brands passes the threshold. Null: same as proDiscountPercent.
-  proDiscountAbovePercent Int?
+  proDiscountAbovePercent   Int?
   /// Cart MRP in paise up to and including which proDiscountPercent applies. Null: never steps up.
   proDiscountThresholdPaise Int?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  products    Product[]
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
+  products                  Product[]
 }
 
 model CourseTeaser {
@@ -2136,18 +2138,29 @@ model ThreadCategory {
 }
 
 model Thread {
-  id              Int                @id @default(autoincrement())
-  authorId        String             @db.VarChar(64)
-  author          User               @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  id              Int                 @id @default(autoincrement())
+  authorId        String              @db.VarChar(64)
+  author          User                @relation(fields: [authorId], references: [id], onDelete: Cascade)
   /// Null for threads from before categories, or whose category was deleted.
   categoryId      Int?
-  category        ThreadCategory?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  title           String             @db.VarChar(160)
-  body            String             @db.Text
+  category        ThreadCategory?     @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  title           String              @db.VarChar(160)
+  body            String              @db.Text
   /// Admin moderation: a hidden thread is not shown to anyone.
-  hidden          Boolean            @default(false)
-  createdAt       DateTime           @default(now())
-  updatedAt       DateTime           @updatedAt
+  hidden          Boolean             @default(false)
+  /// Review state. Only "published" talks are in the feed, search and public
+  /// previews; a held talk is seen by its author and the reviewers only.
+  status          ThreadStatus        @default(published)
+  /// The reviewer's reason for the current state (shown to the author).
+  statusReason    String?             @db.VarChar(500)
+  /// The author closed comments: replies stay readable, new ones are refused.
+  commentsClosed  Boolean             @default(false)
+  /// The author's one appeal of a "not published" decision.
+  appealText      String?             @db.VarChar(1000)
+  appealStatus    ThreadAppealStatus?
+  reviews         ThreadReview[]
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
   replies         ThreadReply[]
   likes           ThreadLike[]
   /// Members who saved the talk to read later (the feed's "Saved" pill).
@@ -2161,8 +2174,8 @@ model Thread {
   images          ThreadImage[]
   /// Optional link (YouTube, Instagram, any web address). Its thumbnail is
   /// saved as the thread's one image.
-  linkUrl         String?            @db.VarChar(500)
-  linkTitle       String?            @db.VarChar(200)
+  linkUrl         String?             @db.VarChar(500)
+  linkTitle       String?             @db.VarChar(200)
   /// Set by an admin: the talk stays at the top of Dr. Talk for everyone.
   pinnedAt        DateTime?
   /// Set by the author: the talk stays at the top of their profile.
@@ -2172,7 +2185,37 @@ model Thread {
   @@index([hidden, pinnedAt, createdAt])
   @@index([authorId, createdAt])
   @@index([categoryId, createdAt])
+  @@index([status, createdAt])
   @@fulltext([title, body])
+}
+
+/// Where a talk is in review (Dr. Talk moderation).
+enum ThreadStatus {
+  published
+  under_review
+  changes_needed
+  not_published
+  withdrawn
+}
+
+enum ThreadAppealStatus {
+  pending
+  decided
+}
+
+/// One reviewer decision on a talk: who, what, why and when. Never shown to
+/// reporters; the author sees the decision and reason in their notice.
+model ThreadReview {
+  id         Int          @id @default(autoincrement())
+  threadId   Int
+  thread     Thread       @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  reviewerId String?      @db.VarChar(64)
+  reviewer   User?        @relation("ThreadReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  decision   ThreadStatus
+  reason     String?      @db.VarChar(500)
+  createdAt  DateTime     @default(now())
+
+  @@index([threadId, createdAt])
 }
 
 model ThreadReply {
@@ -2397,6 +2440,8 @@ model ThreadReport {
   reporterId   String             @db.VarChar(64)
   reporter     User               @relation("ThreadReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
   reason       String             @db.VarChar(64)
+  /// Optional note from the reporter. Only reviewers see it.
+  context      String?            @db.VarChar(500)
   status       ThreadReportStatus @default(open)
   createdAt    DateTime           @default(now())
   resolvedAt   DateTime?
@@ -2417,6 +2462,8 @@ model ThreadReplyReport {
   reporterId   String             @db.VarChar(64)
   reporter     User               @relation("ThreadReplyReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
   reason       String             @db.VarChar(64)
+  /// Optional note from the reporter. Only reviewers see it.
+  context      String?            @db.VarChar(500)
   status       ThreadReportStatus @default(open)
   createdAt    DateTime           @default(now())
   resolvedAt   DateTime?

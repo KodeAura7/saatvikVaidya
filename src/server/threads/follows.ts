@@ -1,7 +1,7 @@
 import "server-only";
 import { z } from "zod";
 import {
-  canWriteThreads,
+  isVerifiedDoctor,
   profilePath,
   type PersonView,
   type ProfileView,
@@ -40,7 +40,7 @@ type PersonRow = {
 };
 
 const isDoctorRow = (row: PersonRow) =>
-  canWriteThreads({
+  isVerifiedDoctor({
     userTypeKey: row.userType.key,
     verificationStatus: row.verificationStatus,
   });
@@ -68,7 +68,7 @@ export async function readProfile(
       createdAt: true,
       _count: {
         select: {
-          threads: { where: { hidden: false } },
+          threads: { where: { hidden: false, status: "published" } },
           followers: true,
           following: true,
         },

@@ -11,8 +11,8 @@ import { createThread } from "@/server/threads/threads";
 
 // POST /api/threads: "Start a thread" in Dr. Talk. A multipart form (not a
 // server action) so up to four images can come along. Same-origin only,
-// size-capped and rate-limited; createThread checks the writer is a verified
-// doctor and checks every image from its bytes. The author is the session's
+// size-capped and rate-limited; createThread checks the member's publishing rights
+// (text, media, poll) and checks every image from its bytes. The author is the session's
 // user. Replies { ok: true, id } or { ok: false, message, fieldErrors? }.
 
 /** Room for the text fields and the multipart boundaries. */

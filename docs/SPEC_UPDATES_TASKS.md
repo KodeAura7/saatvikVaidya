@@ -17,13 +17,13 @@ Status: **PLANNED** unless noted. Items marked ⛔ wait for an owner decision (s
 - A11 Return to original page/post after sign-in, keep drafts (verify first). S.
 
 ## B. Dr. Talk
-- B1 Role-capability matrix (comment / text / media / poll) replacing the doctor-only `canWriteThreads`; every signed-in member can reply. L, Mig. ⛔ role mapping (depends on A1).
+- B1 DONE (2026-12-27) Role-capability matrix (comment / text / media / poll) replacing the doctor-only `canWriteThreads`; every signed-in member can reply. L, Mig. ⛔ role mapping (depends on A1).
 - B2 Tag library (457 tags, 20 groups, aliases, max 3 per post, admin add/rename/merge/deactivate). L, Mig.
-- B3 Moderation states (published, under review, changes needed, not published, withdrawn), review log, appeals, author notices; replace report-count auto-hide. L, Mig. ⛔ reviewers.
-- B4 Reports: 15 reasons, optional context, comments covered. S-M, Mig.
+- B3 DONE (2026-12-27) Moderation states (published, under review, changes needed, not published, withdrawn), review log, appeals, author notices; replace report-count auto-hide. L, Mig. ⛔ reviewers.
+- B4 DONE (2026-12-27) Reports: 15 reasons, optional context, comments covered. S-M, Mig.
 - B5 Composer rework: heading, required topic from the 12, topic suggestion, preview, community reminder. M.
-- B6 Close comments ("Comments are closed."). S, Mig.
-- B7 Visitor gate: 3 posts, blur the rest, "Join the Conversation". S-M.
+- B6 DONE (2026-12-27) Close comments ("Comments are closed."). S, Mig.
+- B7 DONE (2026-12-27) Visitor gate: 3 posts, blur the rest, "Join the Conversation". S-M.
 - B8 Tabs (For You, Following, Latest, Questions, Saved collections) and filters (discipline, posted by, date, trending, verified, unanswered, apply/reset, restore scroll). M-L.
 - B9 Identity layout (avatar, category and role label, self-declared mark, same on comments). M.
 - B10 Block / Mute / Not Interested. M, Mig.

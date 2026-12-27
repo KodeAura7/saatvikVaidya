@@ -91,6 +91,7 @@ export type AdminAction =
   | "inventory.recipe.update"
   | "thread.delete"
   | "thread.hide"
+  | "thread.review"
   | "thread.restore"
   | "thread.report.dismiss"
   | "reply.hide"

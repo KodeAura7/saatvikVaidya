@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { MoreHorizontal } from "lucide-react";
 import {
+  commentsClosedAction,
   deleteThreadAction,
   hideThreadAction,
   reportReplyAction,
@@ -10,7 +11,7 @@ import {
 } from "@/app/(site)/doctor-talk/actions";
 import { Modal, ModalContent, ModalTrigger } from "@/components/ui/modal";
 import { threads as copy } from "@/content/threads";
-import { reportReasons } from "@/lib/threads";
+import { reportContextMax, reportReasons } from "@/lib/threads";
 import { idleForm } from "@/server/admin/form";
 
 type Step = "menu" | "report" | "delete";
@@ -24,10 +25,16 @@ export function PostMenu({
   threadId,
   canDelete,
   ownPost,
+  commentsClosed = false,
+  canCloseComments = false,
   fromDetail = false,
 }: {
   threadId: number;
   canDelete: boolean;
+  /** Comments on this post are closed now. */
+  commentsClosed?: boolean;
+  /** The viewer wrote this post, so may close and reopen its comments. */
+  canCloseComments?: boolean;
   /** The viewer wrote this post (shows "Delete my post", else "Delete post"). */
   ownPost: boolean;
   fromDetail?: boolean;
@@ -68,6 +75,15 @@ export function PostMenu({
                 {copy.menu.hide}
               </button>
             </form>
+            {canCloseComments && (
+              <form action={commentsClosedAction}>
+                <input type="hidden" name="threadId" value={threadId} />
+                <input type="hidden" name="intent" value={commentsClosed ? "open" : "close"} />
+                <button type="submit" className="ds-menubtn">
+                  {commentsClosed ? copy.comments.reopen : copy.comments.close}
+                </button>
+              </form>
+            )}
             <button type="button" className="ds-menubtn" onClick={() => setStep("report")}>
               {copy.menu.report}
             </button>
@@ -95,6 +111,7 @@ export function PostMenu({
                   ))}
                 </select>
               </label>
+              <ReportContextField />
               {report.status === "error" && (
                 <p role="alert" className="text-small text-danger">
                   {report.message}
@@ -117,6 +134,23 @@ export function PostMenu({
         )}
       </ModalContent>
     </Modal>
+  );
+}
+
+/** The optional note on a report: only the reviewers see it. */
+function ReportContextField() {
+  return (
+    <label className="grid gap-1 text-small font-bold">
+      {copy.reportContext.label}
+      <textarea
+        name="context"
+        rows={3}
+        maxLength={reportContextMax}
+        placeholder={copy.reportContext.placeholder}
+        className="rounded-md border border-line bg-surface px-3 py-2 font-normal"
+      />
+      <span className="text-xs font-normal text-muted">{copy.reportContext.hint}</span>
+    </label>
   );
 }
 
@@ -161,6 +195,7 @@ export function ReportReplyButton({
                 ))}
               </select>
             </label>
+            <ReportContextField />
             {state.status === "error" && (
               <p role="alert" className="text-small text-danger">
                 {state.message}

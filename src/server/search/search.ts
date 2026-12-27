@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { Prisma } from "@/generated/prisma/client";
 import { courseForSale, courseHref, listedCourseWhere } from "@/lib/courses";
 import { ebookCoverSrc, ebookHref } from "@/lib/ebooks";
-import { canWriteThreads, profilePath } from "@/lib/threads";
+import { isVerifiedDoctor, profilePath } from "@/lib/threads";
 import { db } from "@/server/db";
 
 // Site search by category (like a social app's "Posts / People / Pages"
@@ -170,6 +170,8 @@ const SNIPPET_CHARS = 160;
 
 const threadWhere = (words: string[]): Prisma.ThreadWhereInput => ({
   hidden: false,
+  // Held posts (under review, changes needed, not published, withdrawn) never show in search.
+  status: "published",
   AND: everyWord<Prisma.ThreadWhereInput>(words, (word) => [
     { title: { contains: word } },
     { body: { contains: word } },
@@ -265,7 +267,7 @@ export async function searchInfluencers(
         verificationStatus: true,
         userType: { select: { key: true, label: true } },
         _count: {
-          select: { followers: true, threads: { where: { hidden: false } } },
+          select: { followers: true, threads: { where: { hidden: false, status: "published" } } },
         },
       },
     }),
@@ -278,7 +280,7 @@ export async function searchInfluencers(
       typeLabel: row.userType.label,
       followerCount: row._count.followers,
       postCount: row._count.threads,
-      href: canWriteThreads({
+      href: isVerifiedDoctor({
         userTypeKey: row.userType.key,
         verificationStatus: row.verificationStatus,
       })

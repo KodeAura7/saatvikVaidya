@@ -11,22 +11,27 @@ import { adminAccess, requireUser } from "@/server/auth/session";
 import { setFollow } from "@/server/threads/follows";
 import {
   addReply,
+  appealThread,
   deleteThread,
+  editHeldThread,
   hideThread,
   reportReply,
   reportThread,
   setAdminPin,
+  setCommentsClosed,
   setProfilePin,
   setSaved,
   toggleLike,
   votePoll,
+  withdrawThread,
   type ThreadResult,
 } from "@/server/threads/threads";
 
 // Server actions for Dr. Talk (a new thread goes to /api/threads, so images
-// can come along). Each checks the session itself; the server
-// module checks that posts and replies come from a verified doctor (likes and
-// poll votes are open to every member). The author id always comes from the session.
+// can come along). Each checks the session itself; the server module checks
+// the member's capabilities (every signed-in member may reply, like, save,
+// vote and report; posting needs publishing rights). The author id always
+// comes from the session.
 
 const idSchema = z.coerce.number().int().positive();
 
@@ -39,6 +44,7 @@ async function allowed(
 
 function failure(result: Extract<ThreadResult, { ok: false }>): FormState {
   if (result.error === "forbidden") return { status: "error", message: copy.errors.forbidden };
+  if (result.error === "closed") return { status: "error", message: copy.errors.closed };
   if (result.error === "invalid") {
     return { status: "error", message: copy.errors.generic, fieldErrors: result.fieldErrors };
   }
@@ -144,7 +150,7 @@ export async function hideThreadAction(formData: FormData): Promise<void> {
   if (formData.get("from") === "detail") redirect("/doctor-talk");
 }
 
-/** Report a talk to the moderators (any signed-in member). */
+/** Report a talk to the reviewers, privately (any signed-in member). */
 export async function reportThreadAction(_: FormState, formData: FormData): Promise<FormState> {
   const { user } = await requireUser("/doctor-talk");
   const id = idSchema.safeParse(formData.get("threadId"));
@@ -152,13 +158,17 @@ export async function reportThreadAction(_: FormState, formData: FormData): Prom
   if (!(await allowed(user.id, rateLimitRules.threadReportPerUser))) {
     return { status: "error", message: copy.errors.rateLimited };
   }
-  const result = await reportThread(user.id, id.data, String(formData.get("reason") ?? ""));
+  const result = await reportThread(
+    user.id,
+    id.data,
+    String(formData.get("reason") ?? ""),
+    String(formData.get("context") ?? ""),
+  );
   if (!result.ok) return { status: "error", message: copy.errors.generic };
-  if (result.autoHidden) revalidatePath("/doctor-talk", "layout");
   return { status: "success", message: copy.menu.reported };
 }
 
-/** Report a reply to the moderators (any signed-in member). */
+/** Report a reply to the reviewers, privately (any signed-in member). */
 export async function reportReplyAction(_: FormState, formData: FormData): Promise<FormState> {
   const { user } = await requireUser("/doctor-talk");
   const id = idSchema.safeParse(formData.get("replyId"));
@@ -166,8 +176,65 @@ export async function reportReplyAction(_: FormState, formData: FormData): Promi
   if (!(await allowed(user.id, rateLimitRules.threadReportPerUser))) {
     return { status: "error", message: copy.errors.rateLimited };
   }
-  const result = await reportReply(user.id, id.data, String(formData.get("reason") ?? ""));
+  const result = await reportReply(
+    user.id,
+    id.data,
+    String(formData.get("reason") ?? ""),
+    String(formData.get("context") ?? ""),
+  );
   if (!result.ok) return { status: "error", message: copy.errors.generic };
-  if (result.autoHidden) revalidatePath("/doctor-talk", "layout");
   return { status: "success", message: copy.replyReport.reported };
+}
+
+/** The author closes comments on their own talk, or opens them again. */
+export async function commentsClosedAction(formData: FormData): Promise<void> {
+  const { user } = await requireUser("/doctor-talk");
+  const id = idSchema.safeParse(formData.get("threadId"));
+  const intent = z.enum(["close", "open"]).safeParse(formData.get("intent"));
+  if (!id.success || !intent.success || !(await allowed(user.id))) return;
+  const result = await setCommentsClosed(user.id, id.data, intent.data === "close");
+  if (!result.ok) return;
+  revalidatePath("/doctor-talk", "layout");
+}
+
+/** The author edits a held talk and sends it back for review ("Edit Post"). */
+export async function editHeldAction(_: FormState, formData: FormData): Promise<FormState> {
+  const { user } = await requireUser("/doctor-talk");
+  const values = formValues(formData);
+  const id = idSchema.safeParse(values.threadId);
+  if (!id.success) return { status: "error", message: copy.errors.generic };
+  if (!(await allowed(user.id))) return { status: "error", message: copy.errors.rateLimited, values };
+  const result = await editHeldThread(user.id, id.data, { title: values.title, body: values.body });
+  if (!result.ok) return { ...failure(result), values };
+  revalidatePath("/doctor-talk", "layout");
+  return { status: "success" };
+}
+
+/** The author withdraws a held talk ("Withdraw Post"). */
+export async function withdrawThreadAction(formData: FormData): Promise<void> {
+  const { user } = await requireUser("/doctor-talk");
+  const id = idSchema.safeParse(formData.get("threadId"));
+  if (!id.success || !(await allowed(user.id))) return;
+  const result = await withdrawThread(user.id, id.data);
+  if (!result.ok) return;
+  revalidatePath("/doctor-talk", "layout");
+}
+
+/** The author's one appeal of a "Not published" decision. */
+export async function appealThreadAction(_: FormState, formData: FormData): Promise<FormState> {
+  const { user } = await requireUser("/doctor-talk");
+  const values = formValues(formData);
+  const id = idSchema.safeParse(values.threadId);
+  if (!id.success) return { status: "error", message: copy.errors.generic };
+  if (!(await allowed(user.id))) return { status: "error", message: copy.errors.rateLimited, values };
+  const result = await appealThread(user.id, id.data, values.appeal);
+  if (!result.ok) {
+    return {
+      status: "error",
+      message: result.error === "invalid" ? copy.errors.appeal : copy.errors.generic,
+      values,
+    };
+  }
+  revalidatePath("/doctor-talk", "layout");
+  return { status: "success", message: copy.held.appealSent };
 }

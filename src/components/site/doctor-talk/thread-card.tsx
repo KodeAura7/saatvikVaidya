@@ -433,6 +433,12 @@ export function ThreadCard({
           {context === "profile" ? copy.pin.pinnedOnProfile : copy.pin.pinned}
         </small>
       )}
+      {thread.held && (
+        <small className="dt-credit font-bold">{copy.held.status[thread.held.status]}</small>
+      )}
+      {thread.commentsClosed && !thread.held && (
+        <small className="dt-credit">{copy.comments.closedBadge}</small>
+      )}
       <header className="ds-by">
         {thread.author.isDoctor ? (
           <Link
@@ -447,7 +453,7 @@ export function ThreadCard({
             <AuthorFace author={thread.author} meta={metaLine} />
           </span>
         )}
-        {viewerId !== undefined && (
+        {viewerId !== undefined && !thread.held && (
           <div className="ml-auto flex shrink-0 items-center gap-1">
             {thread.author.isDoctor && thread.author.id !== viewerId && (
               <FollowButton
@@ -461,6 +467,8 @@ export function ThreadCard({
               threadId={thread.id}
               ownPost={thread.author.id === viewerId}
               canDelete={isAdmin || thread.author.id === viewerId}
+              commentsClosed={thread.commentsClosed}
+              canCloseComments={thread.author.id === viewerId}
               fromDetail={detail}
             />
           </div>

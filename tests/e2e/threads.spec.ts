@@ -162,7 +162,7 @@ test("a verified doctor posts, replies and likes", async ({
   expect(errors).toEqual([]);
 });
 
-test("a customer can read and like threads but not post or reply", async ({
+test("a customer can read, like and reply, but has no composer", async ({
   page,
   baseURL,
 }) => {
@@ -186,7 +186,8 @@ test("a customer can read and like threads but not post or reply", async ({
   await expect(
     page.getByRole("heading", { level: 1, name: "E2E readable thread" }),
   ).toBeVisible();
-  await expect(page.getByLabel(copy.reply.label)).toHaveCount(0);
+  // Every signed-in member may comment.
+  await expect(page.getByLabel(copy.reply.label)).toBeVisible();
   await page.getByRole("button", { name: new RegExp(copy.likeAction) }).click();
   await expect(
     page.getByRole("button", { name: new RegExp(copy.unlikeAction) }),
@@ -194,7 +195,10 @@ test("a customer can read and like threads but not post or reply", async ({
   // UI v3: the count is in the like button's accessible name.
   await expect(page.getByRole("button", { name: new RegExp(copy.like(1)) })).toBeVisible();
   await page.goto("/doctor-talk");
-  await expect(page.getByText(copy.readOnlyNote)).toBeVisible();
+  // No composer (not even a disabled one); a way to complete the profile instead.
+  await expect(
+    page.getByRole("link", { name: copy.completeProfile.cta }),
+  ).toHaveAttribute("href", copy.completeProfile.href);
   await expect(
     page.getByRole("button", { name: copy.composer.prompt }),
   ).toHaveCount(0);
@@ -275,7 +279,7 @@ test("a doctor posts a thread with an image and a link", async ({
 }) => {
   await useFreshIp(page);
   const errors = collectErrors(page);
-  await signInAs(page, baseURL!, {
+  const imageAuthor = await signInAs(page, baseURL!, {
     role: "user",
     userType: "doctor",
     verificationStatus: "approved",
@@ -354,7 +358,13 @@ test("a doctor posts a thread with an image and a link", async ({
   await expect(viewer).toHaveCount(0);
   expect(errors).toEqual([]);
 
-  // Signed out, neither the image nor posting is open.
+  // Signed out, visitors see only the newest three posts: three newer ones
+  // push this post (and its image) out of the preview, so neither is open.
+  for (let i = 0; i < 3; i++) {
+    await e2eDb().thread.create({
+      data: { authorId: imageAuthor.id, title: `E2E newer ${Date.now()} ${i}`, body: "A newer talk to push this one down." },
+    });
+  }
   await page.context().clearCookies();
   expect((await page.request.get(src!)).status()).toBe(404);
   expect(

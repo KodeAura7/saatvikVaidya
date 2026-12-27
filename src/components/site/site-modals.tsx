@@ -88,10 +88,10 @@ export function SiteModalsProvider({
 
   // `?auth=sign-in` opens sign-in, on first load and after in-site
   // navigation (the layout stays mounted, so this can't be a mount effect).
-  const requestSignIn = useCallback((next: string | null) => {
+  const requestSignIn = useCallback((next: string | null, mode: "signIn" | "signUp") => {
     nextPath.current = next;
     openedFromUrl.current = true;
-    setOpen("signIn");
+    setOpen(mode);
   }, []);
 
   /** Drops ?auth and ?next once the sign-in they asked for is done. */
@@ -114,7 +114,7 @@ export function SiteModalsProvider({
   // Already signed in when the URL asked for sign-in: just go on.
   const signedIn = Boolean(session.data);
   useEffect(() => {
-    if (signedIn && open === "signIn" && openedFromUrl.current) {
+    if (signedIn && (open === "signIn" || open === "signUp") && openedFromUrl.current) {
       setOpen(null);
       goNext();
     }
@@ -198,17 +198,18 @@ export function SiteModalsProvider({
   );
 }
 
-/** Calls `onRequest(next)` whenever the address gains `?auth=sign-in`. */
+/** Calls `onRequest(next, mode)` whenever the address gains `?auth=sign-in` or `?auth=sign-up`. */
 function SignInRequestWatcher({
   onRequest,
 }: {
-  onRequest: (next: string | null) => void;
+  onRequest: (next: string | null, mode: "signIn" | "signUp") => void;
 }) {
   const params = useSearchParams();
   const auth = params.get("auth");
   const next = params.get("next");
   useEffect(() => {
-    if (auth === "sign-in") onRequest(safeNextPath(next));
+    if (auth === "sign-in") onRequest(safeNextPath(next), "signIn");
+    if (auth === "sign-up") onRequest(safeNextPath(next), "signUp");
   }, [auth, next, onRequest]);
   return null;
 }

@@ -1,7 +1,14 @@
 import "server-only";
 import { z } from "zod";
 import {
-  canWriteThreads,
+  getThreadCapabilities,
+  isVerifiedDoctor,
+  moderationLimits,
+  reportContextMax,
+  visitorGate,
+  type BlurredPreview,
+  type HeldView,
+  type ThreadCapabilities,
   encodeCursor,
   parseCursor,
   pollLimits,
@@ -27,13 +34,27 @@ import { deleteFilesQuietly, getStorage, newFileKey } from "@/server/storage";
 import { checkUpload } from "@/server/storage/files";
 import { notifyFollowersOfThread } from "@/server/threads/follows";
 import { fetchLinkPreview } from "@/server/threads/link-preview";
-import { autoHideIfReported } from "@/server/threads/auto-hide";
 import { notifyReply } from "@/server/threads/reply-notify";
 
-// Dr. Talk threads: a feed that signed-in users read and like, and approved
-// doctors write. Every write checks the writer from the database (not the
-// session cookie), and the author is always the session's user id, never the
-// form's.
+// Dr. Talk threads: a feed that signed-in users read, like and comment on;
+// members with publishing rights (src/lib/threads.ts getThreadCapabilities)
+// also post. Every write checks the member's capabilities from the database
+// (not the session cookie), and the author is always the session's user id,
+// never the form's. Only "published" talks reach the feed, search and the
+// signed-out preview; a held talk is seen by its author and the reviewers.
+
+/** Talks anyone may see: not hidden by an admin and not held for review. */
+export const publicThreadWhere = { hidden: false, status: "published" } as const;
+
+/**
+ * Talks this viewer may open: the public ones, plus the viewer's own held
+ * talks, plus every non-hidden talk for a reviewer (an admin with the
+ * content permission).
+ */
+function visibleThreadWhere(viewerId: string, isReviewer: boolean): Prisma.ThreadWhereInput {
+  if (isReviewer) return { hidden: false };
+  return { hidden: false, OR: [{ status: "published" }, { authorId: viewerId }] };
+}
 
 const authorSelect = {
   select: {
@@ -54,24 +75,20 @@ type AuthorRow = {
 export const toAuthor = (row: AuthorRow) => ({
   id: row.id,
   name: row.name,
-  isDoctor: canWriteThreads({
+  isDoctor: isVerifiedDoctor({
     userTypeKey: row.userType.key,
     verificationStatus: row.verificationStatus,
   }),
 });
 
-/** May this user post and reply? Read fresh from the database. */
-export async function canWrite(userId: string): Promise<boolean> {
+/** What this member may do in Dr. Talk, read fresh from the database (nothing for an unknown id). */
+export async function getCapabilitiesFor(userId: string): Promise<ThreadCapabilities> {
   const user = await db.user.findUnique({
     where: { id: userId },
     select: { verificationStatus: true, userType: { select: { key: true } } },
   });
-  return Boolean(
-    user &&
-    canWriteThreads({
-      userTypeKey: user.userType.key,
-      verificationStatus: user.verificationStatus,
-    }),
+  return getThreadCapabilities(
+    user && { userTypeKey: user.userType.key, verificationStatus: user.verificationStatus },
   );
 }
 
@@ -102,6 +119,10 @@ type ThreadRow = {
   linkTitle: string | null;
   pinnedAt: Date | null;
   profilePinnedAt: Date | null;
+  status: "published" | "under_review" | "changes_needed" | "not_published" | "withdrawn";
+  statusReason: string | null;
+  commentsClosed: boolean;
+  appealText: string | null;
 };
 
 const threadSelect = (viewerId: string) =>
@@ -131,6 +152,10 @@ const threadSelect = (viewerId: string) =>
     linkTitle: true,
     pinnedAt: true,
     profilePinnedAt: true,
+    status: true,
+    statusReason: true,
+    commentsClosed: true,
+    appealText: true,
   }) as const;
 
 function toPoll(row: ThreadRow, viewerId: string): PollView | null {
@@ -146,6 +171,17 @@ function toPoll(row: ThreadRow, viewerId: string): PollView | null {
     totalVotes: options.reduce((sum, option) => sum + option.votes, 0),
     myOptionId,
     showResults: myOptionId !== null || row.authorId === viewerId,
+  };
+}
+
+function toHeld(row: ThreadRow, viewerId: string): HeldView | null {
+  if (row.status === "published") return null;
+  return {
+    status: row.status,
+    reason: row.statusReason,
+    canAppeal:
+      row.status === "not_published" && row.appealText === null && row.authorId === viewerId,
+    appealed: row.appealText !== null,
   };
 }
 
@@ -170,6 +206,8 @@ const toThread = (row: ThreadRow, viewerId: string): ThreadView => ({
     : null,
   pinned: row.pinnedAt !== null,
   profilePinned: row.profilePinnedAt !== null,
+  commentsClosed: row.commentsClosed,
+  held: toHeld(row, viewerId),
 });
 
 /** Which threads a feed shows besides the newest of all. */
@@ -256,7 +294,7 @@ export async function listThreadsPage(
       ? filter
       : { categoryKey: filter };
   const base: Prisma.ThreadWhereInput = {
-    hidden: false,
+    ...publicThreadWhere,
     // A talk the viewer hid from their own feed stays out of the feed (not off profiles).
     ...(!authorId && { hides: { none: { userId: viewerId } } }),
     ...(categoryKey && { category: { key: categoryKey, active: true } }),
@@ -329,51 +367,79 @@ export async function listThreads(
 /** How many pinned talks the first page of a feed shows at most. */
 const pinnedLimit = 20;
 
-/** The id of the newest visible thread: the only one a signed-out visitor sees in full. */
-async function newestThreadId(): Promise<number | null> {
-  const row = await db.thread.findFirst({
-    where: { hidden: false },
+/** Ids of the newest public talks, newest first (`take` of them). */
+async function newestPublicIds(take: number): Promise<number[]> {
+  const rows = await db.thread.findMany({
+    where: publicThreadWhere,
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take,
     select: { id: true },
   });
-  return row?.id ?? null;
+  return rows.map((row) => row.id);
 }
 
 /**
- * What a signed-out visitor may see: the newest thread, with the body cut
- * short on the server, plus its photos, video and poll (voting still needs
- * sign-in). Any other thread comes without media. The rest of the page is a
- * blurred placeholder, so nothing else reaches the browser.
+ * What a signed-out visitor may see: the newest `visitorGate.fullPosts`
+ * public talks in full (with photos, video link and poll; voting needs
+ * sign-in), then a few blurred teasers. A teaser carries only the title and
+ * the first characters of the text, cut here on the server, so the rest of
+ * the talk never reaches the browser. Held, hidden and restricted talks are
+ * never included.
  */
-export async function previewThread(id?: number): Promise<ThreadView | null> {
-  const row = await db.thread.findFirst({
-    where: { hidden: false, ...(id ? { id } : {}) },
+export async function visitorFeed(): Promise<{
+  full: ThreadView[];
+  blurred: BlurredPreview[];
+}> {
+  const rows = await db.thread.findMany({
+    where: publicThreadWhere,
     orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: visitorGate.fullPosts + visitorGate.blurredPosts,
     select: threadSelect(""),
   });
-  if (!row) return null;
-  const thread = toThread(row, "");
-  const cut = thread.body.length > threadLimits.previewChars;
-  const showMedia = !id || (await newestThreadId()) === row.id;
   return {
-    ...thread,
-    body: cut
-      ? `${thread.body.slice(0, threadLimits.previewChars).trimEnd()}…`
-      : thread.body,
-    poll: showMedia ? thread.poll : null,
-    images: showMedia ? thread.images : [],
-    likedByMe: false,
+    full: rows.slice(0, visitorGate.fullPosts).map((row) => toThread(row, "")),
+    blurred: rows.slice(visitorGate.fullPosts).map(toBlurred),
   };
 }
 
-/** True if a signed-out visitor may see this image: it belongs to the newest visible thread. */
+function toBlurred(row: Pick<ThreadRow, "id" | "title" | "body">): BlurredPreview {
+  return {
+    id: row.id,
+    title: row.title,
+    snippet: row.body.slice(0, visitorGate.blurredChars).trimEnd(),
+  };
+}
+
+/**
+ * One talk for a signed-out visitor: in full if it is one of the newest
+ * `visitorGate.fullPosts` public talks, otherwise only a blurred teaser.
+ * Null if it is not public.
+ */
+export async function visitorThread(
+  id: number,
+): Promise<{ kind: "full"; thread: ThreadView } | { kind: "blurred"; preview: BlurredPreview } | null> {
+  const row = await db.thread.findFirst({
+    where: { id, ...publicThreadWhere },
+    select: threadSelect(""),
+  });
+  if (!row) return null;
+  const fullIds = await newestPublicIds(visitorGate.fullPosts);
+  return fullIds.includes(id)
+    ? { kind: "full", thread: toThread(row, "") }
+    : { kind: "blurred", preview: toBlurred(row) };
+}
+
+/** True if a signed-out visitor may see this image: it belongs to one of the full public talks. */
 export async function isPreviewImage(imageId: number): Promise<boolean> {
-  const newest = await newestThreadId();
-  if (newest === null) return false;
+  const ids = await newestPublicIds(visitorGate.fullPosts);
+  if (ids.length === 0) return false;
   return (
-    (await db.threadImage.count({ where: { id: imageId, threadId: newest } })) > 0
+    (await db.threadImage.count({ where: { id: imageId, threadId: { in: ids } } })) > 0
   );
 }
+
+/** The viewer of a talk: who they are, and whether they review talks (an admin with the content permission). */
+export type Viewer = { id: string; isReviewer?: boolean };
 
 export type ReplyPage = {
   replies: ReplyView[];
@@ -381,13 +447,18 @@ export type ReplyPage = {
   nextCursor: string | null;
 };
 
-/** A thread (not hidden) with its first page of replies, as `viewerId` sees them. */
+/**
+ * A thread with its first page of replies, as `viewerId` sees them. A held
+ * talk opens only for its author and for reviewers; anyone else gets null,
+ * the same as for a talk that does not exist.
+ */
 export async function readThread(
   viewerId: string,
   id: number,
+  isReviewer = false,
 ): Promise<({ thread: ThreadView } & ReplyPage) | null> {
   const row = await db.thread.findFirst({
-    where: { id, hidden: false },
+    where: { id, ...visibleThreadWhere(viewerId, isReviewer) },
     select: threadSelect(viewerId),
   });
   if (!row) return null;
@@ -398,9 +469,10 @@ export async function readThread(
 export async function readReplies(
   id: number,
   cursor: unknown,
+  viewer: Viewer,
 ): Promise<ReplyPage | null> {
   const thread = await db.thread.findFirst({
-    where: { id, hidden: false },
+    where: { id, ...visibleThreadWhere(viewer.id, viewer.isReviewer ?? false) },
     select: { id: true },
   });
   if (!thread) return null;
@@ -493,7 +565,7 @@ export type ThreadResult<T = object> =
   | ({ ok: true } & T)
   | {
       ok: false;
-      error: "forbidden" | "notFound" | "invalid";
+      error: "forbidden" | "notFound" | "invalid" | "closed";
       fieldErrors?: Record<string, string>;
     };
 
@@ -544,8 +616,11 @@ export type CreateThreadOptions = {
 };
 
 /**
- * Starts a thread. `images` are the raw files the doctor attached; each one's
+ * Starts a thread. `images` are the raw files the member attached; each one's
  * real type and size are checked from its bytes before anything is saved.
+ * The member's capabilities are read from the database: a text post needs
+ * `text`, photos or a video link need `media`, a poll needs `poll`. A
+ * member without the right gets "forbidden", whatever the form or API said.
  */
 export async function createThread(
   userId: string,
@@ -553,7 +628,8 @@ export async function createThread(
   images: Uint8Array[] = [],
   hooks: CreateThreadOptions = {},
 ): Promise<ThreadResult<{ id: number }>> {
-  if (!(await canWrite(userId))) return { ok: false, error: "forbidden" };
+  const capabilities = await getCapabilitiesFor(userId);
+  if (!capabilities.text) return { ok: false, error: "forbidden" };
   const parsed = newThread.safeParse(input);
   if (!parsed.success)
     return {
@@ -561,6 +637,12 @@ export async function createThread(
       error: "invalid",
       fieldErrors: firstErrors(parsed.error),
     };
+  if (
+    (!capabilities.media && (images.length > 0 || parsed.data.link)) ||
+    (!capabilities.poll && parsed.data.pollOptions)
+  ) {
+    return { ok: false, error: "forbidden" };
+  }
   if (images.length > threadImageUpload.maxCount) {
     return {
       ok: false,
@@ -669,12 +751,22 @@ export async function createThread(
   }
 }
 
-/** A thread image for a signed-in member; null if the id is wrong or its thread is hidden. */
+/**
+ * A thread image for a signed-in member; null if the id is wrong, its thread
+ * is hidden, or it is held and the viewer is neither its author nor a
+ * reviewer. Without a viewer (a signed-out preview) only public talks count.
+ */
 export async function findViewableThreadImage(
   id: number,
+  viewer?: Viewer,
 ): Promise<{ key: string; contentType: string } | null> {
   const image = await db.threadImage.findFirst({
-    where: { id, thread: { hidden: false } },
+    where: {
+      id,
+      thread: viewer
+        ? visibleThreadWhere(viewer.id, viewer.isReviewer ?? false)
+        : publicThreadWhere,
+    },
     select: { fileKey: true, contentType: true },
   });
   return image && { key: image.fileKey, contentType: image.contentType };
@@ -700,7 +792,7 @@ export async function addReply(
   threadId: number,
   input: unknown,
 ): Promise<ThreadResult> {
-  if (!(await canWrite(userId))) return { ok: false, error: "forbidden" };
+  if (!(await getCapabilitiesFor(userId)).comment) return { ok: false, error: "forbidden" };
   const parsed = newReply.safeParse(input);
   if (!parsed.success)
     return {
@@ -709,10 +801,11 @@ export async function addReply(
       fieldErrors: firstErrors(parsed.error),
     };
   const thread = await db.thread.findFirst({
-    where: { id: threadId, hidden: false },
-    select: { id: true },
+    where: { id: threadId, ...publicThreadWhere },
+    select: { id: true, commentsClosed: true },
   });
   if (!thread) return { ok: false, error: "notFound" };
+  if (thread.commentsClosed) return { ok: false, error: "closed" };
   let parentId: number | null = null;
   /** Whose reply is being answered, to tell them. */
   let answeredAuthorId: string | null = null;
@@ -761,7 +854,7 @@ export async function toggleLike(
 ): Promise<ThreadResult<{ liked: boolean }>> {
   if (!(await canLike(userId))) return { ok: false, error: "forbidden" };
   const thread = await db.thread.findFirst({
-    where: { id: threadId, hidden: false },
+    where: { id: threadId, ...publicThreadWhere },
     select: { id: true },
   });
   if (!thread) return { ok: false, error: "notFound" };
@@ -791,7 +884,7 @@ export async function setSaved(
     return { ok: true, saved: false };
   }
   const thread = await db.thread.findFirst({
-    where: { id: threadId, hidden: false },
+    where: { id: threadId, ...publicThreadWhere },
     select: { id: true },
   });
   if (!thread) return { ok: false, error: "notFound" };
@@ -814,7 +907,7 @@ export async function votePoll(
 ): Promise<ThreadResult<{ optionId: number | null }>> {
   if (!(await canLike(userId))) return { ok: false, error: "forbidden" };
   const option = await db.threadPollOption.findFirst({
-    where: { id: optionId, threadId, thread: { hidden: false } },
+    where: { id: optionId, threadId, thread: publicThreadWhere },
     select: { id: true },
   });
   if (!option) return { ok: false, error: "notFound" };
@@ -851,7 +944,7 @@ export async function setAdminPin(
   pinned: boolean,
 ): Promise<ThreadResult> {
   const result = await db.thread.updateMany({
-    where: { id: threadId, hidden: false },
+    where: { id: threadId, ...publicThreadWhere },
     data: { pinnedAt: pinned ? new Date() : null },
   });
   return result.count > 0 ? { ok: true } : { ok: false, error: "notFound" };
@@ -867,13 +960,13 @@ export async function setProfilePin(
   pinned: boolean,
 ): Promise<ThreadResult> {
   const thread = await db.thread.findFirst({
-    where: { id: threadId, authorId: userId, hidden: false },
+    where: { id: threadId, authorId: userId, ...publicThreadWhere },
     select: { id: true, profilePinnedAt: true },
   });
   if (!thread) return { ok: false, error: "notFound" };
   if (pinned && !thread.profilePinnedAt) {
     const count = await db.thread.count({
-      where: { authorId: userId, hidden: false, profilePinnedAt: { not: null } },
+      where: { authorId: userId, ...publicThreadWhere, profilePinnedAt: { not: null } },
     });
     if (count >= profilePinLimit) {
       return {
@@ -925,7 +1018,7 @@ export async function deleteThread(
 
 /** Hides a talk from the member's own feed. Others still see it. */
 export async function hideThread(userId: string, threadId: number): Promise<ThreadResult> {
-  const thread = await db.thread.findFirst({ where: { id: threadId, hidden: false }, select: { id: true } });
+  const thread = await db.thread.findFirst({ where: { id: threadId, ...publicThreadWhere }, select: { id: true } });
   if (!thread) return { ok: false, error: "notFound" };
   await db.threadHide.upsert({
     where: { threadId_userId: { threadId, userId } },
@@ -935,51 +1028,176 @@ export async function hideThread(userId: string, threadId: number): Promise<Thre
   return { ok: true };
 }
 
+const reportInput = z.object({
+  reason: z.enum(reportReasons),
+  /** Optional note for the reviewers; blank counts as none. */
+  context: z
+    .string()
+    .trim()
+    .max(reportContextMax)
+    .optional()
+    .transform((value) => (value ? value : null)),
+});
+
 /**
- * Sends a talk to the moderators. One report per member per talk; reporting
- * again changes the reason. When enough different members have an open report
- * on it (`autoHideReportThreshold`), the talk is hidden until a moderator
- * has looked at it.
+ * Sends a talk to the reviewers, privately: the reporter is never shown to
+ * the talk's author. One report per member per talk; reporting again changes
+ * the reason and note. A report only queues the talk for a reviewer. Report
+ * volume never hides or removes anything by itself.
  */
 export async function reportThread(
   userId: string,
   threadId: number,
   reason: string,
-): Promise<ThreadResult<{ autoHidden: boolean }>> {
-  const parsed = z.enum(reportReasons).safeParse(reason);
+  context?: string,
+): Promise<ThreadResult> {
+  if (!(await canLike(userId))) return { ok: false, error: "forbidden" };
+  const parsed = reportInput.safeParse({ reason, context });
   if (!parsed.success) {
     return { ok: false, error: "invalid", fieldErrors: { reason: copy.errors.generic } };
   }
-  const thread = await db.thread.findFirst({ where: { id: threadId, hidden: false }, select: { id: true } });
+  const thread = await db.thread.findFirst({ where: { id: threadId, ...publicThreadWhere }, select: { id: true } });
   if (!thread) return { ok: false, error: "notFound" };
   await db.threadReport.upsert({
     where: { threadId_reporterId: { threadId, reporterId: userId } },
-    create: { threadId, reporterId: userId, reason: parsed.data },
+    create: { threadId, reporterId: userId, ...parsed.data },
     // A report a moderator had closed counts again when the member reports again.
-    update: { reason: parsed.data, status: "open", resolvedAt: null, resolvedById: null },
+    update: { ...parsed.data, status: "open", resolvedAt: null, resolvedById: null },
   });
-  return { ok: true, autoHidden: await autoHideIfReported("thread", threadId) };
+  return { ok: true };
 }
 
-/** Sends a reply to the moderators. Same rules as `reportThread`. */
+/** Sends a reply to the reviewers. Same rules as `reportThread`. */
 export async function reportReply(
   userId: string,
   replyId: number,
   reason: string,
-): Promise<ThreadResult<{ autoHidden: boolean }>> {
-  const parsed = z.enum(reportReasons).safeParse(reason);
+  context?: string,
+): Promise<ThreadResult> {
+  if (!(await canLike(userId))) return { ok: false, error: "forbidden" };
+  const parsed = reportInput.safeParse({ reason, context });
   if (!parsed.success) {
     return { ok: false, error: "invalid", fieldErrors: { reason: copy.errors.generic } };
   }
   const reply = await db.threadReply.findFirst({
-    where: { id: replyId, hidden: false, thread: { hidden: false } },
+    where: { id: replyId, hidden: false, thread: publicThreadWhere },
     select: { id: true },
   });
   if (!reply) return { ok: false, error: "notFound" };
   await db.threadReplyReport.upsert({
     where: { replyId_reporterId: { replyId, reporterId: userId } },
-    create: { replyId, reporterId: userId, reason: parsed.data },
-    update: { reason: parsed.data, status: "open", resolvedAt: null, resolvedById: null },
+    create: { replyId, reporterId: userId, ...parsed.data },
+    update: { ...parsed.data, status: "open", resolvedAt: null, resolvedById: null },
   });
-  return { ok: true, autoHidden: await autoHideIfReported("reply", replyId) };
+  return { ok: true };
+}
+
+/**
+ * The author closes comments on their own talk, or opens them again. Replies
+ * already there stay readable; `addReply` refuses new ones while it is closed.
+ */
+export async function setCommentsClosed(
+  userId: string,
+  threadId: number,
+  closed: boolean,
+): Promise<ThreadResult> {
+  const result = await db.thread.updateMany({
+    where: { id: threadId, authorId: userId, ...publicThreadWhere },
+    data: { commentsClosed: closed },
+  });
+  return result.count > 0 ? { ok: true } : { ok: false, error: "notFound" };
+}
+
+/** Talks of this author that are held or withdrawn, newest first (the notice above their feed). */
+export async function listMyHeldThreads(
+  userId: string,
+): Promise<{ id: number; title: string; status: HeldView["status"]; reason: string | null }[]> {
+  const rows = await db.thread.findMany({
+    where: { authorId: userId, hidden: false, status: { in: ["under_review", "changes_needed", "not_published"] } },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: 10,
+    select: { id: true, title: true, status: true, statusReason: true },
+  });
+  return rows.flatMap((row) =>
+    row.status === "published" || row.status === "withdrawn"
+      ? []
+      : [{ id: row.id, title: row.title, status: row.status, reason: row.statusReason }],
+  );
+}
+
+const editHeld = z.object({
+  title: z.string().trim().min(3, copy.errors.title).max(threadLimits.title, copy.errors.title),
+  body: z.string().trim().min(10, copy.errors.body).max(threadLimits.body, copy.errors.body),
+});
+
+/**
+ * The author's "Edit Post" on a held talk: new heading and text, sent back to
+ * the reviewers ("Under review") with the earlier reason cleared. Only for a
+ * talk under review or needing changes; a decision of "Not published" is
+ * answered with an appeal instead.
+ */
+export async function editHeldThread(
+  userId: string,
+  threadId: number,
+  input: unknown,
+): Promise<ThreadResult> {
+  const parsed = editHeld.safeParse(input);
+  if (!parsed.success) {
+    return { ok: false, error: "invalid", fieldErrors: firstErrors(parsed.error) };
+  }
+  const result = await db.thread.updateMany({
+    where: {
+      id: threadId,
+      authorId: userId,
+      hidden: false,
+      status: { in: ["under_review", "changes_needed"] },
+    },
+    data: { ...parsed.data, status: "under_review", statusReason: null },
+  });
+  return result.count > 0 ? { ok: true } : { ok: false, error: "notFound" };
+}
+
+/** The author's "Withdraw Post": a held talk is taken back and stays private. */
+export async function withdrawThread(userId: string, threadId: number): Promise<ThreadResult> {
+  const result = await db.$transaction(async (tx) => {
+    const { count } = await tx.thread.updateMany({
+      where: {
+        id: threadId,
+        authorId: userId,
+        status: { in: ["under_review", "changes_needed", "not_published"] },
+      },
+      data: { status: "withdrawn", statusReason: null },
+    });
+    if (count > 0) {
+      await tx.threadReview.create({
+        data: { threadId, reviewerId: null, decision: "withdrawn", reason: copy.held.withdrawnLog },
+      });
+    }
+    return count;
+  });
+  return result > 0 ? { ok: true } : { ok: false, error: "notFound" };
+}
+
+const appealInput = z
+  .string()
+  .trim()
+  .min(10, copy.errors.appeal)
+  .max(moderationLimits.appeal, copy.errors.appeal);
+
+/** The author's one appeal of a "Not published" decision, with their reasons. */
+export async function appealThread(
+  userId: string,
+  threadId: number,
+  text: unknown,
+): Promise<ThreadResult> {
+  const parsed = appealInput.safeParse(text);
+  if (!parsed.success) {
+    return { ok: false, error: "invalid", fieldErrors: { appeal: copy.errors.appeal } };
+  }
+  // appealText: null makes it once only, even for two taps at the same time.
+  const result = await db.thread.updateMany({
+    where: { id: threadId, authorId: userId, status: "not_published", appealText: null },
+    data: { appealText: parsed.data, appealStatus: "pending" },
+  });
+  return result.count > 0 ? { ok: true } : { ok: false, error: "notFound" };
 }

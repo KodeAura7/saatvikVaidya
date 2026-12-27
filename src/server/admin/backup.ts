@@ -247,6 +247,12 @@ const threadRow = z.object({
   linkTitle: optText(200),
   pinnedAt: optDate,
   profilePinnedAt: optDate,
+  // Review state: a held talk must stay held when a backup is restored.
+  status: z.enum(["published", "under_review", "changes_needed", "not_published", "withdrawn"]).default("published"),
+  statusReason: optText(500),
+  commentsClosed: flag.default(false),
+  appealText: optText(1000),
+  appealStatus: z.enum(["pending", "decided"]).nullable().optional().transform((v) => v ?? null),
 });
 const replyRow = z.object({
   id: int,
@@ -273,6 +279,7 @@ const reportBase = {
   id: int,
   reporterId: userId,
   reason: text(64),
+  context: optText(500),
   status: reportStatus,
   createdAt: date,
   resolvedAt: optDate,

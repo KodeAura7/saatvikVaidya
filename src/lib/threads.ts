@@ -17,12 +17,6 @@ export const threadLimits = {
   previewChars: 220,
 } as const;
 
-/**
- * How many different members must have an open report on a talk or a reply
- * before it is hidden at once, until a moderator has looked at it.
- */
-export const autoHideReportThreshold = 3;
-
 /** A place in a newest-first list: the feed ("load more") or a reply list. */
 export type ListCursor = { createdAt: Date; id: number };
 
@@ -57,23 +51,109 @@ export const threadImageUpload = {
   } satisfies Record<ThreadImageType, string>,
 } as const;
 
-/** Only approved Ayurveda doctors post and reply; everyone signed in reads and likes. */
-export function canWriteThreads(user: {
+/** What one member may do in Dr. Talk (the spec's capability matrix). */
+export type ThreadCapabilities = {
+  /** Reply or comment (text) on an open post. */
+  comment: boolean;
+  /** Start a text post. */
+  text: boolean;
+  /** Attach photos, a video link or a video to a post. */
+  media: boolean;
+  /** Start a poll. */
+  poll: boolean;
+};
+
+const commentOnly: ThreadCapabilities = { comment: true, text: false, media: false, poll: false };
+const everything: ThreadCapabilities = { comment: true, text: true, media: true, poll: true };
+
+/**
+ * THE one table of who may publish, by account type, once the account is
+ * approved. Any signed-in member may comment; a type that is not listed here
+ * (customer, pharmacy, stockist, and anyone pending or unapproved) may only
+ * comment. Task A1 (the 24-category taxonomy) extends this table with the
+ * therapist and nursing row (text, no media or poll) and the rest.
+ */
+export const publishingByUserType: Readonly<Record<string, ThreadCapabilities>> = {
+  doctor: everything,
+  student: everything,
+  clinic: everything,
+};
+
+/**
+ * Capabilities of a signed-in member (null = signed out: nothing). Every
+ * signed-in member may comment; publishing needs an approved account of a
+ * type in `publishingByUserType`. The server calls this on every write.
+ */
+export function getThreadCapabilities(
+  user: { userTypeKey: string; verificationStatus: string } | null,
+): ThreadCapabilities {
+  if (!user) return { comment: false, text: false, media: false, poll: false };
+  if (user.verificationStatus !== "approved") return commentOnly;
+  return publishingByUserType[user.userTypeKey] ?? commentOnly;
+}
+
+/** May this member start any kind of post? (Shows the composer.) */
+export const canPublish = (capabilities: ThreadCapabilities): boolean =>
+  capabilities.text || capabilities.media || capabilities.poll;
+
+/** A verified Ayurveda doctor: the "verified doctor" tick and a public profile (not a posting right). */
+export function isVerifiedDoctor(user: {
   userTypeKey: string;
   verificationStatus: string;
 }): boolean {
-  return (
-    user.userTypeKey === "doctor" && user.verificationStatus === "approved"
-  );
+  return user.userTypeKey === "doctor" && user.verificationStatus === "approved";
 }
 
-/** `id` opens the author's profile at /doctor-talk/people/[id] (verified doctors only). */
+/** The 15 report reasons of the spec, in order. */
 export const reportReasons = [
-  "Spam or promotion",
-  "Abusive content",
-  "Patient privacy",
-  "Unsafe or misleading information",
+  "Abusive or Offensive Language",
+  "Bullying or Harassment",
+  "Discrimination or Hate Speech",
+  "False or Misleading Medical Information",
+  "Patient Privacy Violation",
+  "Fake Identity or Qualification",
+  "Personal Attack or False Allegation",
+  "Advertisement or Self-Promotion",
+  "Spam or Repeated Content",
+  "Inappropriate Image or Video",
+  "Copyright or Plagiarism",
+  "Fraud or Suspicious Activity",
+  "Unrelated Content",
+  "Threats or Safety Concerns",
+  "Other",
 ] as const;
+
+/** Longest optional note a reporter may add. */
+export const reportContextMax = 500;
+
+/** Where a talk is in review. Only "published" talks are public. */
+export const threadStatuses = [
+  "published",
+  "under_review",
+  "changes_needed",
+  "not_published",
+  "withdrawn",
+] as const;
+export type ThreadStatus = (typeof threadStatuses)[number];
+
+/** The decisions a reviewer can record (the author's withdrawal is not one). */
+export const reviewDecisions = ["published", "under_review", "changes_needed", "not_published"] as const;
+export type ReviewDecision = (typeof reviewDecisions)[number];
+
+/** Limits of reviewer reasons and the author's appeal. */
+export const moderationLimits = { reason: 500, appeal: 1000 } as const;
+
+/** Signed-out visitors see this many full posts, then blurred previews. */
+export const visitorGate = { fullPosts: 3, blurredPosts: 3, blurredChars: 80 } as const;
+
+/** What the author of a held talk sees (and what they can do about it). */
+export type HeldView = {
+  status: Exclude<ThreadStatus, "published">;
+  reason: string | null;
+  /** The one appeal of a "not published" decision: not used yet. */
+  canAppeal: boolean;
+  appealed: boolean;
+};
 
 export type ThreadAuthor = { id: string; name: string; isDoctor: boolean };
 
@@ -120,7 +200,14 @@ export type ThreadView = {
   pinned: boolean;
   /** Pinned to the top of the author's profile by the author. */
   profilePinned: boolean;
+  /** The author closed comments: replies stay readable, new ones are not accepted. */
+  commentsClosed: boolean;
+  /** Set when the viewer is looking at a talk that is not published (author or reviewer). */
+  held: HeldView | null;
 };
+
+/** A blurred teaser a signed-out visitor sees after the full posts: a cut of the start only. */
+export type BlurredPreview = { id: number; title: string; snippet: string };
 
 export type PollView = {
   options: { id: number; label: string; votes: number }[];

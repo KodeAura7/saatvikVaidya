@@ -1,4 +1,4 @@
-import { getSession } from "@/server/auth/session";
+import { adminAccess, getSession } from "@/server/auth/session";
 import { intId } from "@/server/admin/form";
 import { getStorage } from "@/server/storage";
 import { findViewableThreadImage, isPreviewImage } from "@/server/threads/threads";
@@ -22,7 +22,10 @@ export async function GET(_request: Request, { params }: RouteContext<"/api/thre
   if (!id.success) return notFound();
   if (!session && !(await isPreviewImage(id.data))) return notFound();
 
-  const image = await findViewableThreadImage(id.data);
+  const image = await findViewableThreadImage(
+    id.data,
+    session ? { id: session.user.id, isReviewer: adminAccess(session, "content") === "ok" } : undefined,
+  );
   if (!image) return notFound();
   const stored = await getStorage().get(image.key);
   if (!stored) {

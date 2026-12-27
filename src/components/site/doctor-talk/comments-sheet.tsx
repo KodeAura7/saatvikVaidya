@@ -11,7 +11,6 @@ import type { ReplyView } from "@/lib/threads";
 import { threads as copy } from "@/content/threads";
 import { ui } from "@/content/ui";
 import { DsComment } from "./ds-icons";
-import { ReadOnlyNotice } from "./read-only-notice";
 import { ReplyList } from "./reply-list";
 import { ReplyForm } from "./thread-forms";
 
@@ -25,6 +24,8 @@ type Loaded = {
   replyCount: number;
   replies: ReplyView[];
   canReply: boolean;
+  /** The author closed comments: replies stay readable, the box says so. */
+  commentsClosed: boolean;
   nextCursor: string | null;
 };
 
@@ -65,6 +66,7 @@ export function CommentsButton({
         replyCount: result.replyCount ?? 0,
         replies: result.replies,
         canReply: Boolean(result.canReply),
+        commentsClosed: Boolean(result.commentsClosed),
         nextCursor: result.nextCursor ?? null,
       });
       setStatus("ready");
@@ -203,11 +205,13 @@ export function CommentsButton({
             </div>
             {status === "ready" && data && (
               <div className="shrink-0 border-t border-line px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-                {data.canReply ? (
+                {data.commentsClosed ? (
+                  <p role="note" className="text-small font-bold text-muted">
+                    {copy.comments.closed}
+                  </p>
+                ) : data.canReply ? (
                   <ReplyForm threadId={threadId} onPosted={load} compact />
-                ) : (
-                  <ReadOnlyNotice compact />
-                )}
+                ) : null}
               </div>
             )}
           </div>

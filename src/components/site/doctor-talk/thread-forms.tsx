@@ -23,6 +23,7 @@ import {
   threadImageUpload,
   threadLimits,
   videoEmbed,
+  type ThreadCapabilities,
   type ThreadCategoryView,
 } from "@/lib/threads";
 import { threads as copy } from "@/content/threads";
@@ -59,9 +60,12 @@ function FieldError({ id, message }: { id: string; message?: string }) {
 export function ThreadComposer({
   categories,
   authorName,
+  capabilities,
 }: {
   categories: ThreadCategoryView[];
   authorName: string;
+  /** Only the tools this member may use are shown (the server checks again). */
+  capabilities: ThreadCapabilities;
 }) {
   const router = useRouter();
   const dialog = useRef<HTMLDialogElement>(null);
@@ -157,38 +161,46 @@ export function ThreadComposer({
           </button>
         </div>
       </div>
-      <div className="ds-compose-actions">
-        <button
-          type="button"
-          className="ds-mode ds-mode-image"
-          aria-haspopup="dialog"
-          aria-label={copy.composer.photo}
-          onClick={() => open("photo")}
-        >
-          <DsPhoto />
-          {copy.composer.photoShort}
-        </button>
-        <button
-          type="button"
-          className="ds-mode ds-mode-video"
-          aria-haspopup="dialog"
-          aria-label={copy.composer.addLink}
-          onClick={() => open("video")}
-        >
-          <DsVideo />
-          {copy.composer.linkShort}
-        </button>
-        <button
-          type="button"
-          className="ds-mode ds-mode-poll"
-          aria-haspopup="dialog"
-          aria-label={copy.poll.add}
-          onClick={() => open("poll")}
-        >
-          <DsPoll />
-          {copy.composer.pollShort}
-        </button>
-      </div>
+      {(capabilities.media || capabilities.poll) && (
+        <div className="ds-compose-actions">
+          {capabilities.media && (
+            <>
+              <button
+                type="button"
+                className="ds-mode ds-mode-image"
+                aria-haspopup="dialog"
+                aria-label={copy.composer.photo}
+                onClick={() => open("photo")}
+              >
+                <DsPhoto />
+                {copy.composer.photoShort}
+              </button>
+              <button
+                type="button"
+                className="ds-mode ds-mode-video"
+                aria-haspopup="dialog"
+                aria-label={copy.composer.addLink}
+                onClick={() => open("video")}
+              >
+                <DsVideo />
+                {copy.composer.linkShort}
+              </button>
+            </>
+          )}
+          {capabilities.poll && (
+            <button
+              type="button"
+              className="ds-mode ds-mode-poll"
+              aria-haspopup="dialog"
+              aria-label={copy.poll.add}
+              onClick={() => open("poll")}
+            >
+              <DsPoll />
+              {copy.composer.pollShort}
+            </button>
+          )}
+        </div>
+      )}
 
       <dialog
         ref={dialog}
