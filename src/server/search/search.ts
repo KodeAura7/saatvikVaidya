@@ -5,6 +5,7 @@ import { courseForSale, courseHref, listedCourseWhere } from "@/lib/courses";
 import { ebookCoverSrc, ebookHref } from "@/lib/ebooks";
 import { isVerifiedDoctor, profilePath } from "@/lib/threads";
 import { db } from "@/server/db";
+import { threadSearchConditions } from "@/server/threads/search";
 
 // Site search by category (like a social app's "Posts / People / Pages"
 // tabs): products come from the catalogue; this module finds influencers
@@ -168,21 +169,19 @@ export type ThreadHit = {
 
 const SNIPPET_CHARS = 160;
 
-const threadWhere = (words: string[]): Prisma.ThreadWhereInput => ({
-  hidden: false,
-  // Held posts (under review, changes needed, not published, withdrawn) never show in search.
-  status: "published",
-  AND: everyWord<Prisma.ThreadWhereInput>(words, (word) => [
-    { title: { contains: word } },
-    { body: { contains: word } },
-    { author: { is: { name: { contains: word } } } },
-    { category: { is: { active: true, name: { contains: word } } } },
-  ]),
-});
+/** Where else a word may be found in a talk: the author's name and the topic's name. */
+const threadWordExtras = (word: string): Prisma.ThreadWhereInput[] => [
+  { author: { is: { name: { contains: word } } } },
+  { category: { is: { active: true, name: { contains: word } } } },
+];
 
 /**
  * Dr. Talk threads for a signed-in member (the feed is for members only, so
  * the caller passes the session's user id; signed-out visitors get nothing).
+ * Matches the title, text and tags (names and spellings, including Hindi,
+ * Sanskrit and Hinglish through the alias tables); exact matches come first.
+ * Only published, visible talks are considered, before the count and the
+ * snippets are made, so nothing held for review can leak through either.
  */
 export async function searchThreads(
   viewerId: string | null,
@@ -191,27 +190,35 @@ export async function searchThreads(
 ): Promise<{ total: number; items: ThreadHit[] }> {
   const words = searchWords(q);
   if (!viewerId || words.length === 0) return { total: 0, items: [] };
-  const where = threadWhere(words);
-  const [total, rows] = await Promise.all([
-    db.thread.count({ where }),
-    take <= 0 ? [] : db.thread.findMany({
-      where,
-      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
-      take,
-      select: {
-        id: true,
-        title: true,
-        body: true,
-        createdAt: true,
-        author: { select: { name: true } },
-        category: { select: { name: true, active: true } },
-        _count: { select: { replies: { where: { hidden: false } } } },
-      },
-    }),
-  ]);
+  const conditions = await threadSearchConditions(words.join(" "), threadWordExtras);
+  if (!conditions) return { total: 0, items: [] };
+  // Held posts (under review, changes needed, not published, withdrawn) never show in search.
+  const visible: Prisma.ThreadWhereInput = { hidden: false, status: "published" };
+  const where: Prisma.ThreadWhereInput = { AND: [visible, conditions.where] };
+  const select = {
+    id: true,
+    title: true,
+    body: true,
+    createdAt: true,
+    author: { select: { name: true } },
+    category: { select: { name: true, active: true } },
+    _count: { select: { replies: { where: { hidden: false } } } },
+  } as const;
+  const newest = [{ createdAt: "desc" }, { id: "desc" }] as const;
+  const total = await db.thread.count({ where });
+  const exact = take <= 0 ? [] : await db.thread.findMany({ where: { AND: [where, conditions.exact] }, orderBy: [...newest], take, select });
+  const rest =
+    take - exact.length <= 0
+      ? []
+      : await db.thread.findMany({
+          where: { AND: [where, { id: { notIn: exact.map((row) => row.id) } }] },
+          orderBy: [...newest],
+          take: take - exact.length,
+          select,
+        });
   return {
     total,
-    items: rows.map((row) => ({
+    items: [...exact, ...rest].map((row) => ({
       id: row.id,
       title: row.title,
       snippet:

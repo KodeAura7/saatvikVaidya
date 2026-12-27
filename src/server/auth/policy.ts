@@ -73,6 +73,8 @@ export const rateLimitRules = {
   threadWritePerUser: { name: "thread-write:user", windowSeconds: 60 * 60, max: 60 },
   /** New Dr. Talk threads (with their image uploads) by one account: 20 per hour. */
   threadCreatePerUser: { name: "thread-create:user", windowSeconds: 60 * 60, max: 20 },
+  /** Tag searches and suggestions while writing a post, by one account: 300 per 10 minutes. */
+  tagSearchPerUser: { name: "tag-search:user", windowSeconds: 10 * 60, max: 300 },
   /** Dr. Talk replies by one account: 40 per hour. */
   threadReplyPerUser: { name: "thread-reply:user", windowSeconds: 60 * 60, max: 40 },
   /** Reports of threads or replies by one account: 20 per hour. */

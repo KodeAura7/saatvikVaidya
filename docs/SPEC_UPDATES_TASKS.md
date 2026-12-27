@@ -18,10 +18,10 @@ Status: **PLANNED** unless noted. Items marked ⛔ wait for an owner decision (s
 
 ## B. Dr. Talk
 - B1 DONE (2026-12-27) Role-capability matrix (comment / text / media / poll) replacing the doctor-only `canWriteThreads`; every signed-in member can reply. L, Mig. ⛔ role mapping (depends on A1).
-- B2 Tag library (457 tags, 20 groups, aliases, max 3 per post, admin add/rename/merge/deactivate). L, Mig.
+- B2 DONE (2026-12-27) Tag library (457 tags, 20 groups, aliases, max 3 per post, admin add/rename/merge/deactivate). L, Mig.
 - B3 DONE (2026-12-27) Moderation states (published, under review, changes needed, not published, withdrawn), review log, appeals, author notices; replace report-count auto-hide. L, Mig. ⛔ reviewers.
 - B4 DONE (2026-12-27) Reports: 15 reasons, optional context, comments covered. S-M, Mig.
-- B5 Composer rework: heading, required topic from the 12, topic suggestion, preview, community reminder. M.
+- B5 DONE (2026-12-27) Composer rework: heading, required topic from the 12, topic suggestion, preview, community reminder. M.
 - B6 DONE (2026-12-27) Close comments ("Comments are closed."). S, Mig.
 - B7 DONE (2026-12-27) Visitor gate: 3 posts, blur the rest, "Join the Conversation". S-M.
 - B8 Tabs (For You, Following, Latest, Questions, Saved collections) and filters (discipline, posted by, date, trending, verified, unanswered, apply/reset, restore scroll). M-L.
@@ -33,7 +33,7 @@ Status: **PLANNED** unless noted. Items marked ⛔ wait for an owner decision (s
 ## C. Pricing, search, sharing
 - C1 DONE (2026-12-27) Brand-level professional pricing (Sabka Vaidya 40%; Pranacharya and Flowgra 35% up to cart MRP ₹10,000 inclusive, 40% above), cart-level MRP pass, tests at ₹10,000 and ₹10,001. L, Mig.
 - C2 Universal search tabs (All, Posts, Courses, Products, Videos, Books, People) and extra sources (Live, Top Brands, Build Your Brand, quizzes); relevance ranking. L.
-- C3 Hindi / Sanskrit / Hinglish matching via alias table. M-L, Mig.
-- C4 Search access audit (exclude held / case posts) and Dr. Talk "Posts first, search all". S.
+- C3 DONE (2026-12-27) Hindi / Sanskrit / Hinglish matching via alias table. M-L, Mig.
+- C4 DONE (2026-12-27) Search access audit (exclude held / case posts) and Dr. Talk "Posts first, search all". S. (Held and hidden posts are excluded; restricted clinical cases wait for B11, which has no restricted flag yet.)
 - C5 Safe public post previews (`generateMetadata`, no restricted text). M.
 - C6 DONE (2026-12-27) Website share card: finish the description, commit `public/brand/share.jpg` (1200x630), base URL from env. S. (Uncommitted edits already in `layout.tsx`, `site.ts`.)

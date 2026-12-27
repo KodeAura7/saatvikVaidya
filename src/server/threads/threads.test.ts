@@ -32,7 +32,7 @@ beforeAll(async () => {
   await clearContentTables(db);
   await seedDatabase(db);
   valid.categoryId = (
-    await db.threadCategory.findUniqueOrThrow({ where: { key: "kidney-care" } })
+    await db.threadCategory.findUniqueOrThrow({ where: { key: "clinical-discussion" } })
   ).id;
 });
 
@@ -45,7 +45,7 @@ afterAll(async () => {
   await db.$disconnect();
 });
 
-/** categoryId is the seeded "Kidney care" category, set in beforeAll. */
+/** categoryId is the seeded "Clinical Discussion" category, set in beforeAll. */
 const valid = {
   categoryId: 0,
   title: "Dosage of Ashwagandha?",
@@ -195,13 +195,13 @@ describe("threads", () => {
 
   it("lists newest first, filters by category, and hides hidden threads", async () => {
     const id = await doctor();
-    const womens = await db.threadCategory.findUniqueOrThrow({
-      where: { key: "womens-health" },
+    const second = await db.threadCategory.findUniqueOrThrow({
+      where: { key: "case-study" },
     });
     const a = await createThread(id, valid);
     const b = await createThread(id, {
       ...valid,
-      categoryId: String(womens.id),
+      categoryId: String(second.id),
       title: "A case of PCOS",
     });
     const c = await createThread(id, { ...valid, title: "Hidden one" });
@@ -211,11 +211,11 @@ describe("threads", () => {
     const latest = await listThreads(reader);
     expect(latest.map((t) => t.id)).toEqual([b.id, a.id]);
     expect(latest.map((t) => t.category)).toEqual([
-      { key: "womens-health", name: "Women's health" },
-      { key: "kidney-care", name: "Kidney care" },
+      { key: "case-study", name: "Case Study" },
+      { key: "clinical-discussion", name: "Clinical Discussion" },
     ]);
     expect(
-      (await listThreads(reader, "womens-health")).map((t) => t.id),
+      (await listThreads(reader, "case-study")).map((t) => t.id),
     ).toEqual([b.id]);
     expect(await listThreads(reader, "no-such-category")).toEqual([]);
     expect(await readThread(reader, c.id)).toBeNull();
@@ -226,9 +226,9 @@ describe("threads", () => {
     const reader = await makeUser(db, { type: "customer" });
     const names = (await listThreadCategories()).map((c) => c.name);
     expect(names.slice(0, 3)).toEqual([
-      "Kidney care",
-      "Women's health",
-      "Lifestyle diseases",
+      "Clinical Discussion",
+      "Case Study",
+      "Ask a Question",
     ]);
 
     const missing = await createThread(id, { ...valid, categoryId: undefined });

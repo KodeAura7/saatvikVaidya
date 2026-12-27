@@ -22,9 +22,12 @@ import { DsLock, DsPeople, DsPhoto, DsPoll, DsSearch, DsSliders, DsVideo } from 
 export function TalkFilters({
   categories,
   state,
+  tagName = null,
 }: {
   categories: { key: string; name: string }[];
   state: TalkFeedState;
+  /** The name of the tag the feed is filtered to (state.tag), if any. */
+  tagName?: string | null;
 }) {
   const router = useRouter();
   const go = (next: Partial<TalkFeedState>) =>
@@ -35,7 +38,7 @@ export function TalkFilters({
     { feed: "saved", label: copy.filters.saved },
   ] as const;
   const filtered =
-    state.feed !== "latest" || state.category || state.format || state.search;
+    state.feed !== "latest" || state.category || state.format || state.search || state.tag;
   return (
     <section className="ds-filter ds-panel" aria-label={copy.filtersLabel}>
       <div className="ds-frow">
@@ -54,6 +57,7 @@ export function TalkFilters({
           {state.feed !== "latest" && <input type="hidden" name="feed" value={state.feed} />}
           {state.category && <input type="hidden" name="category" value={state.category} />}
           {state.format && <input type="hidden" name="format" value={state.format} />}
+          {state.tag && <input type="hidden" name="tag" value={state.tag} />}
           <DsSearch />
           <input
             type="search"
@@ -103,6 +107,24 @@ export function TalkFilters({
           </Link>
         )}
       </div>
+      {(state.tag || state.search) && (
+        <div className="ds-frow">
+          {state.tag && (
+            <Link
+              href={talkFeedHref({ ...state, tag: null })}
+              className="ds-chip"
+              aria-label={copy.tags.removeFilter(tagName ?? "")}
+            >
+              {copy.tags.filterLabel(tagName ?? "")} ×
+            </Link>
+          )}
+          {state.search && (
+            <Link href={`/search?q=${encodeURIComponent(state.search)}`} className="ds-clear">
+              {copy.filters.searchAll}
+            </Link>
+          )}
+        </div>
+      )}
     </section>
   );
 }

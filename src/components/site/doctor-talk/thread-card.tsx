@@ -13,6 +13,7 @@ import { share as shareCopy } from "@/content/share";
 import { Avatar } from "@/components/ui/avatar";
 import { cn } from "@/lib/cn";
 import { formatDateTime } from "@/lib/format";
+import { tagFeedHref } from "@/lib/tags";
 import {
   pollPercent,
   profilePinLimit,
@@ -496,6 +497,21 @@ export function ThreadCard({
       )}
       {thread.link ? <LinkCard thread={thread} /> : <FeedImages thread={thread} />}
       {thread.poll && <DsThreadPoll threadId={thread.id} poll={thread.poll} />}
+      {thread.tags.length > 0 && (
+        <ul className="ds-tags" aria-label={copy.tags.listLabel}>
+          {thread.tags.map((tag) => (
+            <li key={tag.id}>
+              {canLike ? (
+                <Link href={tagFeedHref(tag.id)} className="ds-tag" aria-label={copy.tags.openTag(tag.name)}>
+                  {tag.name}
+                </Link>
+              ) : (
+                <span className="ds-tag">{tag.name}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
       <footer className="ds-tools">
         <DsLikeButton thread={thread} canLike={canLike} />
         {detail ? (

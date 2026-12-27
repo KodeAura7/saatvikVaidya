@@ -34,6 +34,7 @@ import {
 } from "./catalogue";
 import { defaultBrandMaxMrpPaise } from "@/lib/brand";
 import { assignLabelSpecs, seedLabelSpecs } from "./label-specs";
+import { seedTagLibrary } from "./tags";
 import { userTypeSeed } from "./user-types";
 
 /**
@@ -76,6 +77,7 @@ export async function seedDatabase(db: PrismaClient): Promise<SeedSummary> {
       await createMissing(whyStepSeed, (args) => tx.whyStep.upsert(args));
       await createMissing(quizCategorySeed, (args) => tx.quizCategory.upsert(args));
       await createMissing(threadCategorySeed, (args) => tx.threadCategory.upsert(args));
+      await seedTagLibrary(tx);
       await createMissing(learningResourceSeed, (args) => tx.learningResource.upsert(args));
       const productsCreated = await createMissingProducts(tx);
       await addBrandSamples(tx);

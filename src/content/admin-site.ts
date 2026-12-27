@@ -141,7 +141,7 @@ export const adminSettings = {
 };
 
 export const adminHome = {
-  nav: { sections: "Sections", hero: "Hero slides", offers: "Offers", stats: "Trust stats", quickActions: "Quick actions", categories: "Categories", feedback: "Feedback", why: "Why Saatvik", quizCategories: "Quiz categories", threadCategories: "Dr. Talk categories", resources: "Learning resources", courseFeedback: "Course feedback", talkReports: "Dr. Talk reports" },
+  nav: { sections: "Sections", hero: "Hero slides", offers: "Offers", stats: "Trust stats", quickActions: "Quick actions", categories: "Categories", feedback: "Feedback", why: "Why Saatvik", quizCategories: "Quiz categories", threadCategories: "Dr. Talk categories", resources: "Learning resources", courseFeedback: "Course feedback", talkReports: "Dr. Talk reports", talkTags: "Dr. Talk tags" },
   notFound: "That item could not be found.",
   keyTaken: "That key is already used. Choose another.",
   keyTakenBy: (what: string, name: string) => `This key is already used by the ${what === "Category" ? "category" : "item"} "${name}". Choose a different key.`,

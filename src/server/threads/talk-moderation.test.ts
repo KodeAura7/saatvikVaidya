@@ -39,7 +39,7 @@ let categoryId = 0;
 beforeAll(async () => {
   await clearContentTables(db);
   await seedDatabase(db);
-  categoryId = (await db.threadCategory.findUniqueOrThrow({ where: { key: "kidney-care" } })).id;
+  categoryId = (await db.threadCategory.findUniqueOrThrow({ where: { key: "clinical-discussion" } })).id;
 });
 beforeEach(async () => {
   await clearAuthTables(db);

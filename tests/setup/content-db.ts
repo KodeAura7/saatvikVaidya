@@ -79,6 +79,11 @@ export async function clearContentTables(db: PrismaClient): Promise<void> {
     db.quizCategory.deleteMany(),
     // Threads keep their rows; their category becomes empty (SetNull).
     db.threadCategory.deleteMany(),
+    // Tags go with their thread tags and group members (onDelete: Cascade).
+    db.tag.deleteMany(),
+    db.tagGroup.deleteMany(),
+    db.tagMiss.deleteMany(),
+    db.searchAlias.deleteMany(),
     db.learningResource.deleteMany(),
   ]);
 }

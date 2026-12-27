@@ -4,7 +4,7 @@ import Link from "next/link";
 import { DoctorTalkSidebar } from "@/components/site/doctor-talk/sidebar";
 import { ThreadCard } from "@/components/site/doctor-talk/thread-card";
 import { LoadMoreThreads } from "@/components/site/doctor-talk/load-more";
-import { ThreadComposer } from "@/components/site/doctor-talk/thread-forms";
+import { ThreadComposer } from "@/components/site/doctor-talk/thread-composer";
 import { SignedOutBars, TalkFilters } from "@/components/site/doctor-talk/talk-bars";
 import { portalPages } from "@/content/portal-pages";
 import { threads } from "@/content/threads";
@@ -12,6 +12,7 @@ import { adminAccess, getSession } from "@/server/auth/session";
 import { SignInGate } from "@/components/site/doctor-talk/sign-in-gate";
 import { z } from "zod";
 import { canPublish, threadFormats, threadSearchMax, type TalkFeedState } from "@/lib/threads";
+import { resolveTag } from "@/server/threads/tags";
 import {
   getCapabilitiesFor,
   listMyHeldThreads,
@@ -27,6 +28,7 @@ export const metadata: Metadata = { title: copy.metaTitle };
 // The feed's filters from the address. Anything unknown falls back to "all".
 const feedSchema = z.enum(["following", "saved"]).optional().catch(undefined);
 const formatSchema = z.enum(threadFormats).optional().catch(undefined);
+const tagSchema = z.coerce.number().int().positive().optional().catch(undefined);
 const searchSchema = z
   .string()
   .trim()
@@ -48,6 +50,7 @@ export default async function DoctorTalkPage({
     feed?: string;
     format?: string;
     q?: string;
+    tag?: string;
     after?: string;
   }>;
 }) {
@@ -63,6 +66,7 @@ export default async function DoctorTalkPage({
       categories.find((category) => category.key === params.category)?.key ?? null,
     format: formatSchema.parse(params.format) ?? null,
     search: searchSchema.parse(params.q) || null,
+    tag: tagSchema.parse(params.tag) ?? null,
   };
   const isAdmin = adminAccess(session, "content") === "ok";
   const capabilities = session ? await getCapabilitiesFor(session.user.id) : null;
@@ -79,11 +83,13 @@ export default async function DoctorTalkPage({
           saved: state.feed === "saved",
           format: state.format,
           search: state.search,
+          tagId: state.tag,
         },
         after,
       )
     : { threads: [], nextCursor: null };
-  const narrowed = Boolean(state.category || state.format || state.search);
+  const narrowed = Boolean(state.category || state.format || state.search || state.tag);
+  const activeTag = state.tag ? await resolveTag(state.tag) : null;
   const visitor = session ? null : await visitorFeed();
 
   return (
@@ -115,7 +121,7 @@ export default async function DoctorTalkPage({
           )}
           {session ? (
             <>
-              <TalkFilters categories={categories} state={state} />
+              <TalkFilters categories={categories} state={state} tagName={activeTag?.name ?? null} />
               {!publisher && <CompleteProfileLink className="mb-4" />}
               {held.length > 0 && (
                 <section aria-labelledby="held-posts" className="ds-panel mb-4 p-4 text-small">

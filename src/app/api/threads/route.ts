@@ -62,12 +62,14 @@ export async function POST(request: Request) {
   const images = await Promise.all(files.map(async (file) => new Uint8Array(await file.arrayBuffer())));
 
   // Followers are told after the response has gone, so the post doesn't wait for them.
-  const result = await createThread(session.user.id, { ...values, pollOptions }, images, {
+  // The tags the author selected (ids from the library; checked by createThread).
+  const tagIds = form.getAll("tagIds").map((id) => (typeof id === "string" ? id : ""));
+  const result = await createThread(session.user.id, { ...values, pollOptions, tagIds }, images, {
     runAfter: (task) => after(task),
   });
   if (!result.ok) {
     if (result.error === "forbidden") return fail(403, copy.errors.forbidden);
     return fail(400, copy.errors.generic, result.fieldErrors);
   }
-  return NextResponse.json({ ok: true, id: result.id });
+  return NextResponse.json({ ok: true, id: result.id, status: result.status, reason: result.reason });
 }

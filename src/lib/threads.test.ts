@@ -89,10 +89,10 @@ describe("videoEmbed", () => {
 describe("talkFeedHref", () => {
   it("keeps only the filters that are set", () => {
     expect(
-      talkFeedHref({ feed: "latest", category: null, format: null, search: null }),
+      talkFeedHref({ feed: "latest", category: null, format: null, search: null, tag: null }),
     ).toBe("/doctor-talk");
     expect(
-      talkFeedHref({ feed: "saved", category: "kidney-care", format: "poll", search: "kapha & vata" }),
-    ).toBe("/doctor-talk?feed=saved&category=kidney-care&format=poll&q=kapha+%26+vata");
+      talkFeedHref({ feed: "saved", category: "kidney-care", format: "poll", search: "kapha & vata", tag: 7 }),
+    ).toBe("/doctor-talk?feed=saved&category=kidney-care&format=poll&q=kapha+%26+vata&tag=7");
   });
 });

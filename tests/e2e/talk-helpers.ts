@@ -2,7 +2,7 @@ import { expect, type Page } from "@playwright/test";
 import { threads as copy } from "../../src/content/threads";
 import { e2eDb } from "./auth-helpers";
 
-/** The "Create a post" modal. */
+/** The composer dialog ("Share Knowledge or Ask a Question"). */
 export const postDialog = (page: Page) =>
   page.getByRole("dialog", { name: copy.modal.title });
 
@@ -29,17 +29,24 @@ export async function fillPost(
   { title, body, topic }: { title: string; body: string; topic?: string },
 ) {
   const dialog = postDialog(page);
-  await dialog.getByLabel(copy.modal.heading).fill(title);
+  // The heading box is the poll question in a poll, so it is found by name.
+  await dialog.locator('input[name="title"]').fill(title);
   await dialog.getByLabel(copy.composer.prompt).fill(body);
-  if (topic) await dialog.getByLabel(copy.v3.topic).selectOption({ label: topic });
+  // The topic is required and never preselected.
+  await dialog.getByLabel(copy.v3.topic).selectOption({ label: topic ?? "Clinical Discussion" });
 }
 
 /**
- * Publishes the modal's post, waits for it to show at the top of the feed
- * (no page change), and returns the new talk's id.
+ * Previews and posts the dialog's post, reads the "Published" result, closes
+ * the dialog, waits for the post to show at the top of the feed (no page
+ * change), and returns the new talk's id.
  */
 export async function publish(page: Page, title: string): Promise<number> {
-  await postDialog(page).getByRole("button", { name: copy.modal.publish }).click();
+  const dialog = postDialog(page);
+  await dialog.getByRole("button", { name: copy.modal.preview, exact: true }).click();
+  await dialog.getByRole("button", { name: copy.modal.post, exact: true }).click();
+  await expect(dialog.getByRole("heading", { name: copy.modal.published })).toBeVisible();
+  await dialog.getByRole("button", { name: copy.modal.done, exact: true }).click();
   await expect(postDialog(page)).toHaveCount(0);
   await expect(page).toHaveURL(/\/doctor-talk(\?.*)?$/);
   // .first(): phone and desktop runs can post the same title at once.

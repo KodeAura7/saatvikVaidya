@@ -27,7 +27,7 @@ const valid = { categoryId: 0, title: "My talk", body: "Details of the talk here
 beforeAll(async () => {
   await clearContentTables(db);
   await seedDatabase(db);
-  valid.categoryId = (await db.threadCategory.findUniqueOrThrow({ where: { key: "kidney-care" } })).id;
+  valid.categoryId = (await db.threadCategory.findUniqueOrThrow({ where: { key: "clinical-discussion" } })).id;
 });
 beforeEach(async () => {
   await clearAuthTables(db);

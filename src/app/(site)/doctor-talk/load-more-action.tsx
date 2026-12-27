@@ -13,6 +13,7 @@ const feedPageInput = z.object({
   category: z.string().max(80).nullable(),
   format: z.enum(threadFormats).nullable(),
   search: z.string().trim().max(threadSearchMax).nullable(),
+  tag: z.number().int().positive().nullable(),
   cursor: z.string().max(40),
 });
 
@@ -24,7 +25,7 @@ export async function loadMoreThreadsAction(input: unknown): Promise<ReactNode> 
   const session = await getSession();
   const parsed = feedPageInput.safeParse(input);
   if (!session || !parsed.success) return null;
-  const { feed, category, format, search, cursor } = parsed.data;
+  const { feed, category, format, search, tag, cursor } = parsed.data;
   const page = await listThreadsPage(
     session.user.id,
     {
@@ -33,6 +34,7 @@ export async function loadMoreThreadsAction(input: unknown): Promise<ReactNode> 
       saved: feed === "saved",
       format,
       search: search || null,
+      tagId: tag,
     },
     cursor,
   );
@@ -49,7 +51,7 @@ export async function loadMoreThreadsAction(input: unknown): Promise<ReactNode> 
       ))}
       {page.nextCursor && (
         <LoadMoreThreads
-          state={{ feed, category, format, search }}
+          state={{ feed, category, format, search, tag }}
           cursor={page.nextCursor}
         />
       )}

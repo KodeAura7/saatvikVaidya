@@ -2,6 +2,7 @@
 // src/content/threads.ts.
 
 import { categories, categoryOf, type CategoryRole } from "@/lib/categories";
+import type { TagView } from "@/lib/tags";
 
 /**
  * A topic a thread is filed under ("Kidney care", "Women's health"...).
@@ -216,6 +217,8 @@ export type ThreadView = {
   poll: PollView | null;
   /** Image ids in order; each is served by /api/thread-images/[id]. */
   images: number[];
+  /** The tags the author chose (up to three); each opens the feed filtered to it. */
+  tags: TagView[];
   /** A link shared with the talk; its thumbnail is `images[0]` (when it has one). */
   link: { url: string; title: string | null; host: string } | null;
   /** Pinned to the top of Dr. Talk by an admin. */
@@ -365,6 +368,8 @@ export type TalkFeedState = {
   category: string | null;
   format: ThreadFormat | null;
   search: string | null;
+  /** One library tag (its id); separate from the topic. */
+  tag: number | null;
 };
 
 /** The address for a feed state; empty parts are left out. */
@@ -374,6 +379,7 @@ export function talkFeedHref(state: TalkFeedState): string {
   if (state.category) params.set("category", state.category);
   if (state.format) params.set("format", state.format);
   if (state.search) params.set("q", state.search);
+  if (state.tag) params.set("tag", String(state.tag));
   const query = params.toString();
   return query ? `/doctor-talk?${query}` : "/doctor-talk";
 }

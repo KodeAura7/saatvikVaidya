@@ -2215,6 +2215,8 @@ model Thread {
   appealText      String?             @db.VarChar(1000)
   appealStatus    ThreadAppealStatus?
   reviews         ThreadReview[]
+  /// Up to three tags the author chose from the library (never from the text).
+  tags            ThreadTag[]
   createdAt       DateTime            @default(now())
   updatedAt       DateTime            @updatedAt
   replies         ThreadReply[]
@@ -2257,6 +2259,91 @@ enum ThreadStatus {
 enum ThreadAppealStatus {
   pending
   decided
+}
+
+/// One tag of the Dr. Talk library: one row (one id) per tag, whatever
+/// groups it sits in. A merged tag stays as an inactive row that points at
+/// the tag it was merged into, so old links and ids keep working.
+model Tag {
+  id           Int              @id @default(autoincrement())
+  name         String           @unique @db.VarChar(120)
+  active       Boolean          @default(true)
+  /// Set when this tag was merged into another: the id to follow.
+  mergedIntoId Int?
+  mergedInto   Tag?             @relation("TagMerge", fields: [mergedIntoId], references: [id], onDelete: SetNull)
+  mergedFrom   Tag[]            @relation("TagMerge")
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  aliases      TagAlias[]
+  groups       TagGroupMember[]
+  threads      ThreadTag[]
+
+  @@index([active, name])
+}
+
+/// An equivalent spelling that leads to a tag (Harad, हरड़ and हरीतकी to
+/// Haritaki). Never a second tag.
+model TagAlias {
+  id    Int    @id @default(autoincrement())
+  tagId Int
+  tag   Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  alias String @unique @db.VarChar(160)
+
+  @@index([tagId])
+}
+
+/// One of the 20 internal library groups. Only administrators see them.
+model TagGroup {
+  id        Int              @id @default(autoincrement())
+  key       String           @unique @db.VarChar(64)
+  sortOrder Int              @default(0)
+  name      String           @db.VarChar(120)
+  members   TagGroupMember[]
+}
+
+/// A tag may sit in several groups.
+model TagGroupMember {
+  tagId   Int
+  tag     Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  groupId Int
+  group   TagGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@id([tagId, groupId])
+  @@index([groupId])
+}
+
+/// A tag the author chose for a talk (at most three).
+model ThreadTag {
+  threadId Int
+  thread   Thread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  tagId    Int
+  tag      Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  position Int    @default(0)
+
+  @@id([threadId, tagId])
+  @@index([tagId])
+}
+
+/// A tag search that found nothing, counted in aggregate for the admins.
+/// Holds the normalised words only: no account, no time of day per person.
+model TagMiss {
+  id         Int      @id @default(autoincrement())
+  term       String   @unique @db.VarChar(120)
+  count      Int      @default(1)
+  lastSeenAt DateTime @default(now())
+
+  @@index([count])
+}
+
+/// A spelling variant that search treats as another word (bukhar, jwara and
+/// fever; हरड़ and haritaki). `variant` and `canonical` are normalised
+/// (see src/lib/search-text.ts); variants of one canonical find each other.
+model SearchAlias {
+  id        Int    @id @default(autoincrement())
+  variant   String @unique @db.VarChar(160)
+  canonical String @db.VarChar(160)
+
+  @@index([canonical])
 }
 
 /// One reviewer decision on a talk: who, what, why and when. Never shown to

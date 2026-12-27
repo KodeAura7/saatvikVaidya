@@ -20,7 +20,7 @@ beforeAll(async () => {
   await clearContentTables(db);
   await seedDatabase(db);
   categoryId = (
-    await db.threadCategory.findUniqueOrThrow({ where: { key: "kidney-care" } })
+    await db.threadCategory.findUniqueOrThrow({ where: { key: "clinical-discussion" } })
   ).id;
 });
 

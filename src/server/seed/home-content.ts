@@ -508,18 +508,23 @@ export const quizCategorySeed: Seed<Prisma.QuizCategoryCreateInput>[] = [
   { key: "diet-lifestyle", sortOrder: 40, name: "Diet & Daily Routine", glyph: "दि" },
 ];
 
-// Starting topics for Dr. Talk threads; the same rows are added by the
-// thread_categories migration for databases seeded before it. Admins rename,
-// hide or add more at /admin/content/thread-categories.
+// The 12 topics of Dr. Talk (the spec's flat list); the same rows are added by
+// the dr_talk_tags migration for databases seeded before it, which also maps
+// the earlier topics onto these. Admins rename or hide them at
+// /admin/content/thread-categories. "general" keeps its key so old links work.
 export const threadCategorySeed: Seed<Prisma.ThreadCategoryCreateInput>[] = [
-  { key: "kidney-care", sortOrder: 10, name: "Kidney care" },
-  { key: "womens-health", sortOrder: 20, name: "Women's health" },
-  { key: "lifestyle-diseases", sortOrder: 30, name: "Lifestyle diseases" },
-  { key: "digestive-health", sortOrder: 40, name: "Digestive health" },
-  { key: "skin-hair", sortOrder: 50, name: "Skin & hair" },
-  { key: "joint-bone", sortOrder: 60, name: "Joint & bone care" },
-  { key: "mental-wellness", sortOrder: 70, name: "Mental wellness" },
-  { key: "general", sortOrder: 80, name: "General discussion" },
+  { key: "clinical-discussion", sortOrder: 10, name: "Clinical Discussion" },
+  { key: "case-study", sortOrder: 20, name: "Case Study" },
+  { key: "ask-a-question", sortOrder: 30, name: "Ask a Question" },
+  { key: "medicines-formulations", sortOrder: 40, name: "Medicines & Formulations" },
+  { key: "panchakarma-therapies", sortOrder: 50, name: "Panchakarma & Therapies" },
+  { key: "diet-lifestyle", sortOrder: 60, name: "Diet & Lifestyle" },
+  { key: "books-classical-references", sortOrder: 70, name: "Books & Classical References" },
+  { key: "research-evidence", sortOrder: 80, name: "Research & Evidence" },
+  { key: "learning-education", sortOrder: 90, name: "Learning & Education" },
+  { key: "practice-hospital-management", sortOrder: 100, name: "Practice & Hospital Management" },
+  { key: "ayush-news-updates", sortOrder: 110, name: "AYUSH News & Updates" },
+  { key: "general", sortOrder: 120, name: "General Professional Discussion" },
 ];
 
 // The mockup's "By Practice Area" tab has no entries, so the practice areas

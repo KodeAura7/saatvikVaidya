@@ -20,6 +20,7 @@ import {
   threadLimits,
   type PollView,
   type ThreadFormat,
+  type ThreadStatus,
   type ReplyView,
   type ThreadCategoryView,
   type ThreadView,
@@ -36,6 +37,9 @@ import { checkUpload } from "@/server/storage/files";
 import { notifyFollowersOfThread } from "@/server/threads/follows";
 import { fetchLinkPreview } from "@/server/threads/link-preview";
 import { notifyReply } from "@/server/threads/reply-notify";
+import { threadSearchConditions } from "@/server/threads/search";
+import { resolveTag, threadTagSelect, validateTagIds } from "@/server/threads/tags";
+import type { TagView } from "@/lib/tags";
 
 // Dr. Talk threads: a feed that signed-in users read, like and comment on;
 // members with publishing rights (src/lib/threads.ts getThreadCapabilities)
@@ -116,6 +120,7 @@ type ThreadRow = {
   pollOptions: { id: number; label: string; _count: { votes: number } }[];
   pollVotes: { optionId: number }[];
   images: { id: number }[];
+  tags: { tag: TagView }[];
   linkUrl: string | null;
   linkTitle: string | null;
   pinnedAt: Date | null;
@@ -149,6 +154,7 @@ const threadSelect = (viewerId: string) =>
     },
     pollVotes: { where: { userId: viewerId }, select: { optionId: true } },
     images: { orderBy: { position: "asc" }, select: { id: true } },
+    tags: threadTagSelect,
     linkUrl: true,
     linkTitle: true,
     pinnedAt: true,
@@ -202,6 +208,7 @@ const toThread = (row: ThreadRow, viewerId: string): ThreadView => ({
   authorFollowedByMe: row.author.followers.length > 0,
   poll: toPoll(row, viewerId),
   images: row.images.map((image) => image.id),
+  tags: row.tags.map((entry) => entry.tag),
   link: row.linkUrl
     ? { url: row.linkUrl, title: row.linkTitle, host: linkHost(row.linkUrl) }
     : null,
@@ -225,6 +232,8 @@ export type ThreadFeedFilter = {
   search?: string | null;
   /** Only one kind of talk: text, photo, video link or poll ("All formats"). */
   format?: ThreadFormat | null;
+  /** Only talks with this library tag (an old merged id leads to the tag it became). */
+  tagId?: number | null;
 };
 
 /** The database condition for one format of talk (see ThreadFormat). */
@@ -239,38 +248,6 @@ function formatWhere(format: ThreadFormat) {
     case "text":
       return { linkUrl: null, images: { none: {} }, pollOptions: { none: {} } };
   }
-}
-
-/** Longest list of matches the full-text index hands back for one search. */
-const searchMatchLimit = 2000;
-
-/**
- * The database condition for the feed's search words. Words of three letters
- * or more go through the FULLTEXT index on title and details (each must
- * match, as a word beginning); shorter words are not indexed by MySQL, so
- * they match inside the title only. Case is ignored.
- */
-async function searchWhere(search: string): Promise<Prisma.ThreadWhereInput> {
-  const words = search
-    // Split where MySQL's tokenizer does (any punctuation), so "pre-op" is
-    // two words, as it is in the index.
-    .split(/[^\p{L}\p{N}]+/u)
-    .filter(Boolean);
-  if (words.length === 0) return { title: { contains: search.trim() } };
-  const long = words.filter((word) => [...word].length >= 3);
-  const short = words.filter((word) => [...word].length < 3);
-  const where: Prisma.ThreadWhereInput[] = short.map((word) => ({
-    title: { contains: word },
-  }));
-  if (long.length > 0) {
-    const query = long.map((word) => `+${word}*`).join(" ");
-    const matches = await db.$queryRaw<{ id: number }[]>`
-      SELECT id FROM Thread
-      WHERE MATCH(title, body) AGAINST (${query} IN BOOLEAN MODE)
-      ORDER BY id DESC LIMIT ${searchMatchLimit}`;
-    where.push({ id: { in: matches.map((match) => match.id) } });
-  }
-  return { AND: where };
 }
 
 export type ThreadFeedPage = {
@@ -290,10 +267,13 @@ export async function listThreadsPage(
   filter: string | null | ThreadFeedFilter = null,
   cursor: string | null = null,
 ): Promise<ThreadFeedPage> {
-  const { categoryKey, authorId, following, saved, search, format }: ThreadFeedFilter =
+  const { categoryKey, authorId, following, saved, search, format, tagId }: ThreadFeedFilter =
     typeof filter === "object" && filter !== null
       ? filter
       : { categoryKey: filter };
+  const searching = search ? await threadSearchConditions(search) : null;
+  // A tag from an address (maybe an old, merged id) leads to the tag now in use; an unknown one finds nothing.
+  const tag = tagId ? await resolveTag(tagId) : null;
   const base: Prisma.ThreadWhereInput = {
     ...publicThreadWhere,
     // A talk the viewer hid from their own feed stays out of the feed (not off profiles).
@@ -305,13 +285,14 @@ export async function listThreadsPage(
     }),
     ...(saved && { saves: { some: { userId: viewerId } } }),
     // MySQL's utf8mb4 collation already ignores case, so "kapha" finds "Kapha".
-    ...(search && (await searchWhere(search))),
+    ...(searching && searching.where),
     ...(format && formatWhere(format)),
+    ...(tagId && { tags: { some: { tagId: tag?.id ?? -1 } } }),
   };
   // Admin pins in Dr. Talk, the author's own pins on a profile, none elsewhere.
   const pinField = authorId
     ? "profilePinnedAt"
-    : following || saved
+    : following || saved || searching
       ? null
       : "pinnedAt";
   const after = parseCursor(cursor);
@@ -326,10 +307,21 @@ export async function listThreadsPage(
           select,
         })
       : [];
+  // A search lists its exact matches first (on the first page only); the later
+  // pages hold the other matches, newest first.
+  const exactRows = searching
+    ? await db.thread.findMany({
+        where: { AND: [base, searching.exact] },
+        orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+        take: pinnedLimit,
+        select,
+      })
+    : [];
   const plain = await db.thread.findMany({
     where: {
       AND: [
         base,
+        ...(exactRows.length > 0 ? [{ id: { notIn: exactRows.map((row) => row.id) } }] : []),
         ...(pinField ? [{ [pinField]: null }] : []),
         ...(after
           ? [
@@ -351,7 +343,7 @@ export async function listThreadsPage(
   const page = more ? plain.slice(0, threadLimits.page) : plain;
   const last = page.at(-1);
   return {
-    threads: [...pinned, ...page].map((row) => toThread(row, viewerId)),
+    threads: [...pinned, ...(after ? [] : exactRows), ...page].map((row) => toThread(row, viewerId)),
     nextCursor:
       more && last ? encodeCursor({ createdAt: last.createdAt, id: last.id }) : null,
   };
@@ -583,6 +575,13 @@ const pollOptions = z
     copy.errors.pollDuplicate,
   );
 
+/** The tag ids a post came with (the form's `tagIds`), if any; checked by validateTagIds. */
+function readTagIds(input: unknown): unknown {
+  return typeof input === "object" && input !== null && "tagIds" in input
+    ? (input as { tagIds?: unknown }).tagIds
+    : undefined;
+}
+
 const newThread = z.object({
   categoryId: z.coerce
     .number({ error: copy.errors.category })
@@ -628,7 +627,7 @@ export async function createThread(
   input: unknown,
   images: Uint8Array[] = [],
   hooks: CreateThreadOptions = {},
-): Promise<ThreadResult<{ id: number }>> {
+): Promise<ThreadResult<{ id: number; status: ThreadStatus; reason: string | null }>> {
   const capabilities = await getCapabilitiesFor(userId);
   if (!capabilities.text) return { ok: false, error: "forbidden" };
   const parsed = newThread.safeParse(input);
@@ -668,6 +667,10 @@ export async function createThread(
     });
   }
 
+  const chosenTags = await validateTagIds(readTagIds(input));
+  if (!chosenTags.ok) {
+    return { ok: false, error: "invalid", fieldErrors: { tags: chosenTags.error } };
+  }
   const category = await db.threadCategory.findFirst({
     where: { id: parsed.data.categoryId, active: true },
     select: { id: true },
@@ -729,6 +732,9 @@ export async function createThread(
             create: options.map((label, position) => ({ label, position })),
           },
         }),
+        ...(chosenTags.tags.length > 0 && {
+          tags: { create: chosenTags.tags.map((chosen, position) => ({ tagId: chosen.id, position })) },
+        }),
         ...(files.length > 0 && {
           images: {
             create: files.map((file, position) => ({
@@ -739,13 +745,13 @@ export async function createThread(
           },
         }),
       },
-      select: { id: true },
+      select: { id: true, status: true, statusReason: true },
     });
     // Followers hear about it in their notifications. Never throws.
     const tellFollowers = () => notifyFollowersOfThread(userId, row.id, thread.title);
     if (hooks.runAfter) hooks.runAfter(tellFollowers);
     else await tellFollowers();
-    return { ok: true, id: row.id };
+    return { ok: true, id: row.id, status: row.status, reason: row.statusReason };
   } catch (error) {
     await deleteFilesQuietly(files.map((file) => file.key));
     throw error;

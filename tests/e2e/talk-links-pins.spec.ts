@@ -19,9 +19,9 @@ test("a doctor posts a talk with a link and no images", async ({ page, baseURL }
   });
   const title = `E2E link talk ${Date.now()}`;
   await page.goto("/doctor-talk");
-  // "Video link" opens "Create a post" with only the video link box.
+  // "Video link" opens the composer with only the video link box.
   const dialog = await openComposer(page, "video");
-  await fillPost(page, { title, body: "My new video on kidney care.", topic: "Kidney care" });
+  await fillPost(page, { title, body: "My new video on kidney care.", topic: "Clinical Discussion" });
   await expect(dialog.getByLabel(copy.modal.chooseImage)).toHaveCount(0);
   await dialog.getByLabel(copy.modal.videoLink).fill("https://www.youtube.com/watch?v=dQw4w9WgXcQ");
   expect(await horizontalOverflow(page)).toBe(0);
@@ -42,10 +42,10 @@ test("a link that isn't a Facebook or YouTube video is refused", async ({ page, 
   await signInAs(page, baseURL!, { role: "user", userType: "doctor", verificationStatus: "approved" });
   await page.goto("/doctor-talk");
   const dialog = await openComposer(page, "video");
-  await fillPost(page, { title: "E2E bad link", body: "Talk with a broken link.", topic: "Kidney care" });
+  await fillPost(page, { title: "E2E bad link", body: "Talk with a broken link.", topic: "Clinical Discussion" });
   // Only Facebook and YouTube video links are taken here.
   await dialog.getByLabel(copy.modal.videoLink).fill("https://example.com/article");
-  await dialog.getByRole("button", { name: copy.modal.publish }).click();
+  await dialog.getByRole("button", { name: copy.modal.preview, exact: true }).click();
   await expect(dialog.getByText(copy.errors.videoLink)).toBeVisible();
   await expect(dialog).toBeVisible();
 });
