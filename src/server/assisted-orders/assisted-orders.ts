@@ -17,7 +17,7 @@ import { logAdminAction } from "@/server/admin/audit";
 import { rateLimitRules } from "@/server/auth/policy";
 import { isPlaceholderEmail } from "@/server/auth/placeholder-email";
 import { hitRateLimit } from "@/server/auth/rate-limit";
-import { cartProductSelect, priceLine, totalsFor, type CartLine } from "@/server/cart/cart";
+import { cartMrpOf, cartProductSelect, priceLine, totalsFor, type CartLine } from "@/server/cart/cart";
 import { listAddresses, type SavedAddress } from "@/server/checkout/addresses";
 import { placeOrder, type PlaceOrderError } from "@/server/checkout/orders";
 import type { OrderTotals, ShippingRule } from "@/server/checkout/totals";
@@ -330,8 +330,9 @@ export async function priceAssistedItems(
   ]);
   await sweepLapsedHolds();
   const sellable = await sellableByProduct(rows.map((row) => row.product.id));
+  const cartMrpPaise = cartMrpOf(rows, sellable);
   const lines = rows.map((row) =>
-    priceLine(row.product, row.quantity, viewer, sellable.get(row.product.id) ?? 0, discount),
+    priceLine(row.product, row.quantity, viewer, sellable.get(row.product.id) ?? 0, discount, cartMrpPaise),
   );
   return {
     lines,

@@ -724,6 +724,14 @@ model Brand {
   linkHref    String?   @db.VarChar(200)
   /// A partner brand sold alongside our own: inventory reports split by this.
   isPartner   Boolean   @default(false)
+  /// Professional price rule (percent off MRP) for approved professional and
+  /// trade accounts, replacing each product's own professional price. Null:
+  /// no brand rule (src/server/pricing/rules.ts).
+  proDiscountPercent      Int?
+  /// Percent off once the cart MRP of rule brands passes the threshold. Null: same as proDiscountPercent.
+  proDiscountAbovePercent Int?
+  /// Cart MRP in paise up to and including which proDiscountPercent applies. Null: never steps up.
+  proDiscountThresholdPaise Int?
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   products    Product[]

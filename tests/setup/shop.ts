@@ -20,6 +20,8 @@ export async function makeProduct(
     moq?: number;
     active?: boolean;
     comingSoon?: boolean;
+    /** Key of a seeded brand (e.g. "pranacharya"): its price rule then applies. */
+    brandKey?: string;
     bulkTiers?: { minQuantity: number; pricePaise: number }[];
     /** Build Your Brand terms (P2.1); the product is then open for branding. */
     brand?: {
@@ -38,6 +40,9 @@ export async function makeProduct(
       slug,
       name: `Test product ${counter}`,
       formId: form.id,
+      brandId: values.brandKey
+        ? (await db.brand.findUniqueOrThrow({ where: { key: values.brandKey }, select: { id: true } })).id
+        : undefined,
       description: "A product made by a test.",
       packSize: "60 tablets",
       mrpPaise: values.mrpPaise ?? 32_000,

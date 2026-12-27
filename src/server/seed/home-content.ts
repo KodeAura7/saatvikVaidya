@@ -604,6 +604,9 @@ export const categorySeed: Seed<Prisma.CategoryCreateInput>[] = [
 export const brandSeed: Seed<Prisma.BrandCreateInput>[] = [
   {
     key: "sabka-vaidya",
+    proDiscountPercent: 40,
+    proDiscountAbovePercent: 40,
+    proDiscountThresholdPaise: 1_000_000,
     sortOrder: 10,
     featured: true,
     name: "Sabka Vaidya",
@@ -617,6 +620,9 @@ export const brandSeed: Seed<Prisma.BrandCreateInput>[] = [
   },
   {
     key: "pranacharya",
+    proDiscountPercent: 35,
+    proDiscountAbovePercent: 40,
+    proDiscountThresholdPaise: 1_000_000,
     sortOrder: 20,
     name: "Pranacharya",
     monogram: "PA",
@@ -628,6 +634,9 @@ export const brandSeed: Seed<Prisma.BrandCreateInput>[] = [
   },
   {
     key: "flowgra",
+    proDiscountPercent: 35,
+    proDiscountAbovePercent: 40,
+    proDiscountThresholdPaise: 1_000_000,
     sortOrder: 30,
     name: "Flowgra",
     monogram: "FG",

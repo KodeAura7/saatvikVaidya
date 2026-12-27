@@ -16,6 +16,7 @@ import { sellableByProduct, sellableOf, sweepLapsedHolds } from "@/server/invent
 import { listedSizeWhere, sizeOptionsFor, type SizeOption } from "./sizes";
 import {
   basePriceColumn,
+  brandRuleOf,
   priceFor,
   type PricingViewer,
   type ViewerPrice,
@@ -207,6 +208,41 @@ function orderFor(
   }
 }
 
+/**
+ * One page of cards ordered by the professional's real base price. A brand
+ * rule makes that price depend on the brand, which no stored column holds, so
+ * the matching products are ordered here (the catalogue is small).
+ */
+async function pageByViewerPrice(
+  where: Prisma.ProductWhereInput,
+  sort: "price-asc" | "price-desc",
+  viewer: PricingViewer,
+  skip: number,
+  take: number,
+): Promise<CardRow[]> {
+  const all = await db.product.findMany({
+    where,
+    select: {
+      id: true,
+      mrpPaise: true,
+      professionalPricePaise: true,
+      bulkTiers: { select: { minQuantity: true, pricePaise: true } },
+      brand: {
+        select: { proDiscountPercent: true, proDiscountAbovePercent: true, proDiscountThresholdPaise: true },
+      },
+    },
+  });
+  const sign = sort === "price-asc" ? 1 : -1;
+  const ids = all
+    .map((row) => ({ id: row.id, unit: priceFor({ ...row, brandRule: brandRuleOf(row.brand) }, viewer, 1).unitPaise }))
+    .sort((a, b) => sign * (a.unit - b.unit) || a.id - b.id)
+    .slice(skip, skip + take)
+    .map((row) => row.id);
+  const rows = await db.product.findMany({ where: { id: { in: ids } }, select: cardSelect });
+  const byId = new Map(rows.map((row) => [row.id, row]));
+  return ids.flatMap((id) => byId.get(id) ?? []);
+}
+
 const cardSelect = {
   id: true,
   slug: true,
@@ -218,7 +254,14 @@ const cardSelect = {
   mrpPaise: true,
   professionalPricePaise: true,
   bulkTiers: { select: { minQuantity: true, pricePaise: true } },
-  brand: { select: { name: true } },
+  brand: {
+    select: {
+      name: true,
+      proDiscountPercent: true,
+      proDiscountAbovePercent: true,
+      proDiscountThresholdPaise: true,
+    },
+  },
   form: { select: { name: true, glyph: true } },
   images: {
     where: { shopUse: { not: null } },
@@ -237,7 +280,7 @@ function toCard(
   discountPercent = 0,
   sizes: SizeOption[] = [],
 ): ProductCard {
-  const { unitPaise, mrpPaise, tier } = priceFor(row, viewer, 1, discountPercent);
+  const { unitPaise, mrpPaise, tier } = priceFor({ ...row, brandRule: brandRuleOf(row.brand) }, viewer, 1, discountPercent);
   const image = row.images[0];
   return {
     id: row.id,
@@ -353,18 +396,23 @@ export async function listCatalogue(
   const total = await db.product.count({ where });
   const pageCount = Math.max(1, Math.ceil(total / CATALOGUE_PAGE_SIZE));
   const page = Math.min(filters.page, pageCount);
-  const rows = await db.product.findMany({
-    where,
-    // Products with photos first only in the default (featured) view. A sort
-    // the shopper chose (A to Z, price, newest) is applied to the whole list.
-    orderBy:
-      filters.sort === "featured"
-        ? [{ images: { _count: "desc" } }, ...orderFor(filters.sort, viewer)]
-        : orderFor(filters.sort, viewer),
-    skip: cumulative ? 0 : (page - 1) * CATALOGUE_PAGE_SIZE,
-    take: cumulative ? page * CATALOGUE_PAGE_SIZE : CATALOGUE_PAGE_SIZE,
-    select: cardSelect,
-  });
+  const skip = cumulative ? 0 : (page - 1) * CATALOGUE_PAGE_SIZE;
+  const take = cumulative ? page * CATALOGUE_PAGE_SIZE : CATALOGUE_PAGE_SIZE;
+  const rows =
+    viewer.professional && (filters.sort === "price-asc" || filters.sort === "price-desc")
+      ? await pageByViewerPrice(where, filters.sort, viewer, skip, take)
+      : await db.product.findMany({
+          where,
+          // Products with photos first only in the default (featured) view. A sort
+          // the shopper chose (A to Z, price, newest) is applied to the whole list.
+          orderBy:
+            filters.sort === "featured"
+              ? [{ images: { _count: "desc" } }, ...orderFor(filters.sort, viewer)]
+              : orderFor(filters.sort, viewer),
+          skip,
+          take,
+          select: cardSelect,
+        });
 
   await sweepLapsedHolds();
   const ids = rows.map((row) => row.id);
@@ -404,7 +452,15 @@ export async function readProductPage(
   const row = await db.product.findFirst({
     where: { slug, ...shopVisible },
     include: {
-      brand: { select: { key: true, name: true } },
+      brand: {
+        select: {
+          key: true,
+          name: true,
+          proDiscountPercent: true,
+          proDiscountAbovePercent: true,
+          proDiscountThresholdPaise: true,
+        },
+      },
       form: { select: { key: true, name: true, glyph: true } },
       practiceAreas: {
         where: { active: true },
@@ -432,7 +488,7 @@ export async function readProductPage(
     id: row.id,
     slug: row.slug,
     name: row.name,
-    brand: row.brand,
+    brand: row.brand && { key: row.brand.key, name: row.brand.name },
     form: row.form,
     practiceAreas: row.practiceAreas,
     description: row.description,
@@ -450,7 +506,7 @@ export async function readProductPage(
       src: productImageSrc(image.id),
       alt: image.alt,
     })),
-    price: priceFor(row, viewer, 1, discountPercent),
+    price: priceFor({ ...row, brandRule: brandRuleOf(row.brand) }, viewer, 1, discountPercent),
     viewer: viewer.kind,
     sizes: sizes.get(row.id) ?? [],
   };

@@ -54,11 +54,61 @@ export function pricingViewerFor(user: PricingUser | null): PricingViewer {
 
 export type BulkTier = { minQuantity: number; pricePaise: number };
 
+/**
+ * A brand's professional price rule (Top Brands): percent off MRP for
+ * approved professional and trade accounts, replacing the product's own
+ * professional price. `percent` applies while the cart MRP of rule brands is
+ * at most `thresholdPaise` (inclusive), `abovePercent` once it is over.
+ */
+export type BrandRule = {
+  percent: number;
+  abovePercent: number;
+  thresholdPaise: number;
+};
+
+/** The Brand columns that hold the rule. */
+export type BrandRuleColumns = {
+  proDiscountPercent: number | null;
+  proDiscountAbovePercent: number | null;
+  proDiscountThresholdPaise: number | null;
+};
+
+/** The rule stored on a brand, or null when it has none. */
+export function brandRuleOf(brand: BrandRuleColumns | null | undefined): BrandRule | null {
+  if (!brand || brand.proDiscountPercent === null) return null;
+  const percent = clampPercent(brand.proDiscountPercent);
+  return {
+    percent,
+    abovePercent: clampPercent(brand.proDiscountAbovePercent ?? percent),
+    thresholdPaise: brand.proDiscountThresholdPaise ?? Number.MAX_SAFE_INTEGER,
+  };
+}
+
+function clampPercent(percent: number): number {
+  return Number.isFinite(percent) ? Math.min(100, Math.max(0, percent)) : 0;
+}
+
+/** The percent a rule takes off at this cart MRP (sum of MRP × quantity, before discounts). */
+export function brandRuleRate(rule: BrandRule, cartMrpPaise: number): number {
+  return cartMrpPaise > rule.thresholdPaise ? rule.abovePercent : rule.percent;
+}
+
+/** The cart MRP the brand rules look at: MRP × quantity of the lines that have a rule. */
+export function cartBrandMrpPaise(
+  lines: readonly { mrpPaise: number; quantity: number; brandRule?: BrandRule | null }[],
+): number {
+  let total = 0;
+  for (const line of lines) if (line.brandRule) total += line.mrpPaise * line.quantity;
+  return total;
+}
+
 /** The price fields priceFor() needs; all amounts in paise. */
 export type PriceableProduct = {
   mrpPaise: number;
   professionalPricePaise: number;
   bulkTiers: readonly BulkTier[];
+  /** The brand's professional price rule; replaces professionalPricePaise. */
+  brandRule?: BrandRule | null;
 };
 
 export type PriceTier = "mrp" | "professional" | "bulk";
@@ -93,6 +143,11 @@ export function priceFor(
   quantity = 1,
   /** Site-wide discount (setting "pricing.discount"), taken off every price. */
   discountPercent = 0,
+  /**
+   * Cart MRP for the brand rule (see cartBrandMrpPaise). Omitted: this
+   * product alone, which is the base rate shown on product pages.
+   */
+  cartMrpPaise?: number,
 ): ViewerPrice {
   if (!Number.isSafeInteger(quantity) || quantity < 1) {
     throw new RangeError(`Quantity must be a whole number from 1: ${quantity}`);
@@ -103,7 +158,12 @@ export function priceFor(
   let bulkTiers: BulkTier[] = [];
 
   if (viewer.professional) {
-    const professional = Math.min(product.professionalPricePaise, mrpPaise);
+    const professional = product.brandRule
+      ? Math.min(
+          discounted(mrpPaise, brandRuleRate(product.brandRule, cartMrpPaise ?? mrpPaise * quantity)),
+          mrpPaise,
+        )
+      : Math.min(product.professionalPricePaise, mrpPaise);
     unitPaise = professional;
     tier = professional < mrpPaise ? "professional" : "mrp";
 

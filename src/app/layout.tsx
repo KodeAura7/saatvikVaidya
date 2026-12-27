@@ -41,9 +41,35 @@ const notoSerifDevanagari = Noto_Serif_Devanagari({
   preload: false,
 });
 
+/** The public address that link-preview images resolve against (env SITE_URL). */
+function siteBaseUrl(): URL {
+  try {
+    return new URL(process.env.SITE_URL || site.share.url);
+  } catch {
+    return new URL(site.share.url);
+  }
+}
+
 export const metadata: Metadata = {
   title: { default: site.name, template: `%s · ${site.name}` },
-  description: site.description,
+  description: site.share.description,
+  metadataBase: siteBaseUrl(),
+  openGraph: {
+    type: "website",
+    siteName: site.name,
+    url: "/",
+    title: site.share.title,
+    description: site.share.description,
+    images: [
+      { url: site.share.image, width: 1200, height: 630, alt: site.share.imageAlt },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: site.share.title,
+    description: site.share.description,
+    images: [site.share.image],
+  },
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
