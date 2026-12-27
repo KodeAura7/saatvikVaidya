@@ -68,6 +68,7 @@ function CarriedState({ state, skip }: { state: TalkFeedState; skip: readonly st
 /** Search discussions: a plain GET form, so it works before the page's script loads. */
 export function FeedSearch({ state }: { state: TalkFeedState }) {
   return (
+    <>
     <form className="tf-search ds-panel" role="search" action="/doctor-talk">
       <CarriedState state={state} skip={["q"]} />
       <label>
@@ -83,6 +84,13 @@ export function FeedSearch({ state }: { state: TalkFeedState }) {
       </label>
       <button type="submit">{c.searchSubmit}</button>
     </form>
+    <Link
+      className="tf-search-all"
+      href={state.search ? `/search?${new URLSearchParams({ q: state.search }).toString()}` : "/search"}
+    >
+      {copy.filters.searchAll}
+    </Link>
+    </>
   );
 }
 

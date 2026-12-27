@@ -54,8 +54,13 @@ async function makeCourse(title: string, extra: { instructor?: string; active?: 
 describe("the tab in the URL", () => {
   it("accepts known tabs and falls back to all", () => {
     expect(searchTypeSchema.parse("courses")).toBe("courses");
-    expect(searchTypeSchema.parse(["threads", "x"])).toBe("threads");
-    expect(searchTypeSchema.parse("people")).toBe("all");
+    expect(searchTypeSchema.parse("people")).toBe("people");
+    expect(searchTypeSchema.parse("videos")).toBe("videos");
+    // Addresses from before the tabs were renamed still open the right tab.
+    expect(searchTypeSchema.parse(["threads", "x"])).toBe("posts");
+    expect(searchTypeSchema.parse("influencers")).toBe("people");
+    expect(searchTypeSchema.parse("ebooks")).toBe("books");
+    expect(searchTypeSchema.parse("nonsense")).toBe("all");
     expect(searchTypeSchema.parse(undefined)).toBe("all");
   });
 

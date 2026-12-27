@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BadgeCheck, GraduationCap, MessageCircle } from "lucide-react";
+import { BadgeCheck, BookOpen, CircleHelp, GraduationCap, MessageCircle, PackageSearch, Radio, Video } from "lucide-react";
 import { pillClasses, portalCardClasses } from "@/components/site/portal/page-hero";
 import { EbookCover } from "@/components/site/ebooks/ebook-cover";
 import { Avatar } from "@/components/ui/avatar";
@@ -8,7 +8,18 @@ import { ButtonArrow } from "@/components/ui/button";
 import { catalogue } from "@/content/catalogue";
 import { cn } from "@/lib/cn";
 import { formatDateTime, formatPaise } from "@/lib/format";
-import type { CourseHit, EbookHit, InfluencerHit, SearchType, ThreadHit } from "@/server/search/search";
+import type {
+  BrandProductHit,
+  CourseHit,
+  EbookHit,
+  InfluencerHit,
+  LiveHit,
+  QuizHit,
+  ResourceHit,
+  SearchType,
+  ThreadHit,
+  VideoHit,
+} from "@/server/search/search";
 
 const text = catalogue.search;
 
@@ -22,9 +33,9 @@ export function searchHref(q: string, type: SearchType = "all"): string {
 export type SearchTab = { type: SearchType; count: number | null };
 
 /**
- * Category tabs under the search field: All, Influencers, Products, Courses, eBooks and
- * Dr. Talk, each with its number of results (none for a tab the viewer
- * can't search, such as Dr. Talk when signed out). Scrolls sideways on phones.
+ * Category tabs under the search field: All, Posts, Courses, Products, Videos,
+ * Books and People, each with its number of results (none for a tab the
+ * viewer can't search, such as Posts when signed out). Scrolls sideways on phones.
  */
 export function SearchTabs({
   q,
@@ -181,7 +192,7 @@ export function ThreadResults({ items, label }: { items: ThreadHit[]; label: str
  * Verified users. A verified doctor's card opens their Dr. Talk profile;
  * other verified accounts have no profile, so their card is not a link.
  */
-export function InfluencerResults({ items, label }: { items: InfluencerHit[]; label: string }) {
+export function PeopleResults({ items, label }: { items: InfluencerHit[]; label: string }) {
   return (
     <ul aria-label={label} className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
       {items.map((person) => {
@@ -198,9 +209,11 @@ export function InfluencerResults({ items, label }: { items: InfluencerHit[]; la
                 />
               </span>
               <span className="truncate text-xs font-bold text-muted">{person.typeLabel}</span>
-              <span className="text-xs text-muted">
-                {text.followers(person.followerCount)} · {text.posts(person.postCount)}
-              </span>
+              {!person.official && (
+                <span className="text-xs text-muted">
+                  {text.followers(person.followerCount)} · {text.postsCount(person.postCount)}
+                </span>
+              )}
             </span>
           </>
         );
@@ -216,6 +229,120 @@ export function InfluencerResults({ items, label }: { items: InfluencerHit[]; la
           </li>
         );
       })}
+    </ul>
+  );
+}
+
+export function LiveResults({ items, label }: { items: LiveHit[]; label: string }) {
+  return (
+    <ul aria-label={label} className="grid gap-3 md:grid-cols-2">
+      {items.map((session) => (
+        <li key={session.key}>
+          <Link href={session.href} className={rowClasses}>
+            <span aria-hidden className={iconClasses}>
+              <Radio className="size-5" />
+            </span>
+            <span className="grid min-w-0 gap-1">
+              <span className="flex flex-wrap items-center gap-2">
+                <Badge variant="orange">{session.tag}</Badge>
+                <span className="text-xs font-bold text-muted">{session.when}</span>
+              </span>
+              <span className="font-heading text-base leading-snug font-extrabold text-ink">{session.title}</span>
+              <span className="line-clamp-2 text-small text-muted">{session.body}</span>
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function QuizResults({ items, label }: { items: QuizHit[]; label: string }) {
+  return (
+    <ul aria-label={label} className="grid gap-3 md:grid-cols-2">
+      {items.map((quiz) => (
+        <li key={quiz.id}>
+          <Link href={quiz.href} className={rowClasses}>
+            <span aria-hidden className={iconClasses}>
+              <CircleHelp className="size-5" />
+            </span>
+            <span className="grid min-w-0 gap-1">
+              {quiz.category && <Badge variant="brand">{quiz.category}</Badge>}
+              <span className="font-heading text-base leading-snug font-extrabold text-ink">{quiz.title}</span>
+              {quiz.description && <span className="line-clamp-2 text-small text-muted">{quiz.description}</span>}
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function VideoResults({ items, label }: { items: VideoHit[]; label: string }) {
+  return (
+    <ul aria-label={label} className="grid gap-3 md:grid-cols-2">
+      {items.map((video) => (
+        <li key={video.key}>
+          <Link href={video.href} className={rowClasses}>
+            <span aria-hidden className={iconClasses}>
+              <Video className="size-5" />
+            </span>
+            <span className="grid min-w-0 gap-1">
+              <Badge variant="brand" className="w-fit">{text.videoKinds[video.kind]}</Badge>
+              <span className="font-heading text-base leading-snug font-extrabold text-ink">{video.title}</span>
+              {video.snippet && <span className="line-clamp-2 text-small text-muted">{video.snippet}</span>}
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+export function ResourceResults({ items, label }: { items: ResourceHit[]; label: string }) {
+  return (
+    <ul aria-label={label} className="grid gap-3 md:grid-cols-2">
+      {items.map((resource) => (
+        <li key={resource.key}>
+          <Link href={resource.href} className={rowClasses}>
+            <span aria-hidden className={iconClasses}>
+              <BookOpen className="size-5" />
+            </span>
+            <span className="grid min-w-0 gap-1">
+              <span className="flex flex-wrap items-center gap-2">
+                <Badge variant="orange">{text.resourceKinds[resource.type] ?? text.resourceKinds.link}</Badge>
+                <span className="text-xs font-bold text-muted">{resource.topic}</span>
+              </span>
+              <span className="font-heading text-base leading-snug font-extrabold text-ink">{resource.title}</span>
+              {resource.description && <span className="line-clamp-2 text-small text-muted">{resource.description}</span>}
+            </span>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** Build Your Brand products: name, brand and pack only (no price in search). */
+export function BrandProductResults({ items, label }: { items: BrandProductHit[]; label: string }) {
+  return (
+    <ul aria-label={label} className="grid gap-3 md:grid-cols-2">
+      {items.map((product) => (
+        <li key={product.id}>
+          <Link href={product.href} className={rowClasses}>
+            <span aria-hidden className={iconClasses}>
+              <PackageSearch className="size-5" />
+            </span>
+            <span className="grid min-w-0 gap-1">
+              <span className="font-heading text-base leading-snug font-extrabold text-ink">{product.name}</span>
+              <span className="text-xs font-bold text-muted">
+                {[product.brand, product.form].filter(Boolean).join(" · ")}
+              </span>
+              <span className="text-small text-muted">{text.brandProduct(product.packSize)}</span>
+            </span>
+          </Link>
+        </li>
+      ))}
     </ul>
   );
 }

@@ -11,7 +11,9 @@ import {
 } from "@/lib/catalogue";
 import { packLabel } from "@/lib/brand";
 import { buildRail, railFormKeys, readRailForms } from "@/server/catalogue/form-rail";
+import { rankByTitle } from "@/lib/search-text";
 import { db } from "@/server/db";
+import { everyWordMatches, expandSearch } from "@/server/search/expand";
 import { sellableByProduct, sellableOf, sweepLapsedHolds } from "@/server/inventory/availability";
 import { listedSizeWhere, sizeOptionsFor, type SizeOption } from "./sizes";
 import {
@@ -181,6 +183,20 @@ export function searchWhere(q: string | undefined): Prisma.ProductWhereInput {
         { ingredients: { contains: word } },
       ],
     })),
+  };
+}
+
+/** Like `searchWhere`, for words already expanded to their spellings (Hindi, English, Sanskrit, Hinglish). */
+export function searchGroupsWhere(groups: string[][]): Prisma.ProductWhereInput {
+  if (groups.length === 0) return {};
+  return {
+    AND: everyWordMatches<Prisma.ProductWhereInput>(groups, (word) => [
+      { name: { contains: word } },
+      { brand: { is: { name: { contains: word } } } },
+      { form: { is: { name: { contains: word } } } },
+      { practiceAreas: { some: { name: { contains: word } } } },
+      { ingredients: { contains: word } },
+    ]),
   };
 }
 
@@ -377,6 +393,7 @@ export async function listCatalogue(
     ? [...new Set(packRows.map((row) => row.packSize))].filter((raw) => packLabel(raw) === filters.pack)
     : [];
 
+  const terms = filters.q ? await expandSearch(filters.q) : null;
   const where: Prisma.ProductWhereInput = {
     ...shopVisible,
     ...(filters.form &&
@@ -387,7 +404,7 @@ export async function listCatalogue(
     ...(filters.system && { system: filters.system }),
     ...(filters.area && { practiceAreas: { some: { key: filters.area } } }),
     ...(filters.pack && { packSize: { in: rawPacks } }),
-    ...searchWhere(filters.q),
+    ...searchGroupsWhere(terms?.words ?? []),
     // One card per product: other sizes are picked on its page. A pack filter
     // looks at every size, so the card shown is the size that matches.
     ...(!filters.pack && listedSizeWhere(shopVisible)),
@@ -401,7 +418,9 @@ export async function listCatalogue(
   const rows =
     viewer.professional && (filters.sort === "price-asc" || filters.sort === "price-desc")
       ? await pageByViewerPrice(where, filters.sort, viewer, skip, take)
-      : await db.product.findMany({
+      : terms && terms.phrases.length > 0 && filters.sort === "featured" && skip + take <= RELEVANCE_POOL
+        ? await rankedByName(where, terms.phrases, skip, take, viewer)
+        : await db.product.findMany({
           where,
           // Products with photos first only in the default (featured) view. A sort
           // the shopper chose (A to Z, price, newest) is applied to the whole list.
@@ -430,6 +449,30 @@ export async function listCatalogue(
     pageCount,
     facets,
   };
+}
+
+/** With words typed and the default sort, this many matches are ordered by how well the name matches. */
+const RELEVANCE_POOL = 300;
+
+/** A page of matches with exact names first, then names that start with the words, then the rest. */
+async function rankedByName(
+  where: Prisma.ProductWhereInput,
+  phrases: string[],
+  skip: number,
+  take: number,
+  viewer: PricingViewer,
+) {
+  const pool = await db.product.findMany({
+    where,
+    orderBy: [{ images: { _count: "desc" } }, ...orderFor("featured", viewer)],
+    take: RELEVANCE_POOL,
+    select: { id: true, name: true },
+  });
+  const ids = rankByTitle(pool, (row) => row.name, phrases, pool.length)
+    .slice(skip, skip + take)
+    .map((row) => row.id);
+  const rows = await db.product.findMany({ where: { id: { in: ids } }, select: cardSelect });
+  return ids.flatMap((id) => rows.filter((row) => row.id === id));
 }
 
 /** Low-stock warning from this many units down. */

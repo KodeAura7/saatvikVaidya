@@ -593,8 +593,9 @@ export function ThreadCard({
         <ShareButton
           ds
           path={`/doctor-talk/${thread.id}`}
-          title={thread.title}
-          text={shareCopy.talkText(thread.title)}
+          // A restricted or held post never puts its words in a shared link.
+          title={thread.clinicalCase || thread.held ? shareCopy.restrictedTitle : thread.title}
+          text={thread.clinicalCase || thread.held ? shareCopy.restrictedText : shareCopy.talkText(thread.title)}
         />
         {canLike && <DsSaveButton thread={thread} />}
         {isAdmin && context === "feed" && (

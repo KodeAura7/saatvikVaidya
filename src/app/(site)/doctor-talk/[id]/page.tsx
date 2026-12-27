@@ -1,19 +1,53 @@
 import { HeldNotice } from "@/components/site/doctor-talk/held-notice";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
+import { notFound } from "next/navigation";
 import { ReplyList } from "@/components/site/doctor-talk/reply-list";
 import { ReplyForm } from "@/components/site/doctor-talk/thread-forms";
 import { ViewerProvider } from "@/components/site/doctor-talk/viewer-context";
-import { signInPath } from "@/lib/auth-routes";
 import { portalPages } from "@/content/portal-pages";
+import { share } from "@/content/share";
+import { site } from "@/content/site";
 import { threads } from "@/content/threads";
 import { adminAccess, getSession } from "@/server/auth/session";
 import { SignInGate } from "@/components/site/doctor-talk/sign-in-gate";
 import { ThreadCard } from "@/components/site/doctor-talk/thread-card";
+import { getPostPreview } from "@/server/threads/preview";
 import { getCapabilitiesFor, readThread, visitorThread } from "@/server/threads/threads";
 
-export const metadata: Metadata = { title: portalPages.doctorTalk.metaTitle };
+/**
+ * The link preview (C5): a public, published, unrestricted post shows its own
+ * cleaned title and a short snippet; any other post, or none, gets the generic
+ * card. The site's share image is always the picture. Crawlers get this from
+ * the page itself, not from a redirect to sign in.
+ */
+export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
+  const { id: rawId } = await params;
+  const id = Number(rawId);
+  const preview = await getPostPreview(id);
+  const generic = preview.kind === "generic";
+  const title = generic ? share.preview.genericTitle : share.preview.titleFor(preview.title);
+  const description = generic
+    ? share.preview.genericDescription
+    : preview.description || share.preview.emptyDescription;
+  const image = { url: site.share.image, width: 1200, height: 630, alt: site.share.imageAlt };
+  return {
+    title: generic ? portalPages.doctorTalk.metaTitle : preview.title,
+    description,
+    // Only a real public post is indexed; the generic card is not.
+    robots: generic ? { index: false, follow: false } : undefined,
+    alternates: generic ? undefined : { canonical: `/doctor-talk/${id}` },
+    openGraph: {
+      type: "article",
+      siteName: site.name,
+      url: generic ? "/doctor-talk" : `/doctor-talk/${id}`,
+      title,
+      description,
+      images: [image],
+    },
+    twitter: { card: "summary_large_image", title, description, images: [site.share.image] },
+  };
+}
 
 export default async function ThreadPage({
   params,
@@ -27,7 +61,21 @@ export default async function ThreadPage({
   if (!session) {
     // Three full public posts; any later post is only a blurred teaser.
     const visit = await visitorThread(id);
-    if (!visit) redirect(signInPath(`/doctor-talk/${id}`));
+    // Restricted, held, hidden and missing posts all look the same here: a
+    // generic page with sign-in, never a redirect (crawlers read the card) and
+    // never a hint of which of them it is.
+    if (!visit) {
+      return (
+        <div className="dt-desk ds-desk dt-embed ds-thread-page">
+          <Link href="/doctor-talk" className="ds-back">
+            ← {threads.back}
+          </Link>
+          <div className="ds-feedlist">
+            <SignInGate next={`/doctor-talk/${id}`} />
+          </div>
+        </div>
+      );
+    }
     return (
       <div className="dt-desk ds-desk dt-embed ds-thread-page">
         <Link href="/doctor-talk" className="ds-back">
