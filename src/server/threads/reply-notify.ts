@@ -1,6 +1,7 @@
 import "server-only";
 import { threads as copy } from "@/content/threads";
 import { db } from "@/server/db";
+import { filterRestrictedAuthorised } from "@/server/threads/access";
 import { upsertUnreadNotification } from "@/server/notifications/notifications";
 
 // Tells people about replies: the author of a talk when someone replies to it,
@@ -24,7 +25,7 @@ export async function notifyReply(input: {
     const [thread, replier] = await Promise.all([
       db.thread.findUnique({
         where: { id: input.threadId },
-        select: { authorId: true, title: true },
+        select: { authorId: true, title: true, visibility: true },
       }),
       db.user.findUnique({ where: { id: input.replierId }, select: { name: true } }),
     ]);
@@ -36,6 +37,11 @@ export async function notifyReply(input: {
     if (thread.authorId !== input.replierId) recipients.set(thread.authorId, "toThread");
     if (input.answeredAuthorId && input.answeredAuthorId !== input.replierId) {
       recipients.set(input.answeredAuthorId, "toReply");
+    }
+    // A restricted clinical case is told only to people who may still open it.
+    if (thread.visibility === "restricted") {
+      const allowed = new Set(await filterRestrictedAuthorised([...recipients.keys()]));
+      for (const userId of [...recipients.keys()]) if (!allowed.has(userId)) recipients.delete(userId);
     }
     for (const [userId, kind] of recipients) {
       await upsertUnreadNotification({

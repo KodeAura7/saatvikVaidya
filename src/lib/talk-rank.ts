@@ -52,6 +52,10 @@ export const rankWeights = {
   hiddenTopic: 1,
   hiddenTopicCap: 3,
   hiddenAuthor: 3,
+  /** "Not interested" in a post: per post in the same topic (up to the cap), and per post by the same author. */
+  notInterestedTopic: 1.5,
+  notInterestedTopicCap: 4.5,
+  notInterestedAuthor: 2,
   popularCap: 3,
   /** A brand-new post is worth this, halving every `freshHalfLifeHours`. */
   fresh: 6,
@@ -86,6 +90,9 @@ export type RankProfile = {
   /** Topic key -> how many posts the member hid in it. */
   hiddenTopics: ReadonlyMap<string, number>;
   hiddenAuthorIds: ReadonlySet<string>;
+  /** Topic key -> how many posts the member marked "Not interested" in it. */
+  notInterestedTopics: ReadonlyMap<string, number>;
+  notInterestedAuthorIds: ReadonlySet<string>;
 };
 
 export const emptyRankProfile: RankProfile = {
@@ -96,6 +103,8 @@ export const emptyRankProfile: RankProfile = {
   likedTopics: new Map(),
   hiddenTopics: new Map(),
   hiddenAuthorIds: new Set(),
+  notInterestedTopics: new Map(),
+  notInterestedAuthorIds: new Set(),
 };
 
 export type Ranked = { id: number; score: number; reasons: RankReason[] };
@@ -136,6 +145,9 @@ export function scoreForYou(post: RankPost, profile: RankProfile, now: Date): Ra
   const hidden = topic ? (profile.hiddenTopics.get(topic) ?? 0) : 0;
   if (hidden > 0) score -= Math.min(w.hiddenTopicCap, hidden * w.hiddenTopic);
   if (profile.hiddenAuthorIds.has(post.authorId)) score -= w.hiddenAuthor;
+  const notInterested = topic ? (profile.notInterestedTopics.get(topic) ?? 0) : 0;
+  if (notInterested > 0) score -= Math.min(w.notInterestedTopicCap, notInterested * w.notInterestedTopic);
+  if (profile.notInterestedAuthorIds.has(post.authorId)) score -= w.notInterestedAuthor;
 
   const popular = Math.min(w.popularCap, Math.log2(1 + post.likeCount + 2 * post.replyCount));
   if (popular >= 1) reasons.add("popular");

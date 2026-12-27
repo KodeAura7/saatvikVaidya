@@ -62,7 +62,7 @@ export function filterOfState(state: TalkFeedState, now?: Date): ThreadFeedFilte
 
 /** The member signals the For You ranking reads, from the database. */
 export async function readRankProfile(viewerId: string): Promise<RankProfile> {
-  const [user, interests, authors, topics, likes, hides] = await Promise.all([
+  const [user, interests, authors, topics, likes, hides, notInterested] = await Promise.all([
     db.user.findUnique({
       where: { id: viewerId },
       select: { userType: { select: { discipline: true } } },
@@ -85,6 +85,12 @@ export async function readRankProfile(viewerId: string): Promise<RankProfile> {
       take: feedbackRows,
       select: { thread: { select: { authorId: true, category: { select: { key: true } } } } },
     }),
+    db.threadNotInterested.findMany({
+      where: { userId: viewerId },
+      orderBy: { createdAt: "desc" },
+      take: feedbackRows,
+      select: { thread: { select: { authorId: true, category: { select: { key: true } } } } },
+    }),
   ]);
   const count = (keys: (string | undefined)[]) => {
     const map = new Map<string, number>();
@@ -99,6 +105,8 @@ export async function readRankProfile(viewerId: string): Promise<RankProfile> {
     likedTopics: count(likes.map((row) => row.thread.category?.key)),
     hiddenTopics: count(hides.map((row) => row.thread.category?.key)),
     hiddenAuthorIds: new Set(hides.map((row) => row.thread.authorId)),
+    notInterestedTopics: count(notInterested.map((row) => row.thread.category?.key)),
+    notInterestedAuthorIds: new Set(notInterested.map((row) => row.thread.authorId)),
   };
 }
 

@@ -85,6 +85,7 @@ export const account = {
     addresses: { label: "Saved addresses", help: "Where we deliver." },
     brands: { label: "Brand details", help: "Brands you launch products under." },
     reports: { label: "Problem reports", help: "Problems you've reported and their status." },
+    blocked: { label: "Blocked and muted", help: "People you blocked or muted in Dr. Talk." },
     verification: { label: "Professional Details", help: "Documents and approval status." },
   },
 

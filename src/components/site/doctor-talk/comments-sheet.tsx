@@ -12,6 +12,7 @@ import { threads as copy } from "@/content/threads";
 import { ui } from "@/content/ui";
 import { DsComment } from "./ds-icons";
 import { ReplyList } from "./reply-list";
+import { ViewerProvider } from "./viewer-context";
 import { ReplyForm } from "./thread-forms";
 
 // The replies count under a thread in the feed. A tap slides a sheet up from
@@ -24,6 +25,9 @@ type Loaded = {
   replyCount: number;
   replies: ReplyView[];
   canReply: boolean;
+  /** The viewer's role has the media right (photos or a video on a reply). */
+  canAttach: boolean;
+  viewerId?: string;
   /** The author closed comments: replies stay readable, the box says so. */
   commentsClosed: boolean;
   nextCursor: string | null;
@@ -66,6 +70,8 @@ export function CommentsButton({
         replyCount: result.replyCount ?? 0,
         replies: result.replies,
         canReply: Boolean(result.canReply),
+        canAttach: Boolean(result.canAttach),
+        viewerId: result.viewerId,
         commentsClosed: Boolean(result.commentsClosed),
         nextCursor: result.nextCursor ?? null,
       });
@@ -185,7 +191,7 @@ export function CommentsButton({
                 </div>
               )}
               {status === "ready" && data && (
-                <>
+                <ViewerProvider viewerId={data.viewerId} canAttach={data.canAttach}>
                   <ReplyList
                     replies={data.replies}
                     writer={data.canReply}
@@ -200,7 +206,7 @@ export function CommentsButton({
                   >
                     {copy.sheet.fullThread}
                   </Link>
-                </>
+                </ViewerProvider>
               )}
             </div>
             {status === "ready" && data && (
@@ -210,7 +216,9 @@ export function CommentsButton({
                     {copy.comments.closed}
                   </p>
                 ) : data.canReply ? (
-                  <ReplyForm threadId={threadId} onPosted={load} compact />
+                  <ViewerProvider viewerId={data.viewerId} canAttach={data.canAttach}>
+                    <ReplyForm threadId={threadId} onPosted={load} compact />
+                  </ViewerProvider>
                 ) : null}
               </div>
             )}

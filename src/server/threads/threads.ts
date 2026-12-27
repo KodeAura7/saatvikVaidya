@@ -17,6 +17,10 @@ import {
   profilePinLimit,
   reportReasons,
   threadImageUpload,
+  threadVideoUpload,
+  replyMediaUpload,
+  clinicalCaseTopicKeys,
+  isVideoType,
   threadLimits,
   type PollView,
   type ThreadFormat,
@@ -47,6 +51,13 @@ import { hitRateLimit } from "@/server/auth/rate-limit";
 import { db } from "@/server/db";
 import { deleteFilesQuietly, getStorage, newFileKey } from "@/server/storage";
 import { checkUpload } from "@/server/storage/files";
+import {
+  canOpenRestricted,
+  memberThreadWhere,
+  publicThreadWhere,
+  publishedThreadWhere,
+} from "@/server/threads/access";
+import { feedPrivacyConditions, isBlockedBy } from "@/server/threads/blocks";
 import { notifyFollowersOfThread } from "@/server/threads/follows";
 import { fetchLinkPreview } from "@/server/threads/link-preview";
 import { notifyReply } from "@/server/threads/reply-notify";
@@ -61,17 +72,22 @@ import type { TagView } from "@/lib/tags";
 // never the form's. Only "published" talks reach the feed, search and the
 // signed-out preview; a held talk is seen by its author and the reviewers.
 
-/** Talks anyone may see: not hidden by an admin and not held for review. */
-export const publicThreadWhere = { hidden: false, status: "published" } as const;
+/**
+ * Talks anyone may see: not hidden by an admin, not held for review and not a
+ * restricted clinical case. Re-exported from ./access, where the rule lives.
+ */
+export { publicThreadWhere };
 
 /**
  * Talks this viewer may open: the public ones, plus the viewer's own held
  * talks, plus every non-hidden talk for a reviewer (an admin with the
  * content permission).
  */
-function visibleThreadWhere(viewerId: string, isReviewer: boolean): Prisma.ThreadWhereInput {
+async function visibleThreadWhere(viewerId: string, isReviewer: boolean): Promise<Prisma.ThreadWhereInput> {
   if (isReviewer) return { hidden: false };
-  return { hidden: false, OR: [{ status: "published" }, { authorId: viewerId }] };
+  // A restricted clinical case opens only for members verified by our team.
+  const restricted = (await canOpenRestricted(viewerId)) ? {} : { visibility: "public" as const };
+  return { hidden: false, ...restricted, OR: [{ status: "published" }, { authorId: viewerId }] };
 }
 
 const authorSelect = {
@@ -141,7 +157,8 @@ export type ThreadRow = {
   saves: { userId: string; collectionId: number | null }[];
   pollOptions: { id: number; label: string; _count: { votes: number } }[];
   pollVotes: { optionId: number }[];
-  images: { id: number }[];
+  images: { id: number; contentType: string }[];
+  visibility: "public" | "restricted";
   tags: { tag: TagView }[];
   linkUrl: string | null;
   linkTitle: string | null;
@@ -175,7 +192,8 @@ export const threadSelect = (viewerId: string) =>
       select: { id: true, label: true, _count: { select: { votes: true } } },
     },
     pollVotes: { where: { userId: viewerId }, select: { optionId: true } },
-    images: { orderBy: { position: "asc" }, select: { id: true } },
+    images: { orderBy: { position: "asc" }, select: { id: true, contentType: true } },
+    visibility: true,
     tags: threadTagSelect,
     linkUrl: true,
     linkTitle: true,
@@ -229,7 +247,9 @@ export const toThread = (row: ThreadRow, viewerId: string): ThreadView => ({
   savedByMe: row.saves.length > 0,
   authorFollowedByMe: row.author.followers.length > 0,
   poll: toPoll(row, viewerId),
-  images: row.images.map((image) => image.id),
+  images: row.images.filter((image) => !isVideoType(image.contentType)).map((image) => image.id),
+  videos: row.images.filter((image) => isVideoType(image.contentType)).map((image) => image.id),
+  clinicalCase: row.visibility === "restricted",
   tags: row.tags.map((entry) => entry.tag),
   link: row.linkUrl
     ? { url: row.linkUrl, title: row.linkTitle, host: linkHost(row.linkUrl) }
@@ -365,9 +385,13 @@ function formatWhere(format: ThreadFormat) {
     case "poll":
       return { pollOptions: { some: {} } };
     case "video":
-      return { linkUrl: { not: null } };
+      return { OR: [{ linkUrl: { not: null } }, { images: { some: { contentType: { startsWith: "video/" } } } }] };
     case "photo":
-      return { linkUrl: null, images: { some: {} }, pollOptions: { none: {} } };
+      return {
+        linkUrl: null,
+        images: { some: { contentType: { startsWith: "image/" } } },
+        pollOptions: { none: {} },
+      };
     case "text":
       return { linkUrl: null, images: { none: {} }, pollOptions: { none: {} } };
   }
@@ -392,13 +416,19 @@ export async function feedBase(
   // A tag from an address (maybe an old, merged id) leads to the tag now in use; an unknown one finds nothing.
   const tag = tagId ? await resolveTag(tagId) : null;
   const base: Prisma.ThreadWhereInput = {
-    ...publicThreadWhere,
+    // Restricted clinical cases only for members verified by our team.
+    ...(await memberThreadWhere(viewerId)),
     // A talk the viewer hid from their own feed stays out of the feed (not off profiles).
     ...(!authorId && { hides: { none: { userId: viewerId } } }),
     ...(categoryKey && { category: { key: categoryKey, active: true } }),
     ...(authorId && { authorId }),
     // MySQL's utf8mb4 collation already ignores case, so "kapha" finds "Kapha".
-    AND: [...narrowingConditions(viewerId, filter), ...(searching ? [searching.where] : [])],
+    AND: [
+      ...narrowingConditions(viewerId, filter),
+      // Blocked authors always; muted authors and "not interested" talks in feeds.
+      ...feedPrivacyConditions(viewerId, { profile: Boolean(authorId) }),
+      ...(searching ? [searching.where] : []),
+    ],
     ...(format && formatWhere(format)),
     ...(tagId && { tags: { some: { tagId: tag?.id ?? -1 } } }),
   };
@@ -582,11 +612,11 @@ export async function readThread(
   isReviewer = false,
 ): Promise<({ thread: ThreadView } & ReplyPage) | null> {
   const row = await db.thread.findFirst({
-    where: { id, ...visibleThreadWhere(viewerId, isReviewer) },
+    where: { id, ...(await visibleThreadWhere(viewerId, isReviewer)) },
     select: threadSelect(viewerId),
   });
   if (!row) return null;
-  return { thread: toThread(row, viewerId), ...(await readReplyPage(id, null)) };
+  return { thread: toThread(row, viewerId), ...(await readReplyPage(id, null, viewerId)) };
 }
 
 /** More replies of a thread, after the page that ended at `cursor`. Null if the thread isn't there. */
@@ -596,11 +626,11 @@ export async function readReplies(
   viewer: Viewer,
 ): Promise<ReplyPage | null> {
   const thread = await db.thread.findFirst({
-    where: { id, ...visibleThreadWhere(viewer.id, viewer.isReviewer ?? false) },
+    where: { id, ...(await visibleThreadWhere(viewer.id, viewer.isReviewer ?? false)) },
     select: { id: true },
   });
   if (!thread) return null;
-  return readReplyPage(id, cursor);
+  return readReplyPage(id, cursor, viewer.id);
 }
 
 const replyCursor = z.coerce.number().int().positive();
@@ -615,6 +645,7 @@ const replyCursor = z.coerce.number().int().positive();
 async function readReplyPage(
   threadId: number,
   rawCursor: unknown,
+  viewerId: string,
 ): Promise<ReplyPage> {
   const after = replyCursor.safeParse(rawCursor ?? undefined);
   const afterId = after.success ? after.data : 0;
@@ -638,10 +669,17 @@ async function readReplyPage(
       body: true,
       createdAt: true,
       author: authorSelect,
+      media: { orderBy: { position: "asc" }, select: { id: true, contentType: true } },
     },
   });
+  // Replies by members the viewer blocked disappear (with the answers under them).
+  const blocked = new Set(
+    (await db.userBlock.findMany({ where: { blockerId: viewerId }, select: { blockedId: true } })).map(
+      (row) => row.blockedId,
+    ),
+  );
   return {
-    replies: nestReplies(rows),
+    replies: nestReplies(rows.map((row) => (blocked.has(row.author.id) ? { ...row, hidden: true } : row))),
     nextCursor: more ? String(topIds.at(-1)) : null,
   };
 }
@@ -653,6 +691,7 @@ type ReplyRow = {
   body: string;
   createdAt: Date;
   author: AuthorRow;
+  media: { id: number; contentType: string }[];
 };
 
 /**
@@ -672,6 +711,10 @@ function nestReplies(rows: ReplyRow[]): ReplyView[] {
       body: row.body,
       author: toAuthor(row.author),
       createdAt: row.createdAt.toISOString(),
+      media: row.media.map((item) => ({
+        id: item.id,
+        kind: isVideoType(item.contentType) ? ("video" as const) : ("image" as const),
+      })),
       replies: [],
     };
     const parent = row.parentId === null ? undefined : byId.get(row.parentId);
@@ -737,7 +780,16 @@ const newThread = z.object({
     .transform((value) => (value ? value : undefined)),
 });
 
+/** The "Clinical case" checkbox of the form: on, true or "true". */
+function readClinicalCase(input: unknown): boolean {
+  if (typeof input !== "object" || input === null || !("clinicalCase" in input)) return false;
+  const value = (input as { clinicalCase?: unknown }).clinicalCase;
+  return value === true || value === "on" || value === "true";
+}
+
 export type CreateThreadOptions = {
+  /** One video (MP4 or WebM) uploaded with the post; its real type is read from its bytes. */
+  video?: Uint8Array;
   /**
    * Where to run the follower notifications. A request handler passes
    * Next's `after`, so the post doesn't wait for them; without it they are
@@ -768,8 +820,9 @@ export async function createThread(
       error: "invalid",
       fieldErrors: firstErrors(parsed.error),
     };
+  const video = hooks.video && hooks.video.byteLength > 0 ? hooks.video : undefined;
   if (
-    (!capabilities.media && (images.length > 0 || parsed.data.link)) ||
+    (!capabilities.media && (images.length > 0 || video || parsed.data.link)) ||
     (!capabilities.poll && parsed.data.pollOptions)
   ) {
     return { ok: false, error: "forbidden" };
@@ -781,7 +834,22 @@ export async function createThread(
       fieldErrors: { images: copy.errors.imageCount },
     };
   }
+  if (video && (images.length > 0 || parsed.data.link)) {
+    return { ok: false, error: "invalid", fieldErrors: { video: copy.errors.videoAndOther } };
+  }
   const files: { key: string; contentType: string; bytes: Uint8Array }[] = [];
+  if (video) {
+    const checked = checkUpload(video, threadVideoUpload);
+    if (!checked.ok) {
+      const message = checked.error === "tooLarge" ? copy.errors.videoTooLarge : copy.errors.videoType;
+      return { ok: false, error: "invalid", fieldErrors: { video: message } };
+    }
+    files.push({
+      key: newFileKey("threads", userId, checked.extension),
+      contentType: checked.contentType,
+      bytes: video,
+    });
+  }
   for (const bytes of images) {
     const checked = checkUpload(bytes, threadImageUpload);
     if (!checked.ok) {
@@ -804,7 +872,7 @@ export async function createThread(
   }
   const category = await db.threadCategory.findFirst({
     where: { id: parsed.data.categoryId, active: true },
-    select: { id: true },
+    select: { id: true, key: true },
   });
   if (!category) {
     return {
@@ -812,6 +880,14 @@ export async function createThread(
       error: "invalid",
       fieldErrors: { categoryId: copy.errors.category },
     };
+  }
+  // "Clinical case" is for the two clinical topics, and for members who may open such cases.
+  const clinicalCase = readClinicalCase(input);
+  if (clinicalCase) {
+    if (!(clinicalCaseTopicKeys as readonly string[]).includes(category.key)) {
+      return { ok: false, error: "invalid", fieldErrors: { clinicalCase: copy.errors.clinicalTopic } };
+    }
+    if (!(await canOpenRestricted(userId))) return { ok: false, error: "forbidden" };
   }
 
   const { pollOptions: options, link: rawLink, ...thread } = parsed.data;
@@ -857,6 +933,7 @@ export async function createThread(
         ...thread,
         linkUrl,
         linkTitle,
+        visibility: clinicalCase ? "restricted" : "public",
         authorId: userId,
         ...(options && {
           pollOptions: {
@@ -879,7 +956,8 @@ export async function createThread(
       select: { id: true, status: true, statusReason: true },
     });
     // Followers hear about it in their notifications. Never throws.
-    const tellFollowers = () => notifyFollowersOfThread(userId, row.id, thread.title);
+    const tellFollowers = () =>
+      notifyFollowersOfThread(userId, row.id, thread.title, undefined, clinicalCase);
     if (hooks.runAfter) hooks.runAfter(tellFollowers);
     else await tellFollowers();
     return { ok: true, id: row.id, status: row.status, reason: row.statusReason };
@@ -902,12 +980,36 @@ export async function findViewableThreadImage(
     where: {
       id,
       thread: viewer
-        ? visibleThreadWhere(viewer.id, viewer.isReviewer ?? false)
+        ? await visibleThreadWhere(viewer.id, viewer.isReviewer ?? false)
         : publicThreadWhere,
     },
     select: { fileKey: true, contentType: true },
   });
   return image && { key: image.fileKey, contentType: image.contentType };
+}
+
+/**
+ * A reply's photo or video for a signed-in member; null if the id is wrong,
+ * the reply is hidden, or the viewer may not open its thread (hidden, held or
+ * a restricted case they are not verified for).
+ */
+export async function findViewableReplyMedia(
+  id: number,
+  viewer: Viewer,
+): Promise<{ key: string; contentType: string } | null> {
+  const media = await db.threadReplyMedia.findFirst({
+    where: {
+      id,
+      reply: {
+        hidden: false,
+        // Not from a member the viewer blocked.
+        author: { blockedBy: { none: { blockerId: viewer.id } } },
+        thread: await visibleThreadWhere(viewer.id, viewer.isReviewer ?? false),
+      },
+    },
+    select: { fileKey: true, contentType: true },
+  });
+  return media && { key: media.fileKey, contentType: media.contentType };
 }
 
 const newReply = z.object({
@@ -925,12 +1027,25 @@ const newReply = z.object({
  * nest one level deep, as on Instagram: answering a nested reply files the
  * answer under the same top-level reply.
  */
+export type ReplyMediaInput = {
+  /** Up to `replyMediaUpload.maxPhotos` images, checked from their bytes. */
+  images?: Uint8Array[];
+  /** Or one video (MP4 or WebM), checked from its bytes. */
+  video?: Uint8Array;
+};
+
 export async function addReply(
   userId: string,
   threadId: number,
   input: unknown,
+  media: ReplyMediaInput = {},
 ): Promise<ThreadResult> {
-  if (!(await getCapabilitiesFor(userId)).comment) return { ok: false, error: "forbidden" };
+  const capabilities = await getCapabilitiesFor(userId);
+  if (!capabilities.comment) return { ok: false, error: "forbidden" };
+  const images = media.images ?? [];
+  const video = media.video && media.video.byteLength > 0 ? media.video : undefined;
+  // Only roles with the media right attach photos or videos, whatever the form said.
+  if ((images.length > 0 || video) && !capabilities.media) return { ok: false, error: "forbidden" };
   const parsed = newReply.safeParse(input);
   if (!parsed.success)
     return {
@@ -938,11 +1053,35 @@ export async function addReply(
       error: "invalid",
       fieldErrors: firstErrors(parsed.error),
     };
+  if (images.length > replyMediaUpload.maxPhotos || (video && images.length > 0)) {
+    return { ok: false, error: "invalid", fieldErrors: { media: copy.errors.replyMediaCount } };
+  }
+  const files: { key: string; contentType: string; bytes: Uint8Array }[] = [];
+  for (const bytes of images) {
+    const checked = checkUpload(bytes, threadImageUpload);
+    if (!checked.ok) {
+      const message = checked.error === "tooLarge" ? copy.errors.imageTooLarge : copy.errors.imageType;
+      return { ok: false, error: "invalid", fieldErrors: { media: message } };
+    }
+    files.push({ key: newFileKey("replies", userId, checked.extension), contentType: checked.contentType, bytes });
+  }
+  if (video) {
+    const checked = checkUpload(video, threadVideoUpload);
+    if (!checked.ok) {
+      const message = checked.error === "tooLarge" ? copy.errors.videoTooLarge : copy.errors.videoType;
+      return { ok: false, error: "invalid", fieldErrors: { media: message } };
+    }
+    files.push({ key: newFileKey("replies", userId, checked.extension), contentType: checked.contentType, bytes: video });
+  }
   const thread = await db.thread.findFirst({
-    where: { id: threadId, ...publicThreadWhere },
-    select: { id: true, commentsClosed: true },
+    where: { id: threadId, ...(await memberThreadWhere(userId)) },
+    select: { id: true, commentsClosed: true, authorId: true },
   });
   if (!thread) return { ok: false, error: "notFound" };
+  // A blocked member meets only the generic refusal, never a reason.
+  if (thread.authorId !== userId && (await isBlockedBy(thread.authorId, userId))) {
+    return { ok: false, error: "forbidden" };
+  }
   if (thread.commentsClosed) return { ok: false, error: "closed" };
   let parentId: number | null = null;
   /** Whose reply is being answered, to tell them. */
@@ -953,6 +1092,9 @@ export async function addReply(
       select: { id: true, parentId: true, authorId: true },
     });
     if (!parent) return { ok: false, error: "notFound" };
+    if (parent.authorId !== userId && (await isBlockedBy(parent.authorId, userId))) {
+      return { ok: false, error: "forbidden" };
+    }
     parentId = parent.id;
     answeredAuthorId = parent.authorId;
     // Answering a nested reply files the answer under its top-level reply,
@@ -965,9 +1107,30 @@ export async function addReply(
       if (top) parentId = top.id;
     }
   }
-  await db.threadReply.create({
-    data: { threadId, parentId, authorId: userId, body: parsed.data.body },
-  });
+  try {
+    // Files first, then the rows that point at them; if the row fails, the files go again.
+    for (const file of files) await getStorage().put(file.key, file.bytes);
+    await db.threadReply.create({
+      data: {
+        threadId,
+        parentId,
+        authorId: userId,
+        body: parsed.data.body,
+        ...(files.length > 0 && {
+          media: {
+            create: files.map((file, position) => ({
+              fileKey: file.key,
+              contentType: file.contentType,
+              position,
+            })),
+          },
+        }),
+      },
+    });
+  } catch (error) {
+    await deleteFilesQuietly(files.map((file) => file.key));
+    throw error;
+  }
   // The talk's author, and whoever was answered, hear about it. Never throws.
   await notifyReply({
     threadId,
@@ -992,7 +1155,7 @@ export async function toggleLike(
 ): Promise<ThreadResult<{ liked: boolean }>> {
   if (!(await canLike(userId))) return { ok: false, error: "forbidden" };
   const thread = await db.thread.findFirst({
-    where: { id: threadId, ...publicThreadWhere },
+    where: { id: threadId, ...(await memberThreadWhere(userId)) },
     select: { id: true },
   });
   if (!thread) return { ok: false, error: "notFound" };
@@ -1022,7 +1185,7 @@ export async function setSaved(
     return { ok: true, saved: false };
   }
   const thread = await db.thread.findFirst({
-    where: { id: threadId, ...publicThreadWhere },
+    where: { id: threadId, ...(await memberThreadWhere(userId)) },
     select: { id: true },
   });
   if (!thread) return { ok: false, error: "notFound" };
@@ -1045,7 +1208,7 @@ export async function votePoll(
 ): Promise<ThreadResult<{ optionId: number | null }>> {
   if (!(await canLike(userId))) return { ok: false, error: "forbidden" };
   const option = await db.threadPollOption.findFirst({
-    where: { id: optionId, threadId, thread: publicThreadWhere },
+    where: { id: optionId, threadId, thread: await memberThreadWhere(userId) },
     select: { id: true },
   });
   if (!option) return { ok: false, error: "notFound" };
@@ -1098,13 +1261,13 @@ export async function setProfilePin(
   pinned: boolean,
 ): Promise<ThreadResult> {
   const thread = await db.thread.findFirst({
-    where: { id: threadId, authorId: userId, ...publicThreadWhere },
+    where: { id: threadId, authorId: userId, ...publishedThreadWhere },
     select: { id: true, profilePinnedAt: true },
   });
   if (!thread) return { ok: false, error: "notFound" };
   if (pinned && !thread.profilePinnedAt) {
     const count = await db.thread.count({
-      where: { authorId: userId, ...publicThreadWhere, profilePinnedAt: { not: null } },
+      where: { authorId: userId, ...publishedThreadWhere, profilePinnedAt: { not: null } },
     });
     if (count >= profilePinLimit) {
       return {
@@ -1133,7 +1296,13 @@ export async function deleteThread(
 ): Promise<ThreadResult> {
   const thread = await db.thread.findUnique({
     where: { id: threadId },
-    select: { id: true, authorId: true, title: true, images: { select: { fileKey: true } } },
+    select: {
+      id: true,
+      authorId: true,
+      title: true,
+      images: { select: { fileKey: true } },
+      replies: { select: { media: { select: { fileKey: true } } } },
+    },
   });
   if (!thread) return { ok: false, error: "notFound" };
   const isAuthor = thread.authorId === userId;
@@ -1150,13 +1319,16 @@ export async function deleteThread(
       });
     }
   });
-  await deleteFilesQuietly(thread.images.map((image) => image.fileKey));
+  await deleteFilesQuietly([
+    ...thread.images.map((image) => image.fileKey),
+    ...thread.replies.flatMap((reply) => reply.media.map((item) => item.fileKey)),
+  ]);
   return { ok: true };
 }
 
 /** Hides a talk from the member's own feed. Others still see it. */
 export async function hideThread(userId: string, threadId: number): Promise<ThreadResult> {
-  const thread = await db.thread.findFirst({ where: { id: threadId, ...publicThreadWhere }, select: { id: true } });
+  const thread = await db.thread.findFirst({ where: { id: threadId, ...(await memberThreadWhere(userId)) }, select: { id: true } });
   if (!thread) return { ok: false, error: "notFound" };
   await db.threadHide.upsert({
     where: { threadId_userId: { threadId, userId } },
@@ -1194,7 +1366,7 @@ export async function reportThread(
   if (!parsed.success) {
     return { ok: false, error: "invalid", fieldErrors: { reason: copy.errors.generic } };
   }
-  const thread = await db.thread.findFirst({ where: { id: threadId, ...publicThreadWhere }, select: { id: true } });
+  const thread = await db.thread.findFirst({ where: { id: threadId, ...(await memberThreadWhere(userId)) }, select: { id: true } });
   if (!thread) return { ok: false, error: "notFound" };
   await db.threadReport.upsert({
     where: { threadId_reporterId: { threadId, reporterId: userId } },
@@ -1218,7 +1390,7 @@ export async function reportReply(
     return { ok: false, error: "invalid", fieldErrors: { reason: copy.errors.generic } };
   }
   const reply = await db.threadReply.findFirst({
-    where: { id: replyId, hidden: false, thread: publicThreadWhere },
+    where: { id: replyId, hidden: false, thread: await memberThreadWhere(userId) },
     select: { id: true },
   });
   if (!reply) return { ok: false, error: "notFound" };
@@ -1240,7 +1412,7 @@ export async function setCommentsClosed(
   closed: boolean,
 ): Promise<ThreadResult> {
   const result = await db.thread.updateMany({
-    where: { id: threadId, authorId: userId, ...publicThreadWhere },
+    where: { id: threadId, authorId: userId, ...publishedThreadWhere },
     data: { commentsClosed: closed },
   });
   return result.count > 0 ? { ok: true } : { ok: false, error: "notFound" };

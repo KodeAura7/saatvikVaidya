@@ -26,6 +26,7 @@ import {
 import { threads as copy } from "@/content/threads";
 import { DsCheck, DsComment, DsHeart, DsPoll, DsSave } from "./ds-icons";
 import { FeedImages } from "./image-viewer";
+import { PostVideo } from "./media-views";
 import { LinkCard } from "./link-card";
 import { ExpandableBody } from "./expandable-body";
 import { CommentsButton } from "./comments-sheet";
@@ -486,6 +487,11 @@ export function ThreadCard({
       {thread.held && (
         <small className="dt-credit font-bold">{copy.held.status[thread.held.status]}</small>
       )}
+      {thread.clinicalCase && (
+        <small className="dt-credit font-bold" title={copy.clinical.badgeTitle} data-testid="clinical-badge">
+          {copy.clinical.badge}
+        </small>
+      )}
       {thread.commentsClosed && !thread.held && (
         <small className="dt-credit">{copy.comments.closedBadge}</small>
       )}
@@ -515,6 +521,8 @@ export function ThreadCard({
             )}
             <PostMenu
               threadId={thread.id}
+              authorId={thread.author.id}
+              authorName={thread.author.name}
               ownPost={thread.author.id === viewerId}
               canDelete={isAdmin || thread.author.id === viewerId}
               commentsClosed={thread.commentsClosed}
@@ -545,6 +553,7 @@ export function ThreadCard({
         </ExpandableBody>
       )}
       {thread.link ? <LinkCard thread={thread} /> : <FeedImages thread={thread} />}
+      <PostVideo thread={thread} />
       {thread.poll && <DsThreadPoll threadId={thread.id} poll={thread.poll} />}
       {thread.tags.length > 0 && (
         <ul className="ds-tags" aria-label={copy.tags.listLabel}>

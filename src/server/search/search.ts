@@ -5,6 +5,8 @@ import { courseForSale, courseHref, listedCourseWhere } from "@/lib/courses";
 import { ebookCoverSrc, ebookHref } from "@/lib/ebooks";
 import { isVerifiedDoctor, profilePath } from "@/lib/threads";
 import { db } from "@/server/db";
+import { memberThreadWhere, publicThreadWhere } from "@/server/threads/access";
+import { feedPrivacyConditions } from "@/server/threads/blocks";
 import { threadSearchConditions } from "@/server/threads/search";
 
 // Site search by category (like a social app's "Posts / People / Pages"
@@ -192,9 +194,11 @@ export async function searchThreads(
   if (!viewerId || words.length === 0) return { total: 0, items: [] };
   const conditions = await threadSearchConditions(words.join(" "), threadWordExtras);
   if (!conditions) return { total: 0, items: [] };
-  // Held posts (under review, changes needed, not published, withdrawn) never show in search.
-  const visible: Prisma.ThreadWhereInput = { hidden: false, status: "published" };
-  const where: Prisma.ThreadWhereInput = { AND: [visible, conditions.where] };
+  // Held posts (under review, changes needed, not published, withdrawn) never show in search,
+  // and restricted clinical cases only for members verified by our team (before the count and snippets).
+  const where: Prisma.ThreadWhereInput = {
+    AND: [await memberThreadWhere(viewerId), ...feedPrivacyConditions(viewerId, { profile: false }), conditions.where],
+  };
   const select = {
     id: true,
     title: true,
@@ -274,7 +278,7 @@ export async function searchInfluencers(
         verificationStatus: true,
         userType: { select: { key: true, label: true } },
         _count: {
-          select: { followers: true, threads: { where: { hidden: false, status: "published" } } },
+          select: { followers: true, threads: { where: publicThreadWhere } },
         },
       },
     }),

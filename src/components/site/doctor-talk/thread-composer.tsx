@@ -5,10 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { X } from "lucide-react";
 import {
+  clinicalCaseTopicKeys,
   linkMaxLength,
   pollLimits,
   threadImageUpload,
   threadLimits,
+  threadVideoUpload,
   videoEmbed,
   type ThreadCapabilities,
   type ThreadCategoryView,
@@ -20,6 +22,7 @@ import { browserDraftStorage, clearDraft, loadDraft, saveDraft } from "@/lib/dra
 import { DsPeople, DsPhoto, DsPoll, DsVideo, VerifiedBadge } from "./ds-icons";
 
 const imageAccept = Object.keys(threadImageUpload.types).join(",");
+const videoAccept = Object.keys(threadVideoUpload.types).join(",");
 
 /** What the member is posting; each mode asks only for what it needs. */
 type ComposeMode = "text" | "photo" | "video" | "poll";
@@ -218,6 +221,9 @@ function ComposeBody({
   const [categoryId, setCategoryId] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [link, setLink] = useState("");
+  // An uploaded video file (an alternative to a video link), and the "Clinical case" tick.
+  const [videoFile, setVideoFile] = useState<File | null>(null);
+  const [clinicalCase, setClinicalCase] = useState(false);
   const [options, setOptions] = useState<string[]>(() => Array.from({ length: pollBoxes }, () => ""));
   const [tags, setTags] = useState<TagView[]>([]);
   const [query, setQuery] = useState("");
@@ -239,6 +245,9 @@ function ComposeBody({
   const topicKey = useMemo(() => suggestTopicKey(`${title}\n${body}`), [title, body]);
   const suggestedTopic = categories.find((category) => category.key === topicKey) ?? null;
   const chosenTopic = categories.find((category) => String(category.id) === categoryId) ?? null;
+  const clinicalTopic = chosenTopic !== null && (clinicalCaseTopicKeys as readonly string[]).includes(chosenTopic.key);
+  const videoPreview = useMemo(() => (videoFile ? URL.createObjectURL(videoFile) : null), [videoFile]);
+  useEffect(() => () => { if (videoPreview) URL.revokeObjectURL(videoPreview); }, [videoPreview]);
   const previews = useMemo(() => files.map((file) => URL.createObjectURL(file)), [files]);
   useEffect(() => () => previews.forEach((url) => URL.revokeObjectURL(url)), [previews]);
 
@@ -326,7 +335,15 @@ function ComposeBody({
       else if (files.some((file) => !(file.type in threadImageUpload.types))) found.images = copy.errors.imageType;
       else if (files.some((file) => file.size > threadImageUpload.maxBytes)) found.images = copy.errors.imageTooLarge;
     }
-    if (mode === "video" && !videoEmbed(link.trim())) found.link = copy.errors.videoLink;
+    if (mode === "video") {
+      if (videoFile) {
+        if (link.trim()) found.link = copy.errors.videoAndOther;
+        else if (!(videoFile.type in threadVideoUpload.types)) found.video = copy.errors.videoType;
+        else if (videoFile.size > threadVideoUpload.maxBytes) found.video = copy.errors.videoTooLarge;
+      } else if (!videoEmbed(link.trim())) {
+        found.link = copy.errors.videoLink;
+      }
+    }
     if (mode === "poll") {
       const filled = options.map((option) => option.trim()).filter(Boolean);
       if (filled.length < pollLimits.min) found.pollOptions = copy.errors.pollCount;
@@ -357,7 +374,9 @@ function ComposeBody({
       data.set("categoryId", categoryId);
       for (const tag of tags) data.append("tagIds", String(tag.id));
       if (mode === "photo") for (const file of files) data.append("images", file);
-      if (mode === "video") data.set("link", link.trim());
+      if (mode === "video" && videoFile) data.set("video", videoFile);
+      else if (mode === "video") data.set("link", link.trim());
+      if (clinicalCase && clinicalTopic) data.set("clinicalCase", "on");
       if (mode === "poll") {
         data.set("poll", "on");
         options.forEach((option, index) => data.set(`pollOption${index + 1}`, option));
@@ -439,7 +458,17 @@ function ComposeBody({
               ))}
             </ul>
           )}
-          {mode === "video" && (
+          {mode === "video" && videoFile && videoPreview && (
+            <video
+              src={videoPreview}
+              controls
+              playsInline
+              preload="metadata"
+              aria-label={copy.media.videoPreview}
+              className="max-h-72 w-full rounded-md bg-ink"
+            />
+          )}
+          {mode === "video" && !videoFile && (
             <p>
               {copy.modal.linkPreview}: <span className="ds-preview-link">{link.trim()}</span>
             </p>
@@ -461,7 +490,7 @@ function ComposeBody({
         </article>
         <section aria-label={copy.modal.audienceTitle} className="ds-audience">
           <b>{copy.modal.audienceTitle}</b>
-          <p>{copy.modal.audience}</p>
+          <p>{clinicalCase && clinicalTopic ? copy.clinical.audience : copy.modal.audience}</p>
         </section>
         <CommunityReminder />
         {formError && (
@@ -548,6 +577,31 @@ function ComposeBody({
           </button>
         </p>
       )}
+      {clinicalTopic && (
+        <fieldset className="ds-attach" aria-describedby={`${ids}-clinical-note`}>
+          <label className="flex items-start gap-2">
+            <input
+              type="checkbox"
+              name="clinicalCase"
+              checked={clinicalCase}
+              onChange={(event) => setClinicalCase(event.target.checked)}
+              className="mt-1 size-4 shrink-0"
+              style={{ width: "auto" }}
+              {...field("clinicalCase")}
+            />
+            <span>
+              <b>{copy.clinical.checkbox}</b>
+              <small id={`${ids}-clinical-note`} className="block">
+                {copy.clinical.checkboxHint}
+              </small>
+            </span>
+          </label>
+          <p className="ds-reminder" role="note">
+            {copy.clinical.privacyReminder}
+          </p>
+          <FieldError id={`${ids}-clinicalCase`} message={errors.clinicalCase} />
+        </fieldset>
+      )}
       {mode === "photo" && (
         <div className="ds-attach">
           <label>
@@ -586,20 +640,61 @@ function ComposeBody({
         </div>
       )}
       {mode === "video" && (
-        <label>
-          {copy.modal.videoLink}
-          <input
-            name="link"
-            type="url"
-            inputMode="url"
-            maxLength={linkMaxLength}
-            placeholder="https://…"
-            value={link}
-            onChange={(event) => setLink(event.target.value)}
-            {...field("link")}
-          />
-          <FieldError id={`${ids}-link`} message={errors.link} />
-        </label>
+        <>
+          <label>
+            {copy.modal.videoLink}
+            <input
+              name="link"
+              type="url"
+              inputMode="url"
+              maxLength={linkMaxLength}
+              placeholder="https://…"
+              value={link}
+              onChange={(event) => setLink(event.target.value)}
+              {...field("link")}
+            />
+            <FieldError id={`${ids}-link`} message={errors.link} />
+          </label>
+          <div className="ds-attach">
+            <label>
+              {copy.media.chooseVideo}
+              <input
+                name="video"
+                type="file"
+                accept={videoAccept}
+                data-testid="post-video-input"
+                onChange={(event) => {
+                  setVideoFile(event.target.files?.[0] ?? null);
+                  event.target.value = "";
+                }}
+                {...field("video")}
+              />
+            </label>
+            <small>{copy.media.videoHint}</small>
+            <FieldError id={`${ids}-video`} message={errors.video} />
+            {videoFile && videoPreview && (
+              <div className="relative">
+                <video
+                  src={videoPreview}
+                  controls
+                  muted
+                  playsInline
+                  preload="metadata"
+                  aria-label={copy.media.videoPreview}
+                  className="max-h-48 w-full rounded-md bg-ink"
+                />
+                <button
+                  type="button"
+                  className="ds-thumb-x"
+                  aria-label={copy.media.removeVideo}
+                  onClick={() => setVideoFile(null)}
+                >
+                  <X aria-hidden className="size-3" />
+                </button>
+              </div>
+            )}
+          </div>
+        </>
       )}
       {mode === "poll" && (
         <fieldset aria-describedby={errors.pollOptions ? `${ids}-pollOptions` : undefined}>

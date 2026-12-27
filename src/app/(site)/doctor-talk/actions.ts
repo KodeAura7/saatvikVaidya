@@ -14,6 +14,7 @@ import {
   moveSave,
   renameCollection,
 } from "@/server/threads/collections";
+import { setBlock, setMute, setNotInterested } from "@/server/threads/blocks";
 import { setFollow } from "@/server/threads/follows";
 import { setTopicFollow } from "@/server/threads/topics";
 import {
@@ -305,4 +306,42 @@ export async function moveSaveAction(formData: FormData): Promise<void> {
   }
   // Back to the same collection view, if the address is one of the feed's own.
   redirect(typeof back === "string" && /^\/doctor-talk\?[A-Za-z0-9=&_.%+-]{0,300}$/.test(back) ? back : savedHref());
+}
+
+const memberId = z.string().trim().min(1).max(64);
+
+/** Block a member (or unblock). Private: the blocked member is never told. */
+export async function blockAction(formData: FormData): Promise<void> {
+  const { user } = await requireUser("/doctor-talk");
+  const id = memberId.safeParse(formData.get("userId"));
+  const intent = z.enum(["block", "unblock"]).safeParse(formData.get("intent") ?? "block");
+  if (!id.success || !intent.success || !(await allowed(user.id))) return;
+  await setBlock(user.id, id.data, intent.data === "block");
+  revalidatePath("/doctor-talk", "layout");
+  revalidatePath("/account/blocked-and-muted");
+  if (formData.get("from") === "detail") redirect("/doctor-talk");
+}
+
+/** Mute a member's posts in the feeds (or unmute). */
+export async function muteAction(formData: FormData): Promise<void> {
+  const { user } = await requireUser("/doctor-talk");
+  const id = memberId.safeParse(formData.get("userId"));
+  const intent = z.enum(["mute", "unmute"]).safeParse(formData.get("intent") ?? "mute");
+  if (!id.success || !intent.success || !(await allowed(user.id))) return;
+  await setMute(user.id, id.data, intent.data === "mute");
+  revalidatePath("/doctor-talk", "layout");
+  revalidatePath("/account/blocked-and-muted");
+  if (formData.get("from") === "detail") redirect("/doctor-talk");
+}
+
+/** "Not interested" in one post (or undo it from the Blocked and muted list). */
+export async function notInterestedAction(formData: FormData): Promise<void> {
+  const { user } = await requireUser("/doctor-talk");
+  const id = idSchema.safeParse(formData.get("threadId"));
+  const intent = z.enum(["mark", "undo"]).safeParse(formData.get("intent") ?? "mark");
+  if (!id.success || !intent.success || !(await allowed(user.id))) return;
+  await setNotInterested(user.id, id.data, intent.data === "mark");
+  revalidatePath("/doctor-talk", "layout");
+  revalidatePath("/account/blocked-and-muted");
+  if (formData.get("from") === "detail") redirect("/doctor-talk");
 }

@@ -54,6 +54,61 @@ export const threadImageUpload = {
   } satisfies Record<ThreadImageType, string>,
 } as const;
 
+export type ThreadVideoType = "video/mp4" | "video/webm";
+
+/**
+ * A video uploaded with a post or a reply: one MP4 or WebM of up to 40 MB.
+ * The type is read from the file's first bytes on the server; the video is
+ * streamed back with byte ranges so it can be played and skipped through.
+ */
+export const threadVideoUpload = {
+  maxCount: 1,
+  maxBytes: 40 * 1024 * 1024,
+  types: {
+    "video/mp4": "mp4",
+    "video/webm": "webm",
+  } satisfies Record<ThreadVideoType, string>,
+} as const;
+
+/** Photos on a reply: up to two images (same types and size as a post's), or one video. */
+export const replyMediaUpload = { maxPhotos: 2, maxVideos: 1 } as const;
+
+/** True for a stored content type that is a video (`video/mp4`). */
+export const isVideoType = (contentType: string): boolean => contentType.startsWith("video/");
+
+/** The two topics a post may be marked a "Clinical case" in. */
+export const clinicalCaseTopicKeys = ["case-study", "clinical-discussion"] as const;
+
+/** Account categories whose approved members may open restricted clinical cases (professionals, not trade). */
+export const restrictedAccessRoles: readonly CategoryRole[] = [
+  "doctor",
+  "student",
+  "yoga_teacher",
+  "other_healthcare",
+  "therapist",
+  "clinic",
+  "hospital",
+  "college",
+];
+
+/**
+ * May this member open restricted clinical cases? Only when our team has
+ * approved their professional profile in a professional category (or they are
+ * staff). A pending, rejected or unverified member, a trade account or a
+ * customer may not. The server reads this fresh on every request.
+ */
+export function canOpenRestrictedCases(user: {
+  userTypeKey: string;
+  verificationStatus: string;
+  isStaff?: boolean;
+} | null): boolean {
+  if (!user) return false;
+  if (user.isStaff) return true;
+  if (user.verificationStatus !== "approved") return false;
+  const role = categoryOf(user.userTypeKey)?.role;
+  return role !== undefined && restrictedAccessRoles.includes(role);
+}
+
 /** What one member may do in Dr. Talk (the spec's capability matrix). */
 export type ThreadCapabilities = {
   /** Reply or comment (text) on an open post. */
@@ -271,6 +326,10 @@ export type ThreadView = {
   poll: PollView | null;
   /** Image ids in order; each is served by /api/thread-images/[id]. */
   images: number[];
+  /** Uploaded video ids (at most one), served with byte ranges by /api/thread-images/[id]. */
+  videos: number[];
+  /** A restricted clinical case: only verified professionals can open it. */
+  clinicalCase: boolean;
   /** The tags the author chose (up to three); each opens the feed filtered to it. */
   tags: TagView[];
   /** A link shared with the talk; its thumbnail is `images[0]` (when it has one). */
@@ -311,6 +370,8 @@ export type ReplyView = {
   body: string;
   author: ThreadAuthor;
   createdAt: string;
+  /** Photos or a video attached to the reply, in order (see /api/thread-reply-media/[id]). */
+  media: { id: number; kind: "image" | "video" }[];
   /** Replies to this reply, oldest first. Always empty on a nested reply (one level only). */
   replies: ReplyView[];
 };

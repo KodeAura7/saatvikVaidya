@@ -9,6 +9,8 @@ import {
 } from "@/lib/threads";
 import { threads as copy } from "@/content/threads";
 import { db } from "@/server/db";
+import { filterRestrictedAuthorised, publicThreadWhere } from "@/server/threads/access";
+import { isBlockedBy } from "@/server/threads/blocks";
 import { logError } from "@/server/errors/record";
 import {
   createNotifications,
@@ -86,7 +88,7 @@ export async function readProfile(
       createdAt: true,
       _count: {
         select: {
-          threads: { where: { hidden: false, status: "published" } },
+          threads: { where: publicThreadWhere },
           followers: true,
           following: true,
         },
@@ -131,6 +133,8 @@ export async function setFollow(
     select: { id: true, name: true },
   });
   if (!doctor || !follower) return { ok: false, error: "notFound" };
+  // Someone who blocked this member can't be followed by them; the answer is the same as for no profile.
+  if (follow && (await isBlockedBy(doctor.id, followerId))) return { ok: false, error: "notFound" };
   const key = {
     followerId_followingId: { followerId, followingId: doctor.id },
   };
@@ -219,6 +223,8 @@ export async function notifyFollowersOfThread(
   threadId: number,
   title: string,
   batchSize: number = followerBatchSize,
+  /** A restricted clinical case: only followers who may open it are told. */
+  restricted = false,
 ): Promise<number> {
   const where = "notifyFollowersOfThread";
   let author: { name: string } | null;
@@ -253,8 +259,9 @@ export async function notifyFollowersOfThread(
     if (followerIds.length === 0) return sent;
     after = followerIds[followerIds.length - 1]!;
     try {
+      const recipients = restricted ? await filterRestrictedAuthorised(followerIds) : followerIds;
       sent += await createNotificationsOrThrow(
-        followerIds.map((userId) => ({
+        recipients.map((userId) => ({
           userId,
           kind: "doctor_talk" as const,
           title: copy.people.notifyPostTitle(author.name),

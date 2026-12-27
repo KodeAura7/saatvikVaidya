@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ReplyList } from "@/components/site/doctor-talk/reply-list";
 import { ReplyForm } from "@/components/site/doctor-talk/thread-forms";
+import { ViewerProvider } from "@/components/site/doctor-talk/viewer-context";
 import { signInPath } from "@/lib/auth-routes";
 import { portalPages } from "@/content/portal-pages";
 import { threads } from "@/content/threads";
@@ -73,6 +74,7 @@ export default async function ThreadPage({
           viewerId={session.user.id}
         />
       </div>
+      <ViewerProvider viewerId={session.user.id} canAttach={capabilities.media && !thread.held}>
       <section aria-labelledby="replies-title" className="ds-panel ds-replies">
         <h2 id="replies-title">
           {threads.reply.listLabel} · {threads.reply.count(thread.replyCount)}
@@ -88,6 +90,7 @@ export default async function ThreadPage({
           ) : null}
         </div>
       </section>
+      </ViewerProvider>
     </div>
   );
 }

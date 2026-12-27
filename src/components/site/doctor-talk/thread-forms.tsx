@@ -7,19 +7,44 @@ import {
   useContext,
   useEffect,
   useId,
+  useMemo,
   useRef,
   useState,
   type ReactNode,
 } from "react";
+import { useRouter } from "next/navigation";
+import { Paperclip, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { inputClasses } from "@/components/ui/field";
 import { idleForm } from "@/server/admin/form";
 import { browserDraftStorage, clearDraft, loadDraft, saveDraft } from "@/lib/draft-storage";
-import { threadLimits } from "@/lib/threads";
+import {
+  replyMediaUpload,
+  threadImageUpload,
+  threadLimits,
+  threadVideoUpload,
+} from "@/lib/threads";
+import { useViewer } from "./viewer-context";
 import { threads as copy } from "@/content/threads";
 import { replyAction } from "@/app/(site)/doctor-talk/actions";
 
 const textareaClasses = `${inputClasses} h-auto min-h-28 resize-y py-3`;
+const mediaAccept = [...Object.keys(threadImageUpload.types), ...Object.keys(threadVideoUpload.types)].join(",");
+
+/** The first problem with the chosen attachments (shown at once; the server checks again), or null. */
+function mediaProblem(files: File[]): string | null {
+  const videos = files.filter((file) => file.type in threadVideoUpload.types);
+  const images = files.filter((file) => file.type in threadImageUpload.types);
+  if (videos.length + images.length !== files.length) {
+    return files.some((file) => file.type.startsWith("video/")) ? copy.errors.videoType : copy.errors.imageType;
+  }
+  if (videos.length > replyMediaUpload.maxVideos || images.length > replyMediaUpload.maxPhotos || (videos.length > 0 && images.length > 0)) {
+    return copy.errors.replyMediaCount;
+  }
+  if (videos.some((file) => file.size > threadVideoUpload.maxBytes)) return copy.errors.videoTooLarge;
+  if (images.some((file) => file.size > threadImageUpload.maxBytes)) return copy.errors.imageTooLarge;
+  return null;
+}
 
 type ReplyFormProps = {
   threadId: number;
@@ -43,7 +68,14 @@ export function ReplyForm({
   onPosted,
   compact = false,
 }: ReplyFormProps) {
-  const [state, action, pending] = useActionState(replyAction, idleForm);
+  const [state, dispatch, textPending] = useActionState(replyAction, idleForm);
+  const { canAttach } = useViewer();
+  const router = useRouter();
+  const [files, setFiles] = useState<File[]>([]);
+  const [uploading, setUploading] = useState(false);
+  const [mediaError, setMediaError] = useState<string | null>(null);
+  const pending = textPending || uploading;
+  const fileId = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const textRef = useRef<HTMLTextAreaElement>(null);
   const bodyId = useId();
@@ -63,6 +95,41 @@ export function ReplyForm({
     onPosted?.();
     onDone?.();
   }, [state, onDone, onPosted, draftKey]);
+  // Replies with photos or a video go to the reply route (files can't ride a plain action).
+  const sendWithMedia = async (formData: FormData) => {
+    const problem = mediaProblem(files);
+    if (problem) {
+      setMediaError(problem);
+      return;
+    }
+    setUploading(true);
+    setMediaError(null);
+    try {
+      const data = new FormData();
+      data.set("body", String(formData.get("body") ?? ""));
+      const parentId = formData.get("parentId");
+      if (parentId) data.set("parentId", String(parentId));
+      for (const file of files) data.append("media", file);
+      const response = await fetch(`/api/threads/${threadId}/replies`, { method: "POST", body: data });
+      const result = (await response.json().catch(() => null)) as
+        | { ok?: boolean; message?: string; fieldErrors?: Record<string, string> }
+        | null;
+      if (!response.ok || !result?.ok) {
+        setMediaError(result?.fieldErrors?.media ?? result?.fieldErrors?.body ?? result?.message ?? copy.errors.generic);
+        return;
+      }
+      clearDraft(browserDraftStorage(), draftKey);
+      formRef.current?.reset();
+      setFiles([]);
+      router.refresh();
+      onPosted?.();
+      onDone?.();
+    } catch {
+      setMediaError(copy.errors.network);
+    } finally {
+      setUploading(false);
+    }
+  };
   // A reply to a comment opens focused, with the cursor after any "@name".
   const isAnswer = Boolean(parent);
   useEffect(() => {
@@ -72,12 +139,13 @@ export function ReplyForm({
     text.setSelectionRange(text.value.length, text.value.length);
   }, [isAnswer]);
   const error =
+    mediaError ??
     state.fieldErrors?.body ??
     (state.status === "error" ? state.message : undefined);
   return (
     <form
       ref={formRef}
-      action={action}
+      action={(formData) => (files.length > 0 ? sendWithMedia(formData) : dispatch(formData))}
       className={compact ? "flex items-end gap-2.5" : "grid gap-3"}
     >
       <input type="hidden" name="threadId" value={threadId} />
@@ -116,6 +184,34 @@ export function ReplyForm({
                 : textareaClasses
           }
         />
+        {canAttach && (
+          <div className="grid gap-1.5">
+            <label
+              htmlFor={fileId}
+              className="inline-flex min-h-11 w-fit cursor-pointer items-center gap-1.5 rounded-md px-1 text-xs font-extrabold text-muted hover:text-brand"
+            >
+              <Paperclip aria-hidden className="size-4" />
+              {copy.media.replyAttach}
+            </label>
+            <input
+              id={fileId}
+              type="file"
+              accept={mediaAccept}
+              multiple
+              className="sr-only"
+              data-testid="reply-media-input"
+              onChange={(event) => {
+                // Copy now: the input is cleared right after, which empties a live FileList.
+                const chosen = Array.from(event.target.files ?? []);
+                setFiles((current) => [...current, ...chosen]);
+                setMediaError(null);
+                event.target.value = "";
+              }}
+            />
+            {files.length > 0 && <ReplyPreviews files={files} onRemove={(index) => setFiles((current) => current.filter((_, i) => i !== index))} />}
+            {!compact && <p className="text-xs text-muted">{copy.media.replyHint}</p>}
+          </div>
+        )}
         {error && (
           <p role="alert" className="text-xs font-bold text-danger">
             {error}
@@ -128,7 +224,7 @@ export function ReplyForm({
           size={parent || compact ? "sm" : "md"}
           loading={pending}
         >
-          {pending ? copy.reply.posting : copy.reply.submit}
+          {uploading ? copy.media.uploading : pending ? copy.reply.posting : copy.reply.submit}
         </Button>
         {onDone && (
           <Button
@@ -216,5 +312,45 @@ export function ReplyToButton({
     >
       {copy.reply.submit}
     </button>
+  );
+}
+
+/** Previews of the photos or video chosen for a reply, each with a remove button. */
+function ReplyPreviews({ files, onRemove }: { files: File[]; onRemove: (index: number) => void }) {
+  const urls = useMemo(() => files.map((file) => URL.createObjectURL(file)), [files]);
+  useEffect(() => () => urls.forEach((url) => URL.revokeObjectURL(url)), [urls]);
+  return (
+    <ul className="flex flex-wrap gap-2" data-testid="reply-previews">
+      {files.map((file, index) => (
+        <li key={`${file.name}-${index}`} className="relative">
+          {file.type.startsWith("video/") ? (
+            <video
+              src={urls[index]}
+              muted
+              playsInline
+              preload="metadata"
+              aria-label={copy.media.replyPreview(index + 1)}
+              className="h-24 w-32 rounded-md bg-ink object-cover"
+            />
+          ) : (
+            // A local preview of the chosen file, so next/image doesn't apply.
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={urls[index]}
+              alt={copy.media.replyPreview(index + 1)}
+              className="h-24 w-24 rounded-md border border-line object-cover"
+            />
+          )}
+          <button
+            type="button"
+            onClick={() => onRemove(index)}
+            aria-label={copy.media.replyRemove(index + 1)}
+            className="absolute -top-2 -right-2 grid size-7 cursor-pointer place-items-center rounded-full bg-ink text-surface"
+          >
+            <X aria-hidden className="size-4" />
+          </button>
+        </li>
+      ))}
+    </ul>
   );
 }

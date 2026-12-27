@@ -4,7 +4,8 @@ import { threads as copy } from "@/content/threads";
 import { portalCardClasses } from "../portal/page-hero";
 import { AuthorLine, LinkedText } from "./thread-card";
 import { MoreReplies } from "./more-replies";
-import { ReportReplyButton } from "./post-menu";
+import { ReplyMedia } from "./media-views";
+import { ReplyMenu } from "./post-menu";
 import { ReplyGroup, ReplyToButton } from "./thread-forms";
 
 // A thread's replies with the replies to them indented underneath, one level
@@ -80,9 +81,10 @@ function ReplyBody({
       <p className="mt-2.5 pl-10.5 text-small whitespace-pre-line text-ink max-sm:pl-0">
         <LinkedText text={reply.body} />
       </p>
+      <ReplyMedia media={reply.media} authorName={reply.author.name} />
       <div className="-mb-2 flex flex-wrap gap-2 pl-9.5 max-sm:-ml-1 max-sm:pl-0">
         {writer && <ReplyToButton authorName={reply.author.name} mention={nested} />}
-        <ReportReplyButton replyId={reply.id} authorName={reply.author.name} />
+        <ReplyMenu replyId={reply.id} authorId={reply.author.id} authorName={reply.author.name} />
       </div>
     </>
   );

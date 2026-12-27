@@ -2,6 +2,7 @@ import "server-only";
 import { z } from "zod";
 import { collectionLimits } from "@/lib/talk-feed";
 import { db } from "@/server/db";
+import { memberThreadWhere } from "@/server/threads/access";
 
 // Saved collections (B8): a member files saved talks into named collections.
 // Private to the member. A save is in at most one collection; deleting a
@@ -26,16 +27,16 @@ export type CollectionResult =
 
 /** The member's collections with how many saved talks each holds. */
 export async function readCollections(userId: string): Promise<CollectionOverview> {
+  // Saved restricted clinical cases count only while the member may still open them.
+  const thread = await memberThreadWhere(userId);
   const [rows, total, unfiled] = await Promise.all([
     db.savedCollection.findMany({
       where: { userId },
       orderBy: [{ name: "asc" }, { id: "asc" }],
-      select: { id: true, name: true, _count: { select: { saves: true } } },
+      select: { id: true, name: true, _count: { select: { saves: { where: { thread } } } } },
     }),
-    db.threadSave.count({ where: { userId, thread: { hidden: false, status: "published" } } }),
-    db.threadSave.count({
-      where: { userId, collectionId: null, thread: { hidden: false, status: "published" } },
-    }),
+    db.threadSave.count({ where: { userId, thread } }),
+    db.threadSave.count({ where: { userId, collectionId: null, thread } }),
   ]);
   return {
     collections: rows.map((row) => ({ id: row.id, name: row.name, count: row._count.saves })),
@@ -119,7 +120,7 @@ export async function moveSave(
     if (!mine) return { ok: false, error: "notFound" };
   }
   const updated = await db.threadSave.updateMany({
-    where: { threadId, userId },
+    where: { threadId, userId, thread: await memberThreadWhere(userId) },
     data: { collectionId },
   });
   return updated.count > 0 ? { ok: true } : { ok: false, error: "notFound" };

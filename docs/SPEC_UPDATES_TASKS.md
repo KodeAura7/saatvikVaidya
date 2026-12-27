@@ -26,14 +26,14 @@ Status: **PLANNED** unless noted. Items marked ⛔ wait for an owner decision (s
 - B7 DONE (2026-12-27) Visitor gate: 3 posts, blur the rest, "Join the Conversation". S-M.
 - B8 DONE (2026-12-28) Tabs (For You, Following, Latest, Questions, Saved collections) and filters (discipline, posted by, date, trending, verified, unanswered, apply/reset, restore scroll). M-L.
 - B9 DONE (2026-12-28) Identity layout (avatar, category and role label, self-declared mark, same on comments). M.
-- B10 Block / Mute / Not Interested. M, Mig.
-- B11 Restricted clinical cases. M, Mig. ⛔ who is authorised.
-- B12 Comment media, video upload. M-L.
+- B10 DONE (2026-12-28) Block / Mute / Not Interested. M, Mig.
+- B11 DONE (2026-12-28) Restricted clinical cases. M, Mig. Authorised = admin-approved professional profile in a professional category (owner decision), plus staff.
+- B12 DONE (2026-12-28) Comment media, video upload. M-L.
 
 ## C. Pricing, search, sharing
 - C1 DONE (2026-12-27) Brand-level professional pricing (Sabka Vaidya 40%; Pranacharya and Flowgra 35% up to cart MRP ₹10,000 inclusive, 40% above), cart-level MRP pass, tests at ₹10,000 and ₹10,001. L, Mig.
 - C2 Universal search tabs (All, Posts, Courses, Products, Videos, Books, People) and extra sources (Live, Top Brands, Build Your Brand, quizzes); relevance ranking. L.
 - C3 DONE (2026-12-27) Hindi / Sanskrit / Hinglish matching via alias table. M-L, Mig.
-- C4 DONE (2026-12-27) Search access audit (exclude held / case posts) and Dr. Talk "Posts first, search all". S. (Held and hidden posts are excluded; restricted clinical cases wait for B11, which has no restricted flag yet.)
+- C4 DONE (2026-12-27) Search access audit (exclude held / case posts) and Dr. Talk "Posts first, search all". S. (Held and hidden posts are excluded. Restricted clinical cases are excluded too since B11, 2026-12-28: the C4 remainder is done.)
 - C5 Safe public post previews (`generateMetadata`, no restricted text). M.
 - C6 DONE (2026-12-27) Website share card: finish the description, commit `public/brand/share.jpg` (1200x630), base URL from env. S. (Uncommitted edits already in `layout.tsx`, `site.ts`.)

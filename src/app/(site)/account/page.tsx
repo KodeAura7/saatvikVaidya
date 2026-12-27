@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { BadgeCheck, BookOpen, ChevronRight, Coins, GraduationCap, LayoutDashboard, Presentation, LifeBuoy, MapPin, Package, Tag, Phone, ShieldCheck, Sparkles, UserRound, type LucideIcon } from "lucide-react";
+import { BadgeCheck, BookOpen, ChevronRight, Coins, GraduationCap, LayoutDashboard, Presentation, LifeBuoy, MapPin, Package, Tag, Phone, ShieldCheck, Sparkles, UserRound, UserX, type LucideIcon } from "lucide-react";
 import { InterestsForm } from "@/components/site/account/interests-form";
 import { NameForm, NotificationsForm, PasswordForm, TestEmailButton, VerifyEmailButton } from "@/components/site/account/profile-forms";
 import { FormAlert } from "@/components/site/auth/form-alert";
@@ -405,6 +405,7 @@ const shortcutLinks: ShortcutLink[] = [
   { href: "/account/brands", icon: Tag, text: copy.shortcuts.brands },
   { href: "/account#account-status", icon: ShieldCheck, text: copy.shortcuts.verification },
   { href: "/account/reports", icon: LifeBuoy, text: copy.shortcuts.reports },
+  { href: "/account/blocked-and-muted", icon: UserX, text: copy.shortcuts.blocked },
 ];
 
 // The admin panel opens in its own tab, so the shop stays open.

@@ -156,6 +156,11 @@ model User {
   threadLikes                ThreadLike[]
   threadSaves                ThreadSave[]
   threadHides                ThreadHide[]
+  blocksMade                 UserBlock[]            @relation("BlockBlocker")
+  blockedBy                  UserBlock[]            @relation("BlockBlocked")
+  mutesMade                  UserMute[]             @relation("MuteMuter")
+  mutedBy                    UserMute[]             @relation("MuteMuted")
+  threadNotInterested        ThreadNotInterested[]
   threadReports              ThreadReport[]         @relation("ThreadReportReporter")
   threadReportsResolved      ThreadReport[]         @relation("ThreadReportResolver")
   threadReplyReports         ThreadReplyReport[]    @relation("ThreadReplyReportReporter")
@@ -2236,6 +2241,9 @@ model Thread {
   statusReason    String?             @db.VarChar(500)
   /// The author closed comments: replies stay readable, new ones are refused.
   commentsClosed  Boolean             @default(false)
+  /// "restricted" = a clinical case: only members whose professional profile
+  /// an admin verified may open it (never visitors, search, previews, counts).
+  visibility      ThreadVisibility    @default(public)
   /// The author's one appeal of a "not published" decision.
   appealText      String?             @db.VarChar(1000)
   appealStatus    ThreadAppealStatus?
@@ -2249,6 +2257,7 @@ model Thread {
   /// Members who saved the talk to read later (the feed's "Saved" pill).
   saves           ThreadSave[]
   hides           ThreadHide[]
+  notInterested   ThreadNotInterested[]
   reports         ThreadReport[]
   /// Optional poll: two to six choices. The thread title is the question.
   pollOptions     ThreadPollOption[]
@@ -2269,7 +2278,14 @@ model Thread {
   @@index([authorId, createdAt])
   @@index([categoryId, createdAt])
   @@index([status, createdAt])
+  @@index([visibility, status, createdAt])
   @@fulltext([title, body])
+}
+
+/// Who may open a talk. Restricted talks are clinical cases.
+enum ThreadVisibility {
+  public
+  restricted
 }
 
 /// Where a talk is in review (Dr. Talk moderation).
@@ -2402,6 +2418,8 @@ model ThreadReply {
   hidden    Boolean             @default(false)
   createdAt DateTime            @default(now())
   reports   ThreadReplyReport[]
+  /// Photos (up to two) or one video attached to the reply (media rights only).
+  media     ThreadReplyMedia[]
 
   @@index([threadId, createdAt])
   @@index([parentId, createdAt])
@@ -2671,4 +2689,56 @@ model ThreadReplyReport {
   @@unique([replyId, reporterId])
   @@index([status, createdAt])
   @@index([replyId, status])
+}
+
+/// A photo or video attached to a reply (private file in Storage).
+model ThreadReplyMedia {
+  id          Int         @id @default(autoincrement())
+  replyId     Int
+  reply       ThreadReply @relation(fields: [replyId], references: [id], onDelete: Cascade)
+  fileKey     String      @unique @db.VarChar(191)
+  contentType String      @db.VarChar(32)
+  position    Int
+  createdAt   DateTime    @default(now())
+
+  @@index([replyId, position])
+}
+
+/// A member blocked another: the blocked member's posts and comments are
+/// hidden from the blocker, and they can't reply to the blocker's posts or
+/// follow them. The blocked member is never told beyond the generic refusal.
+model UserBlock {
+  blockerId String   @db.VarChar(64)
+  blocker   User     @relation("BlockBlocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blockedId String   @db.VarChar(64)
+  blocked   User     @relation("BlockBlocked", fields: [blockedId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([blockerId, blockedId])
+  @@index([blockedId])
+}
+
+/// A member muted an author: their posts leave the muter's feeds. No notice.
+model UserMute {
+  muterId   String   @db.VarChar(64)
+  muter     User     @relation("MuteMuter", fields: [muterId], references: [id], onDelete: Cascade)
+  mutedId   String   @db.VarChar(64)
+  muted     User     @relation("MuteMuted", fields: [mutedId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([muterId, mutedId])
+  @@index([mutedId])
+}
+
+/// "Not interested" in one talk: leaves the member's feed and ranks down
+/// similar talks in For You.
+model ThreadNotInterested {
+  threadId  Int
+  thread    Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  userId    String   @db.VarChar(64)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([threadId, userId])
+  @@index([userId, createdAt])
 }
