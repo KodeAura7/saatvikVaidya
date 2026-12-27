@@ -97,9 +97,9 @@ test("a doctor writes, picks a topic and three tags, previews and posts", async 
   await card.getByRole("link", { name: copy.tags.openTag("Liver") }).click();
   await expect(page).toHaveURL(/\/doctor-talk\?tag=\d+/);
   await expect(page.getByRole("article", { name: title })).toBeVisible();
-  await expect(page.getByRole("link", { name: copy.tags.removeFilter("Liver") })).toBeVisible();
+  await expect(page.getByRole("link", { name: copy.feed.removeFilter(copy.feed.tagChip("Liver")) })).toBeVisible();
   expect(await horizontalOverflow(page)).toBe(0);
-  await page.getByRole("link", { name: copy.tags.removeFilter("Liver") }).click();
+  await page.getByRole("link", { name: copy.feed.removeFilter(copy.feed.tagChip("Liver")) }).click();
   await expect(page).toHaveURL(/\/doctor-talk$/);
 
   // The post page shows the tags too.

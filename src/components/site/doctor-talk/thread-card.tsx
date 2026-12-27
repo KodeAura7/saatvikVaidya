@@ -24,17 +24,76 @@ import {
   type ThreadView,
 } from "@/lib/threads";
 import { threads as copy } from "@/content/threads";
-import { DsCheck, DsComment, DsHeart, DsPoll, DsSave, VerifiedBadge } from "./ds-icons";
+import { DsCheck, DsComment, DsHeart, DsPoll, DsSave } from "./ds-icons";
 import { FeedImages } from "./image-viewer";
 import { LinkCard } from "./link-card";
 import { ExpandableBody } from "./expandable-body";
 import { CommentsButton } from "./comments-sheet";
 import { FollowButton } from "./follow-button";
 import { PostMenu } from "./post-menu";
+import { MoveToCollection } from "./saved-collections";
+
+/** The tick next to a verified name: identity verified by our team, nothing more. */
+function IdentityTick({ author }: { author: ThreadAuthor }) {
+  if (!author.verified) return null;
+  const label = author.isDoctor ? copy.doctorBadge : copy.identity.verifiedTitle;
+  return (
+    <span className="ds-verified" role="img" aria-label={label} title={copy.identity.verifiedTitle}>
+      <DsCheck />
+    </span>
+  );
+}
 
 /**
- * The author's avatar, name and time. A verified doctor's avatar and name
- * open their profile (where members follow them).
+ * The line under a name: readable category ("Ayurveda Doctor"), the role the
+ * member wrote, and "self-declared" while our team has not verified it.
+ * The official account shows its own name instead of a category. Nothing
+ * private (phone, email) is ever part of it.
+ */
+export function IdentityLine({ author }: { author: ThreadAuthor }) {
+  const parts = [author.official ? copy.identity.official : author.categoryLabel, author.roleText].filter(
+    (part): part is string => Boolean(part),
+  );
+  if (parts.length === 0 && !author.selfDeclared) return null;
+  return (
+    <small className="tf-id-line" data-identity>
+      {copy.identity.roleLine(parts)}
+      {author.selfDeclared && (
+        <>
+          {parts.length > 0 ? " " : ""}
+          <span className="tf-self" title={copy.identity.selfDeclaredTitle}>
+            ({copy.identity.selfDeclared})
+          </span>
+        </>
+      )}
+    </small>
+  );
+}
+
+/** Name, verified tick and the Official pill of a staff account. */
+function IdentityName({ author, href }: { author: ThreadAuthor; href: string | null }) {
+  return (
+    <b className="tf-id-top">
+      {href ? (
+        <Link
+          href={href}
+          title={copy.people.viewProfile(author.name)}
+          className="block truncate hover:text-brand hover:underline"
+        >
+          {author.name}
+        </Link>
+      ) : (
+        <span className="truncate">{author.name}</span>
+      )}
+      <IdentityTick author={author} />
+      {author.official && <span className="tf-official">{copy.identity.officialBadge}</span>}
+    </b>
+  );
+}
+
+/**
+ * The author of a comment or reply: avatar, name, identity line and time. A
+ * verified doctor's avatar and name open their profile (where members follow them).
  */
 export function AuthorLine({
   author,
@@ -47,39 +106,18 @@ export function AuthorLine({
   return (
     <div className="flex items-center gap-2.5">
       {href ? (
-        <Link
-          href={href}
-          tabIndex={-1}
-          aria-hidden
-          className="shrink-0 rounded-[9px]"
-        >
+        <Link href={href} tabIndex={-1} aria-hidden className="shrink-0 rounded-[9px]">
           <Avatar name={author.name} size="sm" decorative />
         </Link>
       ) : (
         <Avatar name={author.name} size="sm" decorative />
       )}
-      <div className="min-w-0">
-        <p className="flex items-center gap-1.5 text-small font-extrabold text-ink">
-          {href ? (
-            <Link
-              href={href}
-              title={copy.people.viewProfile(author.name)}
-              className="block truncate hover:text-brand hover:underline"
-            >
-              {author.name}
-            </Link>
-          ) : (
-            <span className="truncate">{author.name}</span>
-          )}
-          {author.isDoctor && (
-            <VerifiedBadge label={copy.doctorBadge} />
-          )}
-        </p>
-        <p className="text-xs text-muted">
-          <time dateTime={createdAt}>
-            {formatDateTime(new Date(createdAt))}
-          </time>
-        </p>
+      <div className="ds-person min-w-0 text-small font-extrabold text-ink">
+        <IdentityName author={author} href={href} />
+        <IdentityLine author={author} />
+        <small className="font-normal text-muted">
+          <time dateTime={createdAt}>{formatDateTime(new Date(createdAt))}</time>
+        </small>
       </div>
     </div>
   );
@@ -377,19 +415,12 @@ function AuthorFace({ author, meta }: { author: ThreadAuthor; meta: string }) {
         {initialsOf(author.name)}
       </span>
       <span className="ds-person">
-        <b>
+        <b className="tf-id-top">
           {author.name}
-          {author.isDoctor && (
-            <span
-              className="ds-verified"
-              role="img"
-              aria-label={copy.doctorBadge}
-              title={copy.doctorBadge}
-            >
-              <DsCheck />
-            </span>
-          )}
+          <IdentityTick author={author} />
+          {author.official && <span className="tf-official">{copy.identity.officialBadge}</span>}
         </b>
+        <IdentityLine author={author} />
         <small>{meta}</small>
       </span>
     </>
@@ -406,6 +437,9 @@ export function ThreadCard({
   profilePinFull = false,
   detail = false,
   viewerId,
+  saved = false,
+  collections = [],
+  savedBack = "/doctor-talk?feed=saved",
 }: {
   thread: ThreadView;
   /** The thread's own page: h1 title, the whole body, and the reply count as plain text. */
@@ -421,6 +455,12 @@ export function ThreadCard({
   profilePinFull?: boolean;
   /** The signed-in viewer; the author of the talk may delete it, and so may an admin. */
   viewerId?: string;
+  /** On the Saved tab: show which collection the post is in and let the member move it. */
+  saved?: boolean;
+  /** The member's collections, for "Move to collection" on the Saved tab. */
+  collections?: { id: number; name: string }[];
+  /** The Saved view to come back to after moving a post. */
+  savedBack?: string;
 }) {
   const pinnedHere =
     context === "profile" ? thread.profilePinned : thread.pinned;
@@ -428,7 +468,16 @@ export function ThreadCard({
     .filter(Boolean)
     .join(" · ");
   return (
-    <article className="ds-card ds-panel" aria-labelledby={`thread-${thread.id}`}>
+    <article
+      className="ds-card ds-panel"
+      aria-labelledby={`thread-${thread.id}`}
+      data-official={thread.author.official ? "true" : undefined}
+    >
+      {thread.whyKey && copy.feed.why[thread.whyKey] && (
+        <small className="tf-why" data-why={thread.whyKey}>
+          {copy.feed.why[thread.whyKey]}
+        </small>
+      )}
       {pinnedHere && (
         <small className="dt-credit">
           {context === "profile" ? copy.pin.pinnedOnProfile : copy.pin.pinned}
@@ -456,7 +505,7 @@ export function ThreadCard({
         )}
         {viewerId !== undefined && !thread.held && (
           <div className="ml-auto flex shrink-0 items-center gap-1">
-            {thread.author.isDoctor && thread.author.id !== viewerId && (
+            {thread.author.followable && thread.author.id !== viewerId && (
               <FollowButton
                 userId={thread.author.id}
                 name={thread.author.name}
@@ -558,6 +607,14 @@ export function ThreadCard({
           />
         )}
       </footer>
+      {saved && viewerId !== undefined && (
+        <MoveToCollection
+          threadId={thread.id}
+          collectionId={thread.collectionId}
+          collections={collections}
+          back={savedBack}
+        />
+      )}
     </article>
   );
 }

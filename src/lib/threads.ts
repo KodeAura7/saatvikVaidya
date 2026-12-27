@@ -1,7 +1,7 @@
 // Thread (Dr. Talk) rules shared by the server and the pages. Text lives in
 // src/content/threads.ts.
 
-import { categories, categoryOf, type CategoryRole } from "@/lib/categories";
+import { categories, categoryOf, identityLabelOf, type CategoryRole } from "@/lib/categories";
 import type { TagView } from "@/lib/tags";
 
 /**
@@ -178,13 +178,67 @@ export type HeldView = {
   appealed: boolean;
 };
 
-export type ThreadAuthor = { id: string; name: string; isDoctor: boolean };
+/**
+ * Who wrote a post or a comment, as every reader sees it (B9). Only public
+ * identity: never a phone number or an email.
+ */
+export type ThreadAuthor = {
+  id: string;
+  name: string;
+  /** A verified doctor: has a public profile. */
+  isDoctor: boolean;
+  /** Readable category such as "Ayurveda Doctor" or "Yoga Teacher" (null for plain members). */
+  categoryLabel: string | null;
+  /** The role the member wrote in their submitted profile ("Panchakarma Consultant"); not checked. */
+  roleText: string | null;
+  /** Identity verified by our team: the orange tick (and nothing else). */
+  verified: boolean;
+  /** A professional category that is not verified yet: shown as "self-declared". */
+  selfDeclared: boolean;
+  /** A Saatvik Vaidya staff account (admin-authored posts are official). */
+  official: boolean;
+  /** May be followed from a post (verified professionals and the official account). */
+  followable: boolean;
+};
 
 export const profilePath = (userId: string) =>
   `/doctor-talk/people/${encodeURIComponent(userId)}`;
 
+/**
+ * The public identity of an author (B9) from their account. Verified means
+ * our team approved a category that needs checking; a professional category
+ * that is not approved is "self-declared". Staff (admins) are the official
+ * account: their posts are official, with no category to declare.
+ */
+export function authorIdentity(user: {
+  id: string;
+  name: string;
+  userTypeKey: string;
+  verificationStatus: string;
+  isStaff: boolean;
+  /** The designation from a submitted (not draft) professional profile. */
+  designation: string | null;
+}): ThreadAuthor {
+  const category = categoryOf(user.userTypeKey);
+  const needsChecking = category?.requiresVerification ?? false;
+  const approved = user.verificationStatus === "approved";
+  const verified = user.isStaff || (needsChecking && approved);
+  const label = user.isStaff ? null : identityLabelOf(user.userTypeKey);
+  return {
+    id: user.id,
+    name: user.name,
+    isDoctor: !user.isStaff && isVerifiedDoctor(user),
+    categoryLabel: label,
+    roleText: user.isStaff ? null : user.designation?.trim() || null,
+    verified,
+    selfDeclared: !user.isStaff && needsChecking && !approved && label !== null,
+    official: user.isStaff,
+    followable: verified,
+  };
+}
+
 /** A person in a profile's followers or following list. */
-export type PersonView = ThreadAuthor & { followedByMe: boolean };
+export type PersonView = Pick<ThreadAuthor, "id" | "name" | "isDoctor"> & { followedByMe: boolean };
 
 /** A doctor's public Dr. Talk profile, as one signed-in member sees it. */
 export type ProfileView = {
@@ -229,6 +283,10 @@ export type ThreadView = {
   commentsClosed: boolean;
   /** Set when the viewer is looking at a talk that is not published (author or reviewer). */
   held: HeldView | null;
+  /** Why For You chose this post (a reason key from src/lib/talk-rank.ts); null elsewhere. */
+  whyKey: string | null;
+  /** The saved collection this post is filed in (Saved tab only). */
+  collectionId: number | null;
 };
 
 /** A blurred teaser a signed-out visitor sees after the full posts: a cut of the start only. */
@@ -361,28 +419,6 @@ export type ThreadFormat = (typeof threadFormats)[number];
 
 /** Longest "Search discussions" text the feed accepts. */
 export const threadSearchMax = 100;
-
-/** The feed's filters, as they appear in the address (/doctor-talk?feed=saved&q=…). */
-export type TalkFeedState = {
-  feed: "latest" | "following" | "saved";
-  category: string | null;
-  format: ThreadFormat | null;
-  search: string | null;
-  /** One library tag (its id); separate from the topic. */
-  tag: number | null;
-};
-
-/** The address for a feed state; empty parts are left out. */
-export function talkFeedHref(state: TalkFeedState): string {
-  const params = new URLSearchParams();
-  if (state.feed !== "latest") params.set("feed", state.feed);
-  if (state.category) params.set("category", state.category);
-  if (state.format) params.set("format", state.format);
-  if (state.search) params.set("q", state.search);
-  if (state.tag) params.set("tag", String(state.tag));
-  const query = params.toString();
-  return query ? `/doctor-talk?${query}` : "/doctor-talk";
-}
 
 const youtubeHosts = new Set([
   "youtube.com",

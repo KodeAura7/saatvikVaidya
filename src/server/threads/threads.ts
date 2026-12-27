@@ -1,8 +1,8 @@
 import "server-only";
 import { z } from "zod";
 import {
+  authorIdentity,
   getThreadCapabilities,
-  isVerifiedDoctor,
   moderationLimits,
   reportContextMax,
   visitorGate,
@@ -26,6 +26,19 @@ import {
   type ThreadView,
 } from "@/lib/threads";
 import { threads as copy } from "@/content/threads";
+import {
+  dateWindowsMs,
+  feedDisciplines,
+  otherHealthcareRoles,
+  postedByRoles,
+  questionsTopicKey,
+  referenceTagGroupKeys,
+  referenceTopicKeys,
+  type CollectionFilter,
+  type FeedDate,
+  type FeedDiscipline,
+  type FeedPostedBy,
+} from "@/lib/talk-feed";
 import type { VerificationStatusValue } from "@/lib/verification";
 import { logAdminAction } from "@/server/admin/audit";
 import type { Prisma } from "@/generated/prisma/client";
@@ -66,7 +79,10 @@ const authorSelect = {
     id: true,
     name: true,
     verificationStatus: true,
+    role: true,
     userType: { select: { key: true } },
+    // Only the role the member wrote: no phone, email or documents.
+    professionalProfile: { select: { designation: true, draft: true } },
   },
 } as const;
 
@@ -74,17 +90,23 @@ type AuthorRow = {
   id: string;
   name: string;
   verificationStatus: VerificationStatusValue;
+  role: "user" | "admin";
   userType: { key: string };
+  professionalProfile: { designation: string | null; draft: boolean } | null;
 };
 
-export const toAuthor = (row: AuthorRow) => ({
-  id: row.id,
-  name: row.name,
-  isDoctor: isVerifiedDoctor({
+/** The public identity of an author or commenter (see authorIdentity in src/lib/threads.ts). */
+export const toAuthor = (row: AuthorRow) =>
+  authorIdentity({
+    id: row.id,
+    name: row.name,
     userTypeKey: row.userType.key,
     verificationStatus: row.verificationStatus,
-  }),
-});
+    isStaff: row.role === "admin",
+    designation: row.professionalProfile && !row.professionalProfile.draft
+      ? row.professionalProfile.designation
+      : null,
+  });
 
 /** What this member may do in Dr. Talk, read fresh from the database (nothing for an unknown id). */
 export async function getCapabilitiesFor(userId: string): Promise<ThreadCapabilities> {
@@ -106,7 +128,7 @@ export async function listThreadCategories(): Promise<ThreadCategoryView[]> {
   });
 }
 
-type ThreadRow = {
+export type ThreadRow = {
   id: number;
   authorId: string;
   category: { key: string; name: string; active: boolean } | null;
@@ -116,7 +138,7 @@ type ThreadRow = {
   author: AuthorRow & { followers: { followerId: string }[] };
   _count: { replies: number; likes: number };
   likes: { userId: string }[];
-  saves: { userId: string }[];
+  saves: { userId: string; collectionId: number | null }[];
   pollOptions: { id: number; label: string; _count: { votes: number } }[];
   pollVotes: { optionId: number }[];
   images: { id: number }[];
@@ -131,7 +153,7 @@ type ThreadRow = {
   appealText: string | null;
 };
 
-const threadSelect = (viewerId: string) =>
+export const threadSelect = (viewerId: string) =>
   ({
     id: true,
     authorId: true,
@@ -147,7 +169,7 @@ const threadSelect = (viewerId: string) =>
     },
     _count: { select: { replies: { where: { hidden: false } }, likes: true } },
     likes: { where: { userId: viewerId }, select: { userId: true } },
-    saves: { where: { userId: viewerId }, select: { userId: true } },
+    saves: { where: { userId: viewerId }, select: { userId: true, collectionId: true } },
     pollOptions: {
       orderBy: { position: "asc" },
       select: { id: true, label: true, _count: { select: { votes: true } } },
@@ -192,7 +214,7 @@ function toHeld(row: ThreadRow, viewerId: string): HeldView | null {
   };
 }
 
-const toThread = (row: ThreadRow, viewerId: string): ThreadView => ({
+export const toThread = (row: ThreadRow, viewerId: string): ThreadView => ({
   id: row.id,
   category: row.category?.active
     ? { key: row.category.key, name: row.category.name }
@@ -216,6 +238,8 @@ const toThread = (row: ThreadRow, viewerId: string): ThreadView => ({
   profilePinned: row.profilePinnedAt !== null,
   commentsClosed: row.commentsClosed,
   held: toHeld(row, viewerId),
+  whyKey: null,
+  collectionId: row.saves[0]?.collectionId ?? null,
 });
 
 /** Which threads a feed shows besides the newest of all. */
@@ -224,17 +248,116 @@ export type ThreadFeedFilter = {
   categoryKey?: string | null;
   /** Only threads by this author (their profile). */
   authorId?: string;
-  /** Only threads by the doctors the viewer follows (the "Following" pill). */
+  /** Only threads by accounts or in topics the viewer follows (the "Following" tab). */
   following?: boolean;
-  /** Only threads the viewer saved (the "Saved" pill). */
+  /** Only threads the viewer saved (the "Saved" tab). */
   saved?: boolean;
+  /** With `saved`: one of the viewer's collections, or "none" for saves not filed. */
+  collection?: CollectionFilter;
   /** Words to find in the title or details ("Search discussions"). */
   search?: string | null;
-  /** Only one kind of talk: text, photo, video link or poll ("All formats"). */
+  /** Only one kind of talk: text, photo, video link or poll ("Content Type"). */
   format?: ThreadFormat | null;
   /** Only talks with this library tag (an old merged id leads to the tag it became). */
   tagId?: number | null;
+  /** Author's discipline (from their category). */
+  discipline?: FeedDiscipline | null;
+  /** Author's kind (Doctors, Students / Interns...). */
+  postedBy?: FeedPostedBy | null;
+  /** Posted within the last today / week / month / year. */
+  date?: FeedDate | null;
+  /** Only authors verified by our team (and the official account). */
+  verified?: boolean;
+  /** Only "Ask a Question" talks with no replies yet. */
+  unanswered?: boolean;
+  /** Only talks with references: a link, a Books or Research topic, or a Books or Research tag. */
+  references?: boolean;
+  /** With a search: "latest" lists the matches newest first, without the exact matches first (the default). */
+  order?: "latest" | "relevance";
+  /** "Now" for the Date filter; tests pass a fixed time. */
+  now?: Date;
 };
+
+/** The viewer-independent part of the narrowing filters, as extra conditions to AND together. */
+export function narrowingConditions(
+  viewerId: string,
+  filter: ThreadFeedFilter,
+): Prisma.ThreadWhereInput[] {
+  const out: Prisma.ThreadWhereInput[] = [];
+  if (filter.following) {
+    out.push({
+      OR: [
+        { author: { followers: { some: { followerId: viewerId } } } },
+        { category: { is: { active: true, followers: { some: { userId: viewerId } } } } },
+      ],
+    });
+  }
+  if (filter.saved) {
+    const collection = filter.collection ?? undefined;
+    out.push({
+      saves: {
+        some: {
+          userId: viewerId,
+          ...(collection === "none" && { collectionId: null }),
+          ...(typeof collection === "number" && { collectionId: collection }),
+        },
+      },
+    });
+  }
+  if (filter.discipline && feedDisciplines.includes(filter.discipline)) {
+    out.push({
+      author: {
+        userType:
+          filter.discipline === "other_healthcare"
+            ? { roleKey: { in: [...otherHealthcareRoles] } }
+            : { discipline: filter.discipline },
+      },
+    });
+  }
+  if (filter.postedBy === "official") {
+    out.push({ author: { role: "admin" } });
+  } else if (filter.postedBy) {
+    out.push({ author: { userType: { roleKey: { in: [...postedByRoles[filter.postedBy]] } } } });
+  }
+  if (filter.date) {
+    const now = filter.now ?? new Date();
+    out.push({ createdAt: { gte: new Date(now.getTime() - dateWindowsMs[filter.date]) } });
+  }
+  if (filter.verified) {
+    out.push({
+      author: {
+        OR: [
+          { role: "admin" },
+          { verificationStatus: "approved", userType: { requiresVerification: true } },
+        ],
+      },
+    });
+  }
+  if (filter.unanswered) {
+    out.push({
+      category: { is: { key: questionsTopicKey, active: true } },
+      replies: { none: { hidden: false } },
+    });
+  }
+  if (filter.references) {
+    out.push({
+      OR: [
+        { linkUrl: { not: null } },
+        { category: { is: { key: { in: [...referenceTopicKeys] } } } },
+        {
+          tags: {
+            some: {
+              tag: {
+                groups: { some: { group: { key: { in: [...referenceTagGroupKeys] } } } },
+              },
+            },
+          },
+        },
+      ],
+    });
+  }
+  return out;
+}
 
 /** The database condition for one format of talk (see ThreadFormat). */
 function formatWhere(format: ThreadFormat) {
@@ -257,6 +380,32 @@ export type ThreadFeedPage = {
 };
 
 /**
+ * The database condition every feed shares (public talks the viewer did not
+ * hide, narrowed by the filters) and the search conditions, if any.
+ */
+export async function feedBase(
+  viewerId: string,
+  filter: ThreadFeedFilter,
+): Promise<{ base: Prisma.ThreadWhereInput; searching: Awaited<ReturnType<typeof threadSearchConditions>> }> {
+  const { categoryKey, authorId, search, format, tagId } = filter;
+  const searching = search ? await threadSearchConditions(search) : null;
+  // A tag from an address (maybe an old, merged id) leads to the tag now in use; an unknown one finds nothing.
+  const tag = tagId ? await resolveTag(tagId) : null;
+  const base: Prisma.ThreadWhereInput = {
+    ...publicThreadWhere,
+    // A talk the viewer hid from their own feed stays out of the feed (not off profiles).
+    ...(!authorId && { hides: { none: { userId: viewerId } } }),
+    ...(categoryKey && { category: { key: categoryKey, active: true } }),
+    ...(authorId && { authorId }),
+    // MySQL's utf8mb4 collation already ignores case, so "kapha" finds "Kapha".
+    AND: [...narrowingConditions(viewerId, filter), ...(searching ? [searching.where] : [])],
+    ...(format && formatWhere(format)),
+    ...(tagId && { tags: { some: { tagId: tag?.id ?? -1 } } }),
+  };
+  return { base, searching };
+}
+
+/**
  * One page of the newest threads: of all, in an active category (a key
  * string, as the feed's pills pass it), by one author, or by the doctors the
  * viewer follows. Pinned talks come first, on the first page only; later
@@ -267,28 +416,10 @@ export async function listThreadsPage(
   filter: string | null | ThreadFeedFilter = null,
   cursor: string | null = null,
 ): Promise<ThreadFeedPage> {
-  const { categoryKey, authorId, following, saved, search, format, tagId }: ThreadFeedFilter =
-    typeof filter === "object" && filter !== null
-      ? filter
-      : { categoryKey: filter };
-  const searching = search ? await threadSearchConditions(search) : null;
-  // A tag from an address (maybe an old, merged id) leads to the tag now in use; an unknown one finds nothing.
-  const tag = tagId ? await resolveTag(tagId) : null;
-  const base: Prisma.ThreadWhereInput = {
-    ...publicThreadWhere,
-    // A talk the viewer hid from their own feed stays out of the feed (not off profiles).
-    ...(!authorId && { hides: { none: { userId: viewerId } } }),
-    ...(categoryKey && { category: { key: categoryKey, active: true } }),
-    ...(authorId && { authorId }),
-    ...(following && {
-      author: { followers: { some: { followerId: viewerId } } },
-    }),
-    ...(saved && { saves: { some: { userId: viewerId } } }),
-    // MySQL's utf8mb4 collation already ignores case, so "kapha" finds "Kapha".
-    ...(searching && searching.where),
-    ...(format && formatWhere(format)),
-    ...(tagId && { tags: { some: { tagId: tag?.id ?? -1 } } }),
-  };
+  const feedFilter: ThreadFeedFilter =
+    typeof filter === "object" && filter !== null ? filter : { categoryKey: filter };
+  const { authorId, following, saved } = feedFilter;
+  const { base, searching } = await feedBase(viewerId, feedFilter);
   // Admin pins in Dr. Talk, the author's own pins on a profile, none elsewhere.
   const pinField = authorId
     ? "profilePinnedAt"
@@ -309,7 +440,7 @@ export async function listThreadsPage(
       : [];
   // A search lists its exact matches first (on the first page only); the later
   // pages hold the other matches, newest first.
-  const exactRows = searching
+  const exactRows = searching && feedFilter.order !== "latest"
     ? await db.thread.findMany({
         where: { AND: [base, searching.exact] },
         orderBy: [{ createdAt: "desc" }, { id: "desc" }],

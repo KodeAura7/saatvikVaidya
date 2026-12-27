@@ -5,36 +5,39 @@ import { DoctorTalkSidebar } from "@/components/site/doctor-talk/sidebar";
 import { ThreadCard } from "@/components/site/doctor-talk/thread-card";
 import { LoadMoreThreads } from "@/components/site/doctor-talk/load-more";
 import { ThreadComposer } from "@/components/site/doctor-talk/thread-composer";
-import { SignedOutBars, TalkFilters } from "@/components/site/doctor-talk/talk-bars";
+import { SignedOutBars } from "@/components/site/doctor-talk/talk-bars";
+import {
+  ActiveFilters,
+  clearAll,
+  FeedFilters,
+  FeedSearch,
+  FeedTabs,
+  FollowSuggestionsPanel,
+  QuestionsBar,
+  TopicFollowBar,
+} from "@/components/site/doctor-talk/feed-controls";
+import { FeedMemory } from "@/components/site/doctor-talk/feed-memory";
+import { SavedCollectionsBar } from "@/components/site/doctor-talk/saved-collections";
 import { portalPages } from "@/content/portal-pages";
 import { threads } from "@/content/threads";
 import { adminAccess, getSession } from "@/server/auth/session";
 import { SignInGate } from "@/components/site/doctor-talk/sign-in-gate";
-import { z } from "zod";
-import { canPublish, threadFormats, threadSearchMax, type TalkFeedState } from "@/lib/threads";
+import { isNarrowed, parseFeedState, talkFeedHref, type TalkFeedState } from "@/lib/talk-feed";
+import { canPublish } from "@/lib/threads";
 import { resolveTag } from "@/server/threads/tags";
+import { readCollections } from "@/server/threads/collections";
+import { listFeedPage } from "@/server/threads/feed";
+import { listFollowedTopicKeys, readFollowSuggestions } from "@/server/threads/topics";
 import {
   getCapabilitiesFor,
   listMyHeldThreads,
   listThreadCategories,
-  listThreadsPage,
   visitorFeed,
 } from "@/server/threads/threads";
 
 const copy = portalPages.doctorTalk;
 
 export const metadata: Metadata = { title: copy.metaTitle };
-
-// The feed's filters from the address. Anything unknown falls back to "all".
-const feedSchema = z.enum(["following", "saved"]).optional().catch(undefined);
-const formatSchema = z.enum(threadFormats).optional().catch(undefined);
-const tagSchema = z.coerce.number().int().positive().optional().catch(undefined);
-const searchSchema = z
-  .string()
-  .trim()
-  .max(threadSearchMax)
-  .optional()
-  .catch(undefined);
 
 /**
  * Dr. Talk: the Thread feed. Every signed-in member reads, likes and
@@ -45,28 +48,16 @@ const searchSchema = z
 export default async function DoctorTalkPage({
   searchParams,
 }: {
-  searchParams: Promise<{
-    category?: string;
-    feed?: string;
-    format?: string;
-    q?: string;
-    tag?: string;
-    after?: string;
-  }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const params = await searchParams;
   const session = await getSession();
   const categories = session ? await listThreadCategories() : [];
-  const feed = feedSchema.parse(params.feed);
+  const parsed = parseFeedState(params);
   const state: TalkFeedState = {
-    // "Following": talks by the doctors this member follows; "Saved": talks they saved.
-    feed: feed ?? "latest",
-    // An unknown or hidden category falls back to all topics.
-    category:
-      categories.find((category) => category.key === params.category)?.key ?? null,
-    format: formatSchema.parse(params.format) ?? null,
-    search: searchSchema.parse(params.q) || null,
-    tag: tagSchema.parse(params.tag) ?? null,
+    ...parsed,
+    // An unknown or hidden topic falls back to all topics.
+    category: categories.find((category) => category.key === parsed.category)?.key ?? null,
   };
   const isAdmin = adminAccess(session, "content") === "ok";
   const capabilities = session ? await getCapabilitiesFor(session.user.id) : null;
@@ -75,22 +66,20 @@ export default async function DoctorTalkPage({
   // ?after= is the "Load more" link for browsers without JavaScript.
   const after = typeof params.after === "string" ? params.after : null;
   const { threads: items, nextCursor } = session
-    ? await listThreadsPage(
-        session.user.id,
-        {
-          categoryKey: state.category,
-          following: state.feed === "following",
-          saved: state.feed === "saved",
-          format: state.format,
-          search: state.search,
-          tagId: state.tag,
-        },
-        after,
-      )
+    ? await listFeedPage(session.user.id, state, after)
     : { threads: [], nextCursor: null };
-  const narrowed = Boolean(state.category || state.format || state.search || state.tag);
+  const narrowed = isNarrowed(state);
   const activeTag = state.tag ? await resolveTag(state.tag) : null;
   const visitor = session ? null : await visitorFeed();
+  const saved = state.feed === "saved";
+  const collectionOverview = session && saved ? await readCollections(session.user.id) : null;
+  const followedTopics = session ? await listFollowedTopicKeys(session.user.id) : [];
+  const suggestions =
+    session && state.feed === "following" && items.length === 0 && !narrowed
+      ? await readFollowSuggestions(session.user.id)
+      : null;
+  const collectionError = typeof params.cerr === "string" ? params.cerr : null;
+  const emptyKind = narrowed ? "narrowed" : state.feed;
 
   return (
     <div className="dt-desk ds-desk">
@@ -121,8 +110,16 @@ export default async function DoctorTalkPage({
           )}
           {session ? (
             <>
-              <TalkFilters categories={categories} state={state} tagName={activeTag?.name ?? null} />
               {!publisher && <CompleteProfileLink className="mb-4" />}
+              <FeedTabs state={state} />
+              <FeedSearch state={state} />
+              <FeedFilters state={state} categories={categories} tagName={activeTag?.name ?? null} />
+              <ActiveFilters state={state} categories={categories} tagName={activeTag?.name ?? null} />
+              <TopicFollowBar state={state} categories={categories} followedKeys={followedTopics} />
+              {state.feed === "questions" && <QuestionsBar state={state} />}
+              {collectionOverview && (
+                <SavedCollectionsBar state={state} overview={collectionOverview} error={collectionError} />
+              )}
               {held.length > 0 && (
                 <section aria-labelledby="held-posts" className="ds-panel mb-4 p-4 text-small">
                   <h2 id="held-posts" className="font-bold">
@@ -140,30 +137,22 @@ export default async function DoctorTalkPage({
                   </ul>
                 </section>
               )}
+              <FeedMemory />
               <div className="ds-feedlist">
                 {items.length === 0 ? (
-                  <section className="ds-empty ds-panel">
-                    <h2>
-                      {narrowed
-                        ? threads.filters.noMatchTitle
-                        : state.feed === "following"
-                          ? threads.followingEmptyTitle
-                          : state.feed === "saved"
-                            ? threads.filters.savedEmptyTitle
-                            : threads.emptyTitle}
-                    </h2>
-                    <p>
-                      {narrowed
-                        ? threads.filters.noMatchText
-                        : state.feed === "following"
-                          ? threads.followingEmptyText
-                          : state.feed === "saved"
-                            ? threads.filters.savedEmptyText
-                            : publisher
-                              ? threads.emptyText
-                              : threads.emptyReadOnlyText}
-                    </p>
-                  </section>
+                  suggestions ? (
+                    <FollowSuggestionsPanel suggestions={suggestions} />
+                  ) : (
+                    <section className="ds-empty ds-panel">
+                      <h2>{emptyTitle(emptyKind, state)}</h2>
+                      <p>{emptyText(emptyKind, state, publisher)}</p>
+                      {narrowed && (
+                        <Link href={talkFeedHref(clearAll(state))} className="tf-reset">
+                          {threads.feed.clearFilters}
+                        </Link>
+                      )}
+                    </section>
+                  )
                 ) : (
                   items.map((thread) => (
                     <ThreadCard
@@ -172,10 +161,13 @@ export default async function DoctorTalkPage({
                       canLike
                       isAdmin={isAdmin}
                       viewerId={session?.user.id}
+                      saved={saved}
+                      collections={collectionOverview?.collections}
+                      savedBack={talkFeedHref(state)}
                     />
                   ))
                 )}
-                {nextCursor && <LoadMoreThreads state={state} cursor={nextCursor} />}
+                {nextCursor && <LoadMoreThreads href={talkFeedHref(state)} cursor={nextCursor} />}
               </div>
             </>
           ) : (
@@ -194,4 +186,36 @@ export default async function DoctorTalkPage({
       </div>
     </div>
   );
+}
+
+type EmptyKind = "narrowed" | TalkFeedState["feed"];
+
+function emptyTitle(kind: EmptyKind, state: TalkFeedState): string {
+  if (kind === "narrowed") return state.unanswered ? threads.feed.emptyUnansweredTitle : threads.feed.noMatchTitle;
+  switch (kind) {
+    case "following":
+      return threads.feed.followingEmptyTitle;
+    case "saved":
+      return threads.filters.savedEmptyTitle;
+    case "questions":
+      return threads.feed.emptyQuestionsTitle;
+    default:
+      return threads.emptyTitle;
+  }
+}
+
+function emptyText(kind: EmptyKind, state: TalkFeedState, publisher: boolean): string {
+  if (kind === "narrowed") return state.unanswered ? threads.feed.emptyUnansweredText : threads.feed.noMatchText;
+  switch (kind) {
+    case "following":
+      return threads.feed.followingEmptyText;
+    case "saved":
+      return threads.filters.savedEmptyText;
+    case "questions":
+      return threads.feed.emptyQuestionsText;
+    case "for_you":
+      return threads.feed.emptyForYou;
+    default:
+      return publisher ? threads.emptyText : threads.emptyReadOnlyText;
+  }
 }

@@ -186,3 +186,42 @@ export function hasProfessionalProfile(key: string): boolean {
 export function isCoinOfferCategory(key: string): boolean {
   return hasProfessionalProfile(key);
 }
+
+const disciplineWords: Readonly<Record<string, string>> = {
+  ayurveda: "Ayurveda",
+  yoga_naturopathy: "Yoga & Naturopathy",
+  unani: "Unani",
+  homoeopathy: "Homoeopathy",
+  siddha: "Siddha",
+  sowa_rigpa: "Sowa-Rigpa",
+  allopathy: "Allopathic",
+};
+
+// Short names for the categories that have no system of medicine.
+const shortLabels: Readonly<Record<string, string>> = {
+  other_healthcare: "Healthcare Professional",
+  therapist: "Therapist / Nursing Professional",
+  medical_rep: "Medical Representative",
+  clinic: "Clinic / Panchakarma Centre",
+  hospital: "Hospital / Healthcare Centre",
+  college: "College / Institute",
+  pharmacy: "Pharmacy",
+  stockist: "Stockist / Distributor",
+  manufacturer: "Manufacturer / Brand Owner",
+};
+
+/**
+ * The readable name shown beside a member's name on posts and comments:
+ * "Ayurveda Doctor", "Ayurveda Student", "Yoga Teacher", "Allopathic Doctor",
+ * "Clinic / Panchakarma Centre". Null for Individual Customers, "Other" and
+ * unknown keys (they claim nothing, so there is nothing to show).
+ */
+export function identityLabelOf(key: string): string | null {
+  const category = byKey.get(key);
+  if (!category) return null;
+  const system = category.discipline ? disciplineWords[category.discipline] : undefined;
+  if (category.role === "yoga_teacher") return "Yoga Teacher";
+  if (category.role === "doctor" && system) return `${system} Doctor`;
+  if (category.role === "student" && system) return `${system} Student`;
+  return shortLabels[category.role] ?? null;
+}

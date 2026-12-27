@@ -24,8 +24,8 @@ Status: **PLANNED** unless noted. Items marked ⛔ wait for an owner decision (s
 - B5 DONE (2026-12-27) Composer rework: heading, required topic from the 12, topic suggestion, preview, community reminder. M.
 - B6 DONE (2026-12-27) Close comments ("Comments are closed."). S, Mig.
 - B7 DONE (2026-12-27) Visitor gate: 3 posts, blur the rest, "Join the Conversation". S-M.
-- B8 Tabs (For You, Following, Latest, Questions, Saved collections) and filters (discipline, posted by, date, trending, verified, unanswered, apply/reset, restore scroll). M-L.
-- B9 Identity layout (avatar, category and role label, self-declared mark, same on comments). M.
+- B8 DONE (2026-12-28) Tabs (For You, Following, Latest, Questions, Saved collections) and filters (discipline, posted by, date, trending, verified, unanswered, apply/reset, restore scroll). M-L.
+- B9 DONE (2026-12-28) Identity layout (avatar, category and role label, self-declared mark, same on comments). M.
 - B10 Block / Mute / Not Interested. M, Mig.
 - B11 Restricted clinical cases. M, Mig. ⛔ who is authorised.
 - B12 Comment media, video upload. M-L.

@@ -8,7 +8,14 @@ import { formValues, type FormState } from "@/server/admin/form";
 import { rateLimitRules, type RateLimitRule } from "@/server/auth/policy";
 import { hitRateLimit } from "@/server/auth/rate-limit";
 import { adminAccess, requireUser } from "@/server/auth/session";
+import {
+  createCollection,
+  deleteCollection,
+  moveSave,
+  renameCollection,
+} from "@/server/threads/collections";
 import { setFollow } from "@/server/threads/follows";
+import { setTopicFollow } from "@/server/threads/topics";
 import {
   addReply,
   appealThread,
@@ -237,4 +244,65 @@ export async function appealThreadAction(_: FormState, formData: FormData): Prom
   }
   revalidatePath("/doctor-talk", "layout");
   return { status: "success", message: copy.held.appealSent };
+}
+
+/** Follow or unfollow a topic (any signed-in member). */
+export async function followTopicAction(formData: FormData): Promise<void> {
+  const { user } = await requireUser("/doctor-talk");
+  const key = z.string().trim().min(1).max(64).safeParse(formData.get("topic"));
+  const follow = z.enum(["follow", "unfollow"]).safeParse(formData.get("intent"));
+  if (!key.success || !follow.success || !(await allowed(user.id, rateLimitRules.threadFollowPerUser))) return;
+  const result = await setTopicFollow(user.id, key.data, follow.data === "follow");
+  if (!result.ok) return;
+  revalidatePath("/doctor-talk", "layout");
+}
+
+const savedHref = (extra = "") => `/doctor-talk?feed=saved${extra}`;
+
+/** Make a named collection for saved talks; shows the collection, or the reason it failed. */
+export async function createCollectionAction(formData: FormData): Promise<void> {
+  const { user } = await requireUser("/doctor-talk?feed=saved");
+  if (!(await allowed(user.id, rateLimitRules.threadReactPerUser))) redirect(savedHref("&cerr=invalid"));
+  const result = await createCollection(user.id, formData.get("name"));
+  revalidatePath("/doctor-talk", "layout");
+  if (!result.ok) redirect(savedHref(`&cerr=${result.error}`));
+  redirect(savedHref(`&collection=${result.id}`));
+}
+
+export async function renameCollectionAction(formData: FormData): Promise<void> {
+  const { user } = await requireUser("/doctor-talk?feed=saved");
+  const id = idSchema.safeParse(formData.get("collectionId"));
+  if (!id.success || !(await allowed(user.id, rateLimitRules.threadReactPerUser))) redirect(savedHref());
+  const result = await renameCollection(user.id, id.data, formData.get("name"));
+  revalidatePath("/doctor-talk", "layout");
+  redirect(savedHref(`&collection=${id.data}${result.ok ? "" : `&cerr=${result.error}`}`));
+}
+
+export async function deleteCollectionAction(formData: FormData): Promise<void> {
+  const { user } = await requireUser("/doctor-talk?feed=saved");
+  const id = idSchema.safeParse(formData.get("collectionId"));
+  if (id.success && (await allowed(user.id, rateLimitRules.threadReactPerUser))) {
+    await deleteCollection(user.id, id.data);
+    revalidatePath("/doctor-talk", "layout");
+  }
+  redirect(savedHref());
+}
+
+/** File a saved talk in a collection ("" = take it out of its collection). */
+export async function moveSaveAction(formData: FormData): Promise<void> {
+  const { user } = await requireUser("/doctor-talk?feed=saved");
+  const threadId = idSchema.safeParse(formData.get("threadId"));
+  const raw = formData.get("collectionId");
+  const collectionId = raw === "" || raw === null ? null : idSchema.safeParse(raw);
+  const back = typeof formData.get("back") === "string" ? formData.get("back") : null;
+  if (
+    threadId.success &&
+    (collectionId === null || collectionId.success) &&
+    (await allowed(user.id, rateLimitRules.threadReactPerUser))
+  ) {
+    await moveSave(user.id, threadId.data, collectionId === null ? null : collectionId.data);
+    revalidatePath("/doctor-talk", "layout");
+  }
+  // Back to the same collection view, if the address is one of the feed's own.
+  redirect(typeof back === "string" && /^\/doctor-talk\?[A-Za-z0-9=&_.%+-]{0,300}$/.test(back) ? back : savedHref());
 }

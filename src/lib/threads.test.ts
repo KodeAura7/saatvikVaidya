@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { splitLinks, talkFeedHref, videoEmbed } from "./threads";
+import { authorIdentity, splitLinks, videoEmbed } from "./threads";
 
 // Pasted links in thread text: found, cleaned of sentence punctuation, and
 // only ever http or https.
@@ -86,13 +86,51 @@ describe("videoEmbed", () => {
   });
 });
 
-describe("talkFeedHref", () => {
-  it("keeps only the filters that are set", () => {
-    expect(
-      talkFeedHref({ feed: "latest", category: null, format: null, search: null, tag: null }),
-    ).toBe("/doctor-talk");
-    expect(
-      talkFeedHref({ feed: "saved", category: "kidney-care", format: "poll", search: "kapha & vata", tag: 7 }),
-    ).toBe("/doctor-talk?feed=saved&category=kidney-care&format=poll&q=kapha+%26+vata&tag=7");
+describe("authorIdentity", () => {
+  const base = { id: "u1", name: "Dr. Asha", isStaff: false, designation: null };
+
+  it("marks a verified doctor with the tick and a readable category", () => {
+    const author = authorIdentity({ ...base, userTypeKey: "doctor", verificationStatus: "approved", designation: "Panchakarma Consultant" });
+    expect(author).toMatchObject({
+      isDoctor: true,
+      verified: true,
+      selfDeclared: false,
+      categoryLabel: "Ayurveda Doctor",
+      roleText: "Panchakarma Consultant",
+      official: false,
+      followable: true,
+    });
+  });
+
+  it("calls an unverified professional self-declared and gives no tick", () => {
+    const author = authorIdentity({ ...base, userTypeKey: "yoga_doctor", verificationStatus: "pending" });
+    expect(author).toMatchObject({ verified: false, selfDeclared: true, categoryLabel: "Yoga Teacher", followable: false });
+  });
+
+  it("reads category labels for students, other systems and organisations", () => {
+    const label = (userTypeKey: string) =>
+      authorIdentity({ ...base, userTypeKey, verificationStatus: "approved" }).categoryLabel;
+    expect(label("student")).toBe("Ayurveda Student");
+    expect(label("unani_doctor")).toBe("Unani Doctor");
+    expect(label("allopathic_doctor")).toBe("Allopathic Doctor");
+    expect(label("therapist")).toBe("Therapist / Nursing Professional");
+    expect(label("hospital")).toBe("Hospital / Healthcare Centre");
+  });
+
+  it("claims nothing for a customer", () => {
+    const author = authorIdentity({ ...base, userTypeKey: "customer", verificationStatus: "none" });
+    expect(author).toMatchObject({ categoryLabel: null, selfDeclared: false, verified: false, followable: false });
+  });
+
+  it("flags a staff account as official, whatever its category", () => {
+    const author = authorIdentity({ ...base, userTypeKey: "customer", verificationStatus: "none", isStaff: true, designation: "Ignored" });
+    expect(author).toMatchObject({ official: true, verified: true, followable: true, categoryLabel: null, roleText: null, selfDeclared: false });
+  });
+
+  it("never carries private details", () => {
+    const author = authorIdentity({ ...base, userTypeKey: "doctor", verificationStatus: "approved" });
+    expect(Object.keys(author).sort()).toEqual(
+      ["categoryLabel", "followable", "id", "isDoctor", "name", "official", "roleText", "selfDeclared", "verified"].sort(),
+    );
   });
 });

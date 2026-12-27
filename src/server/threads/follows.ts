@@ -1,5 +1,6 @@
 import "server-only";
 import { z } from "zod";
+import { categoryOf } from "@/lib/categories";
 import {
   isVerifiedDoctor,
   profilePath,
@@ -44,6 +45,23 @@ const isDoctorRow = (row: PersonRow) =>
     userTypeKey: row.userType.key,
     verificationStatus: row.verificationStatus,
   });
+
+/**
+ * The user if they can be followed from a post: a verified professional of
+ * any category, or the official (staff) account. Verified doctors also have
+ * a profile page; the others are followed from their posts only.
+ */
+async function findFollowable(id: string): Promise<PersonRow | null> {
+  const row = await db.user.findUnique({
+    where: { id },
+    select: { ...personSelect, role: true },
+  });
+  if (!row) return null;
+  const verified =
+    row.verificationStatus === "approved" &&
+    (categoryOf(row.userType.key)?.requiresVerification ?? false);
+  return row.role === "admin" || verified ? row : null;
+}
 
 /** The user if they are a verified doctor (so they have a profile), else null. */
 async function findDoctor(id: string): Promise<PersonRow | null> {
@@ -107,7 +125,7 @@ export async function setFollow(
   const target = userId.safeParse(rawTargetId);
   if (!target.success) return { ok: false, error: "notFound" };
   if (target.data === followerId) return { ok: false, error: "self" };
-  const doctor = await findDoctor(target.data);
+  const doctor = await findFollowable(target.data);
   const follower = await db.user.findUnique({
     where: { id: followerId },
     select: { id: true, name: true },

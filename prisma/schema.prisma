@@ -82,6 +82,8 @@ enum VerificationStatus {
 
 model User {
   interests                  UserInterest[]
+  savedCollections           SavedCollection[]
+  topicFollows               ThreadTopicFollow[]
   id                         String                 @id @db.VarChar(64)
   /// First and last name as typed at sign-up (kept apart, spelling kept).
   /// `name` is always the two joined, because Better Auth needs one name.
@@ -2203,14 +2205,15 @@ model RecipeLine {
 /// not offered for new threads and drops out of the filters, and its threads
 /// stay under "Latest".
 model ThreadCategory {
-  id        Int      @id @default(autoincrement())
-  key       String   @unique @db.VarChar(64)
-  sortOrder Int      @default(0)
-  active    Boolean  @default(true)
-  name      String   @db.VarChar(80)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id        Int                 @id @default(autoincrement())
+  key       String              @unique @db.VarChar(64)
+  sortOrder Int                 @default(0)
+  active    Boolean             @default(true)
+  name      String              @db.VarChar(80)
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
   threads   Thread[]
+  followers ThreadTopicFollow[]
 
   @@index([active, sortOrder])
 }
@@ -2416,14 +2419,44 @@ model ThreadLike {
 
 /// A member saving a talk to read later. Private: only the member sees it.
 model ThreadSave {
-  threadId  Int
-  thread    Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
-  userId    String   @db.VarChar(64)
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
+  threadId     Int
+  thread       Thread           @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  userId       String           @db.VarChar(64)
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime         @default(now())
+  /// The member's named collection this save is filed in (null = not filed).
+  collectionId Int?
+  collection   SavedCollection? @relation(fields: [collectionId], references: [id], onDelete: SetNull)
 
   @@id([threadId, userId])
   @@index([userId, createdAt])
+  @@index([collectionId])
+}
+
+/// A named group of one member's saved talks (Dr. Talk > Saved). Private to
+/// the member; deleting it keeps the saves (they become "not filed").
+model SavedCollection {
+  id        Int          @id @default(autoincrement())
+  userId    String       @db.VarChar(64)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String       @db.VarChar(60)
+  createdAt DateTime     @default(now())
+  saves     ThreadSave[]
+
+  @@unique([userId, name])
+}
+
+/// A member following a Dr. Talk topic (a thread category). Feeds the
+/// "Following" tab and the "For You" ranking.
+model ThreadTopicFollow {
+  userId     String         @db.VarChar(64)
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId Int
+  category   ThreadCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  createdAt  DateTime       @default(now())
+
+  @@id([userId, categoryId])
+  @@index([categoryId])
 }
 
 model ThreadPollOption {

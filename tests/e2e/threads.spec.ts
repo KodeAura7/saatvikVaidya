@@ -418,9 +418,12 @@ test("admins manage Dr. Talk categories; doctors file and filter threads by them
   const title = `E2E category thread ${token}`;
   await page.goto("/doctor-talk");
   // UI v3 (v10): categories are the "All topics" drop-down in the filter panel.
-  const topics = page
-    .getByRole("region", { name: copy.filtersLabel })
-    .getByRole("combobox", { name: copy.v3.topic });
+  const openFilters = async () => {
+    const toggle = page.getByText(/^Filters( \(\d+\))?$/);
+    if (!(await page.getByRole("form", { name: copy.feed.filtersPanel }).isVisible())) await toggle.click();
+    return page.getByRole("form", { name: copy.feed.filtersPanel }).getByLabel(copy.feed.groups.topic);
+  };
+  let topics = await openFilters();
   await expect(topics.getByRole("option", { name })).toHaveCount(1);
   const dialog = await openComposer(page);
   const select = dialog.getByLabel(copy.v3.topic);
@@ -438,11 +441,16 @@ test("admins manage Dr. Talk categories; doctors file and filter threads by them
   await expect(page.getByRole("article", { name: title }).getByText(name)).toBeVisible();
 
   await page.goto("/doctor-talk");
+  await page.goto("/doctor-talk");
+  topics = await openFilters();
   await topics.selectOption({ label: name });
-  await expect(page).toHaveURL(/\?category=/);
-  await expect(topics.locator("option:checked")).toHaveText(name);
+  await page.getByRole("button", { name: copy.feed.apply }).click();
+  await expect(page).toHaveURL(/category=/);
   await expect(page.getByRole("article", { name: title })).toBeVisible();
+  topics = await openFilters();
+  await expect(topics.locator("option:checked")).toHaveText(name);
   await topics.selectOption({ label: "Clinical Discussion" });
+  await page.getByRole("button", { name: copy.feed.apply }).click();
   await expect(page.getByRole("article", { name: title })).toHaveCount(0);
   expect(await horizontalOverflow(page)).toBe(0);
   expect(await axeViolations(page)).toEqual([]);
@@ -453,6 +461,7 @@ test("admins manage Dr. Talk categories; doctors file and filter threads by them
     data: { active: false },
   });
   await page.goto("/doctor-talk");
+  topics = await openFilters();
   await expect(topics.getByRole("option", { name })).toHaveCount(0);
   await expect(page.getByRole("article", { name: title })).toBeVisible();
   expect(errors).toEqual([]);

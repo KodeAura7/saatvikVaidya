@@ -34,22 +34,25 @@ test("a member searches, filters by format and saves a talk", async ({ page, bas
   await signInAs(page, baseURL!, { role: "user" });
   await page.goto("/doctor-talk");
 
-  const filters = page.getByRole("region", { name: copy.filtersLabel });
-  await expect(filters.getByRole("link", { name: copy.latest })).toHaveAttribute("aria-current", "page");
-  await expect(filters.getByRole("link", { name: copy.filters.saved })).toBeVisible();
-  await expect(filters.getByLabel(copy.v3.topic)).toBeVisible();
+  const tabs = page.getByRole("navigation", { name: copy.feed.tabsLabel });
+  await expect(tabs.getByRole("link", { name: copy.feed.tabs.for_you })).toHaveAttribute("aria-current", "page");
+  await expect(tabs.getByRole("link", { name: copy.feed.tabs.saved })).toBeVisible();
   expect(await horizontalOverflow(page)).toBe(0);
   expect(await axeViolations(page)).toEqual([]);
 
   // Search finds both talks, in any case.
-  const search = filters.getByRole("searchbox", { name: copy.filters.search });
+  const search = page.getByRole("searchbox", { name: copy.feed.searchLabel });
   await search.fill(word.toLowerCase());
   await search.press("Enter");
   await expect(page).toHaveURL(new RegExp(`q=${word.toLowerCase()}`));
   await expect(page.getByRole("article")).toHaveCount(2);
 
-  // "Poll" narrows it to the poll, keeping the search.
-  await filters.getByLabel(copy.filters.format).selectOption("poll");
+  // Content Type "Poll" (in More filters) narrows it to the poll, keeping the search.
+  await page.getByText(copy.feed.filtersToggle(0), { exact: true }).click();
+  const panel = page.getByRole("form", { name: copy.feed.filtersPanel });
+  await panel.getByText(copy.feed.groups.more).click();
+  await panel.getByRole("radio", { name: copy.filters.formats.poll }).check();
+  await panel.getByRole("button", { name: copy.feed.apply }).click();
   await expect(page).toHaveURL(/format=poll/);
   await expect(page.getByRole("article")).toHaveCount(1);
   const pollTalk = page.getByRole("article", { name: `E2E ${word} poll talk` });
@@ -61,11 +64,8 @@ test("a member searches, filters by format and saves a talk", async ({ page, bas
     "aria-pressed",
     "true",
   );
-  await filters.getByRole("link", { name: copy.filters.clear }).click();
-  await expect(page).toHaveURL(/\/doctor-talk$/);
-  await page.getByRole("region", { name: copy.filtersLabel }).getByRole("link", { name: copy.filters.saved }).click();
+  await tabs.getByRole("link", { name: copy.feed.tabs.saved }).click();
   await expect(page).toHaveURL(/feed=saved/);
-  await expect(page.getByRole("article")).toHaveCount(1);
   await expect(page.getByRole("article", { name: `E2E ${word} poll talk` })).toBeVisible();
   expect(errors).toEqual([]);
 });
