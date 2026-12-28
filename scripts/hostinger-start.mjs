@@ -80,6 +80,10 @@ if (seededCheck.status === 10) {
   summary.push("starting content already there");
 }
 
+// Idempotent: adds the Dr. Talk tag library to a database that was seeded
+// before it existed (the full seed is not re-run on a live database).
+run("Loading the Dr. Talk tag library", ["db:seed:tags"]);
+
 const email = process.env.ADMIN_EMAIL;
 if (email && process.env.ADMIN_PASSWORD) {
   const name = `admin-${createHash("sha256").update(email.toLowerCase()).digest("hex").slice(0, 16)}`;
