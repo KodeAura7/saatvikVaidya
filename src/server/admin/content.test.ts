@@ -234,6 +234,62 @@ describe("brands", () => {
     });
   });
 
+  it("saves the professional discount rule in paise and logs before and after", async () => {
+    const created = await createContent("brand", "rule-brand", brandInputSchema.parse(brandForm), adminId);
+    if (!created.ok) throw new Error("create failed");
+    expect(await db.brand.findUnique({ where: { id: created.id } })).toMatchObject({
+      proDiscountPercent: null,
+      proDiscountAbovePercent: null,
+      proDiscountThresholdPaise: null,
+    });
+    await updateContent(
+      "brand",
+      created.id,
+      brandInputSchema.parse({
+        ...brandForm,
+        proDiscountPercent: "35",
+        proDiscountAbovePercent: "40",
+        proDiscountThresholdRupees: "10000",
+      }),
+      adminId,
+    );
+    expect(await db.brand.findUnique({ where: { id: created.id } })).toMatchObject({
+      proDiscountPercent: 35,
+      proDiscountAbovePercent: 40,
+      proDiscountThresholdPaise: 1_000_000,
+    });
+    const log = await db.adminLog.findFirstOrThrow({
+      where: { action: "brand.update", resourceId: String(created.id) },
+      orderBy: { id: "desc" },
+    });
+    expect(log.changes).toMatchObject({
+      proDiscountPercent: { from: null, to: 35 },
+      proDiscountAbovePercent: { from: null, to: 40 },
+      proDiscountThresholdPaise: { from: null, to: 1_000_000 },
+    });
+    // Clearing all three goes back to no brand rule.
+    await updateContent("brand", created.id, brandInputSchema.parse(brandForm), adminId);
+    expect(await db.brand.findUnique({ where: { id: created.id } })).toMatchObject({
+      proDiscountPercent: null,
+      proDiscountAbovePercent: null,
+      proDiscountThresholdPaise: null,
+    });
+  });
+
+  it("refuses an unusable discount rule with the field's message", () => {
+    const errors = (rule: Record<string, string>) => {
+      const result = brandInputSchema.safeParse({ ...brandForm, ...rule });
+      return result.success ? null : fieldErrorsOf(result.error);
+    };
+    expect(errors({ proDiscountPercent: "101" })).toHaveProperty("proDiscountPercent");
+    expect(errors({ proDiscountPercent: "12.5" })).toHaveProperty("proDiscountPercent");
+    expect(errors({ proDiscountAbovePercent: "40", proDiscountThresholdRupees: "100" })).toHaveProperty("proDiscountPercent");
+    expect(errors({ proDiscountPercent: "35", proDiscountAbovePercent: "40" })).toHaveProperty("proDiscountThresholdRupees");
+    expect(errors({ proDiscountPercent: "35", proDiscountThresholdRupees: "100" })).toHaveProperty("proDiscountAbovePercent");
+    expect(errors({ proDiscountPercent: "35", proDiscountAbovePercent: "40", proDiscountThresholdRupees: "0" })).toHaveProperty("proDiscountThresholdRupees");
+    expect(errors({ proDiscountPercent: "40" })).toBeNull();
+  });
+
   it("needs a monogram of up to 4 characters and a known colour", () => {
     expect(brandInputSchema.safeParse({ ...brandForm, monogram: "" }).success).toBe(false);
     expect(brandInputSchema.safeParse({ ...brandForm, monogram: "ABCDE" }).success).toBe(false);
