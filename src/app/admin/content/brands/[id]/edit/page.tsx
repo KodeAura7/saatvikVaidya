@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { BrandForm } from "@/components/admin/brand-form";
 import { AdminPageHeader } from "@/components/admin/page-header";
 import { admin as copy } from "@/content/admin";
+import { paiseToRupeeInput } from "@/lib/format";
 import { getBrand } from "@/server/admin/content";
 import { fieldValuesOf, intId } from "@/server/admin/form";
 import { requireAdmin } from "@/server/auth/session";
@@ -26,7 +27,13 @@ export default async function EditBrandPage({
       <BrandForm
         mode="edit"
         action={updateBrandAction.bind(null, brand.id)}
-        initial={fieldValuesOf(brand)}
+        initial={{
+          ...fieldValuesOf(brand),
+          proDiscountThresholdRupees:
+            brand.proDiscountThresholdPaise === null
+              ? ""
+              : paiseToRupeeInput(brand.proDiscountThresholdPaise),
+        }}
       />
     </>
   );

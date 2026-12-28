@@ -56,6 +56,14 @@ function afterChange(kind: ContentKind | "quiz") {
   // The homepage reads the quiz schedule on every visit, so there is nothing to refresh.
   if (kind !== "quiz") updateTag(contentTags.home);
   revalidatePath("/admin", "layout");
+  // A brand's professional discount changes prices on product pages, the
+  // listing, the cart and checkout.
+  if (kind === "brand") {
+    revalidatePath("/products", "layout");
+    revalidatePath("/launch", "layout");
+    revalidatePath("/cart");
+    revalidatePath("/checkout");
+  }
 }
 
 /** The course form's tabs, sent as one JSON field. Null when it can't be read. */

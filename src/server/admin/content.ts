@@ -6,6 +6,11 @@ import { courses as coursesCopy } from "@/content/courses";
 import type { Prisma } from "@/generated/prisma/client";
 import { gstRates } from "@/lib/catalogue";
 import { courseBuilderLimits, courseOfferStates } from "@/lib/course-sections";
+import {
+  parseBrandRule,
+  type BrandRuleField,
+  type BrandRuleProblem,
+} from "@/lib/brand-rule";
 import { courseLimits } from "@/lib/courses";
 import { db } from "@/server/db";
 import {
@@ -111,20 +116,55 @@ export async function getReel(id: number) {
 
 const brandErrors = copy.brands.errors;
 
-export const brandInputSchema = z.object({
-  name: requiredText(80, check),
-  monogram: requiredText(4, check),
-  logoSrc: optionalMediaPath(brandErrors.path),
-  tone: z.enum(tones, { error: check }),
-  eyebrow: requiredText(80, check),
-  description: requiredText(300, check),
-  linkLabel: requiredText(80, check),
-  linkHref: optionalLinkTarget(brandErrors.link),
-  featured: checkbox,
-  /** A partner brand sold alongside our own: Inventory reports split by it. */
-  isPartner: checkbox,
-  ...placement,
-});
+const ruleErrors = copy.brands.form.discount.errors;
+
+/** A typed rule value: text, trimmed; missing is blank. */
+const ruleText = z.preprocess((value) => (typeof value === "string" ? value.trim() : ""), z.string().max(20, ruleErrors.percent));
+
+export const brandInputSchema = z
+  .object({
+    name: requiredText(80, check),
+    monogram: requiredText(4, check),
+    logoSrc: optionalMediaPath(brandErrors.path),
+    tone: z.enum(tones, { error: check }),
+    eyebrow: requiredText(80, check),
+    description: requiredText(300, check),
+    linkLabel: requiredText(80, check),
+    linkHref: optionalLinkTarget(brandErrors.link),
+    featured: checkbox,
+    /** A partner brand sold alongside our own: Inventory reports split by it. */
+    isPartner: checkbox,
+    ...placement,
+    /** The professional discount rule as typed (brand-rule.ts); all blank: none. */
+    proDiscountPercent: ruleText,
+    proDiscountAbovePercent: ruleText,
+    proDiscountThresholdRupees: ruleText,
+  })
+  .transform((input, ctx) => {
+    const { proDiscountPercent, proDiscountAbovePercent, proDiscountThresholdRupees, ...rest } = input;
+    const parsed = parseBrandRule({
+      percent: proDiscountPercent,
+      abovePercent: proDiscountAbovePercent,
+      thresholdRupees: proDiscountThresholdRupees,
+    });
+    if (!parsed.ok) {
+      const fields = {
+        percent: "proDiscountPercent",
+        abovePercent: "proDiscountAbovePercent",
+        thresholdRupees: "proDiscountThresholdRupees",
+      } as const;
+      for (const [field, problem] of Object.entries(parsed.errors) as [BrandRuleField, BrandRuleProblem][]) {
+        ctx.issues.push({ code: "custom", message: ruleErrors[problem], path: [fields[field]], input });
+      }
+      return z.NEVER;
+    }
+    return {
+      ...rest,
+      proDiscountPercent: parsed.rule?.percent ?? null,
+      proDiscountAbovePercent: parsed.rule?.abovePercent ?? null,
+      proDiscountThresholdPaise: parsed.rule?.thresholdPaise ?? null,
+    };
+  });
 
 export type BrandInput = z.infer<typeof brandInputSchema>;
 

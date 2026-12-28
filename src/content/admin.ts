@@ -697,6 +697,31 @@ export const admin = {
         basics: "Basics",
         link: "Link",
         placement: "Placement",
+        discount: "Professional discount for approved professionals, institutions and trade",
+      },
+      discount: {
+        intro:
+          "Replaces each product's own professional price for this brand. Customers, guests and professionals not yet approved always pay MRP. Leave all three fields empty for no brand rule: the per-product professional prices then apply.",
+        percent: "Discount up to the threshold (%)",
+        percentHelp: "Whole number, 0 to 100. Applies when the cart MRP is at or below the threshold.",
+        abovePercent: "Discount above the threshold (%)",
+        abovePercentHelp: "Whole number, 0 to 100. Applies once the cart MRP goes over the threshold.",
+        thresholdRupees: "Cart MRP threshold (Rs)",
+        thresholdRupeesHelp:
+          "In rupees, up to 2 decimals. The threshold is inclusive: at exactly this cart MRP the first rate applies, and the second only above it. The cart MRP adds up MRP x quantity of every item from brands with a rule.",
+        noRule: "No brand rule: per-product professional prices apply.",
+        exampleLabel: "Example",
+        exampleFlat: (percent: number) => `${percent}% off MRP at any cart MRP`,
+        exampleStepped: (at: string, atRate: number, over: string, overRate: number) =>
+          `Cart MRP ${at} → ${atRate}%; ${over} → ${overRate}%`,
+        warnStepsDown: "The rate above the threshold is lower than the first rate. Check this is what you want.",
+        errors: {
+          percent: "Enter a whole number from 0 to 100.",
+          needsPercent: "Enter the first discount, or clear all three fields for no brand rule.",
+          needsPair: "Enter the discount above the threshold too, or clear the threshold.",
+          needsThreshold: "Enter the cart MRP threshold too, or clear the rate above it.",
+          threshold: "Enter an amount above 0 in rupees, with at most 2 decimals.",
+        },
       },
     },
     errors: {
