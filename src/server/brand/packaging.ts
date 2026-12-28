@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { brand as copy } from "@/content/brand";
 import { isContactNumber } from "@/lib/brand";
+import { indianStateCodes } from "@/lib/india";
 import { isHexColour, profileLimits } from "@/lib/label";
 import { blankToNull, optionalText, requiredText } from "@/server/admin/form";
 
@@ -63,6 +64,16 @@ export const profileSchema = z.object({
       errors.marketedByPin,
     ),
   ),
+  marketedByLocality: line(profileLimits.marketedByLocality, errors.marketedByAddress),
+  marketedByCity: line(profileLimits.marketedByCity, errors.marketedByAddress),
+  marketedByDistrict: line(profileLimits.marketedByDistrict, errors.marketedByAddress),
+  marketedByState: z.preprocess(
+    blankToNull,
+    z
+      .string({ error: errors.marketedByAddress })
+      .refine((code) => (indianStateCodes as readonly string[]).includes(code), errors.marketedByAddress)
+      .nullable(),
+  ),
   contactEmail: z.preprocess(
     tidy,
     optionalText(profileLimits.contactEmail, errors.contactEmail).refine(
@@ -87,6 +98,10 @@ export const profileFields = [
   "marketedByAddress",
   "contactPhone",
   "marketedByPin",
+  "marketedByLocality",
+  "marketedByCity",
+  "marketedByDistrict",
+  "marketedByState",
   "contactEmail",
   "licenceNumbers",
   "primaryColour",

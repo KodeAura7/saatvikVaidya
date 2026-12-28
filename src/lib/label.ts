@@ -8,6 +8,8 @@
 // Launch cart line starts from the profile, fitted to the product's spec,
 // and may override any field for that one product.
 
+import { composeAddress } from "@/lib/pin-address";
+
 /** Every field a label can carry, in the order they are shown. */
 export const labelFields = [
   "brandName",
@@ -84,6 +86,11 @@ export type LabelProfile = {
   longDescription: string | null;
   marketedByName: string | null;
   marketedByAddress: string | null;
+  /** Where the address is (from the PIN lookup form); added to the printed address. */
+  marketedByLocality?: string | null;
+  marketedByCity?: string | null;
+  marketedByDistrict?: string | null;
+  marketedByState?: string | null;
   contactPhone: string | null;
   licenceNumbers: string | null;
 };
@@ -147,7 +154,7 @@ export function defaultLabelValues(
     ingredients: product.ingredients,
     usage: product.dosage,
     marketedByName: profile.marketedByName,
-    marketedByAddress: profile.marketedByAddress,
+    marketedByAddress: composeMarketedByAddress(profile),
     contactPhone: profile.contactPhone,
     licenceNumbers: profile.licenceNumbers,
   };
@@ -226,6 +233,10 @@ export const profileLimits = {
   marketedByAddress: 300,
   contactPhone: 20,
   marketedByPin: 6,
+  marketedByLocality: 120,
+  marketedByCity: 100,
+  marketedByDistrict: 100,
+  marketedByState: 4,
   contactEmail: 120,
   licenceNumbers: 300,
   colour: 7,
@@ -252,3 +263,15 @@ export type LabelSnapshot = {
   /** The MRP the customer prints on one pack, in paise. */
   packMrpPaise?: number;
 };
+
+/** The printed "Marketed by" address: the complete address plus where it is. */
+function composeMarketedByAddress(profile: LabelProfile): string | null {
+  if (!profile.marketedByAddress) return null;
+  return composeAddress({
+    address: profile.marketedByAddress,
+    locality: profile.marketedByLocality,
+    city: profile.marketedByCity,
+    district: profile.marketedByDistrict,
+    state: profile.marketedByState,
+  });
+}

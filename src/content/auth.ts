@@ -80,6 +80,10 @@ export const authErrors = {
   PASSWORD_TOO_COMMON:
     "That password is too common and easy to guess. Choose another one.",
   INVALID_USER_TYPE: "Choose who you are from the list.",
+  // Shown openly on purpose (owner decision, docs/PLAN.md security notes):
+  // the form then offers Sign In and Forgot Password instead of a second account.
+  ALREADY_REGISTERED_EMAIL: "This email is already registered.",
+  ALREADY_REGISTERED_MOBILE: "This mobile number is already registered.",
   TERMS_NOT_ACCEPTED: "Please accept the terms to continue.",
   INVALID_EMAIL_OR_PASSWORD:
     "That email and password don't match. Try again or reset your password.",

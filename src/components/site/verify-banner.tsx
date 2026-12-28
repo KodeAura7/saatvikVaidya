@@ -9,7 +9,7 @@ import { verification } from "@/content/verification";
  * Asks a signed-in professional to verify their account. Hidden on /account,
  * where the status card and the upload form already are.
  */
-export function VerifyBanner({ state }: { state: "needed" | "review" | "rejected" }) {
+export function VerifyBanner({ state }: { state: "needed" | "review" | "info_required" | "rejected" }) {
   const pathname = usePathname();
   if (pathname === "/account" || pathname.startsWith("/account/")) return null;
   const copy = verification.banner[state];
@@ -26,7 +26,7 @@ export function VerifyBanner({ state }: { state: "needed" | "review" | "rejected
           <span className="max-sm:hidden">{copy.detail}</span>
         </p>
         <Link
-          href="/account#account-status"
+          href={state === "review" ? "/account#account-status" : "/account/professional"}
           className="inline-flex min-h-7.5 shrink-0 items-center gap-1 font-bold underline-offset-2 hover:underline"
         >
           {copy.cta}

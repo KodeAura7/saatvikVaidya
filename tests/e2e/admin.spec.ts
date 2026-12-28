@@ -213,9 +213,9 @@ test.describe("as an admin", () => {
 
     await expect(heading(page)).toHaveText(name);
     await expect(page.getByRole("status").filter({ hasText: copy.common.notices.created }).first()).toBeVisible();
-    // A new professional starts as pending.
+    // A new professional starts as incomplete (Step 2 not submitted yet).
     await expect(
-      main(page).getByText(copy.users.status.pending, { exact: true }),
+      main(page).getByText(copy.users.status.incomplete, { exact: true }),
     ).toBeVisible();
 
     await main(page).getByRole("link", { name: copy.userDetail.edit }).click();

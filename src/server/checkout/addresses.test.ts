@@ -94,6 +94,26 @@ describe("parseAddress", () => {
     });
   });
 
+  it("keeps the locality and district a user typed (including an unlisted village)", () => {
+    const result = parseAddress({ ...validAddress, locality: " Kharadi Gaon ", district: "Pune", city: "Pune" });
+    expect(result).toMatchObject({ success: true, data: { locality: "Kharadi Gaon", district: "Pune", city: "Pune" } });
+    expect(parseAddress({ ...validAddress, locality: "", district: "" })).toMatchObject({
+      success: true,
+      data: { locality: undefined, district: undefined },
+    });
+  });
+
+  it("limits the locality and district lengths", () => {
+    expect(parseAddress({ ...validAddress, locality: "x".repeat(121) })).toEqual({
+      success: false,
+      fieldErrors: { locality: errors.locality },
+    });
+    expect(parseAddress({ ...validAddress, district: "x".repeat(101) })).toEqual({
+      success: false,
+      fieldErrors: { district: errors.district },
+    });
+  });
+
   it("refuses a PIN code that isn't in the chosen state", () => {
     expect(parseAddress({ ...validAddress, state: "DL" })).toEqual({
       success: false,
@@ -103,6 +123,20 @@ describe("parseAddress", () => {
 });
 
 describe("saved addresses", () => {
+  it("stores the locality and district, and an older address without them still reads", async () => {
+    const userId = await makeUser(db);
+    const result = parseAddress({ ...validAddress, locality: "Shivajinagar", district: "Pune" });
+    if (!result.success) throw new Error("fixture should be valid");
+    const created = await createAddress(userId, result.data);
+    if (!created.ok) throw new Error("not created");
+    expect(await findAddress(userId, created.id)).toMatchObject({ locality: "Shivajinagar", district: "Pune" });
+    await db.address.create({
+      data: { userId, name: "Old", phone: "+919876543210", line1: "1 Road", city: "Pune", state: "MH", pincode: "411001" },
+    });
+    const old = (await listAddresses(userId)).find((a) => a.name === "Old");
+    expect(old).toMatchObject({ locality: null, district: null });
+  });
+
   const parsed = () => {
     const result = parseAddress(validAddress);
     if (!result.success) throw new Error("fixture should be valid");

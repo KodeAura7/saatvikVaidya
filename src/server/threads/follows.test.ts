@@ -20,7 +20,7 @@ beforeAll(async () => {
   await clearContentTables(db);
   await seedDatabase(db);
   categoryId = (
-    await db.threadCategory.findUniqueOrThrow({ where: { key: "kidney-care" } })
+    await db.threadCategory.findUniqueOrThrow({ where: { key: "clinical-discussion" } })
   ).id;
 });
 
@@ -185,6 +185,6 @@ describe("updates from followed doctors", () => {
     const dr = await doctor();
     await post(dr, "With author id");
     const [thread] = await listThreads(dr);
-    expect(thread!.author).toEqual({ id: dr, name: `Name ${dr}`, isDoctor: true });
+    expect(thread!.author).toMatchObject({ id: dr, name: `Name ${dr}`, isDoctor: true });
   });
 });

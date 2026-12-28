@@ -27,7 +27,7 @@ const valid = { categoryId: 0, title: "My talk", body: "Details of the talk here
 beforeAll(async () => {
   await clearContentTables(db);
   await seedDatabase(db);
-  valid.categoryId = (await db.threadCategory.findUniqueOrThrow({ where: { key: "kidney-care" } })).id;
+  valid.categoryId = (await db.threadCategory.findUniqueOrThrow({ where: { key: "clinical-discussion" } })).id;
 });
 beforeEach(async () => {
   await clearAuthTables(db);
@@ -197,10 +197,10 @@ describe("hide and report", () => {
     const reader = await doctor();
     const made = await createThread(author, valid);
     if (!made.ok) throw new Error("create failed");
-    expect((await reportThread(reader, made.id, "Spam or promotion")).ok).toBe(true);
-    expect((await reportThread(reader, made.id, "Abusive content")).ok).toBe(true);
+    expect((await reportThread(reader, made.id, "Spam or Repeated Content")).ok).toBe(true);
+    expect((await reportThread(reader, made.id, "Abusive or Offensive Language")).ok).toBe(true);
     expect(await db.threadReport.count({ where: { threadId: made.id } })).toBe(1);
     expect((await reportThread(reader, made.id, "nonsense")).ok).toBe(false);
-    expect(await reportThread(reader, 999999, "Spam or promotion")).toEqual({ ok: false, error: "notFound" });
+    expect(await reportThread(reader, 999999, "Spam or Repeated Content")).toEqual({ ok: false, error: "notFound" });
   });
 });

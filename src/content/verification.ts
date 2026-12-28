@@ -38,7 +38,18 @@ export const verification = {
       label: "Clinic registration",
       help: "The registration certificate of your clinic or hospital.",
     },
+    role_proof: {
+      label: "Proof of role",
+      help: "An appointment letter, employer ID or similar document showing your employer and role.",
+    },
+    institution_proof: {
+      label: "Institution proof",
+      help: "A document showing your institution's name and recognition (for example an affiliation or approval letter).",
+    },
   } satisfies Record<DocumentType, { label: string; help: string }>,
+
+  /** What a submitted profile is called in messages. */
+  profileLabel: "Professional profile",
 
   /** Clinics and stockists also give a phone number (src/lib/verification.ts). */
   phoneLabel: "Phone number",
@@ -58,45 +69,57 @@ export const verification = {
   /** The status card on /account, by where the professional is in the flow. */
   state: {
     needed: {
-      badge: "Documents needed",
-      text: "Upload the documents below so our team can verify your account. Until then you see retail prices (MRP).",
+      badge: "Incomplete",
+      text: "Finish your professional profile and upload your documents so our team can verify your account. Your progress is saved. Until then you see retail prices (MRP).",
     },
     review: {
       badge: "Pending review",
-      text: "Thanks, your documents are with our team. We'll let you know once they're checked. Until then you see retail prices (MRP).",
+      text: "Thanks, your profile is with our team. We'll let you know once it's checked. Until then you see retail prices (MRP).",
+    },
+    info_required: {
+      badge: "Additional information required",
+      text: "Our team asked for a correction. Update the marked items and press Resubmit. Everything else you entered is kept.",
     },
     approved: {
       badge: "Verified",
-      text: "Our team has verified your documents. Professional prices are unlocked for your account.",
+      text: "Our team has verified your profile. The benefits of your approved role are unlocked.",
     },
     rejected: {
-      badge: "Not approved",
-      text: "We couldn't verify your documents. Please upload corrected documents below and we'll check them again.",
+      badge: "Declined",
+      text: "We couldn't verify your profile. See the reason below. You can correct it and submit again, or contact support.",
     },
   },
   /** The banner shown across the site until the account is verified. */
   banner: {
     label: "Account verification",
     needed: {
-      title: "Verify your account and get the benefits.",
-      detail: "Upload your documents to unlock professional prices and more.",
-      cta: "Verify now",
+      title: "Continue your professional profile.",
+      detail: "Complete it to unlock professional prices and more.",
+      cta: "Continue My Profile",
     },
     review: {
       title: "Your verification is under review.",
-      detail: "We'll let you know once our team has checked your documents.",
+      detail: "We'll let you know once our team has checked your profile.",
       cta: "View status",
     },
+    info_required: {
+      title: "We need a few corrections.",
+      detail: "Update the marked items and resubmit your profile.",
+      cta: "Resubmit",
+    },
     rejected: {
-      title: "Your account isn't verified yet.",
-      detail: "Please upload corrected documents so we can check them again.",
-      cta: "Fix documents",
+      title: "Your profile was declined.",
+      detail: "See the reason, correct it and submit again, or contact support.",
+      cta: "View reason",
     },
   },
   submittedOn: (date: string) => `Submitted on ${date}`,
   reasonTitle: "Reason from our team",
+  correctionTitle: "What our team asked you to correct",
+  supportLine: "Need help? Contact our support team.",
   noReason: "No reason was given. Call us if you're not sure what to change.",
-  reuploadPrompt: "Upload a corrected file for each document that needs it.",
+  noCorrectionText: "Please review the marked items.",
+  reuploadPrompt: "Correct your profile and documents below, then submit again.",
 
   documentsTitle: "Your documents",
   documentsIntro: (maxSize: string) =>
@@ -121,7 +144,7 @@ export const verification = {
   cancel: "Cancel",
   previewAlt: (label: string) => `Preview of your ${label}`,
   uploaded: (label: string) => `${label} uploaded.`,
-  submitted: "All documents are in. Our team will review them soon.",
+  submitted: "All documents are in. Submit your profile so our team can review it.",
 
   errors: {
     tooLarge: (maxSize: string) =>
@@ -144,7 +167,7 @@ export const verification = {
       line: (document: string, complete: boolean) =>
         `Thank you. We've received your ${document}. ${
           complete
-            ? "All your documents are in, and our team will review them soon. We'll email you as soon as it's done."
+            ? "All your documents are in. Submit your profile from My account so our team can start the review."
             : "Please upload the remaining documents from My account so we can start the review."
         }`,
       button: "Go to My account",
@@ -166,6 +189,16 @@ export const verification = {
       line: "Our team has verified your documents. Professional prices are now unlocked for your account.",
       button: "Shop with professional prices",
       sms: "Saatvik Vaidya: your account is verified. Professional prices are now unlocked.",
+    },
+    corrections: {
+      subject: "We need a few corrections to your profile",
+      heading: "We need a few corrections.",
+      reason: "What to correct",
+      fields: (count: number) =>
+        `${count} ${count === 1 ? "item is" : "items are"} marked in your profile. Everything else you entered is kept.`,
+      line: "Please update the marked items and press Resubmit. Your other details are saved.",
+      button: "Open my profile",
+      sms: "Saatvik Vaidya: we need a few corrections to your profile. Please see My account and resubmit.",
     },
     rejected: {
       subject: "We couldn't verify your documents",

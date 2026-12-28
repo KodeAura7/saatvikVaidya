@@ -1,15 +1,21 @@
 import "server-only";
+import { threads as copy } from "@/content/threads";
 import { logAdminAction, type AdminAction } from "@/server/admin/audit";
 import { db } from "@/server/db";
-import type { ReportTarget } from "@/server/threads/auto-hide";
+import { moderationLimits, type ReviewDecision, type ThreadStatus } from "@/lib/threads";
+import { sendTalkDecision } from "@/server/notify/talk";
+import { createNotification } from "@/server/notifications/notifications";
 import { deleteThread } from "@/server/threads/threads";
 
-// Reports of Dr. Talk talks and replies. Members report (see reportThread and
-// reportReply); enough different members hide the content at once; a
-// moderator then hides it for good, restores it, deletes it or dismisses the
-// reports. A report is open until a moderator has dealt with it.
+// Reports and review of Dr. Talk talks and replies. Members report (see
+// reportThread and reportReply); a report only queues the content, and the
+// number of reports never decides anything. A reviewer (an admin with the
+// content permission) then records a decision on a talk (Published, Changes
+// needed, Not published, or hold it Under review), each with the reviewer,
+// reason and time logged and the author told; or hides, restores, deletes
+// or dismisses. A report is open until a reviewer has dealt with it.
 
-export type { ReportTarget };
+export type ReportTarget = "thread" | "reply";
 
 export type ReportQueueStatus = "open" | "actioned";
 
@@ -23,10 +29,19 @@ export type ReportedItem = {
   /** The talk's details or the reply's text, cut for the list. */
   preview: string;
   hidden: boolean;
+  /** Talks only: where the talk is in review. */
+  status: ThreadStatus | null;
+  statusReason: string | null;
+  /** The author's appeal of a "Not published" decision, waiting for a reviewer. */
+  appeal: { text: string; pending: boolean } | null;
+  /** Talks only: the latest review decisions, newest first. */
+  history: { decision: ThreadStatus; reason: string | null; reviewer: string | null; at: Date }[];
   reportCount: number;
   /** Reasons with how many members gave each, most given first. */
   reasons: { reason: string; count: number }[];
   reporters: string[];
+  /** The optional notes reporters added. */
+  contexts: string[];
   latestReportAt: Date;
 };
 
@@ -36,9 +51,14 @@ const queueLimit = 200;
 const clip = (text: string) =>
   text.length <= previewChars ? text : `${text.slice(0, previewChars - 1)}…`;
 
-type ReportRow = { reason: string; createdAt: Date; reporter: { name: string } };
+type ReportRow = {
+  reason: string;
+  context: string | null;
+  createdAt: Date;
+  reporter: { name: string };
+};
 
-function summarise(reports: ReportRow[]) {
+function summarise(reports: ReportRow[], fallback: Date) {
   const counts = new Map<string, number>();
   for (const { reason } of reports) counts.set(reason, (counts.get(reason) ?? 0) + 1);
   return {
@@ -46,8 +66,12 @@ function summarise(reports: ReportRow[]) {
     reasons: [...counts]
       .map(([reason, count]) => ({ reason, count }))
       .sort((a, b) => b.count - a.count),
+    // Only reviewers see who reported and what they added; never the author.
     reporters: reports.map((report) => report.reporter.name),
-    latestReportAt: new Date(Math.max(...reports.map((report) => report.createdAt.getTime()))),
+    contexts: reports.flatMap((report) => (report.context ? [report.context] : [])),
+    latestReportAt: reports.length
+      ? new Date(Math.max(...reports.map((report) => report.createdAt.getTime())))
+      : fallback,
   };
 }
 
@@ -62,20 +86,37 @@ export async function listReportedItems(
   const reportSelect = {
     where: { status },
     orderBy: { createdAt: "asc" },
-    select: { reason: true, createdAt: true, reporter: { select: { name: true } } },
+    select: { reason: true, context: true, createdAt: true, reporter: { select: { name: true } } },
   } as const;
   const hiddenOnly = status === "actioned" ? { hidden: true } : {};
   const [threads, replies] = await Promise.all([
     db.thread.findMany({
-      where: { reports: { some: { status } }, ...hiddenOnly },
+      where: {
+        // Waiting talks: reported, held for review, or with an appeal to decide.
+        OR: [
+          { reports: { some: { status } } },
+          ...(status === "open" ? [{ status: "under_review" as const }, { appealStatus: "pending" as const }] : []),
+        ],
+        ...hiddenOnly,
+      },
       take: queueLimit,
       select: {
         id: true,
         title: true,
         body: true,
         hidden: true,
+        status: true,
+        statusReason: true,
+        appealText: true,
+        appealStatus: true,
+        updatedAt: true,
         author: { select: { name: true } },
         reports: reportSelect,
+        reviews: {
+          orderBy: { id: "desc" },
+          take: 3,
+          select: { decision: true, reason: true, createdAt: true, reviewer: { select: { name: true } } },
+        },
       },
     }),
     db.threadReply.findMany({
@@ -85,6 +126,7 @@ export async function listReportedItems(
         id: true,
         body: true,
         hidden: true,
+        createdAt: true,
         threadId: true,
         thread: { select: { title: true } },
         author: { select: { name: true } },
@@ -101,7 +143,16 @@ export async function listReportedItems(
       authorName: row.author.name,
       preview: clip(row.body),
       hidden: row.hidden,
-      ...summarise(row.reports),
+      status: row.status,
+      statusReason: row.statusReason,
+      appeal: row.appealText ? { text: row.appealText, pending: row.appealStatus === "pending" } : null,
+      history: row.reviews.map((review) => ({
+        decision: review.decision,
+        reason: review.reason,
+        reviewer: review.reviewer?.name ?? null,
+        at: review.createdAt,
+      })),
+      ...summarise(row.reports, row.updatedAt),
     })),
     ...replies.map((row) => ({
       target: "reply" as const,
@@ -111,7 +162,11 @@ export async function listReportedItems(
       authorName: row.author.name,
       preview: clip(row.body),
       hidden: row.hidden,
-      ...summarise(row.reports),
+      status: null,
+      statusReason: null,
+      appeal: null,
+      history: [],
+      ...summarise(row.reports, row.createdAt),
     })),
   ];
   return items.sort(
@@ -124,7 +179,15 @@ export async function listReportedItems(
 /** How many talks and replies wait in the open queue (for the admin nav, if wanted). */
 export async function countOpenReportedItems(): Promise<number> {
   const [threads, replies] = await Promise.all([
-    db.thread.count({ where: { reports: { some: { status: "open" } } } }),
+    db.thread.count({
+      where: {
+        OR: [
+          { reports: { some: { status: "open" } } },
+          { status: "under_review" },
+          { appealStatus: "pending" },
+        ],
+      },
+    }),
     db.threadReply.count({ where: { reports: { some: { status: "open" } } } }),
   ]);
   return threads + replies;
@@ -133,6 +196,84 @@ export async function countOpenReportedItems(): Promise<number> {
 export type ModerationAction = "hide" | "restore" | "delete" | "dismiss";
 
 export type ModerationResult = { ok: true } | { ok: false; error: "notFound" };
+
+export type ReviewResult =
+  | { ok: true }
+  | { ok: false; error: "notFound" | "invalid"; fieldErrors?: Record<string, string> };
+
+/**
+ * A reviewer's decision on a talk: "published" (shown to everyone; open
+ * reports dismissed), "changes_needed" (the author edits and resubmits),
+ * "not_published" (kept private; the author may appeal once), or
+ * "under_review" (held while the reviewer checks). The reason is required for
+ * every decision except "published". The decision, reviewer, reason and time
+ * are logged (ThreadReview) and the author is told, without the reporters'
+ * names or notes. Report volume plays no part. An appeal waiting on the talk
+ * counts as answered.
+ */
+export async function reviewThread(
+  reviewerId: string,
+  threadId: number,
+  decision: ReviewDecision,
+  rawReason: string,
+): Promise<ReviewResult> {
+  const reason = rawReason.trim();
+  if (decision !== "published" && reason.length < 3) {
+    return { ok: false, error: "invalid", fieldErrors: { reason: copy.reports.errors.reason } };
+  }
+  if (reason.length > moderationLimits.reason) {
+    return { ok: false, error: "invalid", fieldErrors: { reason: copy.reports.errors.reason } };
+  }
+  const now = new Date();
+  const found = await db.$transaction(async (tx) => {
+    const thread = await tx.thread.findUnique({
+      where: { id: threadId },
+      select: { id: true, title: true, authorId: true, status: true, appealStatus: true },
+    });
+    // The author's withdrawal is final: nothing to decide.
+    if (!thread || thread.status === "withdrawn") return null;
+    await tx.thread.update({
+      where: { id: threadId },
+      data: {
+        status: decision,
+        statusReason: decision === "published" ? null : reason,
+        ...(thread.appealStatus === "pending" && { appealStatus: "decided" as const }),
+      },
+    });
+    await tx.threadReview.create({
+      data: { threadId, reviewerId, decision, reason: reason || null },
+    });
+    await tx.threadReport.updateMany({
+      where: { threadId, status: "open" },
+      data: {
+        status: decision === "published" ? "dismissed" : "actioned",
+        resolvedAt: now,
+        resolvedById: reviewerId,
+      },
+    });
+    await logAdminAction(tx, {
+      actorId: reviewerId,
+      action: "thread.review",
+      resource: "Thread",
+      resourceId: threadId,
+      note: `${decision}${reason ? `: ${reason}` : ""}`,
+    });
+    return thread;
+  });
+  if (!found) return { ok: false, error: "notFound" };
+  // Tell the author in the bell and by email. Neither ever throws.
+  const href = `/doctor-talk/${threadId}`;
+  const text = copy.held.notice[decision];
+  await createNotification({
+    userId: found.authorId,
+    kind: "doctor_talk",
+    title: text.title,
+    body: reason ? `${found.title}: ${reason}` : found.title,
+    href,
+  });
+  await sendTalkDecision(found.authorId, { id: threadId, title: found.title }, decision, reason || null);
+  return { ok: true };
+}
 
 /**
  * A moderator's decision on a reported talk or reply, written to the admin log.

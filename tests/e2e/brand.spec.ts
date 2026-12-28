@@ -2,6 +2,7 @@ import { stockCreate } from "../setup/stock-create";
 import { randomBytes, randomInt } from "node:crypto";
 import { test, expect, type Page } from "@playwright/test";
 import { brand } from "../../src/content/brand";
+import { addressLookup } from "../../src/content/address";
 import { checkout } from "../../src/content/checkout";
 import { coins } from "../../src/content/coins";
 import { E2E_CONTENT_PREFIX, e2eDb, signInAs, useFreshIp } from "./auth-helpers";
@@ -249,7 +250,7 @@ test("add several products to the launch cart, set bulk quantities, pay for them
   await page.getByLabel(brand.brandStep.mrpLabel(bulk.name)).fill("90");
   await details.getByLabel(brand.brandStep.marketedByName).fill("Asha Ayurveda Pvt Ltd");
   await details.getByLabel(brand.brandStep.address).fill("Flat 4, MG Road, Pune");
-  await details.getByLabel(brand.brandStep.pin).fill("411001");
+  await details.getByLabel(addressLookup.fields.pincode).fill("411001");
   await details.getByLabel(brand.brandStep.phone).fill("9876543210");
   await details.getByLabel(brand.brandStep.email).fill("asha@example.com");
   await details.locator('input[type="file"]').setInputFiles(pngLogo);

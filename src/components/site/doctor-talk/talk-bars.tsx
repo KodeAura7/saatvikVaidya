@@ -1,111 +1,9 @@
 "use client";
 
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { threads as copy } from "@/content/threads";
 import { useSiteModal } from "../site-modals";
-import {
-  talkFeedHref,
-  threadFormats,
-  threadSearchMax,
-  type TalkFeedState,
-  type ThreadFormat,
-} from "@/lib/threads";
-import { DsLock, DsPeople, DsPhoto, DsPoll, DsSearch, DsSliders, DsVideo } from "./ds-icons";
-
-/**
- * The Dr. Talk filter panel in the client's v10 look: Latest, Following and
- * Saved pills with "Search discussions" beside them, then the topic and
- * format drop-downs. Every choice is kept in the address, so filters combine
- * and the back button works.
- */
-export function TalkFilters({
-  categories,
-  state,
-}: {
-  categories: { key: string; name: string }[];
-  state: TalkFeedState;
-}) {
-  const router = useRouter();
-  const go = (next: Partial<TalkFeedState>) =>
-    router.push(talkFeedHref({ ...state, ...next }));
-  const tabs = [
-    { feed: "latest", label: copy.latest },
-    { feed: "following", label: copy.following },
-    { feed: "saved", label: copy.filters.saved },
-  ] as const;
-  const filtered =
-    state.feed !== "latest" || state.category || state.format || state.search;
-  return (
-    <section className="ds-filter ds-panel" aria-label={copy.filtersLabel}>
-      <div className="ds-frow">
-        {tabs.map((tab) => (
-          <Link
-            key={tab.feed}
-            href={talkFeedHref({ ...state, feed: tab.feed })}
-            className="ds-chip"
-            aria-current={state.feed === tab.feed ? "page" : undefined}
-          >
-            {tab.label}
-          </Link>
-        ))}
-        {/* A plain GET form, so search works before the page's script loads. */}
-        <form className="ds-find" role="search" action="/doctor-talk">
-          {state.feed !== "latest" && <input type="hidden" name="feed" value={state.feed} />}
-          {state.category && <input type="hidden" name="category" value={state.category} />}
-          {state.format && <input type="hidden" name="format" value={state.format} />}
-          <DsSearch />
-          <input
-            type="search"
-            name="q"
-            defaultValue={state.search ?? ""}
-            maxLength={threadSearchMax}
-            placeholder={copy.filters.search}
-            aria-label={copy.filters.search}
-          />
-        </form>
-      </div>
-      <div className="ds-selectrow">
-        <DsSliders />
-        <label>
-          <span className="dt-reader-only">{copy.v3.topic}</span>
-          <select
-            value={state.category ?? ""}
-            onChange={(event) => go({ category: event.target.value || null })}
-          >
-            <option value="">{copy.v3.allTopics}</option>
-            {categories.map((category) => (
-              <option key={category.key} value={category.key}>
-                {category.name}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label>
-          <span className="dt-reader-only">{copy.filters.format}</span>
-          <select
-            value={state.format ?? ""}
-            onChange={(event) =>
-              go({ format: (event.target.value || null) as ThreadFormat | null })
-            }
-          >
-            <option value="">{copy.filters.allFormats}</option>
-            {threadFormats.map((format) => (
-              <option key={format} value={format}>
-                {copy.filters.formats[format]}
-              </option>
-            ))}
-          </select>
-        </label>
-        {filtered && (
-          <Link href="/doctor-talk" className="ds-clear">
-            {copy.filters.clear}
-          </Link>
-        )}
-      </div>
-    </section>
-  );
-}
+import { feedTabs } from "@/lib/talk-feed";
+import { DsLock, DsPeople, DsPhoto, DsPoll, DsVideo } from "./ds-icons";
 
 /**
  * What a signed-out visitor sees where members get the composer and the
@@ -153,19 +51,20 @@ export function SignedOutBars() {
           ))}
         </div>
       </section>
-      <section className="ds-filter ds-panel" aria-label={copy.filtersLabel}>
-        <div className="ds-frow">
-          <button type="button" className="ds-chip" aria-pressed="true">
-            {copy.latest}
-          </button>
-          <button type="button" className="ds-chip" aria-pressed="false" onClick={ask}>
-            {copy.following}
-          </button>
-          <button type="button" className="ds-chip" aria-pressed="false" onClick={ask}>
-            {copy.filters.saved}
-          </button>
-        </div>
-      </section>
+      {/* Visitors read the newest public posts; every personal tab asks them to sign in. */}
+      <nav className="tf-tabs ds-panel" aria-label={copy.feed.tabsLabel}>
+        {feedTabs.map((tab) =>
+          tab === "latest" ? (
+            <button key={tab} type="button" className="ds-chip" aria-pressed="true">
+              {copy.feed.tabs[tab]}
+            </button>
+          ) : (
+            <button key={tab} type="button" className="ds-chip" aria-pressed="false" onClick={ask}>
+              {copy.feed.tabs[tab]}
+            </button>
+          ),
+        )}
+      </nav>
     </>
   );
 }

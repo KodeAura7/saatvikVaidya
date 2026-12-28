@@ -4,6 +4,7 @@ import { useActionState, useEffect, useState } from "react";
 import { saveBrandProfileAction } from "@/app/(site)/launch/actions";
 import { CheckboxField, TextAreaField, TextField, useFormValues } from "@/components/admin/form-fields";
 import { FormAlert } from "@/components/site/auth/form-alert";
+import { PinAddressFields } from "@/components/site/pin-address-fields";
 import { Button } from "@/components/ui/button";
 import { brand as copy } from "@/content/brand";
 import { isHexColour, profileLimits } from "@/lib/label";
@@ -148,15 +149,6 @@ export function BrandProfileForm({
               optional
             />
             <TextField
-              name="marketedByPin"
-              label={fields.marketedByPin}
-              values={values}
-              maxLength={profileLimits.marketedByPin}
-              inputMode="numeric"
-              autoComplete="postal-code"
-              optional
-            />
-            <TextField
               name="contactEmail"
               label={fields.contactEmail}
               values={values}
@@ -165,13 +157,33 @@ export function BrandProfileForm({
               autoComplete="email"
               optional
             />
-            <TextAreaField
-              name="marketedByAddress"
-              label={fields.marketedByAddress}
-              values={values}
-              maxLength={profileLimits.marketedByAddress}
-              rows={3}
-              optional
+            <PinAddressFields
+              names={{
+                pincode: "marketedByPin",
+                locality: "marketedByLocality",
+                city: "marketedByCity",
+                district: "marketedByDistrict",
+                state: "marketedByState",
+                address: "marketedByAddress",
+              }}
+              initial={{
+                pincode: values.text("marketedByPin"),
+                locality: values.text("marketedByLocality"),
+                city: values.text("marketedByCity"),
+                district: values.text("marketedByDistrict"),
+                state: values.text("marketedByState"),
+                address: values.text("marketedByAddress"),
+              }}
+              errors={{
+                pincode: values.error("marketedByPin"),
+                address: values.error("marketedByAddress"),
+              }}
+              addressField={{
+                label: fields.marketedByAddress,
+                maxLength: profileLimits.marketedByAddress,
+                required: false,
+              }}
+              required={[]}
               className="sm:col-span-2"
             />
             <TextAreaField

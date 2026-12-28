@@ -1,19 +1,20 @@
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import Link from "next/link";
-import { BadgeCheck, BookOpen, ChevronRight, Coins, GraduationCap, LayoutDashboard, Presentation, LifeBuoy, MapPin, Package, Tag, Phone, ShieldCheck, Sparkles, UserRound, type LucideIcon } from "lucide-react";
+import { BadgeCheck, BookOpen, ChevronRight, Coins, GraduationCap, LayoutDashboard, Presentation, LifeBuoy, MapPin, Package, Tag, Phone, ShieldCheck, Sparkles, UserRound, UserX, type LucideIcon } from "lucide-react";
+import { InterestsForm } from "@/components/site/account/interests-form";
 import { NameForm, NotificationsForm, PasswordForm, TestEmailButton, VerifyEmailButton } from "@/components/site/account/profile-forms";
 import { FormAlert } from "@/components/site/auth/form-alert";
-import { ContactPhone } from "@/components/site/account/contact-phone";
-import { DocumentUpload } from "@/components/site/account/document-upload";
+import { Documents } from "@/components/site/account/documents-section";
 import { MyEbooks } from "@/components/site/ebooks/my-ebooks";
 import { listOwnedEbooks } from "@/server/ebooks/ebooks";
 import { SignOutButton } from "@/components/site/auth/sign-out-button";
 import { Badge } from "@/components/ui/badge";
-import { ButtonArrow } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
+import { ButtonArrow, buttonClasses } from "@/components/ui/button";
 import { account as copy } from "@/content/account";
+import { interests as interestsCopy } from "@/content/interests";
+import { profile as profileCopy } from "@/content/profile";
 import { courses as coursesCopy } from "@/content/courses";
 import { verification as documents } from "@/content/verification";
 import { signInPath } from "@/lib/auth-routes";
@@ -22,8 +23,11 @@ import { cn } from "@/lib/cn";
 import { formatDate, formatNumber, initialsOf } from "@/lib/format";
 import { formatIndianPhone, telHref } from "@/lib/phone";
 import { readAccount } from "@/server/auth/account";
+import { listInterests } from "@/server/interests/interests";
 import { getSession } from "@/server/auth/session";
 import { GuestAccount } from "@/components/site/account/guest-account";
+import { roles as rolesCopy, roleStatusBadge } from "@/content/roles";
+import { readRoles } from "@/server/roles/roles";
 import { getSetting } from "@/server/content/settings";
 import { coinSummary } from "@/server/coins/ledger";
 import { listMyEnrolments, userCanTeach, type MyCourse } from "@/server/courses/courses";
@@ -32,7 +36,6 @@ import {
   readProfessionalVerification,
   type ProfessionalVerification,
 } from "@/server/verification/documents";
-import { documentUpload, formatFileSize } from "@/lib/verification";
 
 export const metadata: Metadata = {
   title: copy.metaTitle,
@@ -41,7 +44,9 @@ export const metadata: Metadata = {
 
 const statusBadge = {
   none: "brand",
+  incomplete: "orange",
   pending: "orange",
+  info_required: "orange",
   approved: "brand",
   rejected: "orange",
 } as const;
@@ -57,16 +62,18 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   if (!session) return <GuestAccount phone={await getSetting("contact.phone")} />;
   const { user } = session;
   const justVerified = (await searchParams).emailVerified === "1";
-  const [profile, phone, professional, coinRules] = await Promise.all([
+  const [profile, phone, professional, coinRules, roleSet] = await Promise.all([
     readAccount(user.id),
     getSetting("contact.phone"),
     readProfessionalVerification(user.id),
     getSetting("coins.rules"),
+    readRoles(user.id),
   ]);
-  const [ebooks, myCourses, teacher] = await Promise.all([
+  const [ebooks, myCourses, teacher, myInterests] = await Promise.all([
     listOwnedEbooks({ id: user.id, role: user.role ?? "user" }),
     listMyEnrolments(user.id),
     userCanTeach(user.id),
+    listInterests(user.id),
   ]);
   if (!profile) redirect(signInPath("/account"));
 
@@ -135,7 +142,7 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
             </div>
             {verifyReward > 0 && (
               <Link
-                href="/account#account-status"
+                href="/account/professional"
                 className="-mt-2.5 mb-5.5 flex min-h-11 items-center gap-2.5 rounded-md border border-gold/45 bg-gold-soft p-3.25 text-small font-extrabold text-gold-ink hover:border-gold"
               >
                 <Coins aria-hidden className="size-4.5 shrink-0" />
@@ -223,6 +230,42 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
 
             {professional && <Documents verification={professional} />}
 
+            {roleSet && (
+              <section aria-labelledby="account-roles" className={cn(cardClass, "scroll-mt-28 p-5 sm:p-5.25")}>
+                <CardEyebrow>{rolesCopy.section.eyebrow}</CardEyebrow>
+                <h2 id="account-roles" className={cardTitle}>
+                  {rolesCopy.section.title}
+                </h2>
+                <p className="mt-2 text-sm text-muted">{rolesCopy.section.intro}</p>
+                <ul className="mt-3 flex flex-col divide-y divide-line">
+                  {roleSet.roles.map((role) => (
+                    <li
+                      key={role.id ?? "primary"}
+                      className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm"
+                    >
+                      <span className="font-bold break-words text-ink">
+                        {role.label}
+                        {role.active && roleSet.roles.length > 1 && (
+                          <span className="ml-2 text-small font-semibold text-muted">
+                            ({rolesCopy.section.active})
+                          </span>
+                        )}
+                      </span>
+                      {role.userTypeKey !== "customer" && (
+                        <Badge variant={roleStatusBadge[role.status]}>{rolesCopy.status[role.status]}</Badge>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  href="/account/roles"
+                  className={buttonClasses({ variant: "secondary", className: "mt-4 max-sm:w-full" })}
+                >
+                  {roleSet.roles.length > 1 ? rolesCopy.section.manage : rolesCopy.section.add}
+                </Link>
+              </section>
+            )}
+
             <div className="grid gap-3.25 sm:grid-cols-2">
               <LinkCard
                 eyebrow={copy.dashboard.learningEyebrow}
@@ -239,6 +282,18 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
                 link={copy.dashboard.communityLink}
               />
             </div>
+
+            <section
+              id="account-interests"
+              aria-labelledby="account-interests-title"
+              className={cn(cardClass, "scroll-mt-28 p-5 sm:p-5.25")}
+            >
+              <h2 id="account-interests-title" className={cardTitle}>
+                {interestsCopy.account.title}
+              </h2>
+              <p className="mt-2 mb-3 text-sm text-muted">{interestsCopy.account.intro}</p>
+              <InterestsForm selected={myInterests} legendId="account-interests-title" />
+            </section>
 
             <MyEbooks ebooks={ebooks} className="sx-desk-panel mt-0! scroll-mt-28" />
 
@@ -389,6 +444,7 @@ const shortcutLinks: ShortcutLink[] = [
   { href: "/account/brands", icon: Tag, text: copy.shortcuts.brands },
   { href: "/account#account-status", icon: ShieldCheck, text: copy.shortcuts.verification },
   { href: "/account/reports", icon: LifeBuoy, text: copy.shortcuts.reports },
+  { href: "/account/blocked-and-muted", icon: UserX, text: copy.shortcuts.blocked },
 ];
 
 // The admin panel opens in its own tab, so the shop stays open.
@@ -439,6 +495,7 @@ function Shortcuts({ isAdmin, teacher }: { isAdmin: boolean; teacher: boolean })
 const stateBadge = {
   needed: "orange",
   review: "orange",
+  info_required: "orange",
   approved: "brand",
   rejected: "live",
 } as const;
@@ -463,6 +520,27 @@ function ProfessionalStatus({
           {documents.submittedOn(formatDate(verification.submittedAt))}
         </p>
       )}
+      {verification.correction && (
+        <div className="mt-4 rounded-md bg-gold-soft p-3.5">
+          <p className="text-small font-extrabold text-gold-ink">{documents.correctionTitle}</p>
+          <p className="mt-1 text-sm break-words text-ink">
+            {verification.correction.comment ?? documents.noCorrectionText}
+          </p>
+        </div>
+      )}
+      <Link
+        href="/account/professional"
+        className={buttonClasses({
+          variant: verification.state === "review" || verification.state === "approved" ? "secondary" : "primary",
+          className: "mt-4 max-sm:w-full",
+        })}
+      >
+        {verification.state === "needed"
+          ? profileCopy.account.continue
+          : verification.state === "info_required"
+            ? profileCopy.account.resubmit
+            : profileCopy.account.view}
+      </Link>
       {verification.rejection && (
         <>
           <div className="mt-4 rounded-md bg-danger-soft p-3.5">
@@ -478,75 +556,6 @@ function ProfessionalStatus({
         </>
       )}
     </>
-  );
-}
-
-/** Upload cards for each required document. */
-function Documents({ verification }: { verification: ProfessionalVerification }) {
-  const locked = verification.status === "approved";
-  const byType = new Map(
-    verification.documents.map((document) => [document.documentType, document]),
-  );
-  return (
-    <Card as="section" aria-labelledby="account-documents" className="sx-desk-panel mt-0!">
-      <h2 id="account-documents" className="font-heading text-h4 text-ink">
-        {documents.documentsTitle}
-      </h2>
-      <p className="mt-1.5 text-sm text-muted">
-        {locked
-          ? documents.documentsLocked
-          : documents.documentsIntro(formatFileSize(documentUpload.maxBytes))}
-        {!locked && verification.alternatives && ` ${documents.eitherHint}`}
-      </p>
-      <ul className="relative mt-5 grid gap-4 md:grid-cols-2">
-        {verification.required.map((type, index) => {
-          const document = byType.get(type);
-          const alternatives = verification.alternatives;
-          const showOr =
-            alternatives !== null &&
-            index > 0 &&
-            alternatives.includes(type) &&
-            alternatives.includes(verification.required[index - 1]);
-          return (
-            <Fragment key={type}>
-              {showOr && (
-                <li
-                  aria-hidden="true"
-                  className="flex justify-center md:pointer-events-none md:absolute md:left-1/2 md:top-1/2 md:z-10 md:-translate-x-1/2 md:-translate-y-1/2"
-                >
-                  <span className="rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold uppercase tracking-wide text-muted">
-                    {documents.either}
-                  </span>
-                </li>
-              )}
-              <DocumentUpload
-              documentType={type}
-              locked={locked}
-              current={
-                document
-                  ? {
-                      id: document.id,
-                      fileName: document.fileName,
-                      contentType: document.contentType,
-                      sizeBytes: document.sizeBytes,
-                      uploadedOn: formatDate(document.uploadedAt),
-                      verified: document.verifiedAt !== null,
-                    }
-                  : null
-              }
-            />
-            </Fragment>
-          );
-        })}
-        {verification.phone && (
-          <ContactPhone
-            number={verification.phone.number}
-            fromSignIn={verification.phone.fromSignIn}
-            locked={locked}
-          />
-        )}
-      </ul>
-    </Card>
   );
 }
 

@@ -11,8 +11,8 @@ import type { ReplyView } from "@/lib/threads";
 import { threads as copy } from "@/content/threads";
 import { ui } from "@/content/ui";
 import { DsComment } from "./ds-icons";
-import { ReadOnlyNotice } from "./read-only-notice";
 import { ReplyList } from "./reply-list";
+import { ViewerProvider } from "./viewer-context";
 import { ReplyForm } from "./thread-forms";
 
 // The replies count under a thread in the feed. A tap slides a sheet up from
@@ -25,6 +25,11 @@ type Loaded = {
   replyCount: number;
   replies: ReplyView[];
   canReply: boolean;
+  /** The viewer's role has the media right (photos or a video on a reply). */
+  canAttach: boolean;
+  viewerId?: string;
+  /** The author closed comments: replies stay readable, the box says so. */
+  commentsClosed: boolean;
   nextCursor: string | null;
 };
 
@@ -65,6 +70,9 @@ export function CommentsButton({
         replyCount: result.replyCount ?? 0,
         replies: result.replies,
         canReply: Boolean(result.canReply),
+        canAttach: Boolean(result.canAttach),
+        viewerId: result.viewerId,
+        commentsClosed: Boolean(result.commentsClosed),
         nextCursor: result.nextCursor ?? null,
       });
       setStatus("ready");
@@ -183,7 +191,7 @@ export function CommentsButton({
                 </div>
               )}
               {status === "ready" && data && (
-                <>
+                <ViewerProvider viewerId={data.viewerId} canAttach={data.canAttach}>
                   <ReplyList
                     replies={data.replies}
                     writer={data.canReply}
@@ -198,16 +206,20 @@ export function CommentsButton({
                   >
                     {copy.sheet.fullThread}
                   </Link>
-                </>
+                </ViewerProvider>
               )}
             </div>
             {status === "ready" && data && (
               <div className="shrink-0 border-t border-line px-4 pt-3 pb-[max(12px,env(safe-area-inset-bottom))]">
-                {data.canReply ? (
-                  <ReplyForm threadId={threadId} onPosted={load} compact />
-                ) : (
-                  <ReadOnlyNotice compact />
-                )}
+                {data.commentsClosed ? (
+                  <p role="note" className="text-small font-bold text-muted">
+                    {copy.comments.closed}
+                  </p>
+                ) : data.canReply ? (
+                  <ViewerProvider viewerId={data.viewerId} canAttach={data.canAttach}>
+                    <ReplyForm threadId={threadId} onPosted={load} compact />
+                  </ViewerProvider>
+                ) : null}
               </div>
             )}
           </div>

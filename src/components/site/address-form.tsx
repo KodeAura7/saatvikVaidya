@@ -1,21 +1,16 @@
 "use client";
 
 import { useActionState } from "react";
-import { SelectField, TextField, useFormValues } from "@/components/admin/form-fields";
+import { TextField, useFormValues } from "@/components/admin/form-fields";
 import { FormAlert } from "@/components/site/auth/form-alert";
 import { Button } from "@/components/ui/button";
+import { PinAddressFields } from "@/components/site/pin-address-fields";
 import { PhoneInput } from "@/components/ui/phone-input";
 import { checkout as copy } from "@/content/checkout";
-import { indianStates } from "@/lib/india";
 import { idleForm } from "@/server/admin/form";
 import type { AddressFormState, SavedAddress } from "@/server/checkout/addresses";
 
 const text = copy.address;
-
-const stateOptions = [
-  { value: "", label: text.fields.chooseState },
-  ...indianStates.map((state) => ({ value: state.code, label: state.name })),
-];
 
 /** Add or edit a delivery address; `action` is the server action that saves it. */
 export function AddressForm({
@@ -46,7 +41,9 @@ export function AddressForm({
           line1: "",
           line2: "",
           landmark: "",
+          locality: "",
           city: "",
+          district: "",
           state: "",
           pincode: "",
         },
@@ -87,55 +84,50 @@ export function AddressForm({
           autoComplete="tel-national"
           required
         />
-        <TextField
-          name="line1"
-          label={fields.line1}
-          values={values}
-          autoComplete="address-line1"
-          maxLength={200}
-          required
+        <PinAddressFields
+          names={{
+            pincode: "pincode",
+            locality: "locality",
+            city: "city",
+            district: "district",
+            state: "state",
+            address: "line1",
+          }}
+          initial={{
+            pincode: values.text("pincode"),
+            locality: values.text("locality"),
+            city: values.text("city"),
+            district: values.text("district"),
+            state: values.text("state"),
+            address: values.text("line1"),
+          }}
+          errors={{
+            pincode: values.error("pincode"),
+            locality: values.error("locality"),
+            city: values.error("city"),
+            district: values.error("district"),
+            state: values.error("state"),
+            address: values.error("line1"),
+          }}
+          addressField={{ label: fields.line1, help: fields.line1Help, maxLength: 200 }}
           className="sm:col-span-2"
         />
-        <TextField
-          name="line2"
-          label={fields.line2}
-          values={values}
-          autoComplete="address-line2"
-          maxLength={200}
-          optional
-          className="sm:col-span-2"
-        />
+        {(address?.line2 || state.values?.line2) && (
+          <TextField
+            name="line2"
+            label={fields.line2}
+            values={values}
+            autoComplete="address-line2"
+            maxLength={200}
+            optional
+          />
+        )}
         <TextField
           name="landmark"
           label={fields.landmark}
           values={values}
           maxLength={120}
           optional
-        />
-        <TextField
-          name="city"
-          label={fields.city}
-          values={values}
-          autoComplete="address-level2"
-          maxLength={100}
-          required
-        />
-        <SelectField
-          name="state"
-          label={fields.state}
-          values={values}
-          options={stateOptions}
-          autoComplete="address-level1"
-          required
-        />
-        <TextField
-          name="pincode"
-          label={fields.pincode}
-          values={values}
-          autoComplete="postal-code"
-          inputMode="numeric"
-          maxLength={6}
-          required
         />
       </div>
       <div className="mt-5 flex flex-wrap gap-3 max-sm:*:w-full">

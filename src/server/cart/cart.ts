@@ -13,7 +13,13 @@ import {
 } from "@/server/checkout/totals";
 import { enrolledCourseIds } from "@/server/courses/courses";
 import { ownedEbookIds } from "@/server/ebooks/ebooks";
-import { priceFor, type PriceTier, type PricingViewer } from "@/server/pricing/rules";
+import {
+  brandRuleOf,
+  cartBrandMrpPaise,
+  priceFor,
+  type PriceTier,
+  type PricingViewer,
+} from "@/server/pricing/rules";
 
 // The cart (docs/CHUNKS.md, P1.4). A cart belongs to a signed-in user or to
 // a guest cookie (src/server/cart/request.ts works out which). It stores only
@@ -321,7 +327,14 @@ export const cartProductSelect = {
   mrpPaise: true,
   professionalPricePaise: true,
   bulkTiers: { select: { minQuantity: true, pricePaise: true } },
-  brand: { select: { name: true } },
+  brand: {
+    select: {
+      name: true,
+      proDiscountPercent: true,
+      proDiscountAbovePercent: true,
+      proDiscountThresholdPaise: true,
+    },
+  },
   form: { select: { name: true, glyph: true } },
   images: {
     where: { shopUse: { not: null } },
@@ -452,6 +465,27 @@ export type CartView = {
   hasIssues: boolean;
 };
 
+/**
+ * The cart MRP the brand rules (Top Brands professional pricing) look at: the
+ * MRP × quantity of the lines whose brand has a rule, before any discount.
+ * Lines that can't be bought don't count, as in the totals. `stock` per
+ * product id, as sellableByProduct() returns it.
+ */
+export function cartMrpOf(
+  rows: readonly { quantity: number; product: CartProductRow }[],
+  stock: ReadonlyMap<number, number>,
+): number {
+  return cartBrandMrpPaise(
+    rows
+      .filter((row) => !isBlockingIssue(lineIssue({ ...row.product, stock: stock.get(row.product.id) ?? 0 }, row.quantity)))
+      .map((row) => ({
+        mrpPaise: row.product.mrpPaise,
+        quantity: row.quantity,
+        brandRule: brandRuleOf(row.product.brand),
+      })),
+  );
+}
+
 /** Prices one line for the viewer at its quantity. */
 export function priceLine(
   product: CartProductRow,
@@ -461,9 +495,17 @@ export function priceLine(
   stock: number,
   /** Site-wide discount percent (setting "pricing.discount"). */
   discountPercent = 0,
+  /** Cart MRP for brand rules (see cartMrpOf); omitted: this line alone. */
+  cartMrpPaise?: number,
 ): CartLine {
   const issue = lineIssue({ ...product, stock }, quantity);
-  const price = priceFor(product, viewer, Math.max(1, quantity), discountPercent);
+  const price = priceFor(
+    { ...product, brandRule: brandRuleOf(product.brand) },
+    viewer,
+    Math.max(1, quantity),
+    discountPercent,
+    cartMrpPaise,
+  );
   const image = product.images[0];
   return {
     productId: product.id,
@@ -540,10 +582,12 @@ export async function readCart(
   const items = cart?.items ?? [];
   await sweepLapsedHolds();
   const sellable = await sellableByProduct(items.flatMap((item) => (item.product ? [item.product.id] : [])));
-  const lines = items.flatMap((item) =>
-    item.product
-      ? [priceLine(item.product, item.quantity, viewer, sellable.get(item.product.id) ?? 0, discountPercent)]
-      : [],
+  const productRows = items.flatMap((item) =>
+    item.product ? [{ quantity: item.quantity, product: item.product }] : [],
+  );
+  const cartMrpPaise = cartMrpOf(productRows, sellable);
+  const lines = productRows.map((row) =>
+    priceLine(row.product, row.quantity, viewer, sellable.get(row.product.id) ?? 0, discountPercent, cartMrpPaise),
   );
   const ebookRows = items.flatMap((item) => (item.ebook ? [item.ebook] : []));
   const owned =

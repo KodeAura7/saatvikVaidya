@@ -12,6 +12,10 @@ export type AdminAction =
   | "user.delete"
   | "user.approve"
   | "user.reject"
+  | "user.request_corrections"
+  | "role.approve"
+  | "role.reject"
+  | "role.request_corrections"
   | "reel.create"
   | "reel.update"
   | "reel.delete"
@@ -91,12 +95,19 @@ export type AdminAction =
   | "inventory.recipe.update"
   | "thread.delete"
   | "thread.hide"
+  | "thread.review"
   | "thread.restore"
   | "thread.report.dismiss"
   | "reply.hide"
   | "reply.restore"
   | "reply.delete"
-  | "reply.report.dismiss";
+  | "reply.report.dismiss"
+  | "tag.create"
+  | "tag.rename"
+  | "tag.merge"
+  | "tag.activate"
+  | "tag.deactivate"
+  | "tag.alias";
 
 export type AdminResource =
   | "User"
@@ -129,7 +140,9 @@ export type AdminResource =
   | "BugReport"
   | "StockItem"
   | "Thread"
-  | "ThreadReply";
+  | "ThreadReply"
+  | "Tag"
+  | "AccountRole";
 
 /** `{ field: { from, to } }` for the fields that changed. */
 export type FieldChanges = Record<string, { from: unknown; to: unknown }>;

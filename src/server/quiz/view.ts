@@ -10,7 +10,7 @@ import {
   type LeaderboardPeriod,
 } from "@/lib/quiz";
 import { readReferences, type ReferenceLink } from "@/lib/quiz-references";
-import { canWriteThreads } from "@/lib/threads";
+import { isVerifiedDoctor } from "@/lib/threads";
 import { db } from "@/server/db";
 import { closeAttempt, closeExpiredAttempts, findNextQuiz, findOpenQuiz, readAnswers } from "./attempts";
 
@@ -498,7 +498,7 @@ export async function readPlayerProfile(rawId: unknown, now = new Date()): Promi
     id: user.id,
     name: publicName(user.name),
     typeLabel: user.userType.label,
-    isDoctor: canWriteThreads({
+    isDoctor: isVerifiedDoctor({
       userTypeKey: user.userType.key,
       verificationStatus: user.verificationStatus,
     }),

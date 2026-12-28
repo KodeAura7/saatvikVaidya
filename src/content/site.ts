@@ -5,6 +5,15 @@ export const site = {
   nameParts: { first: "Saatvik", second: "Vaidya" },
   description:
     "Authentic Ayurveda medicines, rewards and learning for customers and Ayurveda professionals.",
+  /** Link preview (WhatsApp, Facebook, LinkedIn, X...). */
+  share: {
+    url: "https://saatvikvaidya.in",
+    title: "Saatvik Vaidya | Empowering AYUSH Doctors",
+    description:
+      "Discuss cases on Dr. Talk, take courses, explore medicines, build your brand and manage your practice with Dr. Tool™.",
+    image: "/brand/share.jpg",
+    imageAlt: "Saatvik Vaidya: Learn. Connect. Practise. The AYUSH practice network",
+  },
 } as const;
 
 export const placeholderHome = {

@@ -4,38 +4,30 @@ import type { ReactNode } from "react";
 import { z } from "zod";
 import { LoadMoreThreads } from "@/components/site/doctor-talk/load-more";
 import { ThreadCard } from "@/components/site/doctor-talk/thread-card";
-import { threadFormats, threadSearchMax } from "@/lib/threads";
+import { parseFeedState, talkFeedHref } from "@/lib/talk-feed";
 import { adminAccess, getSession } from "@/server/auth/session";
-import { listThreadsPage } from "@/server/threads/threads";
+import { readCollections } from "@/server/threads/collections";
+import { listFeedPage } from "@/server/threads/feed";
 
 const feedPageInput = z.object({
-  feed: z.enum(["latest", "following", "saved"]),
-  category: z.string().max(80).nullable(),
-  format: z.enum(threadFormats).nullable(),
-  search: z.string().trim().max(threadSearchMax).nullable(),
+  /** The feed's own address (/doctor-talk?feed=saved&q=...): the state is read back from it. */
+  href: z.string().max(700).startsWith("/doctor-talk"),
   cursor: z.string().max(40),
 });
 
 /**
  * The next page of the feed, as ready-made cards, for the "Load more" button.
- * Members only; the filters are the feed's own, checked here again.
+ * Members only; the tab and filters are read from the feed's address and
+ * checked again here.
  */
 export async function loadMoreThreadsAction(input: unknown): Promise<ReactNode> {
   const session = await getSession();
   const parsed = feedPageInput.safeParse(input);
   if (!session || !parsed.success) return null;
-  const { feed, category, format, search, cursor } = parsed.data;
-  const page = await listThreadsPage(
-    session.user.id,
-    {
-      categoryKey: category,
-      following: feed === "following",
-      saved: feed === "saved",
-      format,
-      search: search || null,
-    },
-    cursor,
-  );
+  const query = new URL(parsed.data.href, "http://feed.local").searchParams;
+  const state = parseFeedState(Object.fromEntries(query));
+  const page = await listFeedPage(session.user.id, state, parsed.data.cursor);
+  const collections = state.feed === "saved" ? (await readCollections(session.user.id)).collections : undefined;
   return (
     <>
       {page.threads.map((thread) => (
@@ -45,14 +37,12 @@ export async function loadMoreThreadsAction(input: unknown): Promise<ReactNode> 
           canLike
           isAdmin={adminAccess(session, "content") === "ok"}
           viewerId={session.user.id}
+          saved={state.feed === "saved"}
+          collections={collections}
+          savedBack={talkFeedHref(state)}
         />
       ))}
-      {page.nextCursor && (
-        <LoadMoreThreads
-          state={{ feed, category, format, search }}
-          cursor={page.nextCursor}
-        />
-      )}
+      {page.nextCursor && <LoadMoreThreads href={talkFeedHref(state)} cursor={page.nextCursor} />}
     </>
   );
 }

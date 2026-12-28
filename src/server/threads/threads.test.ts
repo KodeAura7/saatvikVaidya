@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { threads as copy } from "@/content/threads";
+import { publishingByUserType, type ThreadCapabilities } from "@/lib/threads";
 import { db } from "@/server/db";
 import { seedDatabase } from "@/server/seed";
 import {
@@ -10,13 +11,14 @@ import { makeUser } from "../../../tests/setup/shop";
 import { getStorage } from "@/server/storage";
 import {
   addReply,
-  canWrite,
+  getCapabilitiesFor,
   createThread,
   findViewableThreadImage,
   listThreadCategories,
   isPreviewImage,
   listThreads,
-  previewThread,
+  visitorFeed,
+  visitorThread,
   readThread,
   setSaved,
   toggleLike,
@@ -30,7 +32,7 @@ beforeAll(async () => {
   await clearContentTables(db);
   await seedDatabase(db);
   valid.categoryId = (
-    await db.threadCategory.findUniqueOrThrow({ where: { key: "kidney-care" } })
+    await db.threadCategory.findUniqueOrThrow({ where: { key: "clinical-discussion" } })
   ).id;
 });
 
@@ -43,7 +45,7 @@ afterAll(async () => {
   await db.$disconnect();
 });
 
-/** categoryId is the seeded "Kidney care" category, set in beforeAll. */
+/** categoryId is the seeded "Clinical Discussion" category, set in beforeAll. */
 const valid = {
   categoryId: 0,
   title: "Dosage of Ashwagandha?",
@@ -55,28 +57,73 @@ async function doctor() {
 }
 
 describe("who may write", () => {
-  it("allows approved doctors only", async () => {
-    expect(await canWrite(await doctor())).toBe(true);
+  const all = { comment: true, text: true, media: true, poll: true };
+  const commentOnly = { comment: true, text: false, media: false, poll: false };
+
+  it("gives approved doctors, students and clinics everything, and everyone else comments only", async () => {
+    expect(await getCapabilitiesFor(await doctor())).toEqual(all);
     expect(
-      await canWrite(
-        await makeUser(db, { type: "doctor", verificationStatus: "pending" }),
-      ),
-    ).toBe(false);
-    expect(await canWrite(await makeUser(db, { type: "customer" }))).toBe(
-      false,
-    );
+      await getCapabilitiesFor(await makeUser(db, { type: "student", verificationStatus: "approved" })),
+    ).toEqual(all);
     expect(
-      await canWrite(
-        await makeUser(db, {
-          type: "pharmacy",
-          verificationStatus: "approved",
-        }),
-      ),
-    ).toBe(false);
-    expect(await canWrite("no-such-user")).toBe(false);
+      await getCapabilitiesFor(await makeUser(db, { type: "clinic", verificationStatus: "approved" })),
+    ).toEqual(all);
+    for (const [type, status] of [
+      ["doctor", "pending"],
+      ["doctor", "rejected"],
+      ["student", "pending"],
+      ["clinic", "none"],
+      ["customer", "none"],
+      ["pharmacy", "approved"],
+      ["stockist", "approved"],
+    ] as const) {
+      expect(
+        await getCapabilitiesFor(await makeUser(db, { type, verificationStatus: status })),
+        `${type} ${status}`,
+      ).toEqual(commentOnly);
+    }
+    // An unknown account can do nothing.
+    expect(await getCapabilitiesFor("no-such-user")).toEqual({
+      comment: false,
+      text: false,
+      media: false,
+      poll: false,
+    });
   });
 
-  it("refuses threads and replies from everyone else", async () => {
+  it("checks text, media and poll rights on every direct request", async () => {
+    // A text-only role (such as therapist, from task A1) is not seeded yet, so
+    // give the pharmacy type one for this test only.
+    const table = publishingByUserType as Record<string, ThreadCapabilities>;
+    const before = table.pharmacy;
+    table.pharmacy = { comment: true, text: true, media: false, poll: false };
+    try {
+      const textOnly = await makeUser(db, { type: "pharmacy", verificationStatus: "approved" });
+      expect(await createThread(textOnly, valid)).toMatchObject({ ok: true });
+      expect(await createThread(textOnly, { ...valid, pollOptions: ["Yes", "No"] })).toMatchObject({
+        ok: false,
+        error: "forbidden",
+      });
+      expect(
+        await createThread(textOnly, { ...valid, link: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" }),
+      ).toMatchObject({ ok: false, error: "forbidden" });
+      expect(await createThread(textOnly, valid, [new Uint8Array([1, 2, 3])])).toMatchObject({
+        ok: false,
+        error: "forbidden",
+      });
+      expect(await db.thread.count()).toBe(1);
+      expect(await db.threadImage.count()).toBe(0);
+    } finally {
+      if (before) table.pharmacy = before;
+      else delete table.pharmacy;
+    }
+    // Back to comment only.
+    expect(
+      await createThread(await makeUser(db, { type: "pharmacy", verificationStatus: "approved" }), valid),
+    ).toMatchObject({ ok: false, error: "forbidden" });
+  });
+
+  it("lets every member comment, but only publishers start threads", async () => {
     const author = await doctor();
     const created = await createThread(author, valid);
     if (!created.ok) throw new Error("setup failed");
@@ -85,11 +132,13 @@ describe("who may write", () => {
       ok: false,
       error: "forbidden",
     });
-    expect(await addReply(customer, created.id, { body: "hi" })).toMatchObject({
+    expect(await addReply(customer, created.id, { body: "hi" })).toEqual({ ok: true });
+    expect(await addReply("no-such-user", created.id, { body: "hi" })).toMatchObject({
       ok: false,
       error: "forbidden",
     });
     expect(await db.thread.count()).toBe(1);
+    expect(await db.threadReply.count()).toBe(1);
   });
 
   it("lets every member like, but not unknown users", async () => {
@@ -146,13 +195,13 @@ describe("threads", () => {
 
   it("lists newest first, filters by category, and hides hidden threads", async () => {
     const id = await doctor();
-    const womens = await db.threadCategory.findUniqueOrThrow({
-      where: { key: "womens-health" },
+    const second = await db.threadCategory.findUniqueOrThrow({
+      where: { key: "case-study" },
     });
     const a = await createThread(id, valid);
     const b = await createThread(id, {
       ...valid,
-      categoryId: String(womens.id),
+      categoryId: String(second.id),
       title: "A case of PCOS",
     });
     const c = await createThread(id, { ...valid, title: "Hidden one" });
@@ -162,11 +211,11 @@ describe("threads", () => {
     const latest = await listThreads(reader);
     expect(latest.map((t) => t.id)).toEqual([b.id, a.id]);
     expect(latest.map((t) => t.category)).toEqual([
-      { key: "womens-health", name: "Women's health" },
-      { key: "kidney-care", name: "Kidney care" },
+      { key: "case-study", name: "Case Study" },
+      { key: "clinical-discussion", name: "Clinical Discussion" },
     ]);
     expect(
-      (await listThreads(reader, "womens-health")).map((t) => t.id),
+      (await listThreads(reader, "case-study")).map((t) => t.id),
     ).toEqual([b.id]);
     expect(await listThreads(reader, "no-such-category")).toEqual([]);
     expect(await readThread(reader, c.id)).toBeNull();
@@ -177,9 +226,9 @@ describe("threads", () => {
     const reader = await makeUser(db, { type: "customer" });
     const names = (await listThreadCategories()).map((c) => c.name);
     expect(names.slice(0, 3)).toEqual([
-      "Kidney care",
-      "Women's health",
-      "Lifestyle diseases",
+      "Clinical Discussion",
+      "Case Study",
+      "Ask a Question",
     ]);
 
     const missing = await createThread(id, { ...valid, categoryId: undefined });
@@ -632,33 +681,52 @@ describe("saved talks, search and formats", () => {
 });
 
 describe("the signed-out preview", () => {
-  it("shows the newest talk with its photo, video thumbnail and poll, and no older media", async () => {
+  it("shows the newest three talks in full, with photo, video link and poll, then only blurred teasers", async () => {
     const author = await doctor();
-    const old = await createThread(author, valid);
-    const newest = await createThread(author, { ...valid, pollOptions: ["Yes", "No"] });
-    if (!old.ok || !newest.ok) throw new Error("setup failed");
+    const made: number[] = [];
+    for (let i = 0; i < 5; i++) {
+      const created = await createThread(author, {
+        ...valid,
+        title: `Visitor talk ${i}`,
+        body: `Body ${i} ${"long text ".repeat(40)}`,
+        ...(i === 4 ? { pollOptions: ["Yes", "No"] } : {}),
+      });
+      if (!created.ok) throw new Error("setup failed");
+      made.push(created.id);
+    }
+    const [oldest, , third, fourth, newest] = made as [number, number, number, number, number];
     const oldImage = await db.threadImage.create({
-      data: { threadId: old.id, fileKey: `test/prev-old-${old.id}.png`, contentType: "image/png", position: 0 },
+      data: { threadId: oldest, fileKey: `test/prev-old-${oldest}.png`, contentType: "image/png", position: 0 },
     });
     const newImage = await db.threadImage.create({
-      data: { threadId: newest.id, fileKey: `test/prev-new-${newest.id}.png`, contentType: "image/png", position: 0 },
+      data: { threadId: newest, fileKey: `test/prev-new-${newest}.png`, contentType: "image/png", position: 0 },
     });
     await db.thread.update({
-      where: { id: newest.id },
+      where: { id: newest },
       data: { linkUrl: "https://www.youtube.com/watch?v=dQw4w9WgXcQ" },
     });
 
-    const preview = await previewThread();
-    expect(preview?.id).toBe(newest.id);
-    expect(preview?.images).toEqual([newImage.id]);
-    expect(preview?.poll?.options.map((o) => o.label)).toEqual(["Yes", "No"]);
-    expect(preview?.link).not.toBeNull();
+    const feed = await visitorFeed();
+    expect(feed.full.map((t) => t.id)).toEqual([newest, fourth, third]);
+    expect(feed.full[0]?.images).toEqual([newImage.id]);
+    expect(feed.full[0]?.poll?.options.map((o) => o.label)).toEqual(["Yes", "No"]);
+    expect(feed.full[0]?.link).not.toBeNull();
+    // A full post is the whole text.
+    expect(feed.full[2]?.body.length).toBeGreaterThan(300);
+    // The next posts are teasers: a title and a few characters, never the whole text.
+    expect(feed.blurred.map((t) => t.id)).toEqual([made[1], oldest]);
+    for (const teaser of feed.blurred) {
+      expect(Object.keys(teaser).sort()).toEqual(["id", "snippet", "title"]);
+      expect(teaser.snippet.length).toBeLessThanOrEqual(80);
+    }
+    expect(JSON.stringify(feed.blurred)).not.toContain("long text ".repeat(20));
 
-    const older = await previewThread(old.id);
-    expect(older?.images).toEqual([]);
-    expect(older?.poll).toBeNull();
+    expect((await visitorThread(third))?.kind).toBe("full");
+    expect((await visitorThread(oldest))?.kind).toBe("blurred");
+    expect(await visitorThread(999_999)).toBeNull();
 
     expect(await isPreviewImage(newImage.id)).toBe(true);
     expect(await isPreviewImage(oldImage.id)).toBe(false);
   });
 });
+

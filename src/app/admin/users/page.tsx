@@ -12,9 +12,13 @@ import { inputClasses } from "@/components/ui/field";
 import { admin as copy } from "@/content/admin";
 import { listHref, nextSort, sortParam } from "@/lib/admin-sort";
 import { cn } from "@/lib/cn";
+import { indianStates } from "@/lib/india";
+import { interestKeys } from "@/lib/interests";
+import { interests as interestsCopy } from "@/content/interests";
 import {
   USER_SORT_DEFAULT,
   listUserTypes,
+  hasMemberFilters,
   listUsers,
   userFiltersSchema,
   userRoles,
@@ -37,13 +41,22 @@ export default async function AdminUsersPage({
     listUserTypes(),
   ]);
   const filtered = Boolean(
-    filters.q || filters.type || filters.status || filters.role,
+    filters.q || filters.type || filters.status || filters.role || hasMemberFilters(filters),
   );
   const listParams = {
     q: filters.q,
     type: filters.type,
     status: filters.status,
     role: filters.role,
+    roleKey: filters.roleKey,
+    discipline: filters.discipline,
+    state: filters.state,
+    city: filters.city,
+    qualification: filters.qualification,
+    interest: filters.interest,
+    purchase: filters.purchase,
+    minSpend: filters.minSpend ? String(filters.minSpend) : undefined,
+    promo: filters.promo,
     sort: sortParam(filters.sort, USER_SORT_DEFAULT),
   };
   const sortHref = (sort: typeof filters.sort) =>
@@ -137,10 +150,87 @@ export default async function AdminUsersPage({
           </select>
         </FilterField>
         <SortSelect id="filter-sort" sort={filters.sort} options={text.sorts} />
-        <div className="flex items-end gap-2 sm:col-span-2 lg:col-span-5">
+        <details
+          open={hasMemberFilters(filters)}
+          className="rounded-lg border border-line p-3 sm:col-span-2 lg:col-span-5"
+        >
+          <summary className="cursor-pointer text-sm font-extrabold text-ink">{text.more.title}</summary>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <FilterField id="filter-rolekey" label={text.more.roleKey}>
+              <select id="filter-rolekey" name="roleKey" defaultValue={filters.roleKey ?? ""} className={cn(inputClasses, "cursor-pointer")}>
+                <option value="">{copy.common.all}</option>
+                {Object.entries(text.more.roles).map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </FilterField>
+            <FilterField id="filter-discipline" label={text.more.discipline}>
+              <select id="filter-discipline" name="discipline" defaultValue={filters.discipline ?? ""} className={cn(inputClasses, "cursor-pointer")}>
+                <option value="">{copy.common.all}</option>
+                {Object.entries(text.more.disciplines).map(([key, label]) => (
+                  <option key={key} value={key}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </FilterField>
+            <FilterField id="filter-state" label={text.more.state}>
+              <select id="filter-state" name="state" defaultValue={filters.state ?? ""} className={cn(inputClasses, "cursor-pointer")}>
+                <option value="">{copy.common.all}</option>
+                {indianStates.map((state) => (
+                  <option key={state.code} value={state.code}>
+                    {state.name}
+                  </option>
+                ))}
+              </select>
+            </FilterField>
+            <FilterField id="filter-city" label={text.more.city}>
+              <input id="filter-city" name="city" defaultValue={filters.city ?? ""} maxLength={100} placeholder={text.more.cityPlaceholder} className={inputClasses} />
+            </FilterField>
+            <FilterField id="filter-qualification" label={text.more.qualification}>
+              <input id="filter-qualification" name="qualification" defaultValue={filters.qualification ?? ""} maxLength={100} placeholder={text.more.qualificationPlaceholder} className={inputClasses} />
+            </FilterField>
+            <FilterField id="filter-interest" label={text.more.interest}>
+              <select id="filter-interest" name="interest" defaultValue={filters.interest ?? ""} className={cn(inputClasses, "cursor-pointer")}>
+                <option value="">{copy.common.all}</option>
+                {interestKeys.map((key) => (
+                  <option key={key} value={key}>
+                    {interestsCopy.options[key]}
+                  </option>
+                ))}
+              </select>
+            </FilterField>
+            <FilterField id="filter-purchase" label={text.more.purchase}>
+              <select id="filter-purchase" name="purchase" defaultValue={filters.purchase ?? ""} className={cn(inputClasses, "cursor-pointer")}>
+                <option value="">{copy.common.all}</option>
+                {(["ordered", "none"] as const).map((key) => (
+                  <option key={key} value={key}>
+                    {text.more.purchaseOptions[key]}
+                  </option>
+                ))}
+              </select>
+            </FilterField>
+            <FilterField id="filter-minspend" label={text.more.minSpend}>
+              <input id="filter-minspend" name="minSpend" type="number" min={1} inputMode="numeric" defaultValue={filters.minSpend ?? ""} className={inputClasses} />
+            </FilterField>
+            <label className="flex min-h-11 items-center gap-2 text-sm font-bold text-ink sm:col-span-2">
+              <input type="checkbox" name="promo" value="allowed" defaultChecked={filters.promo === "allowed"} className="size-4.5 accent-brand" />
+              {text.more.promo}
+            </label>
+          </div>
+        </details>
+        <div className="flex flex-wrap items-end gap-2 sm:col-span-2 lg:col-span-5">
           <Button type="submit" variant="secondary" className="flex-1 lg:flex-none">
             {copy.common.filter}
           </Button>
+          <a
+            href={listHref("/admin/users/message-list", { ...listParams, sort: undefined })}
+            className={buttonClasses({ variant: "secondary" })}
+          >
+            {text.more.exportList}
+          </a>
           {filtered && (
             <Link
               href={listHref("/admin/users", { sort: listParams.sort })}

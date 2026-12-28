@@ -67,12 +67,14 @@ export async function notifyAdminsOfUpload(
   user: Recipient & { userTypeLabel: string },
   documentLabel: string,
   complete: boolean,
+  /** Where the admin reviews it; the member's own page unless it is an additional role. */
+  reviewPath?: string,
 ): Promise<void> {
   const admins = await db.user.findMany({
     where: { role: "admin" },
     select: { id: true, email: true, adminRole: true },
   });
-  const path = `/admin/approvals/detail/${encodeURIComponent(user.id)}`;
+  const path = reviewPath ?? `/admin/approvals/detail/${encodeURIComponent(user.id)}`;
   await createNotifications(
     admins
       .filter((admin) => roleCanAccess(admin.adminRole, "approvals"))
@@ -99,12 +101,44 @@ export async function notifyAdminsOfUpload(
   }
 }
 
-/** To the professional: the admin's decision (and the reason, if rejected). */
+/** To the professional: the admin's decision (the reason if declined, the corrections asked for). */
 export async function sendVerificationDecision(
   user: Recipient,
-  decision: "approved" | "rejected",
+  decision: "approved" | "rejected" | "info_required",
   comment: string | null,
+  fields: string[] = [],
 ): Promise<void> {
+  if (decision === "info_required") {
+    const text = copy.messages.corrections;
+    await createNotifications([
+      {
+        userId: user.id,
+        kind: "verification",
+        title: inApp.messages.corrections.title,
+        body: inApp.messages.corrections.body(comment),
+        href: "/account/professional",
+      },
+    ]);
+    await tell(
+      user,
+      {
+        subject: text.subject,
+        greetName: user.name,
+        heading: text.heading,
+        footer: "account",
+        blocks: [
+          ...(comment ? [{ kind: "note" as const, title: text.reason, text: comment, tone: "warning" as const }] : []),
+          ...(fields.length > 0
+            ? [{ kind: "text" as const, text: text.fields(fields.length) }]
+            : []),
+          { kind: "text", text: text.line },
+          { kind: "button", label: text.button, href: siteLink("/account/professional") },
+        ],
+      },
+      text.sms,
+    );
+    return;
+  }
   const message = decision === "approved" ? inApp.messages.approved : null;
   await createNotifications([
     {

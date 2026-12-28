@@ -17,27 +17,35 @@ import {
   type CatalogueListing,
 } from "@/server/catalogue/products";
 import {
+  BrandProductResults,
   CourseResults,
   EbookResults,
-  InfluencerResults,
+  LiveResults,
+  PeopleResults,
+  QuizResults,
+  ResourceResults,
   SearchGroup,
   SearchTabs,
   ThreadResults,
+  VideoResults,
   searchHref,
 } from "@/components/site/search/search-results";
 import { signInPath } from "@/lib/auth-routes";
 import { getSession } from "@/server/auth/session";
 import {
   SEARCH_TAB_LIMIT,
+  searchBuildYourBrand,
   searchCourses,
   searchEbooks,
-  searchInfluencers,
+  searchLive,
+  searchPeople,
+  searchQuizzes,
+  searchResources,
   searchThreads,
   searchTypeSchema,
-  type CourseHit,
-  type EbookHit,
-  type InfluencerHit,
-  type ThreadHit,
+  searchVideos,
+  type SearchFound,
+  type SearchType,
 } from "@/server/search/search";
 import { getSetting } from "@/server/content/settings";
 import { getPricingViewer } from "@/server/pricing";
@@ -55,11 +63,11 @@ export async function generateMetadata({
 }
 
 /**
- * Site search with category tabs (All, Influencers, Products, Courses,
- * eBooks, Dr. Talk),
- * like a social app's search. The header's search field (and its phone icon)
- * land here; the page has its own field too, since phones have no header
- * field. Dr. Talk is searched only for signed-in members, as the feed is.
+ * Universal search with category tabs (All, Posts, Courses, Products, Videos,
+ * Books, People), like a social app's search. The header's search field (and
+ * its phone icon) land here; the page has its own field too, since phones have
+ * no header field. Posts are searched only for signed-in members, as the feed
+ * is. Every kind reads only what the viewer may see (see src/server/search).
  */
 export default async function SearchPage({
   searchParams,
@@ -78,21 +86,35 @@ export default async function SearchPage({
   ]);
   const viewerId = session?.user.id ?? null;
   const all = type === "all";
-  // "All" shows the first few of each kind; a tab shows its own list. The
+  // "All" shows the first few of each kind; a tab shows its own lists. The
   // other kinds are still counted for the tabs.
-  const [listing, influencers, courses, ebooks, threads] = q
+  const takeFor = (own: SearchType) => (type === own ? SEARCH_TAB_LIMIT : all ? ALL_PREVIEW : 0);
+  const results = q
     ? await Promise.all([
-        listCatalogue(
-          all ? { ...filters, page: 1 } : filters,
-          viewer,
-          discount.percent,
-        ),
-        searchInfluencers(q, type === "influencers" ? SEARCH_TAB_LIMIT : all ? ALL_PREVIEW : 0),
-        searchCourses(q, type === "courses" ? SEARCH_TAB_LIMIT : all ? ALL_PREVIEW : 0),
-        searchEbooks(q, type === "ebooks" ? SEARCH_TAB_LIMIT : all ? ALL_PREVIEW : 0),
-        searchThreads(viewerId, q, type === "threads" ? SEARCH_TAB_LIMIT : all ? ALL_PREVIEW : 0),
+        listCatalogue(all ? { ...filters, page: 1 } : filters, viewer, discount.percent),
+        searchBuildYourBrand(q, takeFor("products")),
+        searchPeople(q, takeFor("people")),
+        searchCourses(q, takeFor("courses")),
+        searchLive(q, takeFor("courses")),
+        searchQuizzes(q, takeFor("courses")),
+        searchEbooks(q, takeFor("books")),
+        searchResources(q, takeFor("books")),
+        searchThreads(viewerId, q, takeFor("posts")),
+        searchVideos(viewerId, q, takeFor("videos")),
       ])
-    : [null, null, null, null, null];
+    : null;
+  const found = results && {
+    listing: results[0],
+    brand: results[1],
+    people: results[2],
+    courses: results[3],
+    live: results[4],
+    quizzes: results[5],
+    ebooks: results[6],
+    resources: results[7],
+    threads: results[8],
+    videos: results[9],
+  };
 
   return (
     <>
@@ -162,89 +184,40 @@ export default async function SearchPage({
         </div>
       )}
 
-      {listing && influencers && courses && ebooks && threads && q && (
+      {found && q && (
         <>
           <SearchTabs
             q={q}
             current={type}
             tabs={[
               { type: "all", count: null },
-              { type: "influencers", count: influencers.total },
-              { type: "products", count: listing.total },
-              { type: "courses", count: courses.total },
-              { type: "ebooks", count: ebooks.total },
-              { type: "threads", count: viewerId ? threads.total : null },
+              { type: "posts", count: viewerId ? found.threads.total : null },
+              { type: "courses", count: found.courses.total + found.live.total + found.quizzes.total },
+              { type: "products", count: found.listing.total + found.brand.total },
+              { type: "videos", count: found.videos.total },
+              { type: "books", count: found.ebooks.total + found.resources.total },
+              { type: "people", count: found.people.total },
             ]}
           />
           <div className="mt-6">
-            {type === "all" && (
-              <AllResults
-                q={q}
-                listing={listing}
-                influencers={influencers}
-                courses={courses}
-                ebooks={ebooks}
-                threads={threads}
-                signedIn={viewerId !== null}
+            {type === "all" ? (
+              <AllResults q={q} found={found} signedIn={viewerId !== null} />
+            ) : type === "products" ? (
+              <ProductResults q={q} listing={found.listing} brand={found.brand} />
+            ) : type === "posts" && !viewerId ? (
+              <EmptyState
+                icon={<Lock aria-hidden />}
+                title={text.postsSignIn.title}
+                description={text.postsSignIn.text}
+                action={
+                  <Link href={signInPath(searchHref(q, "posts"))} className={buttonClasses({})}>
+                    {text.postsSignIn.action}
+                  </Link>
+                }
               />
+            ) : (
+              <TabResults q={q} type={type} found={found} />
             )}
-            {type === "influencers" && (
-              <TabResults
-                q={q}
-                type="influencers"
-                total={influencers.total}
-                shown={influencers.items.length}
-                browse={{ href: "/doctor-talk", label: text.browseInfluencers }}
-              >
-                <InfluencerResults items={influencers.items} label={tabTitle("influencers", influencers.total, q)} />
-              </TabResults>
-            )}
-            {type === "products" && <ProductResults q={q} listing={listing} />}
-            {type === "courses" && (
-              <TabResults
-                q={q}
-                type="courses"
-                total={courses.total}
-                shown={courses.items.length}
-                browse={{ href: "/courses", label: text.browseCourses }}
-              >
-                <CourseResults items={courses.items} label={tabTitle("courses", courses.total, q)} />
-              </TabResults>
-            )}
-            {type === "ebooks" && (
-              <TabResults
-                q={q}
-                type="ebooks"
-                total={ebooks.total}
-                shown={ebooks.items.length}
-                browse={{ href: "/ebooks", label: text.browseEbooks }}
-              >
-                <EbookResults items={ebooks.items} label={tabTitle("ebooks", ebooks.total, q)} />
-              </TabResults>
-            )}
-            {type === "threads" &&
-              (viewerId ? (
-                <TabResults
-                  q={q}
-                  type="threads"
-                  total={threads.total}
-                  shown={threads.items.length}
-                  browse={{ href: "/doctor-talk", label: text.browseThreads }}
-                >
-                  <ThreadResults items={threads.items} label={tabTitle("threads", threads.total, q)} />
-                </TabResults>
-              ) : (
-                <EmptyState
-                  icon={<Lock aria-hidden />}
-                  title={text.threadsSignIn.title}
-                  description={text.threadsSignIn.text}
-                  action={
-                    <Link href={signInPath(searchHref(q, "threads"))} className={buttonClasses({})}>
-                      {text.threadsSignIn.action}
-                    </Link>
-                  }
-                />
-              ))}
           </div>
         </>
       )}
@@ -282,77 +255,95 @@ function NothingFound({ q }: { q: string }) {
   );
 }
 
-function AllResults({
-  q,
-  listing,
-  influencers,
-  courses,
-  ebooks,
-  threads,
-  signedIn,
-}: {
-  q: string;
-  listing: CatalogueListing;
-  influencers: { total: number; items: InfluencerHit[] };
-  courses: { total: number; items: CourseHit[] };
-  ebooks: { total: number; items: EbookHit[] };
-  threads: { total: number; items: ThreadHit[] };
-  signedIn: boolean;
-}) {
-  const nothing =
-    listing.total + influencers.total + courses.total + ebooks.total + threads.total === 0;
-  if (nothing) {
+type Group = { tab: SearchType; id: string; title: string; total: number; shown: number; node: React.ReactNode };
+
+/** The titled groups of results, in the order the All tab shows them (only those with something to show). */
+function groupsOf(q: string, found: SearchFound): Group[] {
+  const label = (key: keyof typeof text.sections) => text.sections[key];
+  const list = (
+    tab: SearchType,
+    id: string,
+    total: number,
+    items: unknown[],
+    node: React.ReactNode,
+  ): Group[] =>
+    items.length > 0 ? [{ tab, id, title: label(id as keyof typeof text.sections), total, shown: items.length, node }] : [];
+  return [
+    ...list("posts", "posts", found.threads.total, found.threads.items,
+      <ThreadResults items={found.threads.items} label={tabTitle("posts", found.threads.total, q)} />),
+    ...list("courses", "courses", found.courses.total, found.courses.items,
+      <CourseResults items={found.courses.items} label={tabTitle("courses", found.courses.total, q)} />),
+    ...list("courses", "live", found.live.total, found.live.items,
+      <LiveResults items={found.live.items} label={label("live")} />),
+    ...list("courses", "quizzes", found.quizzes.total, found.quizzes.items,
+      <QuizResults items={found.quizzes.items} label={label("quizzes")} />),
+    ...list("videos", "videos", found.videos.total, found.videos.items,
+      <VideoResults items={found.videos.items} label={tabTitle("videos", found.videos.total, q)} />),
+    ...list("books", "ebooks", found.ebooks.total, found.ebooks.items,
+      <EbookResults items={found.ebooks.items} label={tabTitle("books", found.ebooks.total, q)} />),
+    ...list("books", "resources", found.resources.total, found.resources.items,
+      <ResourceResults items={found.resources.items} label={label("resources")} />),
+    ...list("people", "people", found.people.total, found.people.items,
+      <PeopleResults items={found.people.items} label={tabTitle("people", found.people.total, q)} />),
+  ];
+}
+
+const productGroups = (q: string, found: SearchFound): React.ReactNode[] => [
+  found.listing.products.length > 0 && (
+    <SearchGroup key="top" id="search-top-brands" title={text.sections.topBrands} href={searchHref(q, "products")}>
+      {found.listing.products.some((product) => product.isSample) && (
+        <SampleNote className="mb-4">{copy.sampleNote}</SampleNote>
+      )}
+      <ProductGrid
+        products={found.listing.products.slice(0, ALL_PRODUCTS)}
+        label={copy.listing.resultsFor(found.listing.total, q)}
+      />
+    </SearchGroup>
+  ),
+  found.brand.items.length > 0 && (
+    <SearchGroup key="byb" id="search-build-your-brand" title={text.sections.buildYourBrand} href={searchHref(q, "products")}>
+      <BrandProductResults items={found.brand.items} label={text.sections.buildYourBrand} />
+    </SearchGroup>
+  ),
+];
+
+function AllResults({ q, found, signedIn }: { q: string; found: SearchFound; signedIn: boolean }) {
+  const groups = groupsOf(q, found);
+  const products = productGroups(q, found).filter(Boolean);
+  if (groups.length === 0 && products.length === 0) {
     return (
       <section aria-labelledby="search-results">
         <h2 id="search-results" className="sr-only">{text.resultsTitle(q)}</h2>
         <NothingFound q={q} />
         {!signedIn && (
           <p className="mt-4 text-center text-small text-muted">
-            <Link href={signInPath(searchHref(q, "threads"))} className="font-black text-brand underline-offset-4 hover:underline">
-              {text.threadsSignIn.title}
+            <Link href={signInPath(searchHref(q, "posts"))} className="font-black text-brand underline-offset-4 hover:underline">
+              {text.postsSignIn.title}
             </Link>
           </p>
         )}
       </section>
     );
   }
-  const products = listing.products.slice(0, ALL_PRODUCTS);
+  const before = groups.filter((group) => group.tab === "posts" || group.tab === "courses");
+  const after = groups.filter((group) => group.tab !== "posts" && group.tab !== "courses");
+  const section = (group: Group) => (
+    <SearchGroup key={group.id} id={`search-${group.id}`} title={group.title} href={searchHref(q, group.tab)}>
+      {group.node}
+    </SearchGroup>
+  );
   return (
     <div>
       <h2 className="sr-only">{text.resultsTitle(q)}</h2>
-      {influencers.items.length > 0 && (
-        <SearchGroup id="search-influencers" title={text.tabs.influencers} href={searchHref(q, "influencers")}>
-          <InfluencerResults items={influencers.items} label={tabTitle("influencers", influencers.total, q)} />
-        </SearchGroup>
-      )}
-      {products.length > 0 && (
-        <SearchGroup id="search-products" title={text.tabs.products} href={searchHref(q, "products")}>
-          {products.some((product) => product.isSample) && (
-            <SampleNote className="mb-4">{copy.sampleNote}</SampleNote>
-          )}
-          <ProductGrid products={products} label={copy.listing.resultsFor(listing.total, q)} />
-        </SearchGroup>
-      )}
-      {courses.items.length > 0 && (
-        <SearchGroup id="search-courses" title={text.tabs.courses} href={searchHref(q, "courses")}>
-          <CourseResults items={courses.items} label={tabTitle("courses", courses.total, q)} />
-        </SearchGroup>
-      )}
-      {ebooks.items.length > 0 && (
-        <SearchGroup id="search-ebooks" title={text.tabs.ebooks} href={searchHref(q, "ebooks")}>
-          <EbookResults items={ebooks.items} label={tabTitle("ebooks", ebooks.total, q)} />
-        </SearchGroup>
-      )}
-      {threads.items.length > 0 && (
-        <SearchGroup id="search-threads" title={text.tabs.threads} href={searchHref(q, "threads")}>
-          <ThreadResults items={threads.items} label={tabTitle("threads", threads.total, q)} />
-        </SearchGroup>
-      )}
+      {before.map(section)}
+      {products}
+      {after.map(section)}
     </div>
   );
 }
 
-function ProductResults({ q, listing }: { q: string; listing: CatalogueListing }) {
+function ProductResults({ q, listing, brand }: { q: string; listing: CatalogueListing; brand: SearchFound["brand"] }) {
+  const nothing = listing.total === 0 && brand.total === 0;
   return (
     <section aria-labelledby="search-results">
       <div className="mb-5.5 flex flex-col items-start gap-2 sm:flex-row sm:items-end sm:justify-between sm:gap-5">
@@ -369,15 +360,13 @@ function ProductResults({ q, listing }: { q: string; listing: CatalogueListing }
           </Link>
         )}
       </div>
-      {listing.products.length > 0 ? (
+      {nothing && <NothingFound q={q} />}
+      {listing.products.length > 0 && (
         <>
           {listing.products.some((product) => product.isSample) && (
             <SampleNote className="mb-4">{copy.sampleNote}</SampleNote>
           )}
-          <ProductGrid
-            products={listing.products}
-            label={copy.listing.resultsFor(listing.total, q)}
-          />
+          <ProductGrid products={listing.products} label={copy.listing.resultsFor(listing.total, q)} />
           <CataloguePagination
             basePath="/search"
             params={{ q, type: "products" }}
@@ -385,42 +374,54 @@ function ProductResults({ q, listing }: { q: string; listing: CatalogueListing }
             pageCount={listing.pageCount}
           />
         </>
-      ) : (
-        <NothingFound q={q} />
+      )}
+      {brand.items.length > 0 && (
+        <div className="mt-9">
+          <h3 className="mb-4 font-heading text-[20px] leading-[1.15] font-extrabold tracking-[-0.03em] text-ink md:text-[22px]">
+            {text.sections.buildYourBrand}
+          </h3>
+          <BrandProductResults items={brand.items} label={text.sections.buildYourBrand} />
+        </div>
       )}
     </section>
   );
 }
 
-function TabResults({
-  q,
-  type,
-  total,
-  shown,
-  browse,
-  children,
-}: {
-  q: string;
-  type: Nouned;
-  total: number;
-  shown: number;
-  browse: { href: string; label: string };
-  children: React.ReactNode;
-}) {
+const browseFor: Record<Nouned, { href: string; label: string }> = {
+  posts: { href: "/doctor-talk", label: text.browsePosts },
+  courses: { href: "/courses", label: text.browseCourses },
+  videos: { href: "/doctor-talk", label: text.browseVideos },
+  books: { href: "/ebooks", label: text.browseBooks },
+  people: { href: "/doctor-talk", label: text.browsePeople },
+};
+
+function TabResults({ q, type, found }: { q: string; type: SearchType; found: SearchFound }) {
+  const noun = type as Nouned;
+  const groups = groupsOf(q, found).filter((group) => group.tab === type);
+  const total = groups.reduce((sum, group) => sum + group.total, 0);
+  const shown = groups.reduce((sum, group) => sum + group.shown, 0);
+  const browse = browseFor[noun];
   return (
     <section aria-labelledby="search-results">
       <h2 id="search-results" className={cn(headingClasses, "mb-5.5")}>
-        {tabTitle(type, total, q)}
+        {tabTitle(noun, total, q)}
       </h2>
       {total > 0 ? (
         <>
-          {children}
+          {groups.map((group) => (
+            <div key={group.id} className="mt-7 first:mt-0">
+              {groups.length > 1 && (
+                <h3 className="mb-3 font-heading text-[18px] leading-[1.15] font-extrabold text-ink">{group.title}</h3>
+              )}
+              {group.node}
+            </div>
+          ))}
           {total > shown && <p className="mt-4 text-small text-muted">{text.moreNote(shown)}</p>}
         </>
       ) : (
         <EmptyState
           icon={<SearchX aria-hidden />}
-          title={text.emptyTab.title(text.nouns[type][1], q)}
+          title={text.emptyTab.title(text.nouns[noun][1], q)}
           description={text.emptyTab.line}
           action={
             <Link href={browse.href} className={buttonClasses({ variant: "secondary" })}>

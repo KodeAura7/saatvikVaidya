@@ -7,6 +7,7 @@ import { hitRateLimit } from "@/server/auth/rate-limit";
 import {
   cartCourseSelect,
   cartEbookSelect,
+  cartMrpOf,
   cartProductSelect,
   priceCourseLine,
   priceEbookLine,
@@ -174,11 +175,15 @@ export async function placeOrder(input: PlaceOrderInput): Promise<PlaceOrderResu
           items.flatMap((item) => (item.product ? [item.product.id] : [])),
           tx,
         );
+        const cartMrpPaise = cartMrpOf(
+          items.flatMap((item) => (item.product ? [{ quantity: item.quantity, product: item.product }] : [])),
+          sellable,
+        );
         const lines = items.flatMap((item) =>
           item.product
             ? [
                 {
-                  line: priceLine(item.product, item.quantity, viewer, sellable.get(item.product.id) ?? 0, discountPercent),
+                  line: priceLine(item.product, item.quantity, viewer, sellable.get(item.product.id) ?? 0, discountPercent, cartMrpPaise),
                   product: item.product,
                 },
               ]

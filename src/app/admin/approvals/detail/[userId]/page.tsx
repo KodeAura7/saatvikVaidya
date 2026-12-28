@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft } from "lucide-react";
 import { VerificationBadge } from "@/components/admin/badges";
+import { CorrectionsForm } from "@/components/admin/corrections-form";
 import { DecisionForm } from "@/components/admin/decision-form";
 import { DocumentReview } from "@/components/admin/document-review";
 import { AdminPageHeader } from "@/components/admin/page-header";
@@ -12,11 +13,16 @@ import { buttonClasses } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { admin as copy } from "@/content/admin";
 import { verification } from "@/content/verification";
+import { fieldCopy } from "@/content/profile";
+import { indianStateName } from "@/lib/india";
+import { profileKindOf } from "@/lib/categories";
 import { formatDate, formatDateTime } from "@/lib/format";
+import { addressGroupKeys, profileFieldsFor } from "@/lib/professional-profile";
 import { formatIndianPhone } from "@/lib/phone";
 import { isDocumentType } from "@/lib/verification";
 import { requireAdmin } from "@/server/auth/session";
 import { readVerificationReview } from "@/server/verification/documents";
+import { readProfile } from "@/server/verification/profile";
 
 export const metadata: Metadata = { title: copy.review.metaTitle };
 
@@ -34,6 +40,13 @@ export default async function ReviewPage({
   const { userId } = await params;
   const review = await readVerificationReview(userId);
   if (!review) notFound();
+  const profile = await readProfile(userId);
+  const kind = profileKindOf(review.userTypeKey);
+  const fields = profileFieldsFor(kind);
+  const correctionItems = [
+    ...fields.map((field) => ({ key: field.key, label: fieldCopy(kind, field.key).label })),
+    ...review.required.map((type) => ({ key: type, label: verification.documentTypes[type].label })),
+  ];
 
   const byType = new Map(review.documents.map((doc) => [doc.documentType, doc]));
   const required: readonly string[] = review.required;
@@ -67,6 +80,32 @@ export default async function ReviewPage({
       />
 
       <div className="mt-6 grid gap-5 lg:grid-cols-[minmax(0,1fr)_22rem]">
+        <div className="flex min-w-0 flex-col gap-5">
+        {profile && (
+          <Card as="section" aria-labelledby="review-profile">
+            <h2 id="review-profile" className="text-h3 text-ink">
+              {copy.review.profileTitle}
+            </h2>
+            {profile.updatedAt === null ? (
+              <p className="mt-4 text-sm text-muted">{copy.review.profileEmpty}</p>
+            ) : (
+              <>
+                {profile.draft && (
+                  <p className="mt-2 text-small font-bold text-muted">{copy.review.profileDraft}</p>
+                )}
+                <dl className="mt-4 grid gap-3 text-sm sm:grid-cols-2">
+                  {fields.map((field) => (
+                    <Row key={field.key} label={fieldCopy(kind, field.key).label}>
+                      {field.key === addressGroupKeys.state && profile.values[field.key]
+                        ? indianStateName(profile.values[field.key])
+                        : (profile.values[field.key] ?? <span className="text-muted">—</span>)}
+                    </Row>
+                  ))}
+                </dl>
+              </>
+            )}
+          </Card>
+        )}
         <Card as="section" aria-labelledby="review-documents">
           <h2 id="review-documents" className="text-h3 text-ink">
             {text.documentsTitle}
@@ -93,6 +132,7 @@ export default async function ReviewPage({
             ))}
           </ul>
         </Card>
+        </div>
 
         <div className="flex flex-col gap-5">
           <Card as="section" aria-labelledby="review-applicant">
@@ -142,6 +182,17 @@ export default async function ReviewPage({
               userId={review.userId}
               name={review.name}
               className="mt-4"
+            />
+          </Card>
+
+          <Card as="section" aria-labelledby="review-corrections">
+            <h2 id="review-corrections" className="text-h3 text-ink">
+              {copy.review.corrections.title}
+            </h2>
+            <CorrectionsForm
+              userId={review.userId}
+              items={correctionItems}
+              disabled={review.status !== "pending" && review.status !== "info_required"}
             />
           </Card>
 

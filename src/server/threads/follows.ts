@@ -1,13 +1,16 @@
 import "server-only";
 import { z } from "zod";
+import { categoryOf } from "@/lib/categories";
 import {
-  canWriteThreads,
+  isVerifiedDoctor,
   profilePath,
   type PersonView,
   type ProfileView,
 } from "@/lib/threads";
 import { threads as copy } from "@/content/threads";
 import { db } from "@/server/db";
+import { filterRestrictedAuthorised, publicThreadWhere } from "@/server/threads/access";
+import { isBlockedBy } from "@/server/threads/blocks";
 import { logError } from "@/server/errors/record";
 import {
   createNotifications,
@@ -40,10 +43,27 @@ type PersonRow = {
 };
 
 const isDoctorRow = (row: PersonRow) =>
-  canWriteThreads({
+  isVerifiedDoctor({
     userTypeKey: row.userType.key,
     verificationStatus: row.verificationStatus,
   });
+
+/**
+ * The user if they can be followed from a post: a verified professional of
+ * any category, or the official (staff) account. Verified doctors also have
+ * a profile page; the others are followed from their posts only.
+ */
+async function findFollowable(id: string): Promise<PersonRow | null> {
+  const row = await db.user.findUnique({
+    where: { id },
+    select: { ...personSelect, role: true },
+  });
+  if (!row) return null;
+  const verified =
+    row.verificationStatus === "approved" &&
+    (categoryOf(row.userType.key)?.requiresVerification ?? false);
+  return row.role === "admin" || verified ? row : null;
+}
 
 /** The user if they are a verified doctor (so they have a profile), else null. */
 async function findDoctor(id: string): Promise<PersonRow | null> {
@@ -68,7 +88,7 @@ export async function readProfile(
       createdAt: true,
       _count: {
         select: {
-          threads: { where: { hidden: false } },
+          threads: { where: publicThreadWhere },
           followers: true,
           following: true,
         },
@@ -107,12 +127,14 @@ export async function setFollow(
   const target = userId.safeParse(rawTargetId);
   if (!target.success) return { ok: false, error: "notFound" };
   if (target.data === followerId) return { ok: false, error: "self" };
-  const doctor = await findDoctor(target.data);
+  const doctor = await findFollowable(target.data);
   const follower = await db.user.findUnique({
     where: { id: followerId },
     select: { id: true, name: true },
   });
   if (!doctor || !follower) return { ok: false, error: "notFound" };
+  // Someone who blocked this member can't be followed by them; the answer is the same as for no profile.
+  if (follow && (await isBlockedBy(doctor.id, followerId))) return { ok: false, error: "notFound" };
   const key = {
     followerId_followingId: { followerId, followingId: doctor.id },
   };
@@ -201,6 +223,8 @@ export async function notifyFollowersOfThread(
   threadId: number,
   title: string,
   batchSize: number = followerBatchSize,
+  /** A restricted clinical case: only followers who may open it are told. */
+  restricted = false,
 ): Promise<number> {
   const where = "notifyFollowersOfThread";
   let author: { name: string } | null;
@@ -235,8 +259,9 @@ export async function notifyFollowersOfThread(
     if (followerIds.length === 0) return sent;
     after = followerIds[followerIds.length - 1]!;
     try {
+      const recipients = restricted ? await filterRestrictedAuthorised(followerIds) : followerIds;
       sent += await createNotificationsOrThrow(
-        followerIds.map((userId) => ({
+        recipients.map((userId) => ({
           userId,
           kind: "doctor_talk" as const,
           title: copy.people.notifyPostTitle(author.name),

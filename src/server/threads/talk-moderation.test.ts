@@ -4,21 +4,29 @@ import { listNotifications } from "@/server/notifications/notifications";
 import { seedDatabase } from "@/server/seed";
 import { clearAuthTables, clearContentTables } from "../../../tests/setup/content-db";
 import { makeUser } from "../../../tests/setup/shop";
-import { autoHideReportThreshold } from "@/lib/threads";
 import { followerBatchSize, notifyFollowersOfThread } from "./follows";
-import { listReportedItems, moderateReported } from "./moderation";
+import { listReportedItems, moderateReported, reviewThread } from "./moderation";
+import { searchThreads } from "@/server/search/search";
 import {
   addReply,
+  appealThread,
   createThread,
+  editHeldThread,
+  listMyHeldThreads,
   listThreads,
   listThreadsPage,
   readReplies,
   readThread,
   reportReply,
   reportThread,
+  setCommentsClosed,
+  toggleLike,
+  visitorFeed,
+  visitorThread,
+  withdrawThread,
 } from "./threads";
 
-// Reports and auto-hide, the admin decisions, reply notifications, the feed's
+// Reports (which never hide anything), review decisions, closed comments, the admin decisions, reply notifications, the feed's
 // search and paging, paged replies and the batched follower notices.
 
 const logError = vi.hoisted(() => vi.fn(async () => undefined));
@@ -31,7 +39,7 @@ let categoryId = 0;
 beforeAll(async () => {
   await clearContentTables(db);
   await seedDatabase(db);
-  categoryId = (await db.threadCategory.findUniqueOrThrow({ where: { key: "kidney-care" } })).id;
+  categoryId = (await db.threadCategory.findUniqueOrThrow({ where: { key: "clinical-discussion" } })).id;
 });
 beforeEach(async () => {
   await clearAuthTables(db);
@@ -54,60 +62,194 @@ const reply = async (authorId: string, threadId: number, body = "A reply", paren
   return row.id;
 };
 const reporters = (n: number) => Promise.all(Array.from({ length: n }, () => makeUser(db)));
-const reason = "Spam or promotion";
+const reason = "Spam or Repeated Content";
 
-describe("auto-hide", () => {
-  it("hides a talk at the threshold of different members, once", async () => {
+describe("reports only queue content for review", () => {
+  it("never hides a talk, however many members report it", async () => {
     const author = await doctor();
     const id = await post(author);
-    const people = await reporters(autoHideReportThreshold);
-    for (const person of people.slice(0, -1)) {
-      expect(await reportThread(person, id, reason)).toEqual({ ok: true, autoHidden: false });
-    }
+    const people = await reporters(8);
+    for (const person of people) expect(await reportThread(person, id, reason)).toEqual({ ok: true });
     // The same member reporting again is still one report.
-    await reportThread(people[0]!, id, "Abusive content");
-    expect((await db.thread.findUniqueOrThrow({ where: { id } })).hidden).toBe(false);
-    expect(await reportThread(people.at(-1)!, id, reason)).toEqual({ ok: true, autoHidden: true });
-    expect((await db.thread.findUniqueOrThrow({ where: { id } })).hidden).toBe(true);
-    expect(await listThreads(author)).toHaveLength(0);
-    // Hidden talks can't be reported again: nothing changes (idempotent).
-    expect(await reportThread(people[0]!, id, reason)).toEqual({ ok: false, error: "notFound" });
-    expect(await db.threadReport.count({ where: { threadId: id } })).toBe(autoHideReportThreshold);
+    expect(await reportThread(people[0]!, id, "Abusive or Offensive Language")).toEqual({ ok: true });
+    const row = await db.thread.findUniqueOrThrow({ where: { id } });
+    expect(row).toMatchObject({ hidden: false, status: "published" });
+    expect(await listThreads(author)).toHaveLength(1);
+    expect(await db.threadReport.count({ where: { threadId: id } })).toBe(8);
+    expect(await listReportedItems("open")).toEqual([
+      expect.objectContaining({ target: "thread", id, hidden: false, reportCount: 8 }),
+    ]);
   });
 
-  it("hides a reply the same way, and the replies under it", async () => {
+  it("never hides a reply or the replies under it", async () => {
     const author = await doctor();
     const id = await post(author);
     const top = await reply(author, id, "Top");
     await reply(author, id, "Nested", top);
-    for (const person of await reporters(autoHideReportThreshold)) {
+    for (const person of await reporters(8)) {
       expect((await reportReply(person, top, reason)).ok).toBe(true);
     }
-    expect((await db.threadReply.findUniqueOrThrow({ where: { id: top } })).hidden).toBe(true);
-    expect((await readThread(author, id))?.replies).toEqual([]);
+    expect((await db.threadReply.findUniqueOrThrow({ where: { id: top } })).hidden).toBe(false);
+    expect((await readThread(author, id))?.replies[0]?.replies).toHaveLength(1);
     expect(await reportReply(author, 999999, reason)).toEqual({ ok: false, error: "notFound" });
     expect((await reportReply(author, top, "nonsense")).ok).toBe(false);
   });
 
-  it("restoring dismisses the reports, so it is not hidden again at once", async () => {
+  it("takes the 15 reasons, keeps the optional context for reviewers only", async () => {
+    const author = await doctor();
+    const id = await post(author);
+    const replyId = await reply(author, id, "A reply");
+    const reporter = await makeUser(db);
+    expect(await reportThread(reporter, id, "Patient Privacy Violation", "  Shows a name  ")).toEqual({ ok: true });
+    expect(await reportReply(reporter, replyId, "Other")).toEqual({ ok: true });
+    expect(await reportThread(reporter, id, "x".repeat(10), "")).toMatchObject({ ok: false, error: "invalid" });
+    expect(await reportThread(reporter, id, "Other", "y".repeat(501))).toMatchObject({ ok: false });
+    expect((await db.threadReport.findFirstOrThrow({ where: { threadId: id } })).context).toBe("Shows a name");
+    expect((await db.threadReplyReport.findFirstOrThrow({ where: { replyId } })).context).toBeNull();
+    // What the author reads never carries the reporter.
+    const seen = JSON.stringify(await readThread(author, id));
+    expect(seen).not.toContain(reporter);
+    expect(seen).not.toContain("Shows a name");
+    expect(await reportThread("no-such-user", id, "Other")).toMatchObject({ ok: false, error: "forbidden" });
+  });
+
+  it("restoring dismisses the reports", async () => {
     const author = await doctor();
     const admin = await doctor();
     const id = await post(author);
-    const people = await reporters(autoHideReportThreshold);
+    const people = await reporters(3);
     for (const person of people) await reportThread(person, id, reason);
-    expect((await listReportedItems("open"))[0]).toMatchObject({
-      target: "thread", id, hidden: true, reportCount: autoHideReportThreshold,
-    });
+    expect(await moderateReported(admin, "thread", id, "hide")).toEqual({ ok: true });
+    expect((await listReportedItems("actioned"))[0]).toMatchObject({ target: "thread", id, hidden: true });
     expect(await moderateReported(admin, "thread", id, "restore")).toEqual({ ok: true });
     expect((await db.thread.findUniqueOrThrow({ where: { id } })).hidden).toBe(false);
-    expect(await db.threadReport.count({ where: { threadId: id, status: "dismissed", resolvedById: admin } })).toBe(
-      autoHideReportThreshold,
-    );
+    expect(await db.threadReport.count({ where: { threadId: id, status: "dismissed", resolvedById: admin } })).toBe(3);
     expect(await listReportedItems("open")).toEqual([]);
-    // One new report is not enough to hide it again.
-    await reportThread(people[0]!, id, reason);
-    expect((await db.thread.findUniqueOrThrow({ where: { id } })).hidden).toBe(false);
     expect(await db.adminLog.count({ where: { action: "thread.restore", resourceId: String(id) } })).toBe(1);
+  });
+});
+
+describe("review decisions", () => {
+  const status = async (id: number) => (await db.thread.findUniqueOrThrow({ where: { id } })).status;
+
+  it("holds a talk out of the feed, search and previews, but not from its author or reviewers", async () => {
+    const author = await doctor();
+    const reviewer = await doctor();
+    const stranger = await makeUser(db);
+    const id = await post(author, "Held talk about Kapha");
+    expect(await reviewThread(reviewer, id, "under_review", "May show a patient name")).toEqual({ ok: true });
+    expect(await status(id)).toBe("under_review");
+
+    expect(await listThreads(stranger)).toEqual([]);
+    expect(await listThreads(author)).toEqual([]);
+    expect(await listThreads(stranger, { search: "Kapha" })).toEqual([]);
+    expect((await visitorFeed()).full).toEqual([]);
+    expect(await visitorThread(id)).toBeNull();
+    expect(await readThread(stranger, id)).toBeNull();
+    expect(await readReplies(id, null, { id: stranger })).toBeNull();
+    expect(await db.thread.count({ where: { id, status: "published" } })).toBe(0);
+    expect(await searchThreads(stranger, "Kapha")).toEqual({ total: 0, items: [] });
+    // Nobody can react to, reply to or report it.
+    expect(await addReply(stranger, id, { body: "hello" })).toMatchObject({ ok: false, error: "notFound" });
+    expect(await toggleLike(stranger, id)).toMatchObject({ ok: false, error: "notFound" });
+    expect(await reportThread(stranger, id, "Other")).toMatchObject({ ok: false, error: "notFound" });
+
+    // The author and a reviewer can open it, with the reason.
+    const own = await readThread(author, id);
+    expect(own?.thread.held).toMatchObject({ status: "under_review", reason: "May show a patient name" });
+    expect((await readThread(reviewer, id, true))?.thread.id).toBe(id);
+    expect(await readThread(reviewer, id)).toBeNull();
+    expect(await listMyHeldThreads(author)).toEqual([
+      { id, title: "Held talk about Kapha", status: "under_review", reason: "May show a patient name" },
+    ]);
+
+    // Published again: back in the feed, the reason cleared.
+    expect(await reviewThread(reviewer, id, "published", "")).toEqual({ ok: true });
+    expect((await listThreads(stranger)).map((t) => t.id)).toEqual([id]);
+    expect((await readThread(author, id))?.thread.held).toBeNull();
+  });
+
+  it("logs every decision with reviewer, reason and time, tells the author, and needs a reason", async () => {
+    const author = await doctor();
+    const reviewer = await doctor();
+    const id = await post(author, "Needs work");
+    await reportThread(await makeUser(db), id, "False or Misleading Medical Information", "Secret reporter note");
+    expect(await reviewThread(reviewer, id, "changes_needed", "")).toMatchObject({ ok: false, error: "invalid" });
+    expect(await reviewThread(reviewer, id, "not_published", "x".repeat(501))).toMatchObject({ ok: false });
+    expect(await status(id)).toBe("published");
+    expect(await reviewThread(reviewer, 999999, "published", "")).toEqual({ ok: false, error: "notFound" });
+
+    expect(await reviewThread(reviewer, id, "changes_needed", "Remove the patient photo")).toEqual({ ok: true });
+    const log = await db.threadReview.findMany({ where: { threadId: id } });
+    expect(log).toEqual([
+      expect.objectContaining({ reviewerId: reviewer, decision: "changes_needed", reason: "Remove the patient photo" }),
+    ]);
+    expect(log[0]?.createdAt).toBeInstanceOf(Date);
+    // Open reports are resolved by the decision.
+    expect(await db.threadReport.count({ where: { threadId: id, status: "open" } })).toBe(0);
+    const notes = await listNotifications(author);
+    const notice = notes.find((n) => n.href === `/doctor-talk/${id}`);
+    expect(notice).toMatchObject({ kind: "doctor_talk", title: "Changes needed on your post" });
+    expect(notice?.body).toContain("Remove the patient photo");
+    expect(JSON.stringify(notes)).not.toContain("Secret reporter note");
+  });
+
+  it("lets the author edit and resubmit, withdraw, and appeal a refusal once", async () => {
+    const author = await doctor();
+    const reviewer = await doctor();
+    const other = await doctor();
+    const id = await post(author, "Draft");
+    await reviewThread(reviewer, id, "changes_needed", "Reword the claim");
+    expect(await editHeldThread(other, id, { title: "Hijack", body: "Somebody else's words" })).toMatchObject({ ok: false });
+    expect(await editHeldThread(author, id, { title: "Short", body: "x" })).toMatchObject({ ok: false, error: "invalid" });
+    expect(await editHeldThread(author, id, { title: "Better title", body: "A much better body text." })).toEqual({ ok: true });
+    expect(await db.thread.findUniqueOrThrow({ where: { id } })).toMatchObject({
+      status: "under_review", statusReason: null, title: "Better title",
+    });
+    // Waiting in the reviewers' queue with no report at all.
+    expect((await listReportedItems("open"))[0]).toMatchObject({ target: "thread", id, status: "under_review" });
+
+    await reviewThread(reviewer, id, "not_published", "Cannot be verified");
+    expect(await appealThread(other, id, "Please look again at the references")).toMatchObject({ ok: false });
+    expect(await appealThread(author, id, "short")).toMatchObject({ ok: false, error: "invalid" });
+    expect(await appealThread(author, id, "Please look again at the references")).toEqual({ ok: true });
+    expect(await appealThread(author, id, "A second appeal should be refused")).toMatchObject({ ok: false });
+    const queued = (await listReportedItems("open"))[0];
+    expect(queued).toMatchObject({ id, appeal: { text: "Please look again at the references", pending: true } });
+    expect(queued?.history[0]).toMatchObject({ decision: "not_published", reason: "Cannot be verified" });
+    expect((await readThread(author, id))?.thread.held).toMatchObject({ canAppeal: false, appealed: true });
+
+    // An answer to the appeal closes it.
+    await reviewThread(reviewer, id, "published", "");
+    expect((await db.thread.findUniqueOrThrow({ where: { id } })).appealStatus).toBe("decided");
+    expect(await listReportedItems("open")).toEqual([]);
+
+    // Withdrawing is the author's alone and is final.
+    const held = await post(author, "To withdraw");
+    await reviewThread(reviewer, held, "under_review", "Checking");
+    expect(await withdrawThread(other, held)).toMatchObject({ ok: false });
+    expect(await withdrawThread(author, held)).toEqual({ ok: true });
+    expect(await status(held)).toBe("withdrawn");
+    expect(await reviewThread(reviewer, held, "published", "")).toEqual({ ok: false, error: "notFound" });
+    expect(await listThreads(author)).toHaveLength(1);
+  });
+});
+
+describe("closed comments", () => {
+  it("lets only the author close and reopen; replies stay readable; new ones are refused", async () => {
+    const author = await doctor();
+    const reader = await makeUser(db);
+    const id = await post(author);
+    await reply(reader, id, "Before closing");
+    expect(await setCommentsClosed(reader, id, true)).toMatchObject({ ok: false });
+    expect(await setCommentsClosed(author, id, true)).toEqual({ ok: true });
+    expect(await addReply(reader, id, { body: "Too late" })).toEqual({ ok: false, error: "closed" });
+    expect(await addReply(author, id, { body: "Even the author" })).toEqual({ ok: false, error: "closed" });
+    const read = await readThread(reader, id);
+    expect(read?.thread.commentsClosed).toBe(true);
+    expect(read?.replies.map((r) => r.body)).toEqual(["Before closing"]);
+    expect(await setCommentsClosed(author, id, false)).toEqual({ ok: true });
+    expect(await addReply(reader, id, { body: "Reopened" })).toEqual({ ok: true });
   });
 });
 
@@ -121,11 +263,11 @@ describe("moderator decisions", () => {
     const replyId = await reply(author, id, "Reported reply");
     const child = await reply(a, id, "Child", replyId);
     await reportThread(a, id, reason);
-    await reportReply(b, replyId, "Abusive content");
+    await reportReply(b, replyId, "Abusive or Offensive Language");
     const queue = await listReportedItems("open");
     expect(queue.map((item) => item.target).sort()).toEqual(["reply", "thread"]);
     expect(queue.find((item) => item.target === "reply")).toMatchObject({
-      authorName: expect.any(String), threadId: id, reasons: [{ reason: "Abusive content", count: 1 }],
+      authorName: expect.any(String), threadId: id, reasons: [{ reason: "Abusive or Offensive Language", count: 1 }],
     });
 
     expect(await moderateReported(admin, "thread", id, "dismiss")).toEqual({ ok: true });
@@ -218,11 +360,11 @@ describe("search and paging", () => {
     expect(first?.replies).toHaveLength(50);
     expect(first?.replies[0]?.replies.map((r) => r.body)).toEqual(["Under the first"]);
     expect(first?.nextCursor).toBe(String(tops[49]));
-    const rest = await readReplies(id, first?.nextCursor);
+    const rest = await readReplies(id, first?.nextCursor, { id: author });
     expect(rest?.replies.map((r) => r.body)).toEqual(["Reply 50", "Reply 51"]);
     expect(rest?.replies[1]?.replies).toHaveLength(1);
     expect(rest?.nextCursor).toBeNull();
-    expect(await readReplies(999999, null)).toBeNull();
+    expect(await readReplies(999999, null, { id: author })).toBeNull();
   });
 });
 

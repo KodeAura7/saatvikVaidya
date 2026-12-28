@@ -45,6 +45,7 @@ import { formatDateTime, formatINR, formatPaise } from "@/lib/format";
 import { brandCheckoutOffer } from "@/server/coins/ledger";
 import { coins as coinsCopy } from "@/content/coins";
 import { telHref } from "@/lib/phone";
+import { composeAddress } from "@/lib/pin-address";
 import { signInPath } from "@/lib/auth-routes";
 import { getSession } from "@/server/auth/session";
 import {
@@ -503,6 +504,10 @@ async function BrandDetailsStep({
                 marketedByName: profile.marketedByName ?? "",
                 marketedByAddress: profile.marketedByAddress ?? "",
                 marketedByPin: profile.marketedByPin ?? "",
+                marketedByLocality: profile.marketedByLocality ?? "",
+                marketedByCity: profile.marketedByCity ?? "",
+                marketedByDistrict: profile.marketedByDistrict ?? "",
+                marketedByState: profile.marketedByState ?? "",
                 contactPhone: profile.contactPhone ?? "",
                 contactEmail: profile.contactEmail ?? "",
                 logo: logo ? { src: logo.src, contentType: logo.contentType } : null,
@@ -763,7 +768,17 @@ async function ReviewStep({
     [copy.detail.tagline, profile.tagline],
     [
       copy.detail.marketedBy,
-      [profile.marketedByName, profile.marketedByAddress, profile.marketedByPin]
+      [
+        profile.marketedByName,
+        composeAddress({
+          address: profile.marketedByAddress,
+          locality: profile.marketedByLocality,
+          city: profile.marketedByCity,
+          district: profile.marketedByDistrict,
+          state: profile.marketedByState,
+        }),
+        profile.marketedByPin,
+      ]
         .filter(Boolean)
         .join(", ") || null,
     ],

@@ -255,6 +255,13 @@ export const adminLinkGroups: AdminLinkGroup[] = [
         keywords: words.threadCategories,
       },
       {
+        href: "/admin/content/tags",
+        area: "content",
+        label: home.talkTags,
+        icon: Tag,
+        keywords: words.threadCategories,
+      },
+      {
         href: "/admin/content/reels",
         area: "content",
         label: copy.nav.reels,

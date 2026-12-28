@@ -161,7 +161,7 @@ describe("listCatalogue", () => {
       tier: "mrp",
     });
     expect((await cheapest(doctor))?.price).toEqual({
-      unitPaise: 11_000,
+      unitPaise: 9_000,
       mrpPaise: 15_000,
       discountPercent: 0,
       tier: "professional",
@@ -212,13 +212,32 @@ describe("readProductPage", () => {
   });
 
   it("shows tiers only to viewers with bulk prices", async () => {
-    const forDoctor = await readProductPage("punarnava-mandoor", doctor);
-    expect(forDoctor?.price).toMatchObject({ unitPaise: 24_000, bulkTiers: [] });
-    const forPharmacy = await readProductPage("punarnava-mandoor", pharmacy);
-    expect(forPharmacy?.price.bulkTiers).toEqual([
-      { minQuantity: 10, pricePaise: 22_500 },
-      { minQuantity: 50, pricePaise: 21_000 },
-    ]);
+    // Sabka Vaidya's brand rule replaces the product's own professional price,
+    // so take the rule off to check the stored price and tiers.
+    await db.brand.update({ where: { key: "sabka-vaidya" }, data: { proDiscountPercent: null } });
+    try {
+      const forDoctor = await readProductPage("punarnava-mandoor", doctor);
+      expect(forDoctor?.price).toMatchObject({ unitPaise: 24_000, bulkTiers: [] });
+      const forPharmacy = await readProductPage("punarnava-mandoor", pharmacy);
+      expect(forPharmacy?.price.bulkTiers).toEqual([
+        { minQuantity: 10, pricePaise: 22_500 },
+        { minQuantity: 50, pricePaise: 21_000 },
+      ]);
+    } finally {
+      await db.brand.update({ where: { key: "sabka-vaidya" }, data: { proDiscountPercent: 40 } });
+    }
+  });
+
+  it("prices a Top Brands product by the brand rule for professionals only", async () => {
+    // 40% off the 32,000 MRP; the product's own 24,000 is not used.
+    expect((await readProductPage("punarnava-mandoor", doctor))?.price).toMatchObject({
+      unitPaise: 19_200,
+      tier: "professional",
+    });
+    const page = await readProductPage("punarnava-mandoor", guestViewer);
+    expect(page?.price).toMatchObject({ unitPaise: 32_000, tier: "mrp" });
+    // The page carries no brand rule fields.
+    expect(JSON.stringify(page)).not.toContain("proDiscount");
   });
 
   it("reports low stock, and returns null for unknown or malformed slugs", async () => {

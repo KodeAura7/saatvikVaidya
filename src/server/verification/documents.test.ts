@@ -4,6 +4,9 @@ import { decideVerification, deleteUsers } from "@/server/admin/users";
 import { placeholderEmailFor } from "@/server/auth/placeholder-email";
 import type { Message } from "@/server/notify";
 import { getStorage } from "@/server/storage";
+import type { VerificationStatusValue } from "@/lib/verification";
+import { submitProfile } from "./profile";
+import { fillProfile } from "../../../tests/setup/profile";
 import { captureMessages, resetAuthData, userTypeIds } from "../../../tests/setup/auth";
 import {
   findViewableDocument,
@@ -25,7 +28,7 @@ async function createUser(
   type: string,
   extra: {
     role?: "user" | "admin";
-    verificationStatus?: "none" | "pending" | "approved" | "rejected";
+    verificationStatus?: VerificationStatusValue;
     email?: string;
     phoneNumber?: string;
   } = {},
@@ -39,7 +42,7 @@ async function createUser(
       userTypeId: types[type],
       role: extra.role ?? "user",
       verificationStatus:
-        extra.verificationStatus ?? (type === "customer" ? "none" : "pending"),
+        extra.verificationStatus ?? (type === "customer" ? "none" : "incomplete"),
       termsAcceptedAt: new Date(),
     },
   });
@@ -71,6 +74,8 @@ describe("verificationStateOf", () => {
   it("follows the status, with pending split by whether documents are in", () => {
     const date = new Date();
     expect(verificationStateOf("none", null)).toBe("needed");
+    expect(verificationStateOf("incomplete", null)).toBe("needed");
+    expect(verificationStateOf("info_required", date)).toBe("info_required");
     expect(verificationStateOf("pending", null)).toBe("needed");
     expect(verificationStateOf("pending", date)).toBe("review");
     expect(verificationStateOf("approved", null)).toBe("approved");
@@ -79,7 +84,7 @@ describe("verificationStateOf", () => {
 });
 
 describe("uploadDocument", () => {
-  it("a doctor's state board registration or degree completes the set and goes to review", async () => {
+  it("a doctor's state board registration or degree completes the documents; submitting the profile sends it to review", async () => {
     await createUser("doc", "doctor");
     const before = await readProfessionalVerification("doc");
     expect(before).toMatchObject({
@@ -99,23 +104,34 @@ describe("uploadDocument", () => {
       document: { fileName: "My degree.pdf", contentType: "application/pdf" },
     });
 
+    // An upload never sends the application for review on its own.
+    const afterUpload = await readProfessionalVerification("doc");
+    expect(afterUpload?.state).toBe("needed");
+    expect(afterUpload?.submittedAt).toBeNull();
+    expect(afterUpload?.missing).toEqual([]);
+    // The professional gets a confirmation of the upload.
+    expect(sent).toHaveLength(1);
+    expect(sent[0]).toMatchObject({
+      channel: "email",
+      to: "doc@example.test",
+      subject: "We've received your document",
+    });
+
+    await fillProfile(db, "doc");
+    sent.length = 0;
+    expect(await submitProfile("doc")).toMatchObject({ ok: true });
     const after = await readProfessionalVerification("doc");
     expect(after?.state).toBe("review");
     expect(after?.submittedAt).toBeInstanceOf(Date);
-    expect(after?.missing).toEqual([]);
     const row = await db.professionalDocument.findFirstOrThrow({
       where: { userId: "doc", documentType: "degree_certificate" },
     });
     expect(row.sizeBytes).toBe(pdf.byteLength);
     expect(await fileExists(row.fileKey)).toBe(true);
 
-    // The professional gets a confirmation; each admin a notification.
+    // Submitting tells the professional, and each admin.
     expect(sent).toHaveLength(2);
-    expect(sent[0]).toMatchObject({
-      channel: "email",
-      to: "doc@example.test",
-      subject: "We've received your document",
-    });
+    expect(sent[0]).toMatchObject({ channel: "email", to: "doc@example.test" });
     expect(sent[1]).toMatchObject({ channel: "email", to: "admin@example.test" });
     expect(sent[1].text).toContain("/admin/approvals/detail/doc");
   });
@@ -135,6 +151,9 @@ describe("uploadDocument", () => {
       ok: true,
       complete: true,
     });
+    expect((await readProfessionalVerification("pharm"))?.state).toBe("needed");
+    await fillProfile(db, "pharm");
+    expect(await submitProfile("pharm")).toMatchObject({ ok: true });
     expect((await readProfessionalVerification("pharm"))?.state).toBe("review");
   });
 
@@ -148,6 +167,8 @@ describe("uploadDocument", () => {
       ok: true,
       complete: true,
     });
+    await fillProfile(db, "student");
+    expect(await submitProfile("student")).toMatchObject({ ok: true });
     expect((await readProfessionalVerification("student"))?.state).toBe("review");
   });
 
@@ -162,15 +183,19 @@ describe("uploadDocument", () => {
     expect((await readProfessionalVerification("clinic"))?.state).toBe("needed");
     sent.length = 0;
 
-    // The phone number is the last piece: it sends the account for review.
+    // The phone number is the last piece, but only the profile's submit
+    // sends the account for review.
     expect(await saveContactPhone({ userId: "clinic", phone: "+919812345678" })).toEqual({
       ok: true,
       complete: true,
     });
     expect(await readProfessionalVerification("clinic")).toMatchObject({
-      state: "review",
+      state: "needed",
       phone: { number: "+919812345678", fromSignIn: false },
     });
+    await fillProfile(db, "clinic");
+    expect(await submitProfile("clinic")).toMatchObject({ ok: true });
+    expect(await readProfessionalVerification("clinic")).toMatchObject({ state: "review" });
     expect(sent.map((message) => message.to)).toEqual(["clinic@example.test", "admin@example.test"]);
     expect((await readVerificationReview("clinic"))?.contactPhone).toBe("+919812345678");
   });
@@ -302,8 +327,11 @@ describe("decisions", () => {
     ]);
     expect(sent[0].text).toContain("The certificate is blurred.");
 
-    // A corrected file sends it back for review.
+    // A corrected file alone doesn't; submitting again sends it back for review.
     await upload("doc", "registration_certificate", jpeg, "clear.jpg");
+    expect((await readProfessionalVerification("doc"))?.state).toBe("rejected");
+    await fillProfile(db, "doc");
+    expect(await submitProfile("doc")).toMatchObject({ ok: true, resubmitted: true });
     const resubmitted = await readProfessionalVerification("doc");
     expect(resubmitted).toMatchObject({ state: "review", rejection: null });
 

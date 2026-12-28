@@ -48,7 +48,7 @@ test("a verified doctor posts, replies and likes", async ({
   await fillPost(page, {
     title,
     body: "How do you manage chronic gastritis in practice?",
-    topic: "Kidney care",
+    topic: "Clinical Discussion",
   });
   const id = await publish(page, title);
 
@@ -162,7 +162,7 @@ test("a verified doctor posts, replies and likes", async ({
   expect(errors).toEqual([]);
 });
 
-test("a customer can read and like threads but not post or reply", async ({
+test("a customer can read, like and reply, but has no composer", async ({
   page,
   baseURL,
 }) => {
@@ -186,7 +186,8 @@ test("a customer can read and like threads but not post or reply", async ({
   await expect(
     page.getByRole("heading", { level: 1, name: "E2E readable thread" }),
   ).toBeVisible();
-  await expect(page.getByLabel(copy.reply.label)).toHaveCount(0);
+  // Every signed-in member may comment.
+  await expect(page.getByLabel(copy.reply.label)).toBeVisible();
   await page.getByRole("button", { name: new RegExp(copy.likeAction) }).click();
   await expect(
     page.getByRole("button", { name: new RegExp(copy.unlikeAction) }),
@@ -194,7 +195,10 @@ test("a customer can read and like threads but not post or reply", async ({
   // UI v3: the count is in the like button's accessible name.
   await expect(page.getByRole("button", { name: new RegExp(copy.like(1)) })).toBeVisible();
   await page.goto("/doctor-talk");
-  await expect(page.getByText(copy.readOnlyNote)).toBeVisible();
+  // No composer (not even a disabled one); a way to complete the profile instead.
+  await expect(
+    page.getByRole("link", { name: copy.completeProfile.cta }),
+  ).toHaveAttribute("href", copy.completeProfile.href);
   await expect(
     page.getByRole("button", { name: copy.composer.prompt }),
   ).toHaveCount(0);
@@ -212,12 +216,12 @@ test("a doctor adds a poll and a customer votes", async ({ page, baseURL }) => {
   const title = `E2E poll ${Date.now()}`;
 
   await page.goto("/doctor-talk");
-  // The Poll button opens "Create a post" with four option boxes.
+  // The Poll button opens the composer with four option boxes.
   const dialog = await openComposer(page, "poll");
   await fillPost(page, {
     title,
     body: "Which first-line remedy do you prefer for acidity?",
-    topic: "Kidney care",
+    topic: "Clinical Discussion",
   });
   await expect(dialog.getByLabel(copy.modal.option(4))).toBeVisible();
   await dialog.getByLabel(copy.modal.option(1)).fill("Avipattikar churna");
@@ -275,7 +279,7 @@ test("a doctor posts a thread with an image and a link", async ({
 }) => {
   await useFreshIp(page);
   const errors = collectErrors(page);
-  await signInAs(page, baseURL!, {
+  const imageAuthor = await signInAs(page, baseURL!, {
     role: "user",
     userType: "doctor",
     verificationStatus: "approved",
@@ -284,12 +288,12 @@ test("a doctor posts a thread with an image and a link", async ({
   const title = `E2E image ${Date.now()}`;
 
   await page.goto("/doctor-talk");
-  // The Photo button opens "Create a post" with "Choose an image".
+  // The Photo button opens the composer with "Choose an image".
   const dialog = await openComposer(page, "photo");
   await fillPost(page, {
     title,
     body: "Tongue picture attached. Guide: https://example.com/tongue-guide.",
-    topic: "Kidney care",
+    topic: "Clinical Discussion",
   });
   await expect(dialog.getByLabel(copy.modal.videoLink)).toHaveCount(0);
   await dialog.getByLabel(copy.modal.chooseImage).setInputFiles({
@@ -354,7 +358,13 @@ test("a doctor posts a thread with an image and a link", async ({
   await expect(viewer).toHaveCount(0);
   expect(errors).toEqual([]);
 
-  // Signed out, neither the image nor posting is open.
+  // Signed out, visitors see only the newest three posts: three newer ones
+  // push this post (and its image) out of the preview, so neither is open.
+  for (let i = 0; i < 3; i++) {
+    await e2eDb().thread.create({
+      data: { authorId: imageAuthor.id, title: `E2E newer ${Date.now()} ${i}`, body: "A newer talk to push this one down." },
+    });
+  }
   await page.context().clearCookies();
   expect((await page.request.get(src!)).status()).toBe(404);
   expect(
@@ -384,7 +394,7 @@ test("admins manage Dr. Talk categories; doctors file and filter threads by them
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Dr. Talk categories",
   );
-  await expect(page.getByText("Kidney care")).toBeVisible();
+  await expect(page.getByText("Clinical Discussion")).toBeVisible();
   await page
     .getByRole("link", { name: adminHome.add("Dr. Talk category") })
     .click();
@@ -408,16 +418,20 @@ test("admins manage Dr. Talk categories; doctors file and filter threads by them
   const title = `E2E category thread ${token}`;
   await page.goto("/doctor-talk");
   // UI v3 (v10): categories are the "All topics" drop-down in the filter panel.
-  const topics = page
-    .getByRole("region", { name: copy.filtersLabel })
-    .getByRole("combobox", { name: copy.v3.topic });
+  const openFilters = async () => {
+    const toggle = page.getByText(/^Filters( \(\d+\))?$/);
+    if (!(await page.getByRole("form", { name: copy.feed.filtersPanel }).isVisible())) await toggle.click();
+    return page.getByRole("form", { name: copy.feed.filtersPanel }).getByLabel(copy.feed.groups.topic);
+  };
+  let topics = await openFilters();
   await expect(topics.getByRole("option", { name })).toHaveCount(1);
   const dialog = await openComposer(page);
   const select = dialog.getByLabel(copy.v3.topic);
   await expect(
-    select.getByRole("option", { name: "Women's health" }),
+    select.getByRole("option", { name: "Case Study" }),
   ).toHaveCount(1);
-  await expect(select.getByRole("option", { name: "Question" })).toHaveCount(0);
+  // The earlier topics are gone: only the 12 of the spec (plus any the admin adds).
+  await expect(select.getByRole("option", { name: "Women's health" })).toHaveCount(0);
   await fillPost(page, {
     title,
     body: "Which formulations do you trust for fatty liver?",
@@ -427,11 +441,16 @@ test("admins manage Dr. Talk categories; doctors file and filter threads by them
   await expect(page.getByRole("article", { name: title }).getByText(name)).toBeVisible();
 
   await page.goto("/doctor-talk");
+  await page.goto("/doctor-talk");
+  topics = await openFilters();
   await topics.selectOption({ label: name });
-  await expect(page).toHaveURL(/\?category=/);
-  await expect(topics.locator("option:checked")).toHaveText(name);
+  await page.getByRole("button", { name: copy.feed.apply }).click();
+  await expect(page).toHaveURL(/category=/);
   await expect(page.getByRole("article", { name: title })).toBeVisible();
-  await topics.selectOption({ label: "Kidney care" });
+  topics = await openFilters();
+  await expect(topics.locator("option:checked")).toHaveText(name);
+  await topics.selectOption({ label: "Clinical Discussion" });
+  await page.getByRole("button", { name: copy.feed.apply }).click();
   await expect(page.getByRole("article", { name: title })).toHaveCount(0);
   expect(await horizontalOverflow(page)).toBe(0);
   expect(await axeViolations(page)).toEqual([]);
@@ -442,6 +461,7 @@ test("admins manage Dr. Talk categories; doctors file and filter threads by them
     data: { active: false },
   });
   await page.goto("/doctor-talk");
+  topics = await openFilters();
   await expect(topics.getByRole("option", { name })).toHaveCount(0);
   await expect(page.getByRole("article", { name: title })).toBeVisible();
   expect(errors).toEqual([]);

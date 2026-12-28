@@ -214,7 +214,7 @@ describe("createUser", () => {
     expect(
       (await db.user.findUniqueOrThrow({ where: { id: doctor.id } }))
         .verificationStatus,
-    ).toBe("pending");
+    ).toBe("incomplete");
     expect(
       (await db.user.findUniqueOrThrow({ where: { id: customer.id } }))
         .verificationStatus,

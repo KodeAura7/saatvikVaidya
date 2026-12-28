@@ -7,6 +7,7 @@ import {
   saveBrandDetailsAction,
 } from "@/app/(site)/launch/actions";
 import { FormAlert } from "@/components/site/auth/form-alert";
+import { PinAddressFields, type PinAddressNames } from "@/components/site/pin-address-fields";
 import { Button } from "@/components/ui/button";
 import { brand as copy } from "@/content/brand";
 import { brandLogoUpload, isContactNumber, isImageLogo, packagingLimits } from "@/lib/brand";
@@ -94,6 +95,10 @@ export function BrandStep({
     marketedByName: string;
     marketedByAddress: string;
     marketedByPin: string;
+    marketedByLocality: string;
+    marketedByCity: string;
+    marketedByDistrict: string;
+    marketedByState: string;
     contactPhone: string;
     contactEmail: string;
     /** The saved logo, when there is one. */
@@ -106,9 +111,16 @@ export function BrandStep({
   const input = useRef<HTMLInputElement>(null);
   const formId = useId();
   const [brandName, setBrandName] = useState(profile?.brandName ?? "");
-  const [address, setAddress] = useState(profile?.marketedByAddress ?? "");
+  const [place, setPlace] = useState<Record<keyof PinAddressNames, string>>({
+    address: profile?.marketedByAddress ?? "",
+    pincode: profile?.marketedByPin ?? "",
+    locality: profile?.marketedByLocality ?? "",
+    city: profile?.marketedByCity ?? "",
+    district: profile?.marketedByDistrict ?? "",
+    state: profile?.marketedByState ?? "",
+  });
+  const { address, pincode: pin } = place;
   const [legalName, setLegalName] = useState(profile?.marketedByName ?? "");
-  const [pin, setPin] = useState(profile?.marketedByPin ?? "");
   const [phone, setPhone] = useState(profile?.contactPhone ?? "");
   const [email, setEmail] = useState(profile?.contactEmail ?? "");
   const [mrps, setMrps] = useState<Record<string, string>>(() =>
@@ -177,6 +189,10 @@ export function BrandStep({
         marketedByName: legalName,
         marketedByAddress: address,
         marketedByPin: pin,
+        marketedByLocality: place.locality,
+        marketedByCity: place.city,
+        marketedByDistrict: place.district,
+        marketedByState: place.state,
         contactPhone: phone,
         contactEmail: email,
       });
@@ -218,6 +234,8 @@ export function BrandStep({
         <form
           id={formId}
           onSubmit={submit}
+          // Not a filter: LiveFilters must not turn this form into a GET navigation.
+          data-no-live
           noValidate
           aria-labelledby={`${formId}-title`}
           className="co-card ls-editor"
@@ -278,35 +296,23 @@ export function BrandStep({
               />
               {errors.marketedByName && <span className="ls-error">{errors.marketedByName}</span>}
             </label>
-            <label className="ls-wide">
-              <span>
-                {text.address} <span className="text-danger">*</span>
-              </span>
-              <input
-                name="marketedByAddress"
-                value={address}
-                onChange={(event) => setAddress(event.target.value)}
-                placeholder={text.addressPlaceholder}
-                maxLength={packagingLimits.marketedByAddress}
-                autoComplete="street-address"
-                aria-invalid={errors.marketedByAddress ? true : undefined}
+            <div className="ls-wide">
+              <PinAddressFields
+                names={{
+                  pincode: "marketedByPin",
+                  locality: "marketedByLocality",
+                  city: "marketedByCity",
+                  district: "marketedByDistrict",
+                  state: "marketedByState",
+                  address: "marketedByAddress",
+                }}
+                initial={place}
+                errors={{ pincode: errors.marketedByPin, address: errors.marketedByAddress }}
+                addressField={{ label: text.address, help: text.addressHelp, maxLength: packagingLimits.marketedByAddress }}
+                required={["pincode"]}
+                onValuesChange={setPlace}
               />
-              {errors.marketedByAddress && <span className="ls-error">{errors.marketedByAddress}</span>}
-            </label>
-            <label>
-              <span>
-                {text.pin} <span className="text-danger">*</span>
-              </span>
-              <input
-                name="marketedByPin"
-                value={pin}
-                onChange={(event) => setPin(event.target.value.replace(/\D/g, "").slice(0, 6))}
-                inputMode="numeric"
-                autoComplete="postal-code"
-                aria-invalid={errors.marketedByPin ? true : undefined}
-              />
-              {errors.marketedByPin && <span className="ls-error">{errors.marketedByPin}</span>}
-            </label>
+            </div>
             <label>
               <span>
                 {text.phone} <span className="text-danger">*</span>

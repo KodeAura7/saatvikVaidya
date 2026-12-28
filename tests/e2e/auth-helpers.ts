@@ -223,7 +223,13 @@ export async function signInAs(
     twoFactor?: boolean;
     userType?: string;
     name?: string;
-    verificationStatus?: "none" | "pending" | "approved" | "rejected";
+    verificationStatus?:
+      | "none"
+      | "incomplete"
+      | "pending"
+      | "info_required"
+      | "approved"
+      | "rejected";
   },
 ) {
   const db = e2eDb();
@@ -428,6 +434,9 @@ export async function cleanUpE2eData() {
     db.quiz.deleteMany({ where: { title: { startsWith: E2E_QUIZ_PREFIX } } }),
     db.quizCategory.deleteMany({ where: { key: { startsWith: E2E_CONTENT_PREFIX } } }),
     db.threadCategory.deleteMany({ where: { key: { startsWith: E2E_CONTENT_PREFIX } } }),
+    // Tags the tag-admin test added or merged (their names start with the prefix), and its unmatched search.
+    db.tag.deleteMany({ where: { name: { startsWith: E2E_CONTENT_PREFIX } } }),
+    db.tagMiss.deleteMany({ where: { term: { startsWith: "qqzz" } } }),
     db.learningResource.deleteMany({ where: { key: { startsWith: E2E_CONTENT_PREFIX } } }),
     // Page views the traffic tests made (Traffic, /admin/traffic).
     db.pageView.deleteMany({ where: { path: { startsWith: `/products/${E2E_CONTENT_PREFIX}` } } }),

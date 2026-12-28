@@ -123,6 +123,14 @@ describe("without an admin session", () => {
           formData({ id: "victim", decision: "approved" }),
         ),
     ],
+    [
+      "requestCorrectionsAction",
+      () =>
+        users.requestCorrectionsAction(
+          idle,
+          formData({ id: "victim", note: "Fix it", fields: ["registrationNumber"] }),
+        ),
+    ],
     ["deleteUserAction", () => users.deleteUserAction(formData({ id: "victim" }))],
     ["createReelAction", () => content.createReelAction(idle, reel)],
     ["updateReelAction", () => content.updateReelAction(1, idle, reel)],

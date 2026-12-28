@@ -2,14 +2,19 @@
 
 import type { ReactNode, Ref } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
-import { ChoiceChips } from "@/components/ui/choice-chips";
 import { Input } from "@/components/ui/input";
+import { PhoneInput } from "@/components/ui/phone-input";
 import { signIn as copy } from "@/content/sign-in";
 import type { Registration } from "@/lib/auth-client";
+import { isValidIndianMobile } from "@/lib/phone";
 import type { SignUpUserType } from "@/server/content/user-types";
+import { CategoryPicker } from "./category-picker";
 
 export type RegistrationValues = {
-  name: string;
+  firstName: string;
+  lastName: string;
+  /** The 10 national digits of the mobile / WhatsApp number. */
+  mobile: string;
   /** The chosen UserType id as a string ("" until chosen). */
   userTypeId: string;
   terms: boolean;
@@ -17,13 +22,20 @@ export type RegistrationValues = {
 };
 
 export const emptyRegistration: RegistrationValues = {
-  name: "",
+  firstName: "",
+  lastName: "",
+  mobile: "",
   userTypeId: "",
   terms: false,
   marketing: false,
 };
 
-export type RegistrationField = "name" | "userType" | "terms";
+export type RegistrationField =
+  | "firstName"
+  | "lastName"
+  | "mobile"
+  | "userType"
+  | "terms";
 export type RegistrationErrors = Partial<Record<RegistrationField, string>>;
 
 /** Same rules as the server (src/server/auth/schemas.ts), checked early. */
@@ -31,9 +43,14 @@ export function validateRegistration(
   values: RegistrationValues,
 ): RegistrationErrors {
   const errors: RegistrationErrors = {};
-  const name = values.name.trim();
-  if (name.length < 2 || name.length > 80)
-    errors.name = copy.register.nameError;
+  const first = values.firstName.trim();
+  const last = values.lastName.trim();
+  if (first.length < 1 || first.length > 80)
+    errors.firstName = copy.register.firstNameError;
+  if (last.length < 1 || last.length > 80)
+    errors.lastName = copy.register.lastNameError;
+  if (!isValidIndianMobile(values.mobile))
+    errors.mobile = copy.register.mobileError;
   if (!values.userTypeId) errors.userType = copy.register.userTypeError;
   if (!values.terms) errors.terms = copy.register.termsError;
   return errors;
@@ -41,7 +58,9 @@ export function validateRegistration(
 
 export function toRegistration(values: RegistrationValues): Registration {
   return {
-    name: values.name.trim(),
+    firstName: values.firstName.trim(),
+    lastName: values.lastName.trim(),
+    mobile: `+91${values.mobile}`,
     userTypeId: Number(values.userTypeId),
     termsAccepted: values.terms,
     marketingOptIn: values.marketing,
@@ -68,15 +87,19 @@ export type RegistrationFieldsProps = {
   errors: RegistrationErrors;
   userTypes: readonly SignUpUserType[];
   disabled?: boolean;
-  /** Gets the name input, so a step can focus it when it opens. */
+  /** The number is already known (phone sign-up): don't ask for it again. */
+  hideMobile?: boolean;
+  /** Gets the first-name input, so a step can focus it when it opens. */
   nameRef?: Ref<HTMLInputElement>;
-  /** Rendered between the name and the "I am a" choice (email + password). */
+  /** Rendered after the mobile number and before "I am a…" (email + password). */
   children?: ReactNode;
 };
 
 /**
- * The details a new account needs, shared by phone and email sign-up: name,
- * "I am a", terms (required) and marketing (optional).
+ * The details a new account needs, shared by phone and email sign-up, in the
+ * spec's order: First Name, Last Name, Mobile / WhatsApp Number, (email and
+ * password), "I am a…", the required terms line and the separate, unchecked,
+ * optional promotional box.
  */
 export function RegistrationFields({
   values,
@@ -84,46 +107,55 @@ export function RegistrationFields({
   errors,
   userTypes,
   disabled,
+  hideMobile,
   nameRef,
   children,
 }: RegistrationFieldsProps) {
-  const chosen = userTypes.find(
-    (type) => String(type.id) === values.userTypeId,
-  );
   return (
     <div className="flex flex-col gap-4">
-      <div data-field="name">
+      <div data-field="firstName">
         <Input
           ref={nameRef}
-          label={copy.register.name}
-          placeholder={copy.register.namePlaceholder}
-          autoComplete="name"
+          label={copy.register.firstName}
+          autoComplete="given-name"
           maxLength={80}
-          value={values.name}
-          onChange={(event) => onChange({ name: event.target.value })}
-          error={errors.name}
+          value={values.firstName}
+          onChange={(event) => onChange({ firstName: event.target.value })}
+          error={errors.firstName}
           disabled={disabled}
         />
       </div>
+      <div data-field="lastName">
+        <Input
+          label={copy.register.lastName}
+          autoComplete="family-name"
+          maxLength={80}
+          value={values.lastName}
+          onChange={(event) => onChange({ lastName: event.target.value })}
+          error={errors.lastName}
+          disabled={disabled}
+        />
+      </div>
+      {!hideMobile && (
+        <div data-field="mobile">
+          <PhoneInput
+            label={copy.register.mobile}
+            value={values.mobile}
+            onValueChange={(mobile) => onChange({ mobile })}
+            error={errors.mobile}
+            disabled={disabled}
+          />
+        </div>
+      )}
       {children}
       <div data-field="userType">
-        <ChoiceChips
-          label={copy.register.userType}
-          options={userTypes.map((type) => ({
-            value: String(type.id),
-            label: type.label,
-          }))}
+        <CategoryPicker
+          userTypes={userTypes}
           value={values.userTypeId}
-          onValueChange={(userTypeId) => onChange({ userTypeId })}
+          onChange={(userTypeId) => onChange({ userTypeId })}
           error={errors.userType}
           disabled={disabled}
-          required
         />
-        {chosen?.requiresVerification && (
-          <p className="mt-2 text-small text-muted">
-            {copy.register.professionalNote}
-          </p>
-        )}
       </div>
       <div className="-my-1">
         <div data-field="terms">

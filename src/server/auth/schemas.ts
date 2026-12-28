@@ -37,19 +37,61 @@ const newEmailSchema = emailSchema.refine(
 
 export const nameSchema = z.string().trim().min(2).max(80);
 
+/** A first or last name: kept exactly as typed (trimmed only). */
+const namePartSchema = z.string().trim().min(1).max(80);
+
 // Length and common-password rules are checked separately so they get their
 // own error codes; this only caps the size of what we hash.
 const passwordSchema = z.string().min(1).max(1024);
 
+/**
+ * What the sign-up form sends: first and last name apart, mobile, the chosen
+ * category, terms and the optional promotional choice. A caller that sends
+ * only `name` (scripts, tests) has it split at the first space.
+ */
 export const registrationFields = {
-  name: nameSchema,
+  name: nameSchema.optional(),
+  firstName: namePartSchema.optional(),
+  lastName: namePartSchema.optional(),
+  /** Mobile / WhatsApp number given at sign-up. Not verified here (task A3). */
+  mobile: phoneNumberSchema.optional(),
   userTypeId: z.number().int().positive(),
   termsAccepted: z.literal(true, { message: "TERMS_NOT_ACCEPTED" }),
   marketingOptIn: z.boolean().default(false),
 };
 
+/** First and last name from the fields sent, and the joined `name` Better Auth stores. */
+export function composeName(input: {
+  name?: string | undefined;
+  firstName?: string | undefined;
+  lastName?: string | undefined;
+}): { firstName: string; lastName: string | null; name: string } | null {
+  if (input.firstName) {
+    const lastName = input.lastName ?? null;
+    return {
+      firstName: input.firstName,
+      lastName,
+      name: lastName ? `${input.firstName} ${lastName}` : input.firstName,
+    };
+  }
+  if (!input.name) return null;
+  const [firstName, ...rest] = input.name.split(/\s+/);
+  const lastName = rest.join(" ") || null;
+  return { firstName: firstName ?? input.name, lastName, name: input.name };
+}
+
 /** What a new account needs, from either sign-up route. */
-export const registrationSchema = z.object(registrationFields);
+export const registrationSchema = z
+  .object(registrationFields)
+  .refine((input) => composeName(input) !== null, {
+    path: ["firstName"],
+    message: "INVALID_INPUT",
+  })
+  .transform((input) => {
+    const names = composeName(input);
+    // The refine above guarantees names.
+    return { ...input, ...(names as NonNullable<typeof names>) };
+  });
 
 export type RegistrationInput = z.infer<typeof registrationSchema>;
 
@@ -84,6 +126,9 @@ export const authBodySchemas = {
     phoneNumber: phoneNumberSchema,
     code: otpCodeSchema,
     name: z.unknown().optional(),
+    firstName: z.unknown().optional(),
+    lastName: z.unknown().optional(),
+    mobile: z.unknown().optional(),
     userTypeId: z.unknown().optional(),
     termsAccepted: z.unknown().optional(),
     marketingOptIn: z.unknown().optional(),

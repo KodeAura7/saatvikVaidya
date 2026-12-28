@@ -2,7 +2,8 @@ import "server-only";
 import { cache } from "react";
 import { getSession } from "@/server/auth/session";
 import { db } from "@/server/db";
-import { guestViewer, pricingViewerFor, type PricingViewer } from "./rules";
+import { pricingFromRoles } from "@/lib/roles";
+import { guestViewer, pricingViewerFor, withRoleBenefits, type PricingViewer } from "./rules";
 
 export * from "./rules";
 
@@ -20,11 +21,21 @@ export const getPricingViewer = cache(async (): Promise<PricingViewer> => {
   });
   // A user always has a type; if it's somehow gone, price them as a customer.
   if (!userType) return { kind: "customer", professional: false, bulk: false };
-  return pricingViewerFor({
+  const base = pricingViewerFor({
     verificationStatus: session.user.verificationStatus ?? "none",
     userType,
   });
+  return withRoleBenefits(base, await approvedRoleBenefits(session.user.id));
 });
+
+/** What the account's approved additional roles unlock for prices (read fresh). */
+async function approvedRoleBenefits(userId: string) {
+  const roles = await db.accountRole.findMany({
+    where: { userId, isPrimary: false, status: "approved" },
+    select: { status: true, userType: { select: { key: true } } },
+  });
+  return pricingFromRoles(roles.map((role) => ({ userTypeKey: role.userType.key, status: role.status })));
+}
 
 /**
  * The pricing viewer for another user, e.g. the customer our staff prepare
@@ -39,5 +50,6 @@ export async function pricingViewerForUserId(userId: string): Promise<PricingVie
     },
   });
   if (!user) return null;
-  return pricingViewerFor({ verificationStatus: user.verificationStatus, userType: user.userType });
+  const base = pricingViewerFor({ verificationStatus: user.verificationStatus, userType: user.userType });
+  return withRoleBenefits(base, await approvedRoleBenefits(userId));
 }

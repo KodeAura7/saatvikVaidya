@@ -3,13 +3,16 @@ import { account } from "../../src/content/account";
 import { authErrors } from "../../src/content/auth";
 import { shell } from "../../src/content/shell";
 import { signIn } from "../../src/content/sign-in";
+import { profile as profileCopy } from "../../src/content/profile";
 import { threads } from "../../src/content/threads";
+import { categories, categoryGroups } from "../../src/lib/categories";
 import { verification } from "../../src/content/verification";
 import {
   createEmailAccount,
   exhaustEmailSends,
   expireEmailOtp,
   freshEmail,
+  freshPhone,
   latestEmailOtp,
   resetTokenFor,
   useFreshIp,
@@ -102,15 +105,22 @@ async function register(
     .getByRole("button", { name: signIn.email.toRegisterLink })
     .click();
   const nameField = dialog(page).getByRole("textbox", {
-    name: signIn.register.name,
+    name: signIn.register.firstName,
   });
   await expect(nameField).toBeFocused();
-  await nameField.fill(details.name);
+  const [first, ...rest] = details.name.split(" ");
+  await nameField.fill(first ?? details.name);
+  await dialog(page)
+    .getByRole("textbox", { name: signIn.register.lastName })
+    .fill(rest.join(" ") || "Tester");
+  await dialog(page)
+    .getByRole("textbox", { name: signIn.register.mobile })
+    .fill(freshPhone());
   await emailField(page).fill(details.email);
   await dialog(page)
     .getByLabel(signIn.email.newPassword, { exact: true })
     .fill(details.password);
-  await dialog(page).getByRole("radio", { name: details.userType }).click();
+  await chooseCategory(page, details.userType);
   await dialog(page)
     .getByRole("checkbox", { name: /I agree to the/ })
     .check();
@@ -118,6 +128,15 @@ async function register(
     .getByRole("button", { name: signIn.email.registerSubmit })
     .click();
   await expectCodeStep(page, details.email);
+}
+
+/** The two-step "I am a…" picker: the group first, then the option. */
+async function chooseCategory(page: Page, label: string) {
+  const category = categories.find((item) => item.label === label);
+  if (!category) throw new Error(`No category called ${label}`);
+  const group = categoryGroups.find((item) => item.key === category.group)!;
+  await dialog(page).getByRole("radio", { name: group.label, exact: true }).click();
+  await dialog(page).getByRole("radio", { name: label, exact: true }).click();
 }
 
 async function expectCodeStep(page: Page, email: string) {
@@ -202,9 +221,14 @@ test("sign up as a doctor: the emailed code confirms the email and signs in", as
     .getByRole("button", { name: signIn.email.toRegisterLink })
     .click();
   const nameField = dialog(page).getByRole("textbox", {
-    name: signIn.register.name,
+    name: signIn.register.firstName,
   });
   await expect(nameField).toBeFocused();
+  // The spec's order: First Name, Last Name, Mobile / WhatsApp Number, Email
+  // Address, Create Password, I am a…; no Full Name field.
+  await expect(
+    dialog(page).getByRole("textbox", { name: "Full name" }),
+  ).toHaveCount(0);
 
   // Nothing filled in: every required field says what's missing.
   const submit = dialog(page).getByRole("button", {
@@ -213,23 +237,43 @@ test("sign up as a doctor: the emailed code confirms the email and signs in", as
   await submit.click();
   await expect(nameField).toBeFocused();
   await expect(nameField).toHaveAccessibleDescription(
-    signIn.register.nameError,
+    signIn.register.firstNameError,
   );
+  await expect(dialog(page)).toContainText(signIn.register.lastNameError);
+  await expect(dialog(page)).toContainText(signIn.register.mobileError);
   await expect(dialog(page)).toContainText(signIn.register.userTypeError);
   await expect(dialog(page)).toContainText(signIn.register.termsError);
 
-  // User types come from the database, Customer first.
-  const types = dialog(page)
-    .getByRole("radiogroup", { name: signIn.register.userType })
+  // The bold "Already have an account? Sign In" line, and an unchecked,
+  // optional promotional box apart from the required terms.
+  await expect(dialog(page).getByText(signIn.email.toSignIn)).toBeVisible();
+  await expect(
+    dialog(page).getByRole("checkbox", { name: signIn.register.marketing }),
+  ).not.toBeChecked();
+
+  // Step one of "I am a…": the 10 groups, from the spec.
+  const groups = dialog(page)
+    .getByRole("radiogroup", { name: signIn.register.userTypeGroup })
     .getByRole("radio");
-  await expect(types).toHaveText([
-    "Customer",
-    "Ayurveda Doctor",
-    "Ayurveda Student",
-    "Clinic / Hospital",
-    "Pharmacy / Store",
+  await expect(groups).toHaveText(categoryGroups.map((item) => item.label));
+  // Step two: that group's options only.
+  await dialog(page).getByRole("radio", { name: "Trade", exact: true }).click();
+  await expect(
+    dialog(page)
+      .getByRole("radiogroup", { name: signIn.register.userTypeOptions("Trade") })
+      .getByRole("radio"),
+  ).toHaveText([
+    "Pharmacy / Medical Store Owner",
     "Stockist / Distributor",
+    "Manufacturer / Brand Owner",
   ]);
+  // The search finds an option in any group.
+  await dialog(page)
+    .getByRole("searchbox", { name: signIn.register.userTypeSearch })
+    .fill("unani");
+  await expect(
+    dialog(page).getByRole("radiogroup", { name: signIn.register.userTypeSearch }).getByRole("radio"),
+  ).toHaveText(["Unani Doctor", "Unani Student / Intern"]);
   await dialog(page).getByRole("button", { name: signIn.email.toSignInLink }).click();
 
   await register(page, { name, email, password, userType: "Ayurveda Doctor" });
@@ -240,10 +284,20 @@ test("sign up as a doctor: the emailed code confirms the email and signs in", as
   ).toBeDisabled();
 
   await typeCode(page, await latestEmailOtp(email));
+  // A new professional is offered Step 2 on the page they were on; "Do It
+  // Later" simply closes it.
+  const offer = page.getByRole("dialog", {
+    name: profileCopy.offer.heading("1,000"),
+  });
+  await expect(offer).toBeVisible();
+  await expect(offer).toContainText(profileCopy.offer.text);
+  await expect(
+    offer.getByRole("button", { name: profileCopy.offer.complete }),
+  ).toBeVisible();
+  await offer.getByRole("button", { name: profileCopy.offer.later }).click();
+  await expect(offer).toBeHidden();
   await expectSignedIn(page, name);
   if (!onPhone(page)) {
-    // Focus lands on the new account button, not lost on the page.
-    await expect(accountMenu(page, name)).toBeFocused();
     await accountMenu(page, name).click();
     await page.getByRole("menuitem", { name: signIn.menu.account }).click();
   }
@@ -288,11 +342,17 @@ test("register by email as a customer, then sign in and sign out", async ({
     .getByRole("button", { name: signIn.email.toRegisterLink })
     .click();
   const nameField = dialog(page).getByRole("textbox", {
-    name: signIn.register.name,
+    name: signIn.register.firstName,
   });
   await expect(nameField).toBeFocused();
 
-  await nameField.fill(name);
+  await nameField.fill("Ravi");
+  await dialog(page)
+    .getByRole("textbox", { name: signIn.register.lastName })
+    .fill("Kumar");
+  await dialog(page)
+    .getByRole("textbox", { name: signIn.register.mobile })
+    .fill(freshPhone());
   await dialog(page)
     .getByRole("textbox", { name: signIn.email.email })
     .fill(email);
@@ -301,7 +361,7 @@ test("register by email as a customer, then sign in and sign out", async ({
   });
   // A common password is refused by the server, shown on the field.
   await passwordField.fill("password123");
-  await dialog(page).getByRole("radio", { name: "Customer" }).click();
+  await chooseCategory(page, "Individual Customer");
   await expect(dialog(page)).not.toContainText(
     signIn.register.professionalNote,
   );
@@ -354,7 +414,7 @@ test("register by email as a customer, then sign in and sign out", async ({
   await page.goto("/account");
   const main = page.getByRole("main");
   await expect(main).toContainText(email);
-  await expect(main).toContainText("Customer");
+  await expect(main).toContainText("Individual Customer");
   await expect(main).toContainText(account.status.none.badge);
   await expect(main).toContainText(account.notAdded);
   // No mobile number, so no "Mobile verification pending".
@@ -372,7 +432,7 @@ test("a wrong code, an expired code and too many sends each explain themselves",
   const password = "Giloy-stem-tonic-7";
   await page.goto("/");
   await openSignIn(page);
-  await register(page, { name: "Code Tester", email, password, userType: "Customer" });
+  await register(page, { name: "Code Tester", email, password, userType: "Individual Customer" });
   const code = await latestEmailOtp(email);
 
   // Wrong code: message under the boxes, boxes cleared, focus back on box 1.
@@ -501,8 +561,9 @@ test("signing in from the header updates the page underneath, no reload needed",
   // Still on Dr. Talk, now showing the signed-in feed.
   await expect(page).toHaveURL(/\/doctor-talk$/);
   await expect(signedOut).toHaveCount(0);
+  // A customer cannot start posts (Dr. Talk spec): no composer, a way to complete the profile.
   await expect(
-    main.getByRole("combobox", { name: threads.v3.topic }),
+    main.getByRole("link", { name: threads.completeProfile.cta }),
   ).toBeVisible();
 });
 

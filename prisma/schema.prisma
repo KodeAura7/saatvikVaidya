@@ -22,22 +22,33 @@ datasource db {
 /// A kind of account, chosen at sign-up. Stored as data so admins can add
 /// types later. Admin is a role on User, not a user type.
 model UserType {
-  id                   Int      @id @default(autoincrement())
+  id                   Int           @id @default(autoincrement())
   /// Stable identifier used in code and the seed, e.g. "customer", "doctor".
-  key                  String   @unique @db.VarChar(40)
-  label                String   @db.VarChar(80)
+  key                  String        @unique @db.VarChar(40)
+  label                String        @db.VarChar(80)
+  /// The group shown first in the "I am a..." picker (src/lib/categories.ts),
+  /// e.g. "ayurveda", "trade".
+  categoryGroup        String        @default("") @db.VarChar(40)
+  /// System of medicine ("ayurveda", "unani"...), kept apart from the role.
+  discipline           String?       @db.VarChar(40)
+  /// What the member does ("doctor", "student", "pharmacy"...).
+  roleKey              String        @default("") @db.VarChar(40)
+  /// Which Step 2 professional-profile form this category gets ("none" for
+  /// Individual Customer).
+  profileKind          String        @default("none") @db.VarChar(40)
   /// Professional types get professional prices once verified.
-  isProfessional       Boolean  @default(false)
+  isProfessional       Boolean       @default(false)
   /// Needs documents approved by an admin before professional prices apply.
-  requiresVerification Boolean  @default(false)
+  requiresVerification Boolean       @default(false)
   /// Also gets products' bulk price tiers once professional prices apply
   /// (Pharmacy / Store and Stockist / Distributor). See src/server/pricing.
-  bulkPricing          Boolean  @default(false)
-  sortOrder            Int      @default(0)
-  active               Boolean  @default(true)
-  createdAt            DateTime @default(now())
-  updatedAt            DateTime @updatedAt
+  bulkPricing          Boolean       @default(false)
+  sortOrder            Int           @default(0)
+  active               Boolean       @default(true)
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
   users                User[]
+  accountRoles         AccountRole[]
 }
 
 /// `admin` is only ever set by `pnpm admin:create` or directly in the
@@ -58,16 +69,33 @@ enum AdminRole {
 }
 
 /// Professional document checks. `none` for types that need no check.
+/// `incomplete`: Step 2 not submitted yet (a saved draft may exist).
+/// `pending`: with the review team. `info_required`: our team asked for
+/// specific corrections. `rejected` is shown to members as "Declined".
 enum VerificationStatus {
   none
+  incomplete
   pending
+  info_required
   approved
   rejected
 }
 
 model User {
+  accountRoles               AccountRole[]          @relation("AccountRoleOwner")
+  roleReviews                AccountRole[]          @relation("AccountRoleReviewer")
+  /// The role the member is acting as in Dr. Talk (null = the primary category).
+  activeRoleId               Int?
+  activeRole                 AccountRole?           @relation("ActiveRole", fields: [activeRoleId], references: [id], onDelete: SetNull)
+  interests                  UserInterest[]
+  savedCollections           SavedCollection[]
+  topicFollows               ThreadTopicFollow[]
   id                         String                 @id @db.VarChar(64)
+  /// First and last name as typed at sign-up (kept apart, spelling kept).
+  /// `name` is always the two joined, because Better Auth needs one name.
   name                       String                 @db.VarChar(191)
+  firstName                  String?                @db.VarChar(80)
+  lastName                   String?                @db.VarChar(80)
   /// Better Auth requires an email. Accounts created by phone OTP get a
   /// placeholder on the reserved ".invalid" domain (see
   /// src/server/auth/placeholder-email.ts), which is never shown or mailed.
@@ -110,6 +138,7 @@ model User {
   errorOccurrences           ErrorOccurrence[]
   bugReports                 BugReport[]
   documents                  ProfessionalDocument[]
+  professionalProfile        ProfessionalProfile?
   /// Decisions about this user's verification.
   verificationComments       VerificationComment[]  @relation("VerificationSubject")
   /// Decisions this admin made about other users' verification.
@@ -133,10 +162,17 @@ model User {
   threadLikes                ThreadLike[]
   threadSaves                ThreadSave[]
   threadHides                ThreadHide[]
+  blocksMade                 UserBlock[]            @relation("BlockBlocker")
+  blockedBy                  UserBlock[]            @relation("BlockBlocked")
+  mutesMade                  UserMute[]             @relation("MuteMuter")
+  mutedBy                    UserMute[]             @relation("MuteMuted")
+  threadNotInterested        ThreadNotInterested[]
   threadReports              ThreadReport[]         @relation("ThreadReportReporter")
   threadReportsResolved      ThreadReport[]         @relation("ThreadReportResolver")
   threadReplyReports         ThreadReplyReport[]    @relation("ThreadReplyReportReporter")
   threadReplyReportsResolved ThreadReplyReport[]    @relation("ThreadReplyReportResolver")
+  /// Dr. Talk review decisions this user recorded as a reviewer.
+  threadReviews              ThreadReview[]         @relation("ThreadReviewer")
   threadPollVotes            ThreadPollVote[]
   /// Dr. Talk follows: the doctors this user follows, and who follows them.
   following                  UserFollow[]           @relation("FollowFollower")
@@ -464,24 +500,116 @@ model ProfessionalDocument {
 enum VerificationDecision {
   approved
   rejected
+  /// Specific corrections requested; `fields` names what to fix.
+  info_required
 }
 
 /// An admin's approve or reject decision, with an optional comment. The
 /// latest rejection's comment is shown to the professional as the reason.
 model VerificationComment {
-  id        Int                  @id @default(autoincrement())
+  id            Int                  @id @default(autoincrement())
   /// The professional the decision is about.
-  userId    String               @db.VarChar(64)
-  user      User                 @relation("VerificationSubject", fields: [userId], references: [id], onDelete: Cascade)
+  userId        String               @db.VarChar(64)
+  user          User                 @relation("VerificationSubject", fields: [userId], references: [id], onDelete: Cascade)
   /// The admin who decided; null once that account is deleted.
-  authorId  String?              @db.VarChar(64)
-  author    User?                @relation("VerificationAuthor", fields: [authorId], references: [id], onDelete: SetNull)
-  decision  VerificationDecision
-  comment   String?              @db.Text
-  createdAt DateTime             @default(now())
+  authorId      String?              @db.VarChar(64)
+  author        User?                @relation("VerificationAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  decision      VerificationDecision
+  comment       String?              @db.Text
+  /// For info_required: the profile fields and document types to correct.
+  fields        Json?
+  /// Set when the decision is about an additional role (A9), not the primary category.
+  accountRoleId Int?
+  accountRole   AccountRole?         @relation(fields: [accountRoleId], references: [id], onDelete: SetNull)
+  createdAt     DateTime             @default(now())
 
   @@index([userId, createdAt])
   @@index([authorId])
+}
+
+/// The Step 2 professional profile (docs/SPEC_REGISTRATION_DR_TALK.md). Typed
+/// core columns hold what reviewers check; `details` holds the optional
+/// extras that differ by profile kind. `submittedAt` is set the first time
+/// the member submits it (the moment the 1,000 coins are awarded, once, via
+/// the coin ledger's unique key); `draft` stays true until then. A category
+/// change or a second role never creates a second reward.
+model ProfessionalProfile {
+  id                 Int       @id @default(autoincrement())
+  userId             String    @unique @db.VarChar(64)
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// Which form this was filled in (src/lib/professional-profile.ts).
+  profileKind        String    @db.VarChar(40)
+  qualification      String?   @db.VarChar(160)
+  /// The registering council or board.
+  registrationBody   String?   @db.VarChar(160)
+  registrationNumber String?   @db.VarChar(80)
+  /// College, employer, clinic, institution or business name.
+  organisation       String?   @db.VarChar(191)
+  /// Exact designation, role, study status or (Other Healthcare) profession.
+  designation        String?   @db.VarChar(160)
+  /// Field, system of medicine or area of work.
+  field              String?   @db.VarChar(160)
+  /// Authorised contact or representative.
+  contactName        String?   @db.VarChar(120)
+  /// Optional details by kind, validated on write.
+  details            Json?
+  draft              Boolean   @default(true)
+  submittedAt        DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+}
+
+/// One role of an account (A9). Each member has the primary category (a row
+/// with `isPrimary`, a MIRROR of User.userTypeId and User.verificationStatus,
+/// which stay the source of truth) and may add more roles, e.g. a Stockist
+/// who also practises as an Ayurveda Doctor. An additional role has its own
+/// Step 2 profile (the columns below, same shape as ProfessionalProfile) and
+/// is reviewed separately; only an `approved` role unlocks its own benefits.
+/// (Named AccountRole because `UserRole` is the user/admin enum.)
+model AccountRole {
+  id                 Int                   @id @default(autoincrement())
+  userId             String                @db.VarChar(64)
+  user               User                  @relation("AccountRoleOwner", fields: [userId], references: [id], onDelete: Cascade)
+  userTypeId         Int
+  userType           UserType              @relation(fields: [userTypeId], references: [id], onDelete: Restrict)
+  isPrimary          Boolean               @default(false)
+  status             VerificationStatus    @default(incomplete)
+  profileKind        String                @default("none") @db.VarChar(40)
+  qualification      String?               @db.VarChar(160)
+  registrationBody   String?               @db.VarChar(160)
+  registrationNumber String?               @db.VarChar(80)
+  organisation       String?               @db.VarChar(191)
+  designation        String?               @db.VarChar(160)
+  field              String?               @db.VarChar(160)
+  contactName        String?               @db.VarChar(120)
+  details            Json?
+  draft              Boolean               @default(true)
+  submittedAt        DateTime?
+  reviewedById       String?               @db.VarChar(64)
+  reviewedBy         User?                 @relation("AccountRoleReviewer", fields: [reviewedById], references: [id], onDelete: SetNull)
+  reviewedAt         DateTime?
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+  activeFor          User[]                @relation("ActiveRole")
+  decisions          VerificationComment[]
+
+  @@unique([userId, userTypeId])
+  @@index([status])
+  @@index([reviewedById])
+  @@index([userTypeId])
+}
+
+/// One website interest a member picked in Step 3 (src/lib/interests.ts).
+/// Editable under My Profile; one row per member and interest.
+model UserInterest {
+  id        Int      @id @default(autoincrement())
+  userId    String   @db.VarChar(64)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  /// The interest's key, e.g. "courses".
+  interest  String   @db.VarChar(40)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, interest])
 }
 
 // ─── Site settings ──────────────────────────────────────────────────────────
@@ -682,51 +810,59 @@ enum CategoryKind {
 
 /// Catalogue entry point: a product form (Vati, Churna...) or a practice area.
 model Category {
-  id           Int          @id @default(autoincrement())
+  id               Int          @id @default(autoincrement())
   /// Also the future URL slug.
-  key          String       @unique @db.VarChar(64)
-  kind         CategoryKind
-  sortOrder    Int          @default(0)
-  active       Boolean      @default(true)
-  name         String       @db.VarChar(80)
+  key              String       @unique @db.VarChar(64)
+  kind             CategoryKind
+  sortOrder        Int          @default(0)
+  active           Boolean      @default(true)
+  name             String       @db.VarChar(80)
   /// Short Devanagari mark shown on the tile, e.g. "चू".
-  glyph        String?      @db.VarChar(8)
+  glyph            String?      @db.VarChar(8)
   /// Rail icon: a built-in icon key (see src/lib/category-icons.tsx) or an uploaded image as a data URL.
-  icon         String?      @db.MediumText
+  icon             String?      @db.MediumText
   /// Lists this form in the category rail of the Top Brands catalogue (FORM only).
-  showInTopBrands  Boolean   @default(true)
+  showInTopBrands  Boolean      @default(true)
   /// Lists this form in the category rail of Build Your Brand (FORM only).
-  showInBuildBrand Boolean   @default(true)
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
+  showInBuildBrand Boolean      @default(true)
+  createdAt        DateTime     @default(now())
+  updatedAt        DateTime     @updatedAt
   /// Products of this form (kind FORM only).
-  formProducts Product[]    @relation("ProductForm")
+  formProducts     Product[]    @relation("ProductForm")
   /// Products in this practice area (kind PRACTICE_AREA only).
-  areaProducts Product[]    @relation("ProductPracticeAreas")
+  areaProducts     Product[]    @relation("ProductPracticeAreas")
 }
 
 model Brand {
-  id          Int       @id @default(autoincrement())
+  id                        Int       @id @default(autoincrement())
   /// Also the future URL slug.
-  key         String    @unique @db.VarChar(64)
-  sortOrder   Int       @default(0)
-  active      Boolean   @default(true)
-  featured    Boolean   @default(false)
-  name        String    @db.VarChar(80)
-  monogram    String    @db.VarChar(4)
+  key                       String    @unique @db.VarChar(64)
+  sortOrder                 Int       @default(0)
+  active                    Boolean   @default(true)
+  featured                  Boolean   @default(false)
+  name                      String    @db.VarChar(80)
+  monogram                  String    @db.VarChar(4)
   /// Logo image (path under public/). Uploads come with R2 later.
-  logoSrc     String?   @db.VarChar(200)
-  tone        Tone
-  eyebrow     String    @db.VarChar(80)
-  description String    @db.VarChar(300)
-  linkLabel   String    @db.VarChar(80)
+  logoSrc                   String?   @db.VarChar(200)
+  tone                      Tone
+  eyebrow                   String    @db.VarChar(80)
+  description               String    @db.VarChar(300)
+  linkLabel                 String    @db.VarChar(80)
   /// Null links to this brand's products in the catalogue.
-  linkHref    String?   @db.VarChar(200)
+  linkHref                  String?   @db.VarChar(200)
   /// A partner brand sold alongside our own: inventory reports split by this.
-  isPartner   Boolean   @default(false)
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
-  products    Product[]
+  isPartner                 Boolean   @default(false)
+  /// Professional price rule (percent off MRP) for approved professional and
+  /// trade accounts, replacing each product's own professional price. Null:
+  /// no brand rule (src/server/pricing/rules.ts).
+  proDiscountPercent        Int?
+  /// Percent off once the cart MRP of rule brands passes the threshold. Null: same as proDiscountPercent.
+  proDiscountAbovePercent   Int?
+  /// Cart MRP in paise up to and including which proDiscountPercent applies. Null: never steps up.
+  proDiscountThresholdPaise Int?
+  createdAt                 DateTime  @default(now())
+  updatedAt                 DateTime  @updatedAt
+  products                  Product[]
 }
 
 model CourseTeaser {
@@ -1316,7 +1452,10 @@ model Address {
   /// Street, area or locality.
   line2      String?   @db.VarChar(200)
   landmark   String?   @db.VarChar(120)
+  /// Locality, area or village (chosen from the PIN lookup or typed).
+  locality   String?   @db.VarChar(120)
   city       String    @db.VarChar(100)
+  district   String?   @db.VarChar(100)
   /// State or union territory code from src/lib/india.ts, e.g. "MH".
   state      String    @db.VarChar(4)
   /// Six-digit PIN code.
@@ -1892,33 +2031,38 @@ model Ebook {
 /// the shared label defaults (name, logo, colours, contact, licences, a short
 /// and a long description). One per account can be the default.
 model BrandProfile {
-  id                Int          @id @default(autoincrement())
-  userId            String       @db.VarChar(64)
-  user              User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                 Int          @id @default(autoincrement())
+  userId             String       @db.VarChar(64)
+  user               User         @relation(fields: [userId], references: [id], onDelete: Cascade)
   /// The user's name for this profile in their list.
-  profileName       String       @db.VarChar(60)
-  isDefault         Boolean      @default(false)
-  brandName         String       @db.VarChar(80)
-  tagline           String?      @db.VarChar(120)
-  shortDescription  String?      @db.VarChar(160)
-  longDescription   String?      @db.VarChar(600)
-  marketedByName    String?      @db.VarChar(120)
-  marketedByAddress String?      @db.VarChar(300)
-  contactPhone      String?      @db.VarChar(20)
+  profileName        String       @db.VarChar(60)
+  isDefault          Boolean      @default(false)
+  brandName          String       @db.VarChar(80)
+  tagline            String?      @db.VarChar(120)
+  shortDescription   String?      @db.VarChar(160)
+  longDescription    String?      @db.VarChar(600)
+  marketedByName     String?      @db.VarChar(120)
+  marketedByAddress  String?      @db.VarChar(300)
+  contactPhone       String?      @db.VarChar(20)
   /// Six-digit PIN code of the marketed-by address.
-  marketedByPin     String?      @db.VarChar(6)
-  contactEmail      String?      @db.VarChar(120)
-  licenceNumbers    String?      @db.VarChar(300)
+  marketedByPin      String?      @db.VarChar(6)
+  marketedByLocality String?      @db.VarChar(120)
+  marketedByCity     String?      @db.VarChar(100)
+  marketedByDistrict String?      @db.VarChar(100)
+  /// State code from src/lib/india.ts.
+  marketedByState    String?      @db.VarChar(4)
+  contactEmail       String?      @db.VarChar(120)
+  licenceNumbers     String?      @db.VarChar(300)
   /// #RRGGBB
-  primaryColour     String?      @db.VarChar(7)
-  secondaryColour   String?      @db.VarChar(7)
-  logoKey           String?      @unique @db.VarChar(191)
-  logoName          String?      @db.VarChar(191)
-  logoContentType   String?      @db.VarChar(64)
-  logoSizeBytes     Int?
-  createdAt         DateTime     @default(now())
-  updatedAt         DateTime     @updatedAt
-  drafts            BrandDraft[]
+  primaryColour      String?      @db.VarChar(7)
+  secondaryColour    String?      @db.VarChar(7)
+  logoKey            String?      @unique @db.VarChar(191)
+  logoName           String?      @db.VarChar(191)
+  logoContentType    String?      @db.VarChar(64)
+  logoSizeBytes      Int?
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+  drafts             BrandDraft[]
 
   @@index([userId, isDefault])
 }
@@ -2115,36 +2259,54 @@ model RecipeLine {
 /// not offered for new threads and drops out of the filters, and its threads
 /// stay under "Latest".
 model ThreadCategory {
-  id        Int      @id @default(autoincrement())
-  key       String   @unique @db.VarChar(64)
-  sortOrder Int      @default(0)
-  active    Boolean  @default(true)
-  name      String   @db.VarChar(80)
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id        Int                 @id @default(autoincrement())
+  key       String              @unique @db.VarChar(64)
+  sortOrder Int                 @default(0)
+  active    Boolean             @default(true)
+  name      String              @db.VarChar(80)
+  createdAt DateTime            @default(now())
+  updatedAt DateTime            @updatedAt
   threads   Thread[]
+  followers ThreadTopicFollow[]
 
   @@index([active, sortOrder])
 }
 
 model Thread {
-  id              Int                @id @default(autoincrement())
-  authorId        String             @db.VarChar(64)
-  author          User               @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  id              Int                   @id @default(autoincrement())
+  authorId        String                @db.VarChar(64)
+  author          User                  @relation(fields: [authorId], references: [id], onDelete: Cascade)
   /// Null for threads from before categories, or whose category was deleted.
   categoryId      Int?
-  category        ThreadCategory?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
-  title           String             @db.VarChar(160)
-  body            String             @db.Text
+  category        ThreadCategory?       @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  title           String                @db.VarChar(160)
+  body            String                @db.Text
   /// Admin moderation: a hidden thread is not shown to anyone.
-  hidden          Boolean            @default(false)
-  createdAt       DateTime           @default(now())
-  updatedAt       DateTime           @updatedAt
+  hidden          Boolean               @default(false)
+  /// Review state. Only "published" talks are in the feed, search and public
+  /// previews; a held talk is seen by its author and the reviewers only.
+  status          ThreadStatus          @default(published)
+  /// The reviewer's reason for the current state (shown to the author).
+  statusReason    String?               @db.VarChar(500)
+  /// The author closed comments: replies stay readable, new ones are refused.
+  commentsClosed  Boolean               @default(false)
+  /// "restricted" = a clinical case: only members whose professional profile
+  /// an admin verified may open it (never visitors, search, previews, counts).
+  visibility      ThreadVisibility      @default(public)
+  /// The author's one appeal of a "not published" decision.
+  appealText      String?               @db.VarChar(1000)
+  appealStatus    ThreadAppealStatus?
+  reviews         ThreadReview[]
+  /// Up to three tags the author chose from the library (never from the text).
+  tags            ThreadTag[]
+  createdAt       DateTime              @default(now())
+  updatedAt       DateTime              @updatedAt
   replies         ThreadReply[]
   likes           ThreadLike[]
   /// Members who saved the talk to read later (the feed's "Saved" pill).
   saves           ThreadSave[]
   hides           ThreadHide[]
+  notInterested   ThreadNotInterested[]
   reports         ThreadReport[]
   /// Optional poll: two to six choices. The thread title is the question.
   pollOptions     ThreadPollOption[]
@@ -2153,8 +2315,8 @@ model Thread {
   images          ThreadImage[]
   /// Optional link (YouTube, Instagram, any web address). Its thumbnail is
   /// saved as the thread's one image.
-  linkUrl         String?            @db.VarChar(500)
-  linkTitle       String?            @db.VarChar(200)
+  linkUrl         String?               @db.VarChar(500)
+  linkTitle       String?               @db.VarChar(200)
   /// Set by an admin: the talk stays at the top of Dr. Talk for everyone.
   pinnedAt        DateTime?
   /// Set by the author: the talk stays at the top of their profile.
@@ -2164,7 +2326,129 @@ model Thread {
   @@index([hidden, pinnedAt, createdAt])
   @@index([authorId, createdAt])
   @@index([categoryId, createdAt])
+  @@index([status, createdAt])
+  @@index([visibility, status, createdAt])
   @@fulltext([title, body])
+}
+
+/// Who may open a talk. Restricted talks are clinical cases.
+enum ThreadVisibility {
+  public
+  restricted
+}
+
+/// Where a talk is in review (Dr. Talk moderation).
+enum ThreadStatus {
+  published
+  under_review
+  changes_needed
+  not_published
+  withdrawn
+}
+
+enum ThreadAppealStatus {
+  pending
+  decided
+}
+
+/// One tag of the Dr. Talk library: one row (one id) per tag, whatever
+/// groups it sits in. A merged tag stays as an inactive row that points at
+/// the tag it was merged into, so old links and ids keep working.
+model Tag {
+  id           Int              @id @default(autoincrement())
+  name         String           @unique @db.VarChar(120)
+  active       Boolean          @default(true)
+  /// Set when this tag was merged into another: the id to follow.
+  mergedIntoId Int?
+  mergedInto   Tag?             @relation("TagMerge", fields: [mergedIntoId], references: [id], onDelete: SetNull)
+  mergedFrom   Tag[]            @relation("TagMerge")
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+  aliases      TagAlias[]
+  groups       TagGroupMember[]
+  threads      ThreadTag[]
+
+  @@index([active, name])
+}
+
+/// An equivalent spelling that leads to a tag (Harad, हरड़ and हरीतकी to
+/// Haritaki). Never a second tag.
+model TagAlias {
+  id    Int    @id @default(autoincrement())
+  tagId Int
+  tag   Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  alias String @unique @db.VarChar(160)
+
+  @@index([tagId])
+}
+
+/// One of the 20 internal library groups. Only administrators see them.
+model TagGroup {
+  id        Int              @id @default(autoincrement())
+  key       String           @unique @db.VarChar(64)
+  sortOrder Int              @default(0)
+  name      String           @db.VarChar(120)
+  members   TagGroupMember[]
+}
+
+/// A tag may sit in several groups.
+model TagGroupMember {
+  tagId   Int
+  tag     Tag      @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  groupId Int
+  group   TagGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@id([tagId, groupId])
+  @@index([groupId])
+}
+
+/// A tag the author chose for a talk (at most three).
+model ThreadTag {
+  threadId Int
+  thread   Thread @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  tagId    Int
+  tag      Tag    @relation(fields: [tagId], references: [id], onDelete: Cascade)
+  position Int    @default(0)
+
+  @@id([threadId, tagId])
+  @@index([tagId])
+}
+
+/// A tag search that found nothing, counted in aggregate for the admins.
+/// Holds the normalised words only: no account, no time of day per person.
+model TagMiss {
+  id         Int      @id @default(autoincrement())
+  term       String   @unique @db.VarChar(120)
+  count      Int      @default(1)
+  lastSeenAt DateTime @default(now())
+
+  @@index([count])
+}
+
+/// A spelling variant that search treats as another word (bukhar, jwara and
+/// fever; हरड़ and haritaki). `variant` and `canonical` are normalised
+/// (see src/lib/search-text.ts); variants of one canonical find each other.
+model SearchAlias {
+  id        Int    @id @default(autoincrement())
+  variant   String @unique @db.VarChar(160)
+  canonical String @db.VarChar(160)
+
+  @@index([canonical])
+}
+
+/// One reviewer decision on a talk: who, what, why and when. Never shown to
+/// reporters; the author sees the decision and reason in their notice.
+model ThreadReview {
+  id         Int          @id @default(autoincrement())
+  threadId   Int
+  thread     Thread       @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  reviewerId String?      @db.VarChar(64)
+  reviewer   User?        @relation("ThreadReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  decision   ThreadStatus
+  reason     String?      @db.VarChar(500)
+  createdAt  DateTime     @default(now())
+
+  @@index([threadId, createdAt])
 }
 
 model ThreadReply {
@@ -2183,6 +2467,8 @@ model ThreadReply {
   hidden    Boolean             @default(false)
   createdAt DateTime            @default(now())
   reports   ThreadReplyReport[]
+  /// Photos (up to two) or one video attached to the reply (media rights only).
+  media     ThreadReplyMedia[]
 
   @@index([threadId, createdAt])
   @@index([parentId, createdAt])
@@ -2200,14 +2486,44 @@ model ThreadLike {
 
 /// A member saving a talk to read later. Private: only the member sees it.
 model ThreadSave {
-  threadId  Int
-  thread    Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
-  userId    String   @db.VarChar(64)
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
+  threadId     Int
+  thread       Thread           @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  userId       String           @db.VarChar(64)
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime         @default(now())
+  /// The member's named collection this save is filed in (null = not filed).
+  collectionId Int?
+  collection   SavedCollection? @relation(fields: [collectionId], references: [id], onDelete: SetNull)
 
   @@id([threadId, userId])
   @@index([userId, createdAt])
+  @@index([collectionId])
+}
+
+/// A named group of one member's saved talks (Dr. Talk > Saved). Private to
+/// the member; deleting it keeps the saves (they become "not filed").
+model SavedCollection {
+  id        Int          @id @default(autoincrement())
+  userId    String       @db.VarChar(64)
+  user      User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name      String       @db.VarChar(60)
+  createdAt DateTime     @default(now())
+  saves     ThreadSave[]
+
+  @@unique([userId, name])
+}
+
+/// A member following a Dr. Talk topic (a thread category). Feeds the
+/// "Following" tab and the "For You" ranking.
+model ThreadTopicFollow {
+  userId     String         @db.VarChar(64)
+  user       User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  categoryId Int
+  category   ThreadCategory @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  createdAt  DateTime       @default(now())
+
+  @@id([userId, categoryId])
+  @@index([categoryId])
 }
 
 model ThreadPollOption {
@@ -2389,6 +2705,8 @@ model ThreadReport {
   reporterId   String             @db.VarChar(64)
   reporter     User               @relation("ThreadReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
   reason       String             @db.VarChar(64)
+  /// Optional note from the reporter. Only reviewers see it.
+  context      String?            @db.VarChar(500)
   status       ThreadReportStatus @default(open)
   createdAt    DateTime           @default(now())
   resolvedAt   DateTime?
@@ -2409,6 +2727,8 @@ model ThreadReplyReport {
   reporterId   String             @db.VarChar(64)
   reporter     User               @relation("ThreadReplyReportReporter", fields: [reporterId], references: [id], onDelete: Cascade)
   reason       String             @db.VarChar(64)
+  /// Optional note from the reporter. Only reviewers see it.
+  context      String?            @db.VarChar(500)
   status       ThreadReportStatus @default(open)
   createdAt    DateTime           @default(now())
   resolvedAt   DateTime?
@@ -2418,4 +2738,56 @@ model ThreadReplyReport {
   @@unique([replyId, reporterId])
   @@index([status, createdAt])
   @@index([replyId, status])
+}
+
+/// A photo or video attached to a reply (private file in Storage).
+model ThreadReplyMedia {
+  id          Int         @id @default(autoincrement())
+  replyId     Int
+  reply       ThreadReply @relation(fields: [replyId], references: [id], onDelete: Cascade)
+  fileKey     String      @unique @db.VarChar(191)
+  contentType String      @db.VarChar(32)
+  position    Int
+  createdAt   DateTime    @default(now())
+
+  @@index([replyId, position])
+}
+
+/// A member blocked another: the blocked member's posts and comments are
+/// hidden from the blocker, and they can't reply to the blocker's posts or
+/// follow them. The blocked member is never told beyond the generic refusal.
+model UserBlock {
+  blockerId String   @db.VarChar(64)
+  blocker   User     @relation("BlockBlocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blockedId String   @db.VarChar(64)
+  blocked   User     @relation("BlockBlocked", fields: [blockedId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([blockerId, blockedId])
+  @@index([blockedId])
+}
+
+/// A member muted an author: their posts leave the muter's feeds. No notice.
+model UserMute {
+  muterId   String   @db.VarChar(64)
+  muter     User     @relation("MuteMuter", fields: [muterId], references: [id], onDelete: Cascade)
+  mutedId   String   @db.VarChar(64)
+  muted     User     @relation("MuteMuted", fields: [mutedId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([muterId, mutedId])
+  @@index([mutedId])
+}
+
+/// "Not interested" in one talk: leaves the member's feed and ranks down
+/// similar talks in For You.
+model ThreadNotInterested {
+  threadId  Int
+  thread    Thread   @relation(fields: [threadId], references: [id], onDelete: Cascade)
+  userId    String   @db.VarChar(64)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([threadId, userId])
+  @@index([userId, createdAt])
 }

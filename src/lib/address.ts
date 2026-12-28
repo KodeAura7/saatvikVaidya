@@ -9,6 +9,8 @@ export type AddressParts = {
   line1: string;
   line2: string | null;
   landmark: string | null;
+  /** Locality, area or village (saved addresses only). */
+  locality?: string | null;
   city: string;
   state: string;
   pincode: string;
@@ -20,6 +22,7 @@ export function addressLines(address: AddressParts): string[] {
     address.line1,
     address.line2,
     address.landmark,
+    address.locality,
     `${address.city}, ${indianStateName(address.state)} ${address.pincode}`,
   ].filter((line): line is string => Boolean(line));
 }

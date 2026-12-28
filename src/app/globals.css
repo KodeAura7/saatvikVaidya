@@ -2,6 +2,7 @@
 /* UI v3: the client's v10 stylesheet, verbatim (see the file header). */
 /* Order matters: this is v10's own stylesheet order (portal.html); experience.css (shell) overrides most of the others. */
 @import "../styles/v10-doctor-talk.css";
+@import "../styles/talk-feed.css";
 @import "../styles/v10-member-v8.css";
 @import "../styles/v10-commerce.css";
 @import "../styles/v10-classroom.css";

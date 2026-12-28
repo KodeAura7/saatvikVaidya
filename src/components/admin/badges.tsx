@@ -3,7 +3,9 @@ import { admin as copy } from "@/content/admin";
 import type { VerificationStatus } from "@/server/admin/users";
 
 const statusVariant = {
+  incomplete: "orange",
   pending: "orange",
+  info_required: "orange",
   approved: "brand",
   rejected: "live",
 } as const;
