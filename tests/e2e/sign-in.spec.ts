@@ -561,8 +561,9 @@ test("signing in from the header updates the page underneath, no reload needed",
   // Still on Dr. Talk, now showing the signed-in feed.
   await expect(page).toHaveURL(/\/doctor-talk$/);
   await expect(signedOut).toHaveCount(0);
+  // A customer cannot start posts (Dr. Talk spec): no composer, a way to complete the profile.
   await expect(
-    main.getByRole("combobox", { name: threads.v3.topic }),
+    main.getByRole("link", { name: threads.completeProfile.cta }),
   ).toBeVisible();
 });
 

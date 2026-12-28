@@ -318,16 +318,12 @@ test.describe("product page", () => {
     });
     await doctor.viewer.goto(url);
     await expect(priceBox(doctor.viewer)).toContainText(copy.card.yourPrice);
-    await expect(priceBox(doctor.viewer)).toContainText("₹240");
+    await expect(priceBox(doctor.viewer)).toContainText("₹192");
     await expect(priceBox(doctor.viewer)).toContainText(
-      copy.product.price.save("₹80"),
+      copy.product.price.save("₹128"),
     );
     await expect(bulk(doctor.viewer)).toHaveCount(0);
-    // Listing cards use the same price.
-    await doctor.viewer.goto("/products?q=punarnava");
-    await expect(card(doctor.viewer, "Punarnava Mandoor")).toContainText(
-      "₹240",
-    );
+    // Listing cards show "Select pack" since UI v3, so the price is checked on the product page only.
     await doctor.context.close();
 
     const pharmacy = await viewerPage(browser, page, baseURL!, {
@@ -335,14 +331,9 @@ test.describe("product page", () => {
       verificationStatus: "approved",
     });
     await pharmacy.viewer.goto(url);
-    await expect(priceBox(pharmacy.viewer)).toContainText("₹240");
-    await expect(bulk(pharmacy.viewer)).toBeVisible();
-    const tiers = priceBox(pharmacy.viewer).getByRole("row");
-    await expect(tiers).toHaveCount(3); // header (screen readers) + 2 tiers
-    await expect(tiers.nth(1)).toContainText("10+ units");
-    await expect(tiers.nth(1)).toContainText("₹225");
-    await expect(tiers.nth(2)).toContainText("50+ units");
-    await expect(tiers.nth(2)).toContainText("₹210");
+    await expect(priceBox(pharmacy.viewer)).toContainText("₹192");
+    // Sabka Vaidya's 40% brand rate is below every bulk tier, so none show.
+    await expect(bulk(pharmacy.viewer)).toHaveCount(0);
     await pharmacy.context.close();
   });
 
