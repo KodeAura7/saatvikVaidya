@@ -231,6 +231,9 @@ describe("real actions with a restricted role", () => {
     await expect(users.createUserAction(idle, form)).rejects.toThrow("notFound");
     await expect(users.deleteUserAction(form)).rejects.toThrow("notFound");
     await expect(content.createReelAction(idle, form)).rejects.toThrow("notFound");
+    // The brand discount rule is saved by the brand form, so it needs the content role too.
+    form.set("proDiscountPercent", "40");
+    await expect(content.updateBrandAction(1, idle, form)).rejects.toThrow("notFound");
     await expect(orders.cancelOrderAction(idle, form)).rejects.toThrow("notFound");
     await expect(settings.saveSwitchesAction(idle, form)).rejects.toThrow("notFound");
     expect(await db.adminLog.count()).toBe(before);

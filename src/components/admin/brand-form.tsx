@@ -3,6 +3,7 @@
 import { useActionState } from "react";
 import { admin as copy } from "@/content/admin";
 import { idleForm, type FormState } from "@/server/admin/form";
+import { BrandDiscountFields } from "./brand-discount-fields";
 import { KeyField, PlacementFields, toneOptions } from "./content-fields";
 import {
   CheckboxField,
@@ -111,6 +112,9 @@ export function BrandForm({ action, initial, mode }: BrandFormProps) {
           values={values}
           className="sm:col-span-2"
         />
+      </FormSection>
+      <FormSection title={form.sections.discount}>
+        <BrandDiscountFields values={values} />
       </FormSection>
       <FormActions
         submitLabel={mode === "new" ? text.add : copy.common.save}
