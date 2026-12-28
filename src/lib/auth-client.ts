@@ -56,7 +56,6 @@ export function authFailure(
 const sessionPaths = new Set([
   "/sign-in/email",
   "/phone-number/verify",
-  "/email-otp/verify-email",
   "/reset-password",
 ]);
 
@@ -122,17 +121,6 @@ export function verifyOtp(
     phoneNumber: `+91${phone}`,
     code,
     ...registration,
-  });
-}
-
-/**
- * Confirms an email with the 6-digit code sent when an unverified account
- * signed in (new sign-ups included), and signs in.
- */
-export function verifyEmailCode(email: string, otp: string) {
-  return post<{ status: true; user: { name: string } }>("/email-otp/verify-email", {
-    email,
-    otp,
   });
 }
 

@@ -8,6 +8,8 @@ import {
 } from "better-auth/api";
 import type { z } from "zod";
 import { authErrors, type AuthErrorCode } from "@/content/auth";
+import { emailVerifiedPath } from "@/lib/auth-routes";
+import { sitePathSchema } from "@/server/content/home-schema";
 import { db } from "@/server/db";
 import { isCommonPassword } from "./common-passwords";
 import {
@@ -38,8 +40,9 @@ import {
 // 3. New passwords: 8-128 characters and not a common password.
 // 4. Sign-up: the user type must be active.
 // 5. Phone OTP for a number with no account: see phoneVerify().
-// 6. Email codes only verify an email (/email-otp/verify-email); the email-otp
-//    plugin's other routes are blocked.
+// 6. Email verification is a link (GET /verify-email): opening it is limited
+//    per IP, and sign-up and "resend" always carry our own landing page as
+//    the callback.
 // None of these depend on whether an account exists, so errors don't reveal
 // that.
 
@@ -57,7 +60,6 @@ const signInPaths = new Set<AuthPath>([
   "/sign-in/phone-number",
   "/sign-up/email",
   "/phone-number/verify",
-  "/email-otp/verify-email",
   "/phone-number/reset-password",
   "/reset-password",
   "/change-password",
@@ -185,49 +187,6 @@ async function refuseRegisteredContact(
   if (byMobile) throw authError("CONFLICT", "ALREADY_REGISTERED_MOBILE");
 }
 
-/**
- * The email-otp plugin's routes we don't use: signing in, resetting a
- * password or changing an email with a code, and sending codes on request
- * (codes are only sent after a right password; see src/server/auth/index.ts).
- */
-const blockedEmailOtpPaths = new Set([
-  "/email-otp/send-verification-otp",
-  "/email-otp/check-verification-otp",
-  "/sign-in/email-otp",
-  "/email-otp/request-password-reset",
-  "/forget-password/email-otp",
-  "/email-otp/reset-password",
-  "/email-otp/request-email-change",
-  "/email-otp/change-email",
-]);
-
-/**
- * Admins sign in with password + authenticator only. A verification code
- * signs in, so it's refused for them with the same error as a wrong code
- * (their emails are verified anyway, so no code is ever sent to them).
- */
-async function refuseAdminEmailCode(email: string): Promise<void> {
-  const user = await db.user.findUnique({ where: { email }, select: { role: true } });
-  if (user?.role === "admin") throw authError("BAD_REQUEST", "INVALID_OTP");
-}
-
-/**
- * No live code for this email means it expired (or was used or replaced):
- * say so. Better Auth would answer "wrong code", because any of its lookups
- * deletes every expired code, so an expired one is usually gone by the time
- * it's checked. Read straight from the table, which deletes nothing.
- */
-async function requireLiveEmailCode(email: string): Promise<void> {
-  const live = await db.verification.findFirst({
-    where: {
-      identifier: `email-verification-otp-${email}`,
-      expiresAt: { gt: new Date() },
-    },
-    select: { id: true },
-  });
-  if (!live) throw authError("BAD_REQUEST", "OTP_EXPIRED");
-}
-
 /** Endpoints that check a second-factor code or change two-factor settings. */
 const twoFactorPaths = new Set([
   "/two-factor/enable",
@@ -243,9 +202,25 @@ export function policyPlugin() {
     hooks: {
       before: [
         {
-          matcher: (ctx) => blockedEmailOtpPaths.has(ctx.path ?? ""),
-          handler: createAuthMiddleware(async () => {
-            throw new APIError("NOT_FOUND", { code: "NOT_FOUND", message: "Not found." });
+          // Opening a verification link checks a signed token and may sign
+          // the member in, so guessing is slowed per IP.
+          matcher: (ctx) => ctx.path === "/verify-email",
+          handler: createAuthMiddleware(async (ctx) => {
+            const ip =
+              getIP(
+                ctx.request ?? ctx.headers ?? new Headers(),
+                ctx.context.options,
+              ) ?? "unknown";
+            await enforce(rateLimitRules.verifyLinkPerIp, ip);
+            // Better Auth redirects to `callbackURL` afterwards. It must be a
+            // path on this site, whatever its own origin check allows.
+            const callbackURL = (ctx.query as { callbackURL?: unknown } | undefined)
+              ?.callbackURL;
+            if (
+              callbackURL !== undefined &&
+              !sitePathSchema.safeParse(callbackURL).success
+            )
+              throw authError("BAD_REQUEST", "INVALID_INPUT");
           }),
         },
         {
@@ -327,9 +302,13 @@ export function policyPlugin() {
               body = result.body;
             }
 
-            if (path === "/email-otp/verify-email") {
-              await refuseAdminEmailCode(body.email as string);
-              await requireLiveEmailCode(body.email as string);
+            // The link in the verification email always lands on our own page
+            // (src/lib/auth-routes.ts), which says what happened.
+            if (
+              (path === "/sign-up/email" || path === "/send-verification-email") &&
+              !body.callbackURL
+            ) {
+              body = { ...body, callbackURL: emailVerifiedPath() };
             }
 
             return { context: { body } };

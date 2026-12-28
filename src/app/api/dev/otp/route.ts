@@ -37,6 +37,7 @@ function reply(otp: DevOtp | null): Response {
       otp: otp && {
         code: otp.code,
         purpose: otp.purpose,
+        ...(otp.link ? { link: otp.link } : {}),
         expiresAt: otp.expiresAt.toISOString(),
       },
     },

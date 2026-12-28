@@ -98,7 +98,6 @@ export function SignInModal({
           <TabsContent value="email" forceMount className={panelClasses}>
             <EmailFlow
               userTypes={userTypes}
-              devShowOtp={devShowOtp}
               startMode={startMode}
               onSignedIn={onSignedIn}
             />
@@ -107,7 +106,6 @@ export function SignInModal({
       ) : (
         <EmailFlow
           userTypes={userTypes}
-          devShowOtp={devShowOtp}
           startMode={startMode}
           onSignedIn={onSignedIn}
         />

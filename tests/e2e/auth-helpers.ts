@@ -8,10 +8,12 @@ import { expect, type APIRequestContext, type Page } from "@playwright/test";
 import { PrismaClient } from "../../src/generated/prisma/client";
 import { rateLimitRules } from "../../src/server/auth/policy";
 import { totpCode } from "../setup/totp";
+import { verificationToken } from "../setup/verification-token";
 
 // Helpers for the sign-in e2e tests. The production build that Playwright
 // runs uses the dev database (.env.local), and there's no dev OTP route in
-// production, so tests read codes from the Verification table directly.
+// production, so tests read phone codes from the Verification table directly
+// and build email-verification links themselves (see verificationUrl).
 //
 // Everything a test creates is marked so it can be removed afterwards:
 // - phones start +91 6999 (E2E_PHONE_PREFIX),
@@ -101,34 +103,23 @@ export async function exhaustOtpSends(phone: string) {
   });
 }
 
-/** Where the email-otp plugin keeps an email's sign-up (verification) code. */
-const emailOtpIdentifier = (email: string) => `email-verification-otp-${email}`;
-
-/** The live sign-up code emailed to `email`, waiting for it to arrive. */
-export async function latestEmailOtp(email: string, notCode?: string) {
-  let code = "";
-  await expect
-    .poll(
-      async () => {
-        const row = await e2eDb().verification.findFirst({
-          where: { identifier: emailOtpIdentifier(email) },
-          orderBy: { createdAt: "desc" },
-        });
-        code = row?.value.split(":")[0] ?? "";
-        return code !== "" && code !== notCode;
-      },
-      { message: `a code emailed to ${email}` },
-    )
-    .toBe(true);
-  return code;
-}
-
-/** Makes the email's current sign-up code expired. */
-export async function expireEmailOtp(email: string) {
-  await e2eDb().verification.updateMany({
-    where: { identifier: emailOtpIdentifier(email) },
-    data: { expiresAt: new Date(Date.now() - 60_000) },
-  });
+/**
+ * The address a verification email's link opens, made the way the server
+ * makes it (a signed token; the production build has no dev outbox to read).
+ * `expiresInSeconds` below zero gives an expired link; a different `secret`
+ * gives a forged one.
+ */
+export function verificationUrl(
+  email: string,
+  options: { expiresInSeconds?: number; secret?: string; next?: string } = {},
+): string {
+  const secret = options.secret ?? process.env.BETTER_AUTH_SECRET;
+  if (!secret) throw new Error("BETTER_AUTH_SECRET is not set (see .env.local).");
+  const token = verificationToken(email, secret, options.expiresInSeconds);
+  const callback = options.next
+    ? `/email-verified?${new URLSearchParams({ next: options.next })}`
+    : "/email-verified";
+  return `/api/auth/verify-email?${new URLSearchParams({ token, callbackURL: callback })}`;
 }
 
 /** Uses up the address's email sends for this window (as if sent 3 times). */
@@ -444,7 +435,7 @@ export async function cleanUpE2eData() {
       where: {
         OR: [
           { identifier: phones },
-          // Email sign-up codes ("email-verification-otp-<email>").
+          // Anything keyed by an e2e email address.
           { identifier: { endsWith: `@${E2E_EMAIL_DOMAIN}` } },
           { value: { in: ids } },
         ],

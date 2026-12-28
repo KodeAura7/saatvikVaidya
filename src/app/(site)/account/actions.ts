@@ -7,6 +7,7 @@ import { z } from "zod";
 import { account as copy } from "@/content/account";
 import { authErrors } from "@/content/auth";
 import { verification } from "@/content/verification";
+import { emailVerifiedPath } from "@/lib/auth-routes";
 import { toIndianE164 } from "@/lib/phone";
 import { formValues, type FormState } from "@/server/admin/form";
 import { updateName, updateNotifications } from "@/server/account/settings";
@@ -104,7 +105,7 @@ export async function sendVerificationEmailAction(): Promise<FormState> {
   }
   try {
     await auth.api.sendVerificationEmail({
-      body: { email: profile.email, callbackURL: "/account?emailVerified=1" },
+      body: { email: profile.email, callbackURL: emailVerifiedPath("/account") },
       headers: await headers(),
     });
   } catch (error) {

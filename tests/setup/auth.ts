@@ -125,9 +125,9 @@ export function lastOtp(sent: Message[], phoneNumber: string): string {
 }
 
 /**
- * Marks an email-signup account's email as confirmed, as the sign-up code
- * would (that step has its own tests in email-verification.test.ts). Email +
- * password sign-in needs it.
+ * Marks an email-signup account's email as confirmed, as its verification
+ * link would (that has its own tests in email-verification.test.ts). Sign-in
+ * no longer needs it; tests that want a verified member use it.
  */
 export async function markEmailVerified(
   db: PrismaClient,
@@ -137,19 +137,6 @@ export async function markEmailVerified(
     where: { email: email.toLowerCase() },
     data: { emailVerified: true },
   });
-}
-
-/** The 6-digit code in the latest verification email to `email`. */
-export function emailedCode(sent: Message[], email: string): string {
-  const mail = sent.findLast(
-    (message) => message.channel === "email" && message.to === email,
-  );
-  const code =
-    mail?.channel === "email"
-      ? /\b(\d{6})\b/.exec(mail.subject)?.[1]
-      : undefined;
-  if (!code) throw new Error(`No code was emailed to ${email}`);
-  return code;
 }
 
 /** A 6-digit code that differs from `code`. */

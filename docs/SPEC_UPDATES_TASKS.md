@@ -6,7 +6,7 @@ Status: **PLANNED** unless noted. Items marked ⛔ wait for an owner decision (s
 ## A. Registration and profile
 - A1 DONE (2026-12-27) 24-category "I am a…" taxonomy: split discipline and role; replace the 6 `UserType` rows; map existing users; searchable select. L, Mig.
 - A2 DONE (2026-12-27) Sign-up form: separate First/Last name, "Create My Account" and "Already have an account? Sign In" copy, show/hide password and rules. M, Mig.
-- A3 ⛔ Mobile verification: WhatsApp OTP with SMS fallback, link-based email verification, duplicate-number prompt (Sign In / Forgot Password). M-L.
+- A3 PARTLY DONE (2026-12-28, email part: link-based verification, no code at sign-in; WhatsApp OTP and mobile parts still wait on the owner decision) ⛔ Mobile verification: WhatsApp OTP with SMS fallback, link-based email verification, duplicate-number prompt (Sign In / Forgot Password). M-L.
 - A4 DONE (2026-12-27) Verification statuses: add Incomplete and Additional Information Required, Resubmit, field-level correction requests, Declined with reason and support contact. M, Mig.
 - A5 DONE (2026-12-27) Step 2 professional profile per category, saved draft, "Complete My Profile" / "Do It Later" banner. L, Mig.
 - A6 DONE (2026-12-27) Shared address form with PIN lookup (district and locality fields, late-response and edit-preservation rules, "Enter Address Manually"), used in profile, billing, shipping, checkout, Build Your Brand "Marketed By". L, Mig. ⛔ lookup provider.

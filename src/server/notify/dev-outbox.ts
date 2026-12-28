@@ -12,6 +12,8 @@ export type OtpPurpose = "sign-in" | "password-reset" | "order-confirm" | "email
 export interface DevOtp {
   to: string;
   code: string;
+  /** For an email-verification link: the link itself (code is empty). */
+  link?: string;
   purpose: OtpPurpose;
   expiresAt: Date;
 }

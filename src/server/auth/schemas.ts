@@ -133,11 +133,6 @@ export const authBodySchemas = {
     termsAccepted: z.unknown().optional(),
     marketingOptIn: z.unknown().optional(),
   }),
-  // The code emailed after a right password on an unverified account.
-  "/email-otp/verify-email": z.strictObject({
-    email: emailSchema,
-    otp: otpCodeSchema,
-  }),
   "/phone-number/request-password-reset": z.strictObject({
     phoneNumber: phoneNumberSchema,
   }),

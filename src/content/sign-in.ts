@@ -98,12 +98,6 @@ export const signIn = {
       `If an account uses ${email}, we've sent it a link to reset the password. The link works for 60 minutes.`,
     backToSignIn: "Back to sign in",
   },
-  verifyEmail: {
-    heading: "Confirm your email",
-    sentTo: (email: string) =>
-      `We sent a 6-digit code to ${email}. It can take a minute; check your spam folder too.`,
-    changeEmail: "Use a different email",
-  },
   privacyNote:
     "By continuing, you agree to our Terms and Privacy Policy. Marketing messages are optional.",
   welcome: (name: string) => `Welcome, ${name}`,

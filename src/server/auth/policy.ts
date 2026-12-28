@@ -44,6 +44,8 @@ export const rateLimitRules = {
    * reset) from one IP: 10 per 15 minutes.
    */
   signInPerIp: { name: "sign-in:ip", windowSeconds: 15 * 60, max: 10 },
+  /** Opening email-verification links from one IP: 20 per 15 minutes (own bucket, so it never uses up sign-in tries). */
+  verifyLinkPerIp: { name: "verify-link:ip", windowSeconds: 15 * 60, max: 20 },
   /** Professional document uploads by one account: 20 per hour. */
   documentUploadPerUser: {
     name: "document-upload:user",

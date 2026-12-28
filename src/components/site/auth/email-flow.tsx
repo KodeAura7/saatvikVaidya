@@ -15,7 +15,6 @@ import {
 import type { SignUpUserType } from "@/server/content/user-types";
 import { FormAlert } from "./form-alert";
 import { TwoFactorStep } from "./two-factor-step";
-import { VerifyEmailStep } from "./verify-email-step";
 import type { SignedIn } from "./phone-flow";
 import {
   emptyRegistration,
@@ -66,16 +65,16 @@ export const emailInputId = "sign-in-email";
 
 export type EmailFlowProps = {
   userTypes: readonly SignUpUserType[];
-  devShowOtp: boolean;
   startMode?: "sign-in" | "register";
   onSignedIn: (result: SignedIn) => void;
 };
 
 /**
- * Email sign-in: sign in with email and password, create an account (the
- * email is then confirmed with a 6-digit code), or ask for a reset link.
+ * Email sign-in: sign in with email and password, create an account (signed
+ * in at once; a verification link is emailed and a banner offers "Resend
+ * link"), or ask for a reset link.
  */
-export function EmailFlow({ userTypes, devShowOtp, startMode = "sign-in", onSignedIn }: EmailFlowProps) {
+export function EmailFlow({ userTypes, startMode = "sign-in", onSignedIn }: EmailFlowProps) {
   const [mode, setMode] = useState<Mode>(startMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -90,9 +89,6 @@ export function EmailFlow({ userTypes, devShowOtp, startMode = "sign-in", onSign
   const [busy, setBusy] = useState(false);
   // After the password step, an admin's sign-in asks for a second code.
   const [needsTwoFactor, setNeedsTwoFactor] = useState(false);
-  // Set when the email must be confirmed with a code before signing in
-  // (always after "Create account").
-  const [verifying, setVerifying] = useState<{ email: string; isNew: boolean }>();
 
   // The chosen category has a Step 2 professional profile (not Individual Customer).
   const wantsStep2 =
@@ -191,9 +187,7 @@ export function EmailFlow({ userTypes, devShowOtp, startMode = "sign-in", onSign
             toRegistration(registration),
           );
     setBusy(false);
-    if (!result.ok && result.error.code === "EMAIL_NOT_VERIFIED") {
-      setVerifying({ email: trimmed, isNew: mode === "register" });
-    } else if (!result.ok) {
+    if (!result.ok) {
       showFailure(result.error);
     } else if (result.data.twoFactorRedirect) {
       setNeedsTwoFactor(true);
@@ -211,28 +205,6 @@ export function EmailFlow({ userTypes, devShowOtp, startMode = "sign-in", onSign
     register: copy.email.registerHeading,
     forgot: copy.email.forgotHeading,
   }[mode];
-
-  if (verifying) {
-    return (
-      <VerifyEmailStep
-        email={verifying.email}
-        devShowOtp={devShowOtp}
-        onResend={() => signInWithEmail(verifying.email, password)}
-        onVerified={(name) =>
-          onSignedIn({
-            name,
-            isNew: verifying.isNew,
-            step2: verifying.isNew && wantsStep2,
-          })
-        }
-        onBack={() => {
-          setVerifying(undefined);
-          // Focus the email field once the form is back.
-          window.setTimeout(() => emailRef.current?.focus());
-        }}
-      />
-    );
-  }
 
   if (needsTwoFactor) {
     return (

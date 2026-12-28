@@ -10,7 +10,6 @@ import {
   e2eDb,
   freshEmail,
   freshPhone,
-  latestEmailOtp,
   useFreshIp,
 } from "./auth-helpers";
 import { axeViolations, horizontalOverflow } from "./helpers";
@@ -52,14 +51,9 @@ async function fillStep1(
   await dialog(page).getByRole("checkbox", { name: /I agree to the/ }).check();
 }
 
-async function submitAndConfirm(page: Page, email: string) {
+/** Submits Step 1: the member is signed in at once (the email link comes separately). */
+async function submitAndConfirm(page: Page) {
   await dialog(page).getByRole("button", { name: signIn.email.registerSubmit }).click();
-  await expect(
-    dialog(page).getByRole("heading", { name: signIn.verifyEmail.heading }),
-  ).toBeVisible();
-  const code = await latestEmailOtp(email);
-  await dialog(page).getByRole("textbox", { name: "Digit 1 of 6" }).click();
-  await page.keyboard.type(code);
 }
 
 const offerDialog = (page: Page) =>
@@ -76,7 +70,7 @@ test("a new student signs up, saves a Step 2 draft, then submits it and earns th
   await openSignUp(page);
   await fillStep1(page, { first: "Farah", last: "Khan", email, password: "Kalmegh-leaf-tea-81", category });
   expect(await horizontalOverflow(page)).toBe(0);
-  await submitAndConfirm(page, email);
+  await submitAndConfirm(page);
 
   // Step 2 is offered where they were; "Complete My Profile" opens the form.
   await expect(offerDialog(page)).toBeVisible();
@@ -156,7 +150,7 @@ test("an Individual Customer has no Step 2: no offer, no coins, no profile page"
     password: "Tulsi-leaf-tea-93",
     category: "Individual Customer",
   });
-  await submitAndConfirm(page, email);
+  await submitAndConfirm(page);
   await expect(page.getByRole("status").filter({ hasText: signIn.welcome("Meena Rao") })).toBeVisible();
   await expect(offerDialog(page)).toHaveCount(0);
   await page.goto("/account/professional");

@@ -437,7 +437,7 @@ export const admin = {
     newTitle: "Add a user",
     editTitle: (name: string) => `Edit ${name}`,
     newDescription:
-      "Creates an account straight away. Customers and professionals can then sign in with their email and the password you set here. The first time, they confirm their email with a code we send to it.",
+      "Creates an account straight away. Customers and professionals can then sign in with their email and the password you set here. They can use the site at once; a banner asks them to confirm their email with a link, which they can resend.",
     name: "Full name",
     email: "Email",
     emailHelp: "Needed for email sign-in. Email or mobile is required.",

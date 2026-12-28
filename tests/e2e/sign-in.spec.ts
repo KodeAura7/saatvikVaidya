@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { account } from "../../src/content/account";
+import { emailVerified } from "../../src/content/email-verified";
 import { authErrors } from "../../src/content/auth";
 import { shell } from "../../src/content/shell";
 import { signIn } from "../../src/content/sign-in";
@@ -10,12 +11,11 @@ import { verification } from "../../src/content/verification";
 import {
   createEmailAccount,
   exhaustEmailSends,
-  expireEmailOtp,
   freshEmail,
   freshPhone,
-  latestEmailOtp,
   resetTokenFor,
   useFreshIp,
+  verificationUrl,
 } from "./auth-helpers";
 import { axeViolations, collectErrors, horizontalOverflow } from "./helpers";
 
@@ -44,10 +44,6 @@ const accountMenu = (page: Page, name: string) =>
 /** The email field of the sign-in form, focused when the modal opens. */
 const emailField = (page: Page) =>
   dialog(page).getByRole("textbox", { name: signIn.email.email });
-const firstDigit = (page: Page) =>
-  dialog(page).getByRole("textbox", { name: "Digit 1 of 6" });
-const otpGroup = (page: Page) =>
-  dialog(page).getByRole("group", { name: signIn.otp.label });
 /** The bell shows only when signed in, on every width. */
 const bell = (page: Page) => page.getByTestId("notification-bell");
 const youTab = (page: Page) =>
@@ -94,8 +90,8 @@ test("the header profile button opens on the sign-up form", async ({ page }) => 
 });
 
 /**
- * Fills "Create your account" and submits it; lands on the step that asks
- * for the code emailed to confirm the address.
+ * Fills "Create your account" and submits it. The member is signed in at once;
+ * the verification link is emailed separately and nothing waits for it.
  */
 async function register(
   page: Page,
@@ -127,7 +123,6 @@ async function register(
   await dialog(page)
     .getByRole("button", { name: signIn.email.registerSubmit })
     .click();
-  await expectCodeStep(page, details.email);
 }
 
 /** The two-step "I am a…" picker: the group first, then the option. */
@@ -139,14 +134,6 @@ async function chooseCategory(page: Page, label: string) {
   await dialog(page).getByRole("radio", { name: label, exact: true }).click();
 }
 
-async function expectCodeStep(page: Page, email: string) {
-  await expect(
-    dialog(page).getByRole("heading", { name: signIn.verifyEmail.heading }),
-  ).toBeVisible();
-  await expect(dialog(page)).toContainText(signIn.verifyEmail.sentTo(email));
-  await expect(firstDigit(page)).toBeFocused();
-}
-
 /** Signs in with email and password from the open modal. */
 async function signInWithPassword(page: Page, email: string, password: string) {
   await emailField(page).fill(email);
@@ -154,12 +141,6 @@ async function signInWithPassword(page: Page, email: string, password: string) {
     .getByLabel(signIn.email.password, { exact: true })
     .fill(password);
   await dialog(page).getByRole("button", { name: signIn.email.submit }).click();
-}
-
-/** Types a code the way a person would: one key at a time from box 1. */
-async function typeCode(page: Page, code: string) {
-  await firstDigit(page).click();
-  await page.keyboard.type(code);
 }
 
 async function expectSignedIn(page: Page, name: string) {
@@ -277,13 +258,6 @@ test("sign up as a doctor: the emailed code confirms the email and signs in", as
   await dialog(page).getByRole("button", { name: signIn.email.toSignInLink }).click();
 
   await register(page, { name, email, password, userType: "Ayurveda Doctor" });
-  expect(await axeViolations(page)).toEqual([]);
-  // Resend waits for its timer.
-  await expect(
-    dialog(page).getByRole("button", { name: /Resend code in 0:\d\d/ }),
-  ).toBeDisabled();
-
-  await typeCode(page, await latestEmailOtp(email));
   // A new professional is offered Step 2 on the page they were on; "Do It
   // Later" simply closes it.
   const offer = page.getByRole("dialog", {
@@ -385,9 +359,7 @@ test("register by email as a customer, then sign in and sign out", async ({
 
   await passwordField.fill(password);
   await submit.click();
-  // The email is confirmed with the code sent to it.
-  await expectCodeStep(page, email);
-  await typeCode(page, await latestEmailOtp(email));
+  // Signed in at once: the email is confirmed later, from the emailed link.
   await expectSignedIn(page, name);
 
   await signOutFromMenu(page, name);
@@ -425,55 +397,128 @@ test("register by email as a customer, then sign in and sign out", async ({
   expect(unexpected(errors)).toEqual([]);
 });
 
-test("a wrong code, an expired code and too many sends each explain themselves", async ({
+test("sign-up signs in at once; a banner offers resend; the emailed link verifies on another device", async ({
   page,
+  browser,
+  baseURL,
 }) => {
   const email = freshEmail();
   const password = "Giloy-stem-tonic-7";
+  const name = "Link Tester";
+  await useFreshIp(page);
   await page.goto("/");
   await openSignIn(page);
-  await register(page, { name: "Code Tester", email, password, userType: "Individual Customer" });
-  const code = await latestEmailOtp(email);
+  await register(page, { name, email, password, userType: "Individual Customer" });
 
-  // Wrong code: message under the boxes, boxes cleared, focus back on box 1.
-  const wrong = code.slice(0, 5) + ((Number(code[5]) + 1) % 10);
-  await typeCode(page, wrong);
-  await expect(otpGroup(page)).toHaveAccessibleDescription(
-    authErrors.INVALID_OTP,
-  );
-  await expect(firstDigit(page)).toHaveValue("");
-  await expect(firstDigit(page)).toBeFocused();
-
-  // Too short: asks for all 6 digits.
-  await typeCode(page, "12");
-  await dialog(page).getByRole("button", { name: signIn.otp.submit }).click();
-  await expect(otpGroup(page)).toHaveAccessibleDescription(
-    signIn.otp.incomplete,
-  );
-
-  // Expired code.
-  await expireEmailOtp(email);
-  await firstDigit(page).fill("");
-  // Typed over what's left of "12", so a repeated digit must still advance.
-  await typeCode(page, code);
-  await expect(otpGroup(page)).toHaveAccessibleDescription(
-    authErrors.OTP_EXPIRED,
-  );
-
-  // "Use a different email" goes back to the form, email kept.
-  await dialog(page)
-    .getByRole("button", { name: signIn.verifyEmail.changeEmail })
-    .click();
-  await expect(emailField(page)).toBeFocused();
-  await expect(emailField(page)).toHaveValue(email);
-
-  // An address that has had too many codes: signing in sends none, and
-  // the code step still opens (the last code keeps working until it expires).
-  await dialog(page).getByRole("button", { name: signIn.email.toSignInLink }).click();
-  await exhaustEmailSends(email);
-  await signInWithPassword(page, email, password);
-  await expectCodeStep(page, email);
+  // Nothing waited for a code: signed in, with a reminder that blocks nothing.
+  await expectSignedIn(page, name);
+  const banner = page.getByRole("region", { name: emailVerified.banner.label });
+  await expect(banner).toContainText(emailVerified.banner.title);
+  expect(await horizontalOverflow(page)).toBe(0);
   expect(await axeViolations(page)).toEqual([]);
+
+  // Resend link.
+  await banner.getByRole("button", { name: emailVerified.banner.resend }).click();
+  await expect(banner).toContainText(emailVerified.banner.sent(email));
+
+  // The link, opened on another device (a fresh browser with no session).
+  const other = await browser.newContext({ baseURL });
+  const otherPage = await other.newPage();
+  await useFreshIp(otherPage);
+  await otherPage.goto(verificationUrl(email));
+  await expect(otherPage).toHaveURL(/\/email-verified$/);
+  await expect(otherPage.getByRole("heading", { level: 1 })).toHaveText(
+    emailVerified.page.success.title,
+  );
+  expect(await axeViolations(otherPage)).toEqual([]);
+  // It signed that device in, so "Continue" goes to the account.
+  await otherPage.getByRole("link", { name: emailVerified.page.success.continue }).click();
+  await expect(otherPage).toHaveURL(/\/account$/);
+  await expect(otherPage.getByRole("region", { name: emailVerified.banner.label })).toHaveCount(0);
+
+  // The same link again: nobody is signed in by it and it says it was used.
+  const third = await browser.newContext({ baseURL });
+  const thirdPage = await third.newPage();
+  await useFreshIp(thirdPage);
+  await thirdPage.goto(verificationUrl(email));
+  await expect(thirdPage.getByRole("heading", { level: 1 })).toHaveText(
+    emailVerified.page.used.title,
+  );
+  await expect(
+    thirdPage.getByRole("link", { name: emailVerified.page.used.signIn }),
+  ).toBeVisible();
+  await other.close();
+  await third.close();
+
+  // The first device is still signed in; its banner goes once it reloads.
+  await page.reload();
+  await expect(page.getByRole("region", { name: emailVerified.banner.label })).toHaveCount(0);
+  // Signing in later needs no code.
+  await signOutFromMenu(page, name);
+  await openSignIn(page);
+  await signInWithPassword(page, email, password);
+  await expectSignedIn(page, name);
+});
+
+test("an expired or damaged link says so and offers a new one; resend is limited", async ({
+  page,
+  baseURL,
+}) => {
+  const email = freshEmail();
+  const password = "Giloy-stem-tonic-8";
+  await createEmailAccount(
+    page.request,
+    baseURL!,
+    { name: "Late Opener", email, password, userType: "customer" },
+    { verified: false },
+  );
+  await useFreshIp(page);
+
+  // Signed out (the link opened on another device): asks for the address and
+  // answers the same way whether or not it needs a link.
+  await page.goto(verificationUrl(email, { expiresInSeconds: -60 }));
+  const title = page.getByRole("heading", { level: 1 });
+  await expect(title).toHaveText(emailVerified.page.expired.title);
+  expect(await axeViolations(page)).toEqual([]);
+  expect(await horizontalOverflow(page)).toBe(0);
+  await page.getByLabel(emailVerified.anonymous.emailLabel).fill(email);
+  await page.getByRole("button", { name: emailVerified.anonymous.submit }).click();
+  await expect(page.getByRole("status")).toContainText(emailVerified.anonymous.sent(email));
+
+  // A damaged link is told apart from an expired one.
+  await page.goto(verificationUrl(email, { secret: "not-the-real-secret-0123456789abcdef" }));
+  await expect(title).toHaveText(emailVerified.page.invalid.title);
+
+  // Too many resends for one address.
+  await exhaustEmailSends(email);
+  await page.getByLabel(emailVerified.anonymous.emailLabel).fill(email);
+  await page.getByRole("button", { name: emailVerified.anonymous.submit }).click();
+  await expect(
+    page.getByRole("alert").filter({ hasText: emailVerified.resendErrors.tooMany }),
+  ).toBeVisible();
+});
+
+test("an existing unverified account can still sign in, with no code, and sees the banner", async ({
+  page,
+  request,
+  baseURL,
+}) => {
+  const email = freshEmail();
+  const password = "Giloy-stem-tonic-9";
+  await createEmailAccount(
+    request,
+    baseURL!,
+    { name: "Older Member", email, password, userType: "customer" },
+    { verified: false },
+  );
+  await useFreshIp(page);
+  await page.goto("/");
+  await openSignIn(page);
+  await signInWithPassword(page, email, password);
+  await expectSignedIn(page, "Older Member");
+  await expect(
+    page.getByRole("region", { name: emailVerified.banner.label }),
+  ).toContainText(emailVerified.banner.title);
 });
 
 test("a signed-in page sends a signed-out visitor to sign-in, then back", async ({

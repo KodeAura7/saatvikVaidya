@@ -18,7 +18,6 @@ import {
   lastOtp,
   resetAuthData,
   userTypeIds,
-  emailedCode,
   markEmailVerified,
 } from "../../../tests/setup/auth";
 import { isPlaceholderEmail } from "./placeholder-email";
@@ -96,23 +95,22 @@ describe("email + password sign-up", () => {
         before - 1000,
       );
 
-      // Signing in needs the email confirmed first: the right password
-      // emails a code instead of signing in, and the code signs in.
+      // Signing in never waits for the email: the password signs in at once
+      // (no code), and the verification link is a separate email.
       const email = `new.${key}@example.com`;
+      const links = sent.filter(
+        (message) =>
+          message.channel === "email" && message.to === email && /verify/i.test(message.subject),
+      );
+      expect(links).toHaveLength(1);
       sent.length = 0;
       const signIn = await callAuth("/sign-in/email", { email, password });
-      expect(signIn.status).toBe(403);
-      expect(signIn.body.code).toBe("EMAIL_NOT_VERIFIED");
-      expect(signIn.sessionCookie).toBeNull();
-      const verify = await callAuth("/email-otp/verify-email", {
-        email,
-        otp: emailedCode(sent, email),
-      });
-      expect(verify.status).toBe(200);
-      expect(verify.sessionCookie).not.toBeNull();
+      expect(signIn.status).toBe(200);
+      expect(signIn.sessionCookie).not.toBeNull();
+      expect(sent).toHaveLength(0);
       expect(
         (await db.user.findUniqueOrThrow({ where: { email } })).emailVerified,
-      ).toBe(true);
+      ).toBe(false);
     },
   );
 
@@ -120,7 +118,10 @@ describe("email + password sign-up", () => {
     const input = emailSignUp({ firstName: "Asha", lastName: "Gupta", name: undefined });
     await callAuth("/sign-up/email", input);
     const welcome = sent.filter(
-      (message) => message.channel === "email" && message.to === input.email,
+      (message) =>
+        message.channel === "email" &&
+        message.to === input.email &&
+        /welcome/i.test(message.subject),
     );
     expect(welcome).toHaveLength(1);
     expect(welcome[0]).toMatchObject({ subject: "Welcome to Saatvik Vaidya" });

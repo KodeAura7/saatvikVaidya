@@ -139,6 +139,18 @@ others, as listed in the full plan.
   Trade-off accepted: anyone can test whether an email or number is registered
   through the sign-up form. It is limited by the per-IP sign-up rate limit
   (unchanged). Sign-in, password reset and OTP sends stay generic.
+- Email verification is a link, never a code (A3). Sign-up emails one signed
+  token link (expires in 60 minutes) and signs the member in; sign-in never
+  waits for it. Opening it sets only `emailVerified` (no role, price or
+  professional rights) and signs in the device that opened it; opening it
+  again signs nobody in. The callback is always a path on this site
+  (`/email-verified`). Resend (`/send-verification-email`) is limited per IP
+  and to 3 per address per 10 minutes and replies the same for unknown or
+  verified addresses; opening links is limited to 20 per 15 minutes per IP.
+  Accepted trade-off: because sign-in no longer needs a verified email, someone
+  could register another person's address unverified; they gain nothing from
+  it (the real owner can reset the password), and features that need a
+  confirmed email must check `emailVerified` themselves.
 - The dev OTP/email sender prints to the server log only. The optional dev
   display of the OTP in the UI works only when `NODE_ENV !== "production"` **and**
   `DEV_SHOW_OTP=true`.

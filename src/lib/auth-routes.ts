@@ -40,3 +40,15 @@ export function safeNextPath(next: string | null | undefined): string | null {
   if (!next) return null;
   return sitePathSchema.safeParse(next).success ? next : null;
 }
+
+/**
+ * The page a verification link lands on. `next` (a site path, if any) is where
+ * its "Continue" button goes. Better Auth adds `?error=...` when the link is
+ * expired or invalid.
+ */
+export function emailVerifiedPath(next?: string | null): string {
+  const safeNext = safeNextPath(next);
+  return safeNext
+    ? `/email-verified?${new URLSearchParams({ next: safeNext }).toString()}`
+    : "/email-verified";
+}

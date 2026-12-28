@@ -33,35 +33,6 @@ export async function sendOtpSms(
   });
 }
 
-/**
- * The email-verification code sent when an unverified account signs in
- * (new sign-ups included). With DEV_SHOW_OTP on (never in production) the
- * code is also kept for the dev banner in the sign-in modal.
- */
-export async function sendOtpEmail(email: string, code: string): Promise<void> {
-  const text = authMessages.otpEmail;
-  if (isDevOtpVisible()) {
-    recordDevOtp({
-      to: email,
-      code,
-      purpose: "email-verification",
-      expiresAt: new Date(Date.now() + otpPolicy.expiresInSeconds * 1000),
-    });
-  }
-  await sendEmail(email, {
-    subject: text.subject(code),
-    preheader: text.preheader,
-    heading: text.heading,
-    footer: "account",
-    blocks: [
-      { kind: "text", text: text.line },
-      { kind: "details", rows: [{ label: text.codeLabel, value: code }] },
-      { kind: "text", text: text.expiry(otpMinutes) },
-      { kind: "text", text: text.ignore },
-    ],
-  });
-}
-
 interface Recipient {
   email: string;
   name: string;
@@ -106,12 +77,25 @@ export async function sendExistingAccountEmail(user: Recipient): Promise<void> {
   });
 }
 
-/** The "verify your email" link requested from /account. */
+/**
+ * The "verify your email" link: sent on sign-up and on every "Resend link".
+ * With DEV_SHOW_OTP on (never in production) the link is also kept for
+ * GET /api/dev/otp?email=..., so local testing needn't read the server log.
+ */
 export async function sendVerificationEmail(
   user: Recipient,
   url: string,
 ): Promise<void> {
   if (isPlaceholderEmail(user.email)) return;
+  if (isDevOtpVisible()) {
+    recordDevOtp({
+      to: user.email.toLowerCase(),
+      code: "",
+      purpose: "email-verification",
+      link: url,
+      expiresAt: new Date(Date.now() + emailVerificationLinkSeconds * 1000),
+    });
+  }
   const text = authMessages.verificationEmail;
   await sendEmail(user.email, {
     subject: text.subject,

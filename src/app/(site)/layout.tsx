@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { AnnouncementBar } from "@/components/site/announcement-bar";
+import { EmailVerifyBanner } from "@/components/site/email-verify-banner";
 import { Footer } from "@/components/site/footer";
 import { Header } from "@/components/site/header";
 import { HindiLayer } from "@/components/site/hindi-layer";
@@ -13,6 +14,7 @@ import { SkipLink } from "@/components/site/skip-link";
 import { getSetting } from "@/server/content/settings";
 import { getSignUpUserTypes } from "@/server/content/user-types";
 import { isComingSoon, isDevOtpVisible } from "@/server/env";
+import { isPlaceholderEmail } from "@/server/auth/placeholder-email";
 import { getSession } from "@/server/auth/session";
 import { cartCount } from "@/server/cart/cart";
 import { currentCartOwner } from "@/server/cart/request";
@@ -68,6 +70,15 @@ export default async function SiteLayout({
     session && session.user.role !== "admin"
       ? await readUnverifiedState(session.user.id)
       : null;
+  // Members whose email isn't confirmed yet get a reminder with "Resend
+  // link". It blocks nothing. Phone-only accounts have no real email.
+  const unverifiedEmail =
+    session &&
+    session.user.role !== "admin" &&
+    !session.user.emailVerified &&
+    !isPlaceholderEmail(session.user.email)
+      ? session.user.email
+      : null;
   // The bar above the header: only the admin's announcement, when it's on.
   // (UI v3: the client's v10 header has no default coins bar.)
   const bar =
@@ -99,6 +110,7 @@ export default async function SiteLayout({
         notificationCount={notificationCount}
         sectionBadges={sectionBadges}
       />
+      {unverifiedEmail && <EmailVerifyBanner email={unverifiedEmail} />}
       {unverified && <VerifyBanner state={unverified} />}
       <LiveFilters />
       <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">

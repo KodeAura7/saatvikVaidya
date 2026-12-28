@@ -89,11 +89,9 @@ test("a customer edits their name, changes their password and sets notification 
     headers: { origin: baseURL!, "x-forwarded-for": freshIp() },
     data: { email: user.email, password: "Brahmi-leaf-77-e2e" },
   });
-  // The new password is accepted; the email (made unverified above) must
-  // then be confirmed with a code, so the reply is "not verified", not a
-  // wrong password (401).
-  expect(signIn.status()).toBe(403);
-  expect((await signIn.json()).code).toBe("EMAIL_NOT_VERIFIED");
+  // The new password is accepted even though the email (made unverified
+  // above) is not confirmed: sign-in never waits for the email link.
+  expect(signIn.status()).toBe(200);
 
   expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
   expect(await axeViolations(page)).toEqual([]);
