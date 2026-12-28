@@ -18,6 +18,7 @@ import {
 import { awardProfileReward } from "@/server/coins/ledger";
 import { getSetting } from "@/server/content/settings";
 import { db } from "@/server/db";
+import { syncPrimaryRole } from "@/server/roles/mirror";
 import { notifyAdminsOfUpload, sendDocumentReceived } from "@/server/notify/verification";
 import { fieldList, isSubmissionComplete } from "./documents";
 
@@ -149,6 +150,7 @@ export async function saveProfileDraft(
     where: { id: userId, verificationStatus: "none" },
     data: { verificationStatus: "incomplete" },
   });
+  await syncPrimaryRole(userId);
   return { ok: true, values };
 }
 
@@ -235,6 +237,7 @@ export async function submitProfile(userId: string): Promise<SubmitResult> {
         submittedAt: user.professionalProfile?.submittedAt ?? now,
       },
     });
+    await syncPrimaryRole(user.id, tx);
     return { previous: row.verificationStatus };
   });
   if (!moved) return { ok: false, error: "locked" };

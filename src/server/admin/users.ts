@@ -5,6 +5,8 @@ import { admin as copy } from "@/content/admin";
 import type { Prisma } from "@/generated/prisma/client";
 import { sortField, type Sort } from "@/lib/admin-sort";
 import { profileKindOf } from "@/lib/categories";
+import { indianStateCodes } from "@/lib/india";
+import { interestKeys } from "@/lib/interests";
 import { profileFieldsFor } from "@/lib/professional-profile";
 import { toIndianE164 } from "@/lib/phone";
 import {
@@ -22,6 +24,7 @@ import {
 } from "@/server/auth/placeholder-email";
 import { passwordPolicy } from "@/server/auth/policy";
 import { db } from "@/server/db";
+import { syncPrimaryRole } from "@/server/roles/mirror";
 import { deleteFilesQuietly } from "@/server/storage";
 import {
   documentKeysOf,
@@ -71,6 +74,19 @@ export const userFiltersSchema = z.object({
     .preprocess(first, z.enum(verificationStatuses).optional())
     .catch(undefined),
   role: z.preprocess(first, z.enum(userRoles).optional()).catch(undefined),
+  // A10: professional role (doctor, student, stockist...) and discipline of
+  // the main category or any additional role, location (the member's
+  // addresses and professional profile), qualification, interests, purchase
+  // history and the separate promotional-message choice.
+  roleKey: z.preprocess(first, z.string().regex(/^[a-z0-9_-]{1,40}$/).optional()).catch(undefined),
+  discipline: z.preprocess(first, z.string().regex(/^[a-z0-9_-]{1,40}$/).optional()).catch(undefined),
+  state: z.preprocess(first, z.enum(indianStateCodes).optional()).catch(undefined),
+  city: z.preprocess(first, z.string().trim().max(100).optional()).catch(undefined),
+  qualification: z.preprocess(first, z.string().trim().max(100).optional()).catch(undefined),
+  interest: z.preprocess(first, z.enum(interestKeys).optional()).catch(undefined),
+  purchase: z.preprocess(first, z.enum(["ordered", "none"]).optional()).catch(undefined),
+  minSpend: z.preprocess(first, z.coerce.number().int().min(1).max(100_000_000).optional()).catch(undefined),
+  promo: z.preprocess(first, z.enum(["allowed"]).optional()).catch(undefined),
   page: z.preprocess(first, z.coerce.number().int().min(1).max(10_000)).catch(1),
   sort: sortField(USER_SORTS, USER_SORT_DEFAULT),
 });
@@ -135,18 +151,111 @@ function searchWhere(q: string | undefined): Prisma.UserWhereInput {
   return { OR: or };
 }
 
+/** Orders that count as a purchase: paid, and not cancelled, failed or waiting. */
+const purchasedStatuses = ["paid", "processing", "shipped", "delivered"] as const;
+
+/** True when any of the A10 filters beyond search, type, status and role is set. */
+export const hasMemberFilters = (filters: UserFilters): boolean =>
+  Boolean(
+    filters.roleKey ||
+      filters.discipline ||
+      filters.state ||
+      filters.city ||
+      filters.qualification ||
+      filters.interest ||
+      filters.purchase ||
+      filters.minSpend ||
+      filters.promo,
+  );
+
+/**
+ * The database condition for the users list and the message-list export. A
+ * category filter (type, role, discipline) matches the main category or any
+ * additional role; the status filter likewise. Everything is checked in the
+ * database, nothing from the browser is trusted.
+ */
+export async function userWhere(filters: UserFilters): Promise<Prisma.UserWhereInput> {
+  const and: Prisma.UserWhereInput[] = [searchWhere(filters.q)];
+  const typeFilter: Prisma.UserTypeWhereInput = {
+    ...(filters.type ? { key: filters.type } : {}),
+    ...(filters.roleKey ? { roleKey: filters.roleKey } : {}),
+    ...(filters.discipline ? { discipline: filters.discipline } : {}),
+  };
+  if (Object.keys(typeFilter).length > 0 || filters.status) {
+    // One condition on the main category, one on an additional role.
+    and.push({
+      OR: [
+        {
+          userType: typeFilter,
+          ...(filters.status ? { verificationStatus: filters.status } : {}),
+        },
+        {
+          accountRoles: {
+            some: {
+              isPrimary: false,
+              userType: typeFilter,
+              ...(filters.status ? { status: filters.status } : {}),
+            },
+          },
+        },
+      ],
+    });
+  }
+  if (filters.state || filters.city) {
+    const address: Prisma.AddressWhereInput = {
+      ...(filters.state ? { state: filters.state } : {}),
+      ...(filters.city ? { city: { contains: filters.city } } : {}),
+    };
+    // A professional's own address (Step 2) lives in the profile's details; the
+    // city is matched without regard to case, with the value passed as a parameter.
+    const profile: Prisma.ProfessionalProfileWhereInput[] = [];
+    if (filters.state) profile.push({ details: { path: "$.addressState", equals: filters.state } });
+    if (filters.city) {
+      const like = `%${filters.city.toLowerCase().replace(/[\\%_]/g, (char) => `\\${char}`)}%`;
+      const rows = await db.$queryRaw<{ userId: string }[]>`
+        SELECT userId FROM ProfessionalProfile
+        WHERE LOWER(JSON_UNQUOTE(JSON_EXTRACT(details, '$.addressCity'))) LIKE ${like}`;
+      profile.push({ userId: { in: rows.map((row) => row.userId) } });
+    }
+    and.push({
+      OR: [{ addresses: { some: address } }, { professionalProfile: { is: { AND: profile } } }],
+    });
+  }
+  if (filters.qualification) {
+    and.push({
+      OR: [
+        { professionalProfile: { is: { qualification: { contains: filters.qualification } } } },
+        { accountRoles: { some: { qualification: { contains: filters.qualification } } } },
+      ],
+    });
+  }
+  if (filters.interest) and.push({ interests: { some: { interest: filters.interest } } });
+  if (filters.purchase === "ordered") {
+    and.push({ orders: { some: { status: { in: [...purchasedStatuses] } } } });
+  } else if (filters.purchase === "none") {
+    and.push({ orders: { none: { status: { in: [...purchasedStatuses] } } } });
+  }
+  if (filters.minSpend) {
+    const spenders = await db.order.groupBy({
+      by: ["userId"],
+      where: { userId: { not: null }, status: { in: [...purchasedStatuses] } },
+      _sum: { totalPaise: true },
+      having: { totalPaise: { _sum: { gte: filters.minSpend * 100 } } },
+    });
+    and.push({ id: { in: spenders.flatMap((row) => (row.userId ? [row.userId] : [])) } });
+  }
+  // Promotional messages are the member's own separate choice (marketingOptIn).
+  if (filters.promo === "allowed") and.push({ marketingOptIn: true });
+  return { AND: and, role: filters.role };
+}
+
 export async function listUsers(filters: UserFilters): Promise<{
   rows: UserRow[];
   total: number;
   page: number;
   pageCount: number;
 }> {
-  const where: Prisma.UserWhereInput = {
-    ...searchWhere(filters.q),
-    userType: filters.type ? { key: filters.type } : undefined,
-    verificationStatus: filters.status,
-    role: filters.role,
-  };
+  const where = await userWhere(filters);
   const total = await db.user.count({ where });
   const pageCount = Math.max(1, Math.ceil(total / USERS_PAGE_SIZE));
   const page = Math.min(filters.page, pageCount);
@@ -473,6 +582,7 @@ export async function createUser(
           : undefined,
       },
     });
+    await syncPrimaryRole(id, tx);
     await logAdminAction(tx, {
       actorId,
       action: "user.create",
@@ -542,6 +652,7 @@ export async function updateUser(
           data.phoneNumber === existing.phoneNumber ? undefined : false,
       },
     });
+    await syncPrimaryRole(id, tx);
     if (data.role !== existing.role) {
       await tx.session.deleteMany({ where: { userId: id } });
       if (existing.role === "admin") {
@@ -609,6 +720,7 @@ export async function decideVerification(
         where: { id: user.id },
         data: { verificationStatus: decision },
       });
+      await syncPrimaryRole(user.id, tx);
       await recordDecision(tx, {
         userId: user.id,
         decision,
@@ -678,6 +790,7 @@ export async function requestCorrections(
       where: { id: user.id },
       data: { verificationStatus: "info_required" },
     });
+    await syncPrimaryRole(user.id, tx);
     await recordDecision(tx, {
       userId: user.id,
       decision: "info_required",

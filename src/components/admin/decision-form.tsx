@@ -15,6 +15,8 @@ import { SubmitButton } from "@/components/admin/submit-button";
 
 export type DecisionFormProps = {
   userId: string;
+  /** An additional role's id (A9); omit for the member's main category. */
+  roleId?: number | null;
   /** Used in accessible names so each row's buttons are distinct. */
   name: string;
   /** Compact: one line in the approvals list. */
@@ -25,6 +27,7 @@ export type DecisionFormProps = {
 /** Approve or reject one account, with an optional comment. */
 export function DecisionForm({
   userId,
+  roleId = null,
   name,
   compact = false,
   className,
@@ -42,12 +45,13 @@ export function DecisionForm({
     },
     idleForm,
   );
-  const noteId = `note-${userId}`;
+  const noteId = `note-${userId}${roleId === null ? "" : `-r${roleId}`}`;
   const helpId = `${noteId}-help`;
 
   return (
     <form action={action} className={cn("flex flex-col gap-3", className)}>
       <input type="hidden" name="id" value={userId} />
+      {roleId !== null && <input type="hidden" name="roleId" value={roleId} />}
       <div className={cn("flex flex-col", compact ? "gap-2" : "gap-3")}>
         <label htmlFor={noteId} className={cn(compact && "sr-only")}>
           <span className="text-xs font-extrabold text-ink">

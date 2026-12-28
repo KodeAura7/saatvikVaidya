@@ -2,7 +2,6 @@ import "server-only";
 import { z } from "zod";
 import {
   authorIdentity,
-  getThreadCapabilities,
   moderationLimits,
   reportContextMax,
   visitorGate,
@@ -48,7 +47,9 @@ import { logAdminAction } from "@/server/admin/audit";
 import type { Prisma } from "@/generated/prisma/client";
 import { rateLimitRules } from "@/server/auth/policy";
 import { hitRateLimit } from "@/server/auth/rate-limit";
+import { capabilitiesOfActiveRole } from "@/lib/roles";
 import { db } from "@/server/db";
+import { readRoles } from "@/server/roles/roles";
 import { deleteFilesQuietly, getStorage, newFileKey } from "@/server/storage";
 import { checkUpload } from "@/server/storage/files";
 import {
@@ -99,6 +100,15 @@ const authorSelect = {
     userType: { select: { key: true } },
     // Only the role the member wrote: no phone, email or documents.
     professionalProfile: { select: { designation: true, draft: true } },
+    // The role they act as (A9): posts show this identity, not the primary one.
+    activeRole: {
+      select: {
+        status: true,
+        designation: true,
+        draft: true,
+        userType: { select: { key: true } },
+      },
+    },
   },
 } as const;
 
@@ -109,30 +119,41 @@ type AuthorRow = {
   role: "user" | "admin";
   userType: { key: string };
   professionalProfile: { designation: string | null; draft: boolean } | null;
+  activeRole?: {
+    status: VerificationStatusValue;
+    designation: string | null;
+    draft: boolean;
+    userType: { key: string };
+  } | null;
 };
 
 /** The public identity of an author or commenter (see authorIdentity in src/lib/threads.ts). */
-export const toAuthor = (row: AuthorRow) =>
-  authorIdentity({
+export const toAuthor = (row: AuthorRow) => {
+  // A member who acts as another role shows that role's category and status.
+  const acting = row.activeRole ?? null;
+  return authorIdentity({
     id: row.id,
     name: row.name,
-    userTypeKey: row.userType.key,
-    verificationStatus: row.verificationStatus,
+    userTypeKey: acting ? acting.userType.key : row.userType.key,
+    verificationStatus: acting ? acting.status : row.verificationStatus,
     isStaff: row.role === "admin",
-    designation: row.professionalProfile && !row.professionalProfile.draft
-      ? row.professionalProfile.designation
-      : null,
+    designation: acting
+      ? acting.draft
+        ? null
+        : acting.designation
+      : row.professionalProfile && !row.professionalProfile.draft
+        ? row.professionalProfile.designation
+        : null,
   });
+};
 
 /** What this member may do in Dr. Talk, read fresh from the database (nothing for an unknown id). */
 export async function getCapabilitiesFor(userId: string): Promise<ThreadCapabilities> {
-  const user = await db.user.findUnique({
-    where: { id: userId },
-    select: { verificationStatus: true, userType: { select: { key: true } } },
-  });
-  return getThreadCapabilities(
-    user && { userTypeKey: user.userType.key, verificationStatus: user.verificationStatus },
-  );
+  // Computed for the ACTIVE role (A9): a distributor whose doctor role is
+  // still pending cannot publish; approval enables the composer under that
+  // role only.
+  const set = await readRoles(userId);
+  return capabilitiesOfActiveRole(set && { userTypeKey: set.active.userTypeKey, status: set.active.status });
 }
 
 /** Active categories in admin order: the composer's choices and the feed's filters. */

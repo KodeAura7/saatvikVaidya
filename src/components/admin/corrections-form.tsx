@@ -18,10 +18,13 @@ export type CorrectionItem = { key: string; label: string };
  */
 export function CorrectionsForm({
   userId,
+  roleId = null,
   items,
   disabled,
 }: {
   userId: string;
+  /** An additional role's id (A9); omit for the member's main category. */
+  roleId?: number | null;
   items: readonly CorrectionItem[];
   /** Only while the application is with the team. */
   disabled: boolean;
@@ -31,6 +34,7 @@ export function CorrectionsForm({
   return (
     <form action={action} className="flex flex-col gap-3">
       <input type="hidden" name="id" value={userId} />
+      {roleId !== null && <input type="hidden" name="roleId" value={roleId} />}
       <p className="text-small text-muted">{text.lead}</p>
       <label className="flex flex-col gap-1.5">
         <span className="text-xs font-extrabold text-ink">{text.noteLabel}</span>

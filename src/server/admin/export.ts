@@ -2,6 +2,7 @@ import "server-only";
 import { isPlaceholderEmail } from "@/server/auth/placeholder-email";
 import { db } from "@/server/db";
 import { logAdminAction } from "./audit";
+import { userWhere, type UserFilters } from "./users";
 import { istDay, rangeWindow, type ReportRange } from "./reports";
 
 // CSV exports of orders and users (admin only, and logged). The route
@@ -107,6 +108,7 @@ const usersHeader = [
   "Role",
   "Verification status",
   "Joined at",
+  "Promotional messages",
 ] as const;
 
 export async function usersCsv(range?: ReportRange): Promise<{ csv: string; rows: number }> {
@@ -121,6 +123,7 @@ export async function usersCsv(range?: ReportRange): Promise<{ csv: string; rows
       phoneNumber: true,
       role: true,
       verificationStatus: true,
+      marketingOptIn: true,
       createdAt: true,
       userType: { select: { label: true } },
     },
@@ -136,6 +139,7 @@ export async function usersCsv(range?: ReportRange): Promise<{ csv: string; rows
       user.role,
       user.verificationStatus,
       user.createdAt,
+      user.marketingOptIn ? "allowed" : "not allowed",
     ];
   });
   return { csv: toCsv(usersHeader, rows), rows: rows.length };
@@ -163,4 +167,56 @@ export async function exportCsv(
   );
   const stamp = range ? `${range.from}_to_${range.to}` : istDay(new Date());
   return { csv, fileName: `saatvik-vaidya-${kind}-${stamp}.csv` };
+}
+
+const messageListHeader = ["Name", "Email", "Mobile", "User type", "Verification status"] as const;
+
+/**
+ * A promotional message list from the users filters (A10). Members who have
+ * not agreed to promotional messages (their separate choice, never the order
+ * or account messages) are ALWAYS left out, whatever the filters say, and a
+ * member with neither a real email nor a mobile has nobody to send to.
+ */
+export async function messageListCsv(
+  filters: UserFilters,
+): Promise<{ csv: string; rows: number }> {
+  const where = await userWhere({ ...filters, promo: "allowed" });
+  const users = await db.user.findMany({
+    where: { AND: [where, { marketingOptIn: true }] },
+    orderBy: [{ createdAt: "asc" }, { id: "asc" }],
+    take: MAX_EXPORT_ROWS,
+    select: {
+      name: true,
+      email: true,
+      phoneNumber: true,
+      contactPhone: true,
+      verificationStatus: true,
+      userType: { select: { label: true } },
+    },
+  });
+  const rows = users.flatMap((user) => {
+    const email = isPlaceholderEmail(user.email) ? null : user.email;
+    const mobile = nationalNumber(user.phoneNumber ?? user.contactPhone);
+    if (!email && !mobile) return [];
+    return [[user.name, email, mobile, user.userType.label, user.verificationStatus]];
+  });
+  return { csv: toCsv(messageListHeader, rows), rows: rows.length };
+}
+
+/** The message list CSV, recorded in the admin log in one go. */
+export async function exportMessageList(
+  actorId: string,
+  filters: UserFilters,
+): Promise<{ csv: string; fileName: string }> {
+  const { csv, rows } = await messageListCsv(filters);
+  await db.$transaction((tx) =>
+    logAdminAction(tx, {
+      actorId,
+      action: "export.users",
+      resource: "Export",
+      resourceId: "promotional-message-list",
+      note: `${rows} rows, promotional opt-in only`,
+    }),
+  );
+  return { csv, fileName: `saatvik-vaidya-promotional-list-${istDay(new Date())}.csv` };
 }

@@ -56,6 +56,21 @@ export function pricingViewerFor(user: PricingUser | null): PricingViewer {
   return { kind: "professional", professional: true, bulk: userType.bulkPricing };
 }
 
+/**
+ * Adds what an APPROVED additional role of the account unlocks (A9): a
+ * professional, institutional or trade role gives professional prices (and
+ * bulk tiers when that category has them) even when the primary category is
+ * a customer or still pending. Never lowers what the primary already gives.
+ */
+export function withRoleBenefits(
+  base: PricingViewer,
+  roles: { professional: boolean; bulk: boolean },
+): PricingViewer {
+  if (!roles.professional) return base;
+  if (base.professional) return roles.bulk && !base.bulk ? { ...base, bulk: true } : base;
+  return { kind: "professional", professional: true, bulk: roles.bulk };
+}
+
 export type BulkTier = { minQuantity: number; pricePaise: number };
 
 /**

@@ -67,12 +67,14 @@ export async function notifyAdminsOfUpload(
   user: Recipient & { userTypeLabel: string },
   documentLabel: string,
   complete: boolean,
+  /** Where the admin reviews it; the member's own page unless it is an additional role. */
+  reviewPath?: string,
 ): Promise<void> {
   const admins = await db.user.findMany({
     where: { role: "admin" },
     select: { id: true, email: true, adminRole: true },
   });
-  const path = `/admin/approvals/detail/${encodeURIComponent(user.id)}`;
+  const path = reviewPath ?? `/admin/approvals/detail/${encodeURIComponent(user.id)}`;
   await createNotifications(
     admins
       .filter((admin) => roleCanAccess(admin.adminRole, "approvals"))

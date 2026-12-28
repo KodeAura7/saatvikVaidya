@@ -2,6 +2,7 @@
 
 import { useActionState } from "react";
 import { profileAction } from "@/app/(site)/account/professional/actions";
+import { roleProfileAction } from "@/app/(site)/account/roles/[id]/actions";
 import { FormAlert } from "@/components/site/auth/form-alert";
 import { Button } from "@/components/ui/button";
 import { PinAddressFields } from "@/components/site/pin-address-fields";
@@ -28,6 +29,8 @@ export type ProfessionalFormProps = {
   editable: boolean;
   /** "Resubmit" instead of "Submit for Review". */
   resubmit: boolean;
+  /** An additional role's id (A9): the form then saves and submits that role. */
+  roleId?: number;
 };
 
 /**
@@ -35,8 +38,8 @@ export type ProfessionalFormProps = {
  * for review"), the rest are optional background. Progress can be saved at
  * any time; unaffected fields are kept when our team asks for a correction.
  */
-export function ProfessionalForm({ kind, initial, flagged, editable, resubmit }: ProfessionalFormProps) {
-  const [state, action, pending] = useActionState(profileAction, idleForm);
+export function ProfessionalForm({ kind, initial, flagged, editable, resubmit, roleId }: ProfessionalFormProps) {
+  const [state, action, pending] = useActionState(roleId ? roleProfileAction : profileAction, idleForm);
   const values = state.values ?? initial;
   const fields = profileFieldsFor(kind);
   const required = fields.filter((field) => field.required);
@@ -92,6 +95,7 @@ export function ProfessionalForm({ kind, initial, flagged, editable, resubmit }:
 
   return (
     <form action={action} noValidate className="flex flex-col gap-5" aria-label={copy.page.title}>
+      {roleId !== undefined && <input type="hidden" name="roleId" value={roleId} />}
       {state.status !== "idle" && state.message && (
         <FormAlert tone={state.status === "success" ? "success" : "error"}>{state.message}</FormAlert>
       )}

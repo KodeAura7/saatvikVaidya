@@ -1,8 +1,10 @@
 import "server-only";
 import type { Prisma } from "@/generated/prisma/client";
-import { canOpenRestrictedCases, restrictedAccessRoles } from "@/lib/threads";
+import { canOpenRestrictedWithRoles } from "@/lib/roles";
+import { restrictedAccessRoles } from "@/lib/threads";
 import { categories } from "@/lib/categories";
 import { db } from "@/server/db";
+import { factsOf, readRoles } from "@/server/roles/roles";
 
 // Who may open what in Dr. Talk, in one place (B10, B11).
 //
@@ -20,17 +22,13 @@ export const publishedThreadWhere = { hidden: false, status: "published" } as co
 
 /** May this member open restricted clinical cases (read from the database)? */
 export async function canOpenRestricted(userId: string): Promise<boolean> {
-  const user = await db.user.findUnique({
-    where: { id: userId },
-    select: { role: true, verificationStatus: true, userType: { select: { key: true } } },
-  });
-  return canOpenRestrictedCases(
-    user && {
-      userTypeKey: user.userType.key,
-      verificationStatus: user.verificationStatus,
-      isStaff: user.role === "admin",
-    },
-  );
+  const user = await db.user.findUnique({ where: { id: userId }, select: { role: true } });
+  if (!user) return false;
+  if (user.role === "admin") return true;
+  // Any approved professional role of the account opens them (A9), not only
+  // the active one; a pending or declined role grants nothing.
+  const set = await readRoles(userId);
+  return canOpenRestrictedWithRoles(set ? factsOf(set.roles) : []);
 }
 
 /** The `where` for talks this member may open, published: restricted ones only if they may open those. */
@@ -55,6 +53,15 @@ export async function filterRestrictedAuthorised(userIds: string[]): Promise<str
       OR: [
         { role: "admin" },
         { verificationStatus: "approved", userType: { key: { in: restrictedAccessTypeKeys } } },
+        {
+          accountRoles: {
+            some: {
+              isPrimary: false,
+              status: "approved",
+              userType: { key: { in: restrictedAccessTypeKeys } },
+            },
+          },
+        },
       ],
     },
     select: { id: true },

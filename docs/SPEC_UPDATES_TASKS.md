@@ -12,8 +12,8 @@ Status: **PLANNED** unless noted. Items marked ⛔ wait for an owner decision (s
 - A6 DONE (2026-12-27) Shared address form with PIN lookup (district and locality fields, late-response and edit-preservation rules, "Enter Address Manually"), used in profile, billing, shipping, checkout, Build Your Brand "Marketed By". L, Mig. ⛔ lookup provider.
 - A7 DONE (2026-12-27) Step 3 interests picker, editable in My Profile. M, Mig.
 - A8 DONE (2026-12-27) 1,000 coin reward trigger (once per account) and eligibility. S.
-- A9 Multiple roles per account, reviewed separately. L, Mig.
-- A10 Admin: request corrections, per-role review, filters (discipline, location, qualification, interests, purchases, promo opt-in). M.
+- A9 DONE (2026-12-28) Multiple roles per account, reviewed separately. L, Mig.
+- A10 DONE (2026-12-28) Admin: request corrections, per-role review, filters (discipline, location, qualification, interests, purchases, promo opt-in). M.
 - A11 DONE (2026-12-27) Return to original page/post after sign-in, keep drafts (verify first). S.
 
 ## B. Dr. Talk

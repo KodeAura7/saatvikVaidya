@@ -18,6 +18,9 @@ import {
 } from "@/components/site/doctor-talk/feed-controls";
 import { FeedMemory } from "@/components/site/doctor-talk/feed-memory";
 import { SavedCollectionsBar } from "@/components/site/doctor-talk/saved-collections";
+import { ActiveRoleSwitcher } from "@/components/site/account/active-role-switcher";
+import { roles as rolesCopy } from "@/content/roles";
+import { readRoles } from "@/server/roles/roles";
 import { portalPages } from "@/content/portal-pages";
 import { threads } from "@/content/threads";
 import { adminAccess, getSession } from "@/server/auth/session";
@@ -62,6 +65,9 @@ export default async function DoctorTalkPage({
   const isAdmin = adminAccess(session, "content") === "ok";
   const capabilities = session ? await getCapabilitiesFor(session.user.id) : null;
   const publisher = capabilities ? canPublish(capabilities) : false;
+  // Members with more than one role act as one of them ("Active profile").
+  const roleSet = session ? await readRoles(session.user.id) : null;
+  const multiRole = roleSet !== null && roleSet.roles.length > 1;
   const held = session ? await listMyHeldThreads(session.user.id) : [];
   // ?after= is the "Load more" link for browsers without JavaScript.
   const after = typeof params.after === "string" ? params.after : null;
@@ -101,6 +107,19 @@ export default async function DoctorTalkPage({
       </header>
       <div className="dt-layout">
         <div className="dt-feed">
+          {session && roleSet && multiRole && (
+            <section aria-label={rolesCopy.switcher.label} className="ds-panel mb-4 flex flex-col gap-3 p-4">
+              <p className="text-small font-bold text-ink" data-testid="posting-as">
+                {rolesCopy.switcher.postingAs(roleSet.active.label)}
+              </p>
+              {!publisher && roleSet.active.status !== "approved" && (
+                <p className="text-small text-muted">{rolesCopy.switcher.pendingNote(roleSet.active.label)}</p>
+              )}
+              <ActiveRoleSwitcher
+                roles={roleSet.roles.map((role) => ({ id: role.id, label: role.label, active: role.active }))}
+              />
+            </section>
+          )}
           {session && capabilities && publisher && (
             <ThreadComposer
               categories={categories}

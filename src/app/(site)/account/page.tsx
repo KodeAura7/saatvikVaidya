@@ -26,6 +26,8 @@ import { readAccount } from "@/server/auth/account";
 import { listInterests } from "@/server/interests/interests";
 import { getSession } from "@/server/auth/session";
 import { GuestAccount } from "@/components/site/account/guest-account";
+import { roles as rolesCopy, roleStatusBadge } from "@/content/roles";
+import { readRoles } from "@/server/roles/roles";
 import { getSetting } from "@/server/content/settings";
 import { coinSummary } from "@/server/coins/ledger";
 import { listMyEnrolments, userCanTeach, type MyCourse } from "@/server/courses/courses";
@@ -60,11 +62,12 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
   if (!session) return <GuestAccount phone={await getSetting("contact.phone")} />;
   const { user } = session;
   const justVerified = (await searchParams).emailVerified === "1";
-  const [profile, phone, professional, coinRules] = await Promise.all([
+  const [profile, phone, professional, coinRules, roleSet] = await Promise.all([
     readAccount(user.id),
     getSetting("contact.phone"),
     readProfessionalVerification(user.id),
     getSetting("coins.rules"),
+    readRoles(user.id),
   ]);
   const [ebooks, myCourses, teacher, myInterests] = await Promise.all([
     listOwnedEbooks({ id: user.id, role: user.role ?? "user" }),
@@ -226,6 +229,42 @@ export default async function AccountPage({ searchParams }: PageProps<"/account"
             </section>
 
             {professional && <Documents verification={professional} />}
+
+            {roleSet && (
+              <section aria-labelledby="account-roles" className={cn(cardClass, "scroll-mt-28 p-5 sm:p-5.25")}>
+                <CardEyebrow>{rolesCopy.section.eyebrow}</CardEyebrow>
+                <h2 id="account-roles" className={cardTitle}>
+                  {rolesCopy.section.title}
+                </h2>
+                <p className="mt-2 text-sm text-muted">{rolesCopy.section.intro}</p>
+                <ul className="mt-3 flex flex-col divide-y divide-line">
+                  {roleSet.roles.map((role) => (
+                    <li
+                      key={role.id ?? "primary"}
+                      className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm"
+                    >
+                      <span className="font-bold break-words text-ink">
+                        {role.label}
+                        {role.active && roleSet.roles.length > 1 && (
+                          <span className="ml-2 text-small font-semibold text-muted">
+                            ({rolesCopy.section.active})
+                          </span>
+                        )}
+                      </span>
+                      {role.userTypeKey !== "customer" && (
+                        <Badge variant={roleStatusBadge[role.status]}>{rolesCopy.status[role.status]}</Badge>
+                      )}
+                    </li>
+                  ))}
+                </ul>
+                <Link
+                  href="/account/roles"
+                  className={buttonClasses({ variant: "secondary", className: "mt-4 max-sm:w-full" })}
+                >
+                  {roleSet.roles.length > 1 ? rolesCopy.section.manage : rolesCopy.section.add}
+                </Link>
+              </section>
+            )}
 
             <div className="grid gap-3.25 sm:grid-cols-2">
               <LinkCard

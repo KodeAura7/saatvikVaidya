@@ -13,6 +13,9 @@ export type AdminAction =
   | "user.approve"
   | "user.reject"
   | "user.request_corrections"
+  | "role.approve"
+  | "role.reject"
+  | "role.request_corrections"
   | "reel.create"
   | "reel.update"
   | "reel.delete"
@@ -138,7 +141,8 @@ export type AdminResource =
   | "StockItem"
   | "Thread"
   | "ThreadReply"
-  | "Tag";
+  | "Tag"
+  | "AccountRole";
 
 /** `{ field: { from, to } }` for the fields that changed. */
 export type FieldChanges = Record<string, { from: unknown; to: unknown }>;
